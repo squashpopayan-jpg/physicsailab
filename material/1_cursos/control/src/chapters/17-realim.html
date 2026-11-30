@@ -1,0 +1,74 @@
+<template class="chapter-src" data-id="realim" data-num="17" data-title="Realimentación de estados y ubicación de polos" data-part="Parte VI · Espacio de estados" data-short="Ley de control u = −Kx, ubicación arbitraria de los polos del lazo cerrado cuando el sistema es controlable, fórmula de Ackermann, patrones de polos (Butterworth, Bessel, ITAE), seguimiento de referencias con prefiltro y con acción integral, compromiso entre rapidez y esfuerzo de control, estabilización de un péndulo invertido">
+<p class="lead">Si se conoce todo el estado del sistema, el controlador más simple es una combinación lineal: \(u=-K\vb x\). Con ella, los polos del lazo cerrado dejan de ser los de la planta y pasan a ser los valores propios de \(A-BK\), que se pueden <em>escoger</em>. Es la ubicación de polos, y su resultado central es uno de los más elegantes del control: un sistema controlable puede tener cualesquiera polos que se desee. Hay un precio, el esfuerzo de control, y un requisito, el acceso al estado, que el capítulo siguiente resuelve con observadores.</p>
+
+<section>
+<h2>La ley de control \(u=-K\vb x\)</h2>
+<p>Sustituyendo \(u=-K\vb x\) en \(\dot{\vb x}=A\vb x+B u\) resulta \(\dot{\vb x}=(A-BK)\vb x\). El comportamiento libre depende de los valores propios de \(A-BK\); \(K\) tiene \(n\) parámetros (para una entrada) y la ecuación característica \(\det(sI-A+BK)=0\) tiene \(n\) coeficientes: hay justo tantos grados de libertad como polos. El resultado, probado por Wonham (1967):</p>
+<div class="eq key" data-name="Teorema de ubicación de polos">\[\text{Si }(A,B)\text{ es controlable, para cualquier conjunto de }n\text{ polos (reales o en pares conjugados) existe }K\text{ con }\operatorname{eig}(A-BK)=\text{ese conjunto.}\]</div>
+<p>Para una entrada, \(K\) es único y se calcula con la <span class="term">fórmula de Ackermann</span>: con \(\phi(s)=\prod(s-p_i)\) el polinomio deseado,</p>
+<div class="eq key" data-name="Fórmula de Ackermann">\[K=\bigl[0\ \cdots\ 0\ \ 1\bigr]\,\mathcal C^{-1}\,\phi(A),\qquad\mathcal C=[B\ \ AB\ \cdots\ A^{n-1}B].\]</div>
+<p>Sin controlabilidad, \(\mathcal C\) no es invertible y los modos incontrolables permanecen: un polo que la entrada no toca no se puede mover. La ubicación <em>no cambia los ceros</em> de la planta, que siguen siendo los mismos: un cero en el semiplano derecho sigue limitando el desempeño aunque los polos se ubiquen donde se quiera (capítulo 23).</p>
+<div class="box ex"><h4>Colocar los polos de un doble integrador</h4>
+<p>\(\ddot x=u\). Halle \(K\) para polos en \(-2\pm2\jw\).</p>
+<details><summary>Solución</summary><p>\(A-BK=\begin{bmatrix}0&1\\-k_1&-k_2\end{bmatrix}\), ecuación característica \(s^2+k_2s+k_1\). Se pide \((s+2)^2+4=s^2+4s+8\): \(k_1=8\), \(k_2=4\). Comprobación con Ackermann: \(\mathcal C=\begin{bmatrix}0&1\\1&0\end{bmatrix}\), \(\phi(A)=A^2+4A+8I=\begin{bmatrix}8&4\\0&8\end{bmatrix}\), \(K=[0\ 1]\mathcal C^{-1}\phi(A)=[1\ 0]\phi(A)=[8\ 4]\). El sistema, que en lazo abierto era marginalmente inestable, tiene ahora \(\omega_n=2.83\), \(\zeta=0.707\).</p></details>
+</div>
+</section>
+
+<section>
+<h2>¿Dónde poner los polos?</h2>
+<p>La ubicación de polos traslada el problema de «escoger \(K\)» a «escoger polos». Hay patrones de uso común: <b>Butterworth</b>, polos equiespaciados sobre un semicírculo de radio \(\omega_0\) (respuesta casi sin sobreimpulso y de ancho de banda máximamente plano), con ángulos de \(\pm22.5^\circ\) y \(\pm67.5^\circ\) respecto del eje imaginario para \(n=4\); <b>Bessel</b>, con retardo de grupo constante (mínima distorsión de la forma del escalón: sobreimpulso menor al 1 %); <b>ITAE</b>, que minimiza la integral del error con el tiempo. Los polos deben respetar los límites físicos: más rápidos exigen más esfuerzo (siguiente sección), y no conviene ubicar polos mucho más rápidos que la dinámica no modelada (retardos, actuadores, resonancias). Una regla útil: no usar polos del lazo cerrado con \(\omega_0\) mayor que 1/3 del ancho de banda del actuador o de la primera resonancia.</p>
+<p>El número de polos, \(n\), exige \(n\) valores; para sistemas de orden alto se agrupan en una parte lenta (que determina la respuesta) y una parte rápida o «parásita» no dominante. Se debe vigilar que el lazo no se ponga más rápido que lo que el actuador permite: el esfuerzo de control crece como \(\omega_0^n\) en el límite.</p>
+<div class="sim" data-sim="esfuerzo" data-title="Rapidez frente a esfuerzo de control en un doble integrador"></div>
+<div class="sim-guide"><ul>
+<li>Con \(\omega_0=2\): \(K=[4,\ 2.83]\), \(u(0)=-4\) para \(x_0=1\); asentamiento de 2.96 s. Con \(\omega_0=3\), \(u(0)=-9\) y 1.98 s; con 5, \(-25\) y 1.18 s; con 8, \(-64\) y 0.74 s. El esfuerzo inicial crece como \(\omega_0^2\) (cuadrado) mientras el tiempo baja solo como \(1/\omega_0\): doblar la rapidez cuesta cuatro veces más fuerza.</li>
+<li>Con un actuador limitado a 10, \(\omega_0=5\) y 8 saturan (piden 25 y 64): el asentamiento pasa de 1.18 a 1.24 s y de 0.74 a 0.88 s. En un sistema estable como este, saturar solo retrasa un poco; en uno inestable (péndulo) es un problema grave, como se ve abajo.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Seguimiento de referencias</h2>
+<p>La ley \(u=-K\vb x\) lleva el estado a cero (<em>regulación</em>). Para que la salida siga una referencia constante \(r\) hay dos opciones:</p>
+<ul>
+<li><b>Prefiltro \(N\):</b> \(u=-K\vb x+N\,r\), con \(N\) elegido para que la ganancia estática de \(r\) a \(y\) sea 1: \(N=\bigl[-C(A-BK)^{-1}B\bigr]^{-1}\). Funciona si el modelo es exacto, pero es una cadena abierta respecto de \(r\): cualquier error de modelo o una perturbación constante deja error permanente.</li>
+<li><b>Acción integral:</b> se aumenta el estado con \(q=\int(r-y)\dd t\) y se diseña \(K_a=[K\ \ K_i]\) para el sistema aumentado, \(u=-K\vb x-K_iq\). El integrador garantiza error cero en régimen permanente ante cualquier perturbación constante y errores de modelo, siempre que el lazo sea estable (principio del modelo interno, capítulo 6). Exige que la planta no tenga ceros de transmisión en el origen y que el sistema aumentado sea controlable.</li>
+</ul>
+<div class="box ex"><h4>Un servo de posición con par de carga</h4>
+<p>\(\ddot\theta=-2\dot\theta+10u-d\). Polos deseados con \(\omega_n=4\), \(\zeta=0.7\); un par de carga constante \(d=2\) aparece en \(t=10\) s.</p>
+<details><summary>Solución</summary><p>Con \(K=[1.6\ \ 0.36]\) y \(N=1.6\) (ganancia estática del lazo cerrado igual a 1): la salida sigue el escalón con 4.8 % de sobreimpulso, pero al aparecer \(d\) se desplaza a \(0.875\): un error permanente de \(d/(bK_1)=2/(10\times1.6)=12.5\,\%\). Con acción integral y un tercer polo en \(-6\) (1.5 veces \(\omega_n\)): \(K=[4.96,\ 0.96]\), \(K_i=-9.6\) (en la convención \(u=-K\vb x-K_iq\)), sobreimpulso 2.9 % y salida exactamente 1 después de la perturbación.</p></details>
+</div>
+<div class="sim" data-sim="servo-estado" data-title="Servo con realimentación de estados: prefiltro frente a acción integral"></div>
+<div class="sim-guide"><ul>
+<li>Con \(\omega_n=4\), \(\zeta=0.7\), \(d=2\): la salida sin integral queda en 0.875 (error 0.125); con integral vuelve a 1.0000. Con \(d=0\), las dos siguen la referencia.</li>
+<li>Suba \(\omega_n\) a 8: el error permanente sin integral baja a \(d/(bK_1)\) con \(K_1=\omega_n^2/b\): 0.031. Una ganancia más alta reduce el error, pero nunca lo elimina; el integrador sí.</li>
+<li>Con \(\zeta=1.2\) (sobreamortiguado) el polo lento domina y la respuesta es notablemente más lenta; los polos del integral se escogen respecto de \(\omega_n\), no al revés.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>El péndulo invertido: estabilizar lo inestable</h2>
+<p>El péndulo sobre un carro, linealizado en la vertical, tiene un polo inestable en \(+4.84\) s⁻¹ (capítulo 2), y es controlable (capítulo 16). Con los cuatro polos en un patrón de Butterworth de radio \(\omega_0=5\) rad/s (\(-4.62\pm1.91\jw\) y \(-1.91\pm4.62\jw\)) la fórmula de Ackermann da \(K=[-31.9,\ -16.8,\ -70.4,\ -14.9]\): el carro debe moverse <em>en el mismo sentido</em> que la inclinación (la ganancia sobre \(\theta\) es negativa en esta convención), para pasar por debajo del péndulo. Probado en el modelo <em>no lineal</em>:</p>
+<div class="sim" data-sim="pendulo-polos" data-title="Péndulo invertido con ubicación de polos: modelo no lineal con límite de fuerza"></div>
+<div class="sim-guide"><ul>
+<li>Con \(\omega_0=5\) y \(\theta_0=10^\circ\): el pico de fuerza es 12.3 N; el péndulo se estabiliza en unos 2.6 s y el carro se desplaza 0.21 m. Con \(\theta_0=25^\circ\) el pico sube a 30.7 N (sin límite) y todavía se estabiliza (el ángulo máximo es 25.3°); con 40° ya cae: el control lineal tiene una <em>región de atracción</em> finita.</li>
+<li>Con el límite a 20 N y 25° de inclinación inicial, el péndulo cae: el control pide 30.7 N y solo puede dar 20. Con \(\omega_0=8\), la fuerza pedida para \(10^\circ\) sube a 39 N: más rapidez, más fuerza. Con \(\omega_0=3\), el pico es solo 5.1 N pero el sistema se asienta en 4.2 s.</li>
+<li>El mismo modelo no lineal que cae con 20 N y 25° se mantiene sin límite: la saturación de un sistema inestable no «retrasa», sino que puede perderlo por completo. Hay una cota inferior para la fuerza máxima en función de la inclinación inicial y de los polos: ese es el tipo de análisis que el LQR (capítulo 19) y los métodos no lineales (capítulo 25) enfrentan.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>\(A=\begin{bmatrix}0&1\\2&-1\end{bmatrix}\) (inestable), \(B=\begin{bmatrix}0\\1\end{bmatrix}\). Halle \(K\) para polos en \(-3\) y \(-4\).
+<details><summary>Respuesta</summary><p>\(A-BK=\begin{bmatrix}0&1\\2-k_1&-1-k_2\end{bmatrix}\): \(s^2+(1+k_2)s+(k_1-2)\). Deseado: \((s+3)(s+4)=s^2+7s+12\). \(k_2=6\), \(k_1=14\). \(K=[14\ \ 6]\).</p></details></li>
+<li><span class="lvl">Básico</span>¿Se puede ubicar cualquier polo en \(A=\operatorname{diag}(-1,-2)\), \(B=(1,0)^{\mathsf T}\)?
+<details><summary>Respuesta</summary><p>No: el sistema no es controlable (el modo \(-2\) no es tocado por \(B\)). Se puede mover el polo \(-1\) a donde sea, pero el \(-2\) queda fijo.</p></details></li>
+<li><span class="lvl">Intermedio</span>Para \(\ddot x=u\) con \(K=[8\ 4]\) y la salida \(y=x\), calcule el prefiltro \(N\) para \(y_{ss}=r\).
+<details><summary>Respuesta</summary><p>\(A-BK=\begin{bmatrix}0&1\\-8&-4\end{bmatrix}\); \(-C(A-BK)^{-1}B=1/8\); \(N=8\). (En realidad \(N=k_1\): el lazo cerrado es \(Nr\) entrando como un empuje proporcional a la referencia.)</p></details></li>
+<li><span class="lvl">Intermedio</span>¿Por qué el servo con prefiltro y sin integral tiene un error de 12.5 % ante \(d=2\) y qué fórmula lo predice?
+<details><summary>Respuesta</summary><p>En régimen, \(\dot x_2=0\) y \(\dot x_1=0\): \(x_2=0\) y \(0=-a\cdot0+b\bigl(-K_1x_1+Nr\bigr)-d\Rightarrow x_1=r-d/(bK_1)\), con \(N=K_1\). Error \(=d/(bK_1)=2/(10\times1.6)=0.125\).</p></details></li>
+<li><span class="lvl">Avanzado</span>Demuestre que la realimentación de estados no cambia los ceros de \(C(sI-A)^{-1}B\).
+<details><summary>Respuesta</summary><p>Con \(A_{cl}=A-BK\), el sistema de Rosenbrock \(\begin{bmatrix}sI-A_{cl}&B\\-C&0\end{bmatrix}=\begin{bmatrix}sI-A&B\\-C&0\end{bmatrix}\begin{bmatrix}I&0\\K&I\end{bmatrix}\) (multiplicación por una matriz invertible): el rango y los ceros de transmisión son los mismos.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>W. M. Wonham, «On pole assignment in multi-input controllable linear systems», <em>IEEE Trans. Autom. Control</em> 12, 660 (1967). J. Ackermann, «Der Entwurf linearer Regelungssysteme im Zustandsraum», <em>Regelungstechnik</em> 7, 297 (1972). J. Kautsky, N. K. Nichols y P. Van Dooren, «Robust pole assignment in linear state feedback», <em>Int. J. Control</em> 41, 1129 (1985). G. F. Franklin, J. D. Powell y A. Emami-Naeini, <em>Feedback Control of Dynamic Systems</em>, 8.ª ed., Pearson, 2019, cap. 7. K. Ogata, <em>Ingeniería de control moderna</em>, 5.ª ed., Pearson, 2010, cap. 10. T. Kailath, <em>Linear Systems</em>, Prentice Hall, 1980.</p></div>
+</section>
+</template>

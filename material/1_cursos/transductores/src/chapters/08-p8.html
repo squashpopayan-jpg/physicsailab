@@ -1,0 +1,173 @@
+<template class="chapter-src" data-id="acondicionamiento" data-num="28" data-title="Acondicionamiento de señal" data-part="Parte VIII · De la señal al dato" data-short="Amplificador de instrumentación, rechazo de modo común, filtros, aislamiento, interferencias y 4–20 mA">
+<p class="lead">Milivoltios sobre voltios de interferencia: la electrónica de entrada decide si la medida es posible.</p>
+<section>
+<h2>Amplificador diferencial y de instrumentación</h2>
+<p>La salida es \(V_o=A_dV_d+A_{cm}V_{cm}\) y la figura de mérito \(\mathrm{CMRR}=20\log_{10}|A_d/A_{cm}|\). Un diferencial de un solo operacional depende del apareamiento de resistencias; en el peor caso, con tolerancia \(t\) y ganancia \(G\),</p>
+<div class="eq">\[\mathrm{CMRR}\approx20\log_{10}\frac{1+G}{4t}.\]</div>
+<p>El <b>amplificador de instrumentación</b> de tres operacionales añade alta impedancia de entrada y fija la ganancia con una sola resistencia:</p>
+<div class="eq key" data-name="Ganancia">\[G=1+\frac{2R}{R_g}.\]</div>
+<div class="sim" data-sim="ac-cmrr" data-title="Señal de puente con modo común e interferencia de red"></div>
+</section>
+<section>
+<h2>Filtros</h2>
+<p>El filtro analógico <b>antialiasing</b> va antes del conversor. Un Butterworth de orden \(n\) tiene banda plana máxima y</p>
+<div class="eq">\[|H(f)|=\frac{1}{\sqrt{1+(f/f_c)^{2n}}},\]</div>
+<p>con caída de \(20n\) dB por década. Bessel conserva mejor la forma de los pulsos; Chebyshev cae más rápido a costa de rizado.</p>
+<div class="sim" data-sim="ac-filtro" data-title="Butterworth: orden, corte y atenuación"></div>
+</section>
+<section>
+<h2>Interferencias y puesta a tierra</h2>
+<ul>
+<li><b>Capacitiva</b>: se combate con apantallamiento conectado a tierra en un extremo.</li>
+<li><b>Magnética</b>: par trenzado y área de lazo pequeña; una pantalla de aluminio apenas ayuda a 60 Hz.</li>
+<li><b>Bucles de tierra</b>: referencia en un solo punto o aislamiento (transformador, optoacoplador, aislador capacitivo).</li>
+</ul>
+</section>
+<section>
+<h2>Transmisión: 4–20 mA y digital</h2>
+<p>En lazo de corriente la caída en los cables no altera la señal, y 0 mA distingue un cable roto de una medida mínima (4 mA). Los sensores inteligentes entregan datos por I²C, SPI, IO-Link o buses de campo, y pueden guardar su calibración (IEEE 1451, TEDS).</p>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>\(R=10\un{k\Omega}\), \(G=100\). \(R_g\).
+<details><summary>Respuesta</summary><p>\(20000/99=202\;\Omega\).</p></details></li>
+<li><span class="lvl">Intermedio</span>CMRR de un diferencial de \(G=1\) con resistencias del 1 %.
+<details><summary>Respuesta</summary><p>\(20\log_{10}(50)=34\un{dB}\).</p></details></li>
+<li><span class="lvl">Avanzado</span>Orden mínimo de un Butterworth con \(f_c=100\un{Hz}\) para atenuar 40 dB a 400 Hz.
+<details><summary>Respuesta</summary><p>\(n\ge40/(20\log_{10}4)=3{,}32\Rightarrow n=4\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>Kitchin y Counts, <em>A Designer's Guide to Instrumentation Amplifiers</em> (Analog Devices, libre). Ott, <em>Electromagnetic Compatibility Engineering</em>.</p></div>
+</section>
+</template>
+
+<template class="chapter-src" data-id="conversion" data-num="29" data-title="Muestreo y conversión analógico-digital" data-part="Parte VIII · De la señal al dato" data-short="Nyquist, aliasing, cuantización, sobremuestreo, sigma-delta y bits efectivos">
+<p class="lead">Dos decisiones irreversibles: cada cuánto mirar y con cuántos niveles anotar.</p>
+<section>
+<h2>Muestreo y aliasing</h2>
+<p>Una señal de banda limitada a \(B\) queda determinada si \(f_s>2B\). Si no, una frecuencia \(f\) aparece como</p>
+<div class="eq key" data-name="Frecuencia aparente">\[f_a=\left|f-f_s\,\mathrm{round}(f/f_s)\right|.\]</div>
+<p>Ningún procesamiento posterior puede deshacerlo: por eso el filtro va <em>antes</em>.</p>
+<div class="sim" data-sim="ad-alias" data-title="Aliasing: la senoide que no era"></div>
+</section>
+<section>
+<h2>Cuantización</h2>
+<p>Con paso \(q\) el error se modela uniforme en \(\pm q/2\), con valor eficaz \(q/\sqrt{12}\). Para una senoide a fondo de escala,</p>
+<div class="eq key" data-name="Relación señal-ruido ideal">\[\mathrm{SNR}=6{,}02N+1{,}76\ \mathrm{dB},\qquad\mathrm{ENOB}=\frac{\mathrm{SINAD}-1{,}76}{6{,}02}.\]</div>
+<div class="sim" data-sim="ad-cuant" data-title="Cuantización y promedio con dither"></div>
+<div class="sim-guide"><ul><li>Sin ruido, promediar una señal constante no mejora nada. Con ruido de ≈½ LSB (dither), el promedio resuelve fracciones de LSB.</li></ul></div>
+</section>
+<section>
+<h2>Sobremuestreo y sigma-delta</h2>
+<p>Con ruido de cuantización blanco, sobremuestrear por \(M\) y filtrar gana \(\tfrac12\log_2M\) bits. Un modulador <b>sigma-delta</b> además <em>conforma</em> el ruido empujándolo a alta frecuencia: con orden 1 se gana ≈1,5 bits por cada duplicación de \(M\). Otras arquitecturas: aproximaciones sucesivas (SAR), flash y pipeline.</p>
+<div class="sim" data-sim="ad-sigma" data-title="Modulador sigma-delta de primer orden"></div>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>LSB de 16 bits en ±10 V.
+<details><summary>Respuesta</summary><p>305 µV.</p></details></li>
+<li><span class="lvl">Intermedio</span>Se muestrea a 1 kHz una señal de 2,3 kHz. ¿Qué se ve?
+<details><summary>Respuesta</summary><p>300 Hz.</p></details></li>
+<li><span class="lvl">Avanzado</span>Sobremuestreo (ruido blanco, sin conformado) para ganar 3 bits.
+<details><summary>Respuesta</summary><p>\(M=4^3=64\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>C. E. Shannon, Proc. IRE 37 (1949) 10. Kester (ed.), <em>The Data Conversion Handbook</em>. IEEE 1241.</p></div>
+</section>
+</template>
+
+<template class="chapter-src" data-id="diseno" data-num="30" data-title="Diseño de una cadena de medida" data-part="Parte VIII · De la señal al dato" data-short="De la especificación al presupuesto de incertidumbre: cómo elegir y justificar un transductor">
+<p class="lead">El proyecto no empieza escogiendo un sensor, sino escribiendo qué hay que saber, con qué incertidumbre y para qué.</p>
+<section>
+<h2>Procedimiento</h2>
+<ol>
+<li><b>Mensurando</b>: qué magnitud, dónde, con qué rango y rapidez, y qué decisión depende de ella.</li>
+<li><b>Requisitos</b>: incertidumbre objetivo, banda, ambiente, vida útil, coste, seguridad.</li>
+<li><b>Principios candidatos</b> y sus magnitudes de influencia.</li>
+<li><b>Acondicionamiento</b> y conversión; verificación de carga y saturación.</li>
+<li><b>Presupuesto de incertidumbre</b>; ataque primero la contribución dominante.</li>
+<li><b>Calibración y verificación</b> con un patrón; plan de recalibración.</li>
+</ol>
+</section>
+<section>
+<h2>Ejemplo completo: temperatura de un baño, objetivo ±0,5 °C (k = 2)</h2>
+<p>Rango 0–100 °C. Dos candidatos: Pt100 clase A a 4 hilos con 1 mA, o termopar tipo K de clase 1 con compensación.</p>
+<div class="tablewrap"><table>
+<tr><th>Contribución (a 100 °C)</th><th class="c">Pt100 (°C)</th><th class="c">Termopar K (°C)</th></tr>
+<tr><td>Tolerancia del sensor (rectangular)</td><td class="c">0,35/√3 = 0,202</td><td class="c">1,5/√3 = 0,866</td></tr>
+<tr><td>Compensación de bornes</td><td class="c">—</td><td class="c">0,5/√3 = 0,289</td></tr>
+<tr><td>Electrónica</td><td class="c">0,05</td><td class="c">0,15</td></tr>
+<tr><td>Autocalentamiento (en agua)</td><td class="c">0,01</td><td class="c">—</td></tr>
+<tr><td>Uniformidad del baño</td><td class="c">0,10</td><td class="c">0,10</td></tr>
+<tr><td><b>U (k = 2)</b></td><td class="c"><b>0,46</b></td><td class="c"><b>1,86</b></td></tr>
+</table></div>
+<p>La Pt100 cumple; el termopar, no, salvo calibrándolo individualmente. La electrónica mejor no cambiaría casi nada: domina la tolerancia del sensor.</p>
+<div class="sim" data-sim="di-presupuesto" data-title="Presupuesto de incertidumbre interactivo"></div>
+</section>
+<section>
+<h2>Guía rápida de selección</h2>
+<div class="tablewrap"><table>
+<tr><th>Necesidad</th><th>Primer candidato</th><th>Cuidado con</th></tr>
+<tr><td>Temperatura exacta, −200…600 °C</td><td>RTD de platino</td><td>cables, autocalentamiento</td></tr>
+<tr><td>Temperatura muy alta o puntual</td><td>Termopar</td><td>referencia, ruido, deriva</td></tr>
+<tr><td>Temperatura barata cerca del ambiente</td><td>NTC o sensor integrado</td><td>linealidad</td></tr>
+<tr><td>Posición con contacto, simple</td><td>Potenciómetro</td><td>desgaste</td></tr>
+<tr><td>Posición sin contacto, precisa</td><td>LVDT, capacitivo, encoder</td><td>rango y ambiente</td></tr>
+<tr><td>Distancia a metros</td><td>Ultrasonido o tiempo de vuelo óptico</td><td>temperatura; superficie</td></tr>
+<tr><td>Fuerza o peso</td><td>Celda de galgas</td><td>fluencia, punto de carga</td></tr>
+<tr><td>Fuerza dinámica o choque</td><td>Piezoeléctrico</td><td>no mide estática</td></tr>
+<tr><td>Corriente aislada con continua</td><td>Hall</td><td>offset</td></tr>
+</table></div>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Intermedio</span>Si la tolerancia de la Pt100 se reemplaza por una calibración con U = 0,05 °C (k = 2), ¿cuánto queda?
+<details><summary>Respuesta</summary><p>\(u_c=\sqrt{0{,}025^2+0{,}05^2+0{,}01^2+0{,}10^2}=0{,}115\Rightarrow U=0{,}23\,{}^\circ\mathrm C\); ahora domina el baño.</p></details></li>
+<li><span class="lvl">Avanzado</span>Diseñe la cadena para medir la deformación de una viga de aluminio de hasta 1000 µε con resolución de 1 µε. Indique puente, ganancia y bits.
+<details><summary>Respuesta orientativa</summary><p>Medio puente, \(V_s=3\un V\), \(G=2\): 3 mV a ±1000 µε, es decir 3 µV por µε. Ganancia 800 lleva eso a ±2,4 V dentro de un conversor de ±2,5 V. Con 12 bits, 1 LSB = 1,22 mV = 0,51 µε; en la práctica se toman 14–16 bits para tener margen. El ruido referido a la entrada debe quedar bajo 1 µV rms limitando la banda.</p></details></li>
+</ol>
+</section>
+</template>
+
+<template class="chapter-src" data-id="practicas" data-num="31" data-title="Prácticas de laboratorio" data-part="Parte VIII · De la señal al dato" data-short="Seis prácticas con material de bajo coste: montaje, medidas, análisis y qué entregar">
+<p class="lead">Las simulaciones muestran el modelo; el laboratorio muestra dónde falla. Estas prácticas usan Arduino o ESP32 y material común. No se han ensayado como guías: verifique conexiones y hojas de datos antes de usarlas.</p>
+<section>
+<h2>Normas comunes</h2>
+<p>Alimentación de baja tensión; nunca conecte la red eléctrica a la protoboard; respete la tensión máxima de la entrada analógica (3,3 V en ESP32). Registre instrumento, resolución e incertidumbre de cada dato.</p>
+</section>
+<section>
+<h2>P1 · NTC: calibración y Steinhart–Hart</h2>
+<p><b>Material</b>: NTC 10 kΩ, resistencia 10 kΩ al 1 %, termómetro de referencia, hielo y agua. <b>Procedimiento</b>: divisor; mida a ≈0, 25 y 60 °C esperando equilibrio; ajuste \(a,b,c\) y valide con un cuarto punto. <b>Entregar</b>: curva, residuos y presupuesto de incertidumbre.</p>
+</section>
+<section>
+<h2>P2 · Constante de tiempo de un termómetro</h2>
+<p>Pase la sonda de aire a agua caliente y registre a 10 Hz. Ajuste \(\ln(1-\Delta T/\Delta T_\infty)=-t/\tau\). Repita en agua quieta y agitada y en aire. Explique por qué cambia \(\tau\) (capítulo 3).</p>
+</section>
+<section>
+<h2>P3 · Viga con galga y HX711</h2>
+<p>Regla metálica en voladizo con una galga (o desarme una balanza barata, que ya trae la celda). Cargue con masas conocidas subiendo y bajando. Obtenga sensibilidad, no linealidad, histéresis y repetibilidad (capítulo 2).</p>
+</section>
+<section>
+<h2>P4 · Ultrasonido y velocidad del sonido</h2>
+<p>HC-SR04 frente a una pared a distancias medidas con cinta. Ajuste \(d\) frente a tiempo de vuelo: la pendiente da \(c/2\). Compare con la fórmula a la temperatura del salón. Alimente el módulo a 5 V y adapte la salida de eco antes de un pin de 3,3 V.</p>
+</section>
+<section>
+<h2>P5 · Imán que cae por una bobina</h2>
+<p>Bobina de ≈200 espiras en un tubo, imán de neodimio y la entrada de audio protegida u osciloscopio. Verifique que las áreas de los dos pulsos son iguales y compare los picos con la simulación 17.1.</p>
+</section>
+<section>
+<h2>P6 · Inclinación con IMU</h2>
+<p>MPU-6050 sobre un transportador. Compare ángulo del acelerómetro, giróscopo integrado y filtro complementario; mida el sesgo en reposo durante 5 min y la deriva que produce.</p>
+</section>
+<section>
+<h2>Rúbrica sugerida</h2>
+<div class="tablewrap"><table>
+<tr><th>Criterio</th><th class="c">Peso</th></tr>
+<tr><td>Modelo físico y predicción previa a la medida</td><td class="c">20 %</td></tr>
+<tr><td>Montaje, datos brutos y condiciones</td><td class="c">20 %</td></tr>
+<tr><td>Calibración, residuos e incertidumbre</td><td class="c">35 %</td></tr>
+<tr><td>Discusión de discrepancias y mejoras</td><td class="c">25 %</td></tr>
+</table></div>
+</section>
+</template>

@@ -1,0 +1,109 @@
+<template class="chapter-src" data-id="intro" data-num="1" data-title="¿Qué es un sistema de control?" data-part="Parte I · Fundamentos" data-short="Lazo abierto y cerrado, realimentación, sensibilidad a la incertidumbre, control todo o nada frente a continuo, anatomía del lazo, objetivos de diseño y breve historia del control automático">
+<p class="lead">Un termostato, el regulador de velocidad de un automóvil, el piloto automático de un avión, el control de la temperatura de un horno o el equilibrio de un robot que camina hacen lo mismo: miden una magnitud, la comparan con la que se desea y actúan para reducir la diferencia. Esa idea, la <em>realimentación</em>, es el núcleo de la ingeniería de control. Este capítulo muestra qué se gana al cerrar el lazo, qué se arriesga (la inestabilidad) y cómo se organiza el resto del curso.</p>
+
+<section>
+<h2>Controlar es decidir con información</h2>
+<p>Un <span class="term">sistema</span> es una parte del mundo cuyas entradas producen salidas a lo largo del tiempo: el motor recibe una tensión y gira; el calefactor recibe potencia y la habitación se calienta. <span class="term">Controlar</span> es elegir la entrada para que la salida se comporte como se desea a pesar de lo que no se conoce con exactitud: la masa del vehículo, la temperatura de la calle, el desgaste de un rodamiento. Los objetivos típicos son tres:</p>
+<ul>
+<li><b>Regulación:</b> mantener la salida en un valor constante frente a perturbaciones (la velocidad de crucero en una cuesta; la temperatura del cuarto cuando abren la ventana).</li>
+<li><b>Seguimiento:</b> hacer que la salida siga una referencia variable (un brazo robótico recorriendo una trayectoria, un cohete corrigiendo su rumbo).</li>
+<li><b>Estabilización:</b> lograr que un sistema inestable de por sí permanezca en un estado deseado (un péndulo invertido, un avión de caza aerodinámicamente inestable, un reactor).</li>
+</ul>
+<p>El diagrama de la última sección de este capítulo fija el vocabulario: referencia \(r\), error \(e\), controlador \(C\), señal de control \(u\), planta \(P\), perturbación \(d\), ruido de medida \(n\) y salida \(y\). Todo el curso gira en torno a un lazo así.</p>
+</section>
+
+<section>
+<h2>Lazo abierto y lazo cerrado</h2>
+<p>En <span class="term">lazo abierto</span> la entrada se calcula de antemano con un modelo, sin mirar el resultado: para mantener 25 m/s en carretera plana, la fuerza de tracción debe equilibrar el rozamiento, \(F=b\,v_{ref}\). Es sencillo, barato y no puede ser inestable por sí mismo, pero depende por completo de que el modelo sea exacto y de que no haya perturbaciones. En <span class="term">lazo cerrado</span> se mide la salida, se compara con la referencia y se corrige: \(F=F_{ff}+K_p\,e+\dots\) El sensor y la comparación convierten el error en información útil, y es la diferencia entre acertar de memoria y acertar mirando.</p>
+<div class="eq key" data-name="Modelo del vehículo">\[m\,\dot v=F-b\,v-m\,g\sin\theta,\qquad m=1200\ \text{kg},\; b=50\ \text{N·s/m}\]</div>
+<p>Aquí \(m g\sin\theta\) es la componente del peso a lo largo de la pendiente \(\theta\), la perturbación. En lazo abierto, con \(F=b\,v_{ref}=1250\) N, una pendiente del 5 % (\(\sin\theta=0.0499\)) resta \(m g\sin\theta=588\) N de fuerza efectiva y la velocidad se hunde: el sistema simplemente no se entera.</p>
+<div class="sim" data-sim="crucero" data-title="Regulador de velocidad: lazo abierto frente a lazo cerrado ante una pendiente"></div>
+<div class="sim-guide"><ul>
+<li>Con 5 % de pendiente y 1200 kg, el lazo abierto cae de 25 a 13.2 m/s (a los 80 s todavía va en 14.2 m/s porque la constante de tiempo es \(m/b=24\) s). El lazo cerrado con \(K_p=800\) y \(T_i=10\) s pierde como máximo 0.56 m/s y vuelve a 25.</li>
+<li>Ponga \(T_i\) en «∞» (solo proporcional): la velocidad final queda 0.69 m/s por debajo, el <em>error de estado estacionario</em> \(m g\sin\theta/(b+K_p)\). El término integral es lo que lo elimina (capítulo 6).</li>
+<li>Cambie la masa a 2000 kg: el lazo abierto está en 9.8 m/s a los 80 s (y tiende a 5.4 m/s) porque el controlador de memoria supone 1200 kg; el cerrado casi no nota la diferencia (caída máxima de 0.87 m/s). Esa es la <em>robustez a la incertidumbre</em>.</li>
+</ul></div>
+<div class="box ex"><h4>Cuánto cae la velocidad sin realimentación</h4>
+<p>En el modelo anterior, ¿cuánto vale la velocidad final en lazo abierto con una pendiente del 5 % y cuánto en lazo cerrado con control proporcional puro de \(K_p=800\) N·s/m?</p>
+<details><summary>Solución</summary><p>En régimen permanente \(\dot v=0\): lazo abierto \(v=v_{ref}-m g\sin\theta/b=25-587.9/50=13.24\) m/s, una caída de 11.76 m/s (47 %). Con \(F=b\,v_{ref}+K_p(v_{ref}-v)\) queda \(v=v_{ref}-m g\sin\theta/(b+K_p)=25-587.9/850=24.31\) m/s, una caída de 0.69 m/s (2.8 %): la ganancia \(K_p\) divide el efecto de la perturbación por \(1+K_p/b=17\).</p></details>
+</div>
+</section>
+
+<section>
+<h2>Por qué la realimentación reduce la sensibilidad</h2>
+<p>Suponga una planta de ganancia estática \(K\) conocida solo de forma aproximada. En lazo abierto la salida es \(y=K\,u\) y un error del 50 % en \(K\) es un error del 50 % en \(y\). En lazo cerrado con ganancia de lazo \(L=K_cK\), la transferencia a la referencia es</p>
+<div class="eq key" data-name="Lazo cerrado y sensibilidad">\[T=\frac{L}{1+L},\qquad S=\frac{1}{1+L},\qquad \frac{\dd T}{T}=S\,\frac{\dd L}{L}.\]</div>
+<p>La <span class="term">función de sensibilidad</span> \(S\) mide cuánto de una variación relativa de la planta llega a la salida. Si \(|L|\gg1\) (lazo de alta ganancia), \(S\approx1/L\) es muy pequeña y \(T\approx1\): la salida sigue a la referencia casi sin importar cuánto valga \(K\). Con \(K_c=20\) y \(K\) entre 0.5 y 1.5 (±50 %), la salida final solo varía entre 0.955 y 1.016 con un prefiltro que hace \(T(0)=1\) para el valor nominal: ±3.1 % en vez de ±50 %. Con \(K_c=100\) baja a ±0.7 %.</p>
+<div class="sim" data-sim="sensibilidad" data-title="Cinco plantas con ganancia distinta: lazo abierto frente a lazo cerrado"></div>
+<div class="sim-guide"><ul>
+<li>Con \(K_c=5\) la dispersión en lazo cerrado es ±10 %; con 20, ±3.1 %; con 100, ±0.65 %. Pero el costo es real: una ganancia alta hace el sistema más rápido y, en plantas de orden superior, lo lleva a la inestabilidad (capítulos 5 y 10).</li>
+<li>La sensibilidad nunca desaparece para todas las frecuencias a la vez: cuando \(S\) baja en unas, sube en otras. Es un teorema (capítulo 23), no una limitación de este ejemplo.</li>
+</ul></div>
+<div class="box ex"><h4>Dos hornos con la misma realimentación</h4>
+<p>La ganancia de un horno es \(K=10\pm20\,\%\) °C/kW, controlado con \(K_c=10\) kW/°C. ¿Cuánto varía la ganancia de lazo cerrado \(T=L/(1+L)\)?</p>
+<details><summary>Solución</summary><p>\(L\) va de \(80\) a \(120\). \(T(80)=0.98765\) y \(T(120)=0.99174\): la variación es de apenas ±0.2 %, frente a ±20 % del lazo abierto. Con la fórmula diferencial: \(S=1/(1+100)=0.0099\) y \(\dd T/T\approx0.0099\times20\,\%=0.2\,\%\).</p></details>
+</div>
+</section>
+
+<section>
+<h2>Control todo o nada y control continuo</h2>
+<p>El controlador realimentado más antiguo y barato es el que solo conoce dos estados: encendido o apagado. El termostato de una plancha o de un refrigerador enciende el calefactor cuando la temperatura baja de un umbral y lo apaga cuando sube de otro; la diferencia entre ambos umbrales, la <em>histéresis</em>, evita que conmute mil veces por segundo. Funciona, pero la temperatura nunca se queda quieta: oscila en torno a la consigna con una amplitud ligada a la histéresis y a la rapidez con que el cuarto se calienta y se enfría, y el calefactor se desgasta con cada conmutación. Un controlador continuo (proporcional–integral, capítulo 12) modula la potencia y deja la temperatura clavada en la consigna.</p>
+<div class="sim" data-sim="termostato" data-title="Un cuarto con calefactor: todo o nada frente a proporcional–integral"></div>
+<div class="sim-guide"><ul>
+<li>Con \(T_{set}=20\) °C, histéresis de ±0.5 K y exterior a 5 °C y luego a 2 °C, el calefactor conmuta 39 veces en dos horas y la temperatura oscila 1.0 K pico a pico (note cómo cambia el ciclo de trabajo a los 60 min). El PI no conmuta nunca y consume casi la misma energía (6.55 kWh frente a 6.61).</li>
+<li>Baje el exterior a −5 °C: el cuarto necesita \((20+5)/R=5000\) W, más que los 4000 W del calefactor. Ninguna estrategia puede lograr 20 °C: la temperatura cae hacia 15 °C. Esto es <em>saturación del actuador</em>, y un buen diseño debe saber qué hacer cuando ocurre (capítulo 12, antiwindup).</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Anatomía de un lazo de control</h2>
+<p>La estructura de la figura es la base de casi todo el curso. El sensor entrega la salida medida \(y_m=y+n\); el comparador forma el error \(e=r-y_m\); el controlador \(C\) produce \(u\); el actuador y el proceso (agrupados en la planta \(P\)) transforman \(u\) en \(y\), con una perturbación \(d\) que se suma a la entrada de la planta. Con \(L=PC\) la <span class="term">función de lazo</span>, las cuatro transferencias fundamentales son</p>
+<div class="eq key" data-name="Las cuatro transferencias">\[y=\frac{L}{1+L}\,r+\frac{P}{1+L}\,d-\frac{L}{1+L}\,n,\qquad u=\frac{C}{1+L}\,(r-n)-\frac{L}{1+L}\,d.\]</div>
+<p>Están ahí todos los compromisos: seguir a \(r\) y rechazar \(d\) piden \(L\) grande; no amplificar el ruido \(n\) y no pedir señales de control exorbitantes piden \(L\) pequeña; y la estabilidad exige que \(1+L\) no se anule. Como \(S+T=1\), no se puede tener \(S\) y \(T\) pequeñas a la vez: la ganancia del lazo debe ser alta a bajas frecuencias (donde están las perturbaciones y la referencia) y baja a altas (donde está el ruido y la dinámica no modelada).</p>
+<div class="sim" data-sim="lazo" data-title="Anatomía del lazo de control: qué hace cada elemento"></div>
+<div class="sim-guide"><ul>
+<li>El controlador \(C\) es lo único que el ingeniero puede escoger libremente; la planta viene dada, aunque a veces se rediseña (un motor más grande, un sensor mejor) cuando el control no alcanza.</li>
+<li>Un diseño se juzga por cuatro criterios: <b>estabilidad</b> (los polos del lazo cerrado en el semiplano izquierdo), <b>desempeño</b> (rapidez, precisión, rechazo de perturbaciones), <b>robustez</b> (tolerancia a errores del modelo) y <b>esfuerzo de control</b> (que el actuador no sature).</li>
+</ul></div>
+<div class="box warn"><h4>La realimentación también puede dañar</h4><p>Una ganancia mal escogida convierte un sistema estable en uno que oscila con amplitud creciente. La ganancia alta que reduce la sensibilidad en el ejemplo anterior es, en una planta con retardo o de orden alto, el camino más corto a la inestabilidad; por eso los capítulos 5, 7 y 10 existen. La realimentación es una herramienta poderosa y hay que saber en qué condiciones es segura.</p></div>
+</section>
+
+<section>
+<h2>Breve historia del control</h2>
+<div class="tablewrap"><table>
+<tr><th>Año</th><th>Hito</th></tr>
+<tr><td class="c">s. III a. C.</td><td>Ctesibio de Alejandría y los relojes de agua con regulación de nivel por flotador: la primera realimentación documentada.</td></tr>
+<tr><td class="c">1788</td><td>James Watt aplica el regulador centrífugo a la máquina de vapor; la velocidad de rotación abre o cierra la válvula.</td></tr>
+<tr><td class="c">1868</td><td>J. C. Maxwell, «On governors»: primer análisis matemático de la estabilidad de un sistema realimentado, con ecuaciones diferenciales linealizadas.</td></tr>
+<tr><td class="c">1877–95</td><td>Routh y Hurwitz obtienen criterios algebraicos de estabilidad sin calcular raíces (capítulo 5). A. M. Lyapunov publica en 1892 su teoría de la estabilidad (capítulo 25).</td></tr>
+<tr><td class="c">1927–34</td><td>H. S. Black, en Bell Labs, inventa el amplificador realimentado; en 1932 H. Nyquist da el criterio de estabilidad en el dominio de la frecuencia (capítulo 10).</td></tr>
+<tr><td class="c">1942–48</td><td>Ziegler y Nichols sintonizan PID de forma empírica (1942); H. W. Bode publica el análisis en frecuencia (1945); W. R. Evans inventa el lugar de las raíces (1948).</td></tr>
+<tr><td class="c">1957–61</td><td>Bellman (programación dinámica), Pontryagin (principio del máximo) y R. E. Kalman (controlabilidad, regulador cuadrático lineal, filtro de Kalman) fundan el control en espacio de estados (capítulos 15–20).</td></tr>
+<tr><td class="c">1970–80</td><td>Control digital con microprocesadores (capítulos 21–22); control predictivo en la industria petroquímica: IDCOM (Richalet, 1978) y DMC (Cutler y Ramaker, 1979).</td></tr>
+<tr><td class="c">1981–89</td><td>Zames inicia el control \(H_\infty\) y Doyle, Glover, Khargonekar y Francis dan las soluciones en espacio de estados; se formaliza la robustez (capítulo 23).</td></tr>
+</table></div>
+<p>Hay una constante: cada herramienta nació para resolver un problema práctico —la velocidad de una máquina, las distorsiones de un amplificador telefónico, el guiado de un cohete— y luego se convirtió en teoría.</p>
+</section>
+
+<section>
+<h2>Cómo está organizado el curso</h2>
+<p>La Parte I da el lenguaje (modelos, transformada de Laplace). La Parte II estudia el comportamiento temporal, la estabilidad y la precisión. Las Partes III y IV desarrollan las dos grandes técnicas de diseño clásico: el lugar de las raíces y la respuesta en frecuencia. La Parte V se dedica al controlador más usado de la industria, el PID, y a sus variantes. La Parte VI pasa al espacio de estados: realimentación de estados, observadores, control óptimo cuadrático y filtro de Kalman. La Parte VII trata el control digital. La Parte VIII cierra con robustez, sistemas multivariables, no linealidades, control predictivo y casos de estudio. En cada capítulo las simulaciones se ejecutan en el navegador con la misma biblioteca de cálculo, que el apéndice B compara con python-control, SciPy y SymPy.</p>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Clasifique en lazo abierto o cerrado: (a) un tostador con temporizador; (b) un aire acondicionado con termostato; (c) un semáforo con ciclo fijo; (d) un conductor que mantiene el carril mirando la carretera.
+<details><summary>Respuesta</summary><p>(a) Abierto: el tiempo es fijo y no mide el tostado. (b) Cerrado: mide la temperatura. (c) Abierto: no mide el tráfico (uno con sensores de vehículos sería cerrado). (d) Cerrado: el conductor es el sensor, el comparador y el controlador.</p></details></li>
+<li><span class="lvl">Básico</span>Un horno tiene \(K=10\) °C/kW y se controla con \(K_c=20\) kW/°C. ¿Cuánto vale la sensibilidad estática \(S(0)\) y cuánto cambia \(T\) si \(K\) aumenta 10 %?
+<details><summary>Respuesta</summary><p>\(L=200\), \(S=1/201=0.00498\). Con la diferencial: \(\dd T/T=S\,\dd K/K=0.00498\times10\,\%=0.05\,\%\). Exacto: \(T(200)=0.99502\), \(T(220)=0.99548\), un aumento de 0.045 %.</p></details></li>
+<li><span class="lvl">Intermedio</span>Con el modelo del vehículo, ¿cuál es el error de velocidad en régimen permanente para una pendiente del 5 % si el control es proporcional con \(K_p=1500\) N·s/m? ¿Y si es PI?
+<details><summary>Respuesta</summary><p>\(e=m g\sin\theta/(b+K_p)=587.9/1550=0.379\) m/s. Con acción integral el error en régimen permanente es cero, porque la integral solo deja de crecer cuando \(e=0\).</p></details></li>
+<li><span class="lvl">Intermedio</span>El cuarto del termostato tiene \(R=0.005\) K/W y un calefactor de 4000 W. ¿Cuál es la temperatura exterior mínima para que pueda sostener 20 °C?
+<details><summary>Respuesta</summary><p>En equilibrio \(P=(T-T_a)/R\); con \(P=4000\) W, \(T-T_a=20\) K. Para 20 °C se necesita \(T_a\ge0\) °C. Por debajo de 0 °C el calefactor satura y la temperatura se queda en \(T_a+20\) K.</p></details></li>
+<li><span class="lvl">Avanzado</span>Demuestre que \(\dd T/T=S\,\dd L/L\) para \(T=L/(1+L)\) y que \(S+T=1\).
+<details><summary>Respuesta</summary><p>\(\dd T/\dd L=1/(1+L)^2\), así que \(\dfrac{\dd T}{T}=\dfrac{1}{(1+L)^2}\dfrac{1+L}{L}\dd L=\dfrac1{1+L}\dfrac{\dd L}{L}\). Además \(S+T=\dfrac{1+L}{1+L}=1\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>J. C. Maxwell, «On governors», <em>Proc. Roy. Soc. London</em> 16, 270 (1868). H. S. Black, «Stabilized feedback amplifiers», <em>Bell Syst. Tech. J.</em> 13, 1 (1934). H. Nyquist, «Regeneration theory», <em>Bell Syst. Tech. J.</em> 11, 126 (1932). J. G. Ziegler y N. B. Nichols, «Optimum settings for automatic controllers», <em>Trans. ASME</em> 64, 759 (1942). S. Bennett, <em>A History of Control Engineering 1800–1930</em>, Peter Peregrinus, 1979. K. J. Åström y R. M. Murray, <em>Feedback Systems</em>, Princeton, 2.ª ed., 2021, cap. 1. K. Ogata, <em>Ingeniería de control moderna</em>, 5.ª ed., Pearson, 2010, cap. 1.</p></div>
+</section>
+</template>

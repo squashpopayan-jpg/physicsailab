@@ -1,0 +1,287 @@
+<template class="chapter-src" data-id="que" data-num="1" data-title="Qué es un transductor" data-part="Parte I · Fundamentos" data-short="Definiciones normalizadas, dominios de energía, moduladores y generadores, y la cadena de medida">
+<p class="lead">Un transductor convierte energía o información de una forma física en otra. Antes de estudiar uno por uno conviene fijar el vocabulario y un mapa que permita clasificarlos.</p>
+<section>
+<h2>Definiciones</h2>
+<div class="box def"><p><span class="term">Transductor de medida</span> (VIM 3.7): dispositivo que proporciona una magnitud de salida con una relación especificada con la magnitud de entrada. <span class="term">Sensor</span> (VIM 3.8): el elemento de un sistema de medida directamente afectado por el fenómeno, cuerpo o sustancia que porta la magnitud a medir.</p></div>
+<p>En el uso de ingeniería, <em>sensor</em> es el transductor de entrada (del mundo físico a la señal) y <em>actuador</em> el de salida (de la señal a la acción física). La norma ISA-37.1 reserva «transductor» para un dispositivo que da una salida utilizable en respuesta a un mensurando. El curso usa <em>transductor</em> como género y <em>sensor</em> y <em>actuador</em> como especies.</p>
+<p>La salida no tiene que ser eléctrica (un termómetro de líquido es un transductor), pero casi siempre lo es porque la señal eléctrica se amplifica, filtra, transmite y digitaliza con facilidad.</p>
+</section>
+<section>
+<h2>Dominios de energía y dos grandes familias</h2>
+<p>Se suelen distinguir seis dominios de señal: mecánico, térmico, eléctrico, magnético, radiante y químico (Middelhoek). Un transductor es una conversión entre un dominio de entrada y uno de salida.</p>
+<div class="tablewrap"><table>
+<tr><th>Familia</th><th>Qué hace la magnitud medida</th><th>Fuente de energía</th><th>Ejemplos</th></tr>
+<tr><td><b>Generadores</b> (autoexcitados, «activos» en parte de la literatura)</td><td>Produce ella misma la señal</td><td>El propio mensurando</td><td>Termopar, piezoeléctrico, fotodiodo en modo fotovoltaico, bobina e imán</td></tr>
+<tr><td><b>Moduladores</b> (paramétricos, «pasivos»)</td><td>Cambia un parámetro (R, L, C, transmisión óptica)</td><td>Una excitación externa</td><td>RTD, galga, LVDT, sensor capacitivo, encoder óptico</td></tr>
+</table></div>
+<div class="box warn"><p>Las palabras «activo» y «pasivo» se usan en sentidos <b>opuestos</b> según el autor. Algunos llaman activo al que genera su señal y otros al que necesita excitación. Diga <em>generador</em> o <em>modulador</em> y no habrá confusión.</p></div>
+<p>La diferencia tiene consecuencias prácticas. En un modulador la sensibilidad es proporcional a la excitación (más voltaje en el puente, más señal), hasta que el autocalentamiento u otro efecto pone el límite. En un generador no hay excitación que aumentar: solo queda mejorar el transductor o el ruido de la electrónica.</p>
+<div class="sim" data-sim="q-mapa" data-title="Mapa de conversiones: elija dominio de entrada y de salida"></div>
+</section>
+<section>
+<h2>La cadena de medida</h2>
+<p>El transductor casi nunca trabaja solo. La cadena habitual es: mensurando → sensor → acondicionamiento (puente, amplificador, filtro) → conversión analógico-digital → procesamiento → presentación o actuación. Cada bloque tiene una ganancia, un ancho de banda, un ruido y una incertidumbre.</p>
+<div class="eq key" data-name="Sensibilidad de una cascada">\[S_{\text{total}}=\frac{\partial y}{\partial x}=\prod_{k=1}^{n}S_k,\qquad S_k=\frac{\partial y_k}{\partial y_{k-1}}.\]</div>
+<p>Es la regla de la cadena. Vale para variaciones pequeñas alrededor del punto de operación y si cada bloque no carga al anterior (impedancia de entrada mucho mayor que la de salida de la etapa previa).</p>
+<div class="box ex"><h4>Pt100 con fuente de corriente</h4>
+<p>Una Pt100 (≈0,385 Ω/°C) alimentada con 1 mA, seguida de un amplificador de ganancia 20 y de un conversor de 12 bits sobre 3,3 V. ¿Cuántas cuentas por grado?</p>
+<details><summary>Solución</summary><p>\(S=0{,}385\;\Omega/{}^\circ\mathrm C\times1\un{mA}\times20=7{,}70\un{mV/{}^\circ C}\). Un LSB es \(3{,}3/4096=0{,}806\un{mV}\), luego \(7{,}70/0{,}806=9{,}56\) cuentas/°C: la resolución de cuantización es \(0{,}105\,{}^\circ\mathrm C\).</p></details></div>
+<div class="sim" data-sim="q-cadena" data-title="Cadena de medida: sensibilidad, saturación y resolución"></div>
+<div class="sim-guide"><ul>
+<li>Suba la ganancia: mejora la resolución hasta que la señal excede el rango del conversor y se satura.</li>
+<li>La corriente de excitación también multiplica la señal, pero calienta el sensor con \(I^2R\) (capítulo 10).</li>
+</ul></div>
+</section>
+<section>
+<h2>Magnitudes de influencia</h2>
+<p>La salida depende del mensurando y también de lo que no se quiere medir: temperatura, humedad, alimentación, vibración, campos. Para variaciones pequeñas,</p>
+<div class="eq">\[\Delta y=\frac{\partial y}{\partial x}\Delta x+\sum_j\frac{\partial y}{\partial z_j}\Delta z_j.\]</div>
+<p>Las tres defensas clásicas son: <b>insensibilidad intrínseca</b> (escoger materiales y geometrías), <b>compensación diferencial</b> (dos elementos que ven la misma perturbación y señales opuestas) y <b>corrección</b> (medir la magnitud de influencia y restar su efecto). Reaparecerán en galgas, capacitivos, LVDT y termopares.</p>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Clasifique como generador o modulador: micrófono de condensador polarizado, célula solar, termistor, taco-generador.
+<details><summary>Respuesta</summary><p>Modulador (necesita polarización), generador, modulador, generador.</p></details></li>
+<li><span class="lvl">Intermedio</span>Tres etapas con sensibilidades 2 mV/N, 500 V/V y 819 cuentas/V. Sensibilidad total.
+<details><summary>Respuesta</summary><p>\(0{,}002\times500\times819=819\) cuentas/N.</p></details></li>
+<li><span class="lvl">Avanzado</span>Un sensor tiene \(S_x=10\un{mV/kPa}\) y deriva térmica de 0,4 mV/°C. ¿Qué cambio de temperatura simula 1 kPa?
+<details><summary>Respuesta</summary><p>\(10/0{,}4=25\,{}^\circ\mathrm C\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>JCGM 200:2012 (VIM), §3. Pallás-Areny y Webster, <em>Sensors and Signal Conditioning</em>, cap. 1. Middelhoek y Audet, <em>Silicon Sensors</em>.</p></div>
+</section>
+</template>
+
+<template class="chapter-src" data-id="estaticas" data-num="2" data-title="Características estáticas" data-part="Parte I · Fundamentos" data-short="Sensibilidad, linealidad, histéresis, repetibilidad, resolución, exactitud y cómo se especifican">
+<p class="lead">Son las propiedades que se miden con la entrada quieta o variando muy despacio. De ellas está hecha casi toda la hoja de datos.</p>
+<section>
+<h2>Rango, intervalo y sensibilidad</h2>
+<p>El <span class="term">intervalo de medida</span> va de \(x_{\min}\) a \(x_{\max}\); el <em>span</em> es \(x_{\max}-x_{\min}\) y el fondo de escala de salida (FSO) es \(y(x_{\max})-y(x_{\min})\). La <span class="term">sensibilidad</span> es la pendiente \(S(x)=\mathrm dy/\mathrm dx\) de la curva de calibración; en un sensor lineal es constante. La <span class="term">resolución</span> es el menor cambio de entrada que produce un cambio perceptible de salida, limitada por el ruido, la cuantización o el propio principio (el salto entre espiras de un potenciómetro bobinado). El <span class="term">umbral</span> o <em>zona muerta</em> es el intervalo de entrada que no mueve la salida.</p>
+</section>
+<section>
+<h2>No linealidad: siempre respecto de una recta</h2>
+<p>«No linealidad 0,5 %» no significa nada si no se dice respecto de qué recta:</p>
+<ul>
+<li><b>Mejor recta</b> (mínimos cuadrados): da el número más favorable en general.</li>
+<li><b>Recta terminal</b>: une los puntos extremos; es la más fácil de usar en un ajuste de dos puntos.</li>
+<li><b>Base cero</b>: obligada a pasar por el punto inicial.</li>
+</ul>
+<div class="eq key" data-name="No linealidad referida al fondo de escala">\[\varepsilon_{NL}=\frac{\max_i\,|y_i-\hat y(x_i)|}{y_{\max}-y_{\min}}\times100\,\%.\]</div>
+<div class="sim" data-sim="e-lineal" data-title="La misma curva, tres rectas de referencia, tres «linealidades»"></div>
+<div class="sim-guide"><ul>
+<li>Con curvatura pura (parábola), la recta terminal da el doble de error que la mejor recta desplazada.</li>
+<li>Compare siempre hojas de datos con el mismo método.</li>
+</ul></div>
+</section>
+<section>
+<h2>Histéresis y repetibilidad</h2>
+<p>La <span class="term">histéresis</span> es la diferencia de salida para la misma entrada según se llegue subiendo o bajando. Viene de rozamiento, deformación anelástica, dominios magnéticos o ferroeléctricos y adsorción. La <span class="term">repetibilidad</span> es la dispersión al repetir la medida en las mismas condiciones; se expresa con una desviación típica. La <em>reproducibilidad</em> cambia las condiciones (operador, equipo, día).</p>
+<div class="sim" data-sim="e-hist" data-title="Ciclo de carga y descarga con histéresis, zona muerta y ruido"></div>
+</section>
+<section>
+<h2>Exactitud y cómo se combinan las especificaciones</h2>
+<p><em>Exactitud</em> (cercanía al valor verdadero) y <em>precisión</em> (cercanía entre repeticiones) son cosas distintas. Un instrumento puede repetir muy bien un valor equivocado: eso se corrige calibrando. Cuando una hoja de datos da errores independientes, la estimación habitual es la raíz de la suma de cuadrados; la suma directa es el peor caso.</p>
+<div class="eq">\[e_{\text{RSS}}=\sqrt{\textstyle\sum_i e_i^2},\qquad e_{\text{peor}}=\sum_i|e_i|.\]</div>
+<div class="box ex"><h4>Sensor de presión</h4>
+<p>No linealidad ±0,25 %, histéresis ±0,15 %, repetibilidad ±0,05 %, deriva térmica ±0,40 % del FSO. FSO = 1000 kPa.</p>
+<details><summary>Solución</summary><p>RSS \(=\sqrt{0{,}25^2+0{,}15^2+0{,}05^2+0{,}40^2}=0{,}498\,\%\Rightarrow 4{,}98\un{kPa}\). Peor caso \(0{,}85\,\%\Rightarrow8{,}5\un{kPa}\). La deriva térmica domina: mejorar la linealidad apenas ayudaría.</p></details></div>
+<div class="box note"><p>Los límites de la hoja de datos no son desviaciones típicas. Para un presupuesto de incertidumbre formal se convierten según la distribución supuesta (capítulo 4).</p></div>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Un transmisor da 4–20 mA para 0–10 bar. Sensibilidad y salida a 6,5 bar.
+<details><summary>Respuesta</summary><p>\(1{,}6\un{mA/bar}\); \(4+1{,}6\times6{,}5=14{,}4\un{mA}\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Para \(y=x^2\) en \(x\in[0,1]\), no linealidad terminal.
+<details><summary>Respuesta</summary><p>Recta \(\hat y=x\); máximo de \(x-x^2\) en \(x=0{,}5\): 25 % del FSO.</p></details></li>
+<li><span class="lvl">Avanzado</span>Para el caso anterior, ¿cuánto vale el error máximo con la recta de mínima desviación máxima?
+<details><summary>Respuesta</summary><p>La recta minimax es paralela a la terminal y desplazada a media altura: \(\hat y=x-1/8\); error máximo 12,5 %.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>Doebelin, <em>Measurement Systems</em>, cap. 3. Bentley, <em>Principles of Measurement Systems</em>, cap. 2. ISA-37.1.</p></div>
+</section>
+</template>
+
+<template class="chapter-src" data-id="dinamica" data-num="3" data-title="Respuesta dinámica" data-part="Parte I · Fundamentos" data-short="Orden cero, primero y segundo; escalón, respuesta en frecuencia, ancho de banda y compensación">
+<p class="lead">Si la entrada cambia, el transductor llega tarde, atenúa o resuena. El modelo lineal invariante en el tiempo describe ese comportamiento con muy pocos parámetros.</p>
+<section>
+<h2>Función de transferencia</h2>
+<p>Cerca del punto de operación, \(\sum_k a_k\,y^{(k)}=\sum_k b_k\,x^{(k)}\), y con condiciones iniciales nulas \(H(s)=Y(s)/X(s)\). Una entrada senoidal de frecuencia \(\omega\) sale, en régimen permanente, con amplitud multiplicada por \(|H(\jw)|\) y fase desplazada \(\arg H(\jw)\).</p>
+<p>El <b>orden cero</b>, \(H=K\), responde al instante: es la idealización de un potenciómetro a baja frecuencia. No existe físicamente; es una buena aproximación en una banda.</p>
+</section>
+<section>
+<h2>Primer orden</h2>
+<p>Un termómetro intercambia calor por convección: \(mc\,\dot T_s=hA\,(T_f-T_s)\). Por tanto,</p>
+<div class="eq key" data-name="Primer orden">\[\tau\dot y+y=Kx,\qquad \tau=\frac{mc}{hA},\qquad H(s)=\frac{K}{1+\tau s}.\]</div>
+<p>Ante un escalón, \(y/K=1-e^{-t/\tau}\): 63,2 % en \(\tau\), 95 % en \(3\tau\), 99 % en \(4{,}6\tau\). El corte a −3 dB está en \(f_c=1/(2\pi\tau)\) y el tiempo de subida 10–90 % es \(t_r=\tau\ln9\approx2{,}2\tau\).</p>
+<div class="box warn"><p>\(\tau\) no es una propiedad solo del sensor: depende de \(h\), es decir, del fluido y su velocidad. La misma sonda es muchas veces más lenta en aire quieto que en agua agitada.</p></div>
+<div class="sim" data-sim="d-primero" data-title="Termómetro de primer orden siguiendo una temperatura que cambia"></div>
+</section>
+<section>
+<h2>Segundo orden</h2>
+<p>Masa, resorte y amortiguador (también un circuito RLC o una aguja de galvanómetro):</p>
+<div class="eq key" data-name="Segundo orden">\[H(s)=\frac{K\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2},\qquad\omega_n=\sqrt{k/m},\qquad\zeta=\frac{c}{2\sqrt{km}}.\]</div>
+<p>Para \(\zeta<1\) el escalón oscila con \(\omega_d=\omega_n\sqrt{1-\zeta^2}\) y sobrepasa en \(M_p=\exp(-\pi\zeta/\sqrt{1-\zeta^2})\). La respuesta en frecuencia tiene un pico si \(\zeta<1/\sqrt2\). Con \(\zeta\) cercano a 0,6–0,7 se consigue la banda plana más ancha y una fase casi lineal, es decir, un retardo parecido para todas las frecuencias.</p>
+<div class="sim" data-sim="d-segundo" data-title="Escalón y diagrama de Bode de un sistema de segundo orden"></div>
+<div class="sim-guide"><ul>
+<li>Con \(\zeta=0{,}05\) (un piezoeléctrico sin amortiguar) la banda útil con ±5 % es apenas una fracción pequeña de \(\omega_n\).</li>
+<li>Busque el \(\zeta\) que maximiza la banda plana.</li>
+</ul></div>
+</section>
+<section>
+<h2>Error dinámico y compensación</h2>
+<p>Si \(H\) se conoce, se puede invertir en parte. Para primer orden, \(Kx=y+\tau\dot y\): la derivada recupera la entrada, pero amplifica el ruido de alta frecuencia. Toda compensación es un compromiso entre rapidez y ruido.</p>
+<div class="box ex"><h4>Banda de un termómetro</h4>
+<p>\(\tau=5\un s\). ¿Hasta qué frecuencia el error de amplitud es menor del 5 %?</p>
+<details><summary>Solución</summary><p>\(1/\sqrt{1+(\omega\tau)^2}\ge0{,}95\Rightarrow\omega\tau\le0{,}329\Rightarrow f\le0{,}0105\un{Hz}\), es decir, periodos mayores de unos 96 s.</p></details></div>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Sensor con \(\tau=2\un s\) pasa de 20 a 100 °C. Lectura a los 6 s.
+<details><summary>Respuesta</summary><p>\(100-80e^{-3}=96{,}0\,{}^\circ\mathrm C\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Sobrepaso medido del 20 %. Amortiguamiento.
+<details><summary>Respuesta</summary><p>\(\zeta=\ln5/\sqrt{\pi^2+\ln^25}=0{,}456\).</p></details></li>
+<li><span class="lvl">Avanzado</span>Para primer orden y entrada rampa \(x=at\), error estacionario.
+<details><summary>Respuesta</summary><p>La salida sigue con retardo \(\tau\): error \(Ka\tau\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>Doebelin, cap. 3. Pallás-Areny y Webster, §1.5.</p></div>
+</section>
+</template>
+
+<template class="chapter-src" data-id="incertidumbre" data-num="4" data-title="Calibración e incertidumbre" data-part="Parte I · Fundamentos" data-short="Mínimos cuadrados con su incertidumbre, ley de propagación de la GUM, Monte Carlo y cobertura">
+<p class="lead">Un número sin incertidumbre no es un resultado de medida. Calibrar es establecer la relación entre indicaciones y patrones; no es ajustar.</p>
+<section>
+<h2>Calibración, ajuste y trazabilidad</h2>
+<p>La <span class="term">calibración</span> compara con patrones y deja una relación (curva o tabla) con su incertidumbre. El <em>ajuste</em> modifica el instrumento. La <span class="term">trazabilidad</span> es la cadena documentada de calibraciones hasta una referencia reconocida del SI.</p>
+<p>Para una recta \(y=a+bx\) ajustada por mínimos cuadrados con errores solo en \(y\), independientes y de igual varianza:</p>
+<div class="eq">\[b=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{S_{xx}},\quad a=\bar y-b\bar x,\quad s^2=\frac{\sum r_i^2}{n-2},\quad u(b)=\frac{s}{\sqrt{S_{xx}}},\quad u(a)=s\sqrt{\frac1n+\frac{\bar x^2}{S_{xx}}}.\]</div>
+<p>Al usar la curva al revés (de lectura a mensurando) la incertidumbre crece lejos de \(\bar x\): extrapolar es caro.</p>
+<div class="sim" data-sim="i-ajuste" data-title="Calibración lineal: residuos, banda de incertidumbre y número de puntos"></div>
+<div class="sim-guide"><ul>
+<li>Mire los <b>residuos</b>, no el \(R^2\). Con curvatura, \(R^2\) sigue cerca de 1 y los residuos dibujan una parábola.</li>
+<li>Repartir puntos hacia los extremos reduce \(u(b)\), pero deja de revelar curvatura.</li>
+</ul></div>
+</section>
+<section>
+<h2>La guía GUM</h2>
+<p>Con \(y=f(x_1,\dots,x_N)\), cada entrada tiene una incertidumbre típica \(u(x_i)\): de <b>tipo A</b> si sale de estadística de observaciones (\(u=s/\sqrt n\)), de <b>tipo B</b> si sale de otra información (certificado, resolución, tolerancia). Una tolerancia \(\pm a\) sin más datos se modela uniforme: \(u=a/\sqrt3\).</p>
+<div class="eq key" data-name="Ley de propagación (entradas no correlacionadas)">\[u_c^2(y)=\sum_{i=1}^N\left(\frac{\partial f}{\partial x_i}\right)^{\!2}u^2(x_i).\]</div>
+<p>La incertidumbre expandida es \(U=k\,u_c\). Con muchos grados de libertad, \(k=2\) cubre cerca del 95 %. Con pocos, se usan los grados de libertad efectivos de Welch–Satterthwaite y la t de Student:</p>
+<div class="eq">\[\nu_{\text{ef}}=\frac{u_c^4}{\sum_i (c_iu_i)^4/\nu_i}.\]</div>
+<div class="box ex"><h4>Resistencia a partir de tensión y corriente</h4>
+<p>\(V=5{,}020\pm0{,}004\un V\), \(I=19{,}93\pm0{,}06\un{mA}\) (incertidumbres típicas).</p>
+<details><summary>Solución</summary><p>\(R=251{,}88\;\Omega\). \(u_c/R=\sqrt{(0{,}004/5{,}020)^2+(0{,}06/19{,}93)^2}=3{,}11\times10^{-3}\Rightarrow u_c=0{,}78\;\Omega\). Con \(k=2\): \(R=(251{,}9\pm1{,}6)\;\Omega\). La corriente domina.</p></details></div>
+</section>
+<section>
+<h2>Cuándo no basta: Monte Carlo</h2>
+<p>La ley anterior es un desarrollo de primer orden. Si \(f\) es muy no lineal en el ancho de las incertidumbres, o si domina una distribución no normal, el Suplemento 1 de la GUM (JCGM 101) propaga las <em>distribuciones</em> por muestreo.</p>
+<div class="sim" data-sim="i-mc" data-title="Propagación lineal frente a Monte Carlo en y = a/(1 − x)"></div>
+<div class="sim-guide"><ul>
+<li>Con \(x\) lejos de 1 ambos métodos coinciden.</li>
+<li>Acerque \(x\) a 1 o aumente \(u(x)\): la distribución se vuelve asimétrica y el intervalo \(\pm2u_c\) miente.</li>
+</ul></div>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Un voltímetro indica con resolución 1 mV. Incertidumbre típica por resolución.
+<details><summary>Respuesta</summary><p>Uniforme de semiancho 0,5 mV: \(0{,}5/\sqrt3=0{,}29\un{mV}\).</p></details></li>
+<li><span class="lvl">Intermedio</span>\(P=V^2/R\) con \(u(V)/V=0{,}1\,\%\), \(u(R)/R=0{,}2\,\%\).
+<details><summary>Respuesta</summary><p>\(\sqrt{(2\times0{,}1)^2+0{,}2^2}=0{,}283\,\%\).</p></details></li>
+<li><span class="lvl">Avanzado</span>10 lecturas con \(s=0{,}12\) y una contribución tipo B de 0,03 (ν infinito). \(u_c\) y \(\nu_{\text{ef}}\).
+<details><summary>Respuesta</summary><p>\(u_A=0{,}0379\), \(u_c=0{,}0484\), \(\nu_{\text{ef}}=9\,(0{,}0484/0{,}0379)^4\approx24\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>JCGM 100:2008 (GUM) y JCGM 101:2008, ambas de acceso libre en el BIPM.</p></div>
+</section>
+</template>
+
+<template class="chapter-src" data-id="reciprocidad" data-num="5" data-title="Dos puertos, reciprocidad y analogías" data-part="Parte I · Fundamentos" data-short="El transductor como cuadripolo: variables de esfuerzo y flujo, acoplamiento, impedancia reflejada y reversibilidad">
+<p class="lead">Muchos transductores conservativos funcionan en los dos sentidos: una bobina en un imán es altavoz y micrófono. El formalismo de dos puertos lo explica y fija los límites de la conversión.</p>
+<section>
+<h2>Variables de esfuerzo y de flujo</h2>
+<div class="tablewrap"><table>
+<tr><th>Dominio</th><th>Esfuerzo</th><th>Flujo</th><th>Producto</th></tr>
+<tr><td>Eléctrico</td><td>tensión \(v\)</td><td>corriente \(i\)</td><td>potencia</td></tr>
+<tr><td>Mecánico lineal</td><td>fuerza \(F\)</td><td>velocidad \(u\)</td><td>potencia</td></tr>
+<tr><td>Rotacional</td><td>par \(\tau\)</td><td>\(\Omega\)</td><td>potencia</td></tr>
+<tr><td>Acústico</td><td>presión \(p\)</td><td>caudal \(Q\)</td><td>potencia</td></tr>
+</table></div>
+<p>La analogía de <em>impedancia</em> hace corresponder fuerza con tensión: masa ↔ inductancia, amortiguador ↔ resistencia, compliancia (1/k) ↔ capacitancia. La analogía de <em>movilidad</em> intercambia los papeles; ambas son correctas si se usan de forma coherente.</p>
+</section>
+<section>
+<h2>El transductor electrodinámico como cuadripolo</h2>
+<p>Un conductor de longitud \(l\) en un campo \(B\) sufre la fuerza \(F=Bl\,i\) (Laplace) y al moverse genera \(e=Bl\,u\) (Faraday). Es el <em>mismo</em> coeficiente: lo exige la conservación de la energía, pues \(e\,i=F\,u\). Con impedancias eléctrica \(Z_e\) y mecánica \(Z_m\), y \(F_{\text{ext}}\) la fuerza aplicada desde fuera,</p>
+<div class="eq key" data-name="Ecuaciones canónicas">\[v=Z_e\,i+Bl\,u,\qquad F_{\text{ext}}=-Bl\,i+Z_m\,u.\]</div>
+<p>Con \(F_{\text{ext}}=0\) resulta \(u=Bl\,i/Z_m\) y la impedancia que se ve desde los bornes es</p>
+<div class="eq key" data-name="Impedancia reflejada">\[Z_{\text{in}}=\frac{v}{i}=Z_e+\frac{(Bl)^2}{Z_m},\qquad Z_m=c+\jw m+\frac{k}{\jw}.\]</div>
+<p>La mecánica «se ve» desde la electricidad: un pico de impedancia delata la resonancia. Así se miden \(f_s\) y el factor de calidad de un altavoz sin tocarlo.</p>
+<div class="sim" data-sim="r-bobina" data-title="Impedancia eléctrica de una bobina móvil: la resonancia mecánica aparece en los bornes"></div>
+<div class="sim-guide"><ul>
+<li>Con \(Bl=0\) queda solo \(R_e+\jw L_e\).</li>
+<li>Añada masa: el pico se desplaza a \(f=\tfrac{1}{2\pi}\sqrt{k/m}\) menor.</li>
+</ul></div>
+</section>
+<section>
+<h2>Reciprocidad y coeficiente de acoplamiento</h2>
+<p>Los transductores lineales, pasivos y reversibles obedecen relaciones de reciprocidad (los coeficientes cruzados coinciden en módulo). Es la base de la <b>calibración por reciprocidad</b> de micrófonos (IEC 61094-2) y acelerómetros: se obtiene la sensibilidad absoluta midiendo solo magnitudes eléctricas y geométricas.</p>
+<p>El <span class="term">coeficiente de acoplamiento</span> \(k^2\) es la fracción de la energía de entrada que, en condiciones cuasiestáticas, queda almacenada en el otro dominio: \(0\le k^2\lt1\). En un piezoeléctrico, \(k^2=d^2/(s^E\varepsilon^T)\).</p>
+<div class="box note"><p>No todo transductor es reversible. Una galga o un termistor disipan: el efecto medido (cambio de R) no tiene efecto inverso útil. Termoelectricidad y Hall tienen relaciones de reciprocidad propias (Onsager–Casimir).</p></div>
+</section>
+<section>
+<h2>Carga: el transductor perturba lo que mide</h2>
+<p>Toda medida extrae algo de energía o modifica el sistema. En el lado eléctrico, un sensor con salida \(V_{th}\) y resistencia \(R_{th}\) conectado a una entrada \(R_{in}\) entrega \(V=V_{th}R_{in}/(R_{in}+R_{th})\). En el mecánico, un acelerómetro de masa \(m_a\) sobre una pieza de masa modal \(M\) baja su frecuencia en un factor \(\sqrt{M/(M+m_a)}\).</p>
+<div class="box ex"><h4>Electrodo de pH</h4>
+<p>Resistencia de 200 MΩ. ¿Qué entrada hace falta para un error de carga menor de 0,1 %?</p>
+<details><summary>Solución</summary><p>\(R_{th}/(R_{in}+R_{th})\le10^{-3}\Rightarrow R_{in}\ge999\,R_{th}\approx2\times10^{11}\;\Omega\): se necesita un amplificador electrométrico.</p></details></div>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Bobina con \(Bl=7\un{T\,m}\) a 0,2 m/s. Tensión inducida.
+<details><summary>Respuesta</summary><p>1,4 V.</p></details></li>
+<li><span class="lvl">Intermedio</span>\(Bl=7\), \(c=1\un{N\,s/m}\). Resistencia añadida en resonancia.
+<details><summary>Respuesta</summary><p>\((Bl)^2/c=49\;\Omega\).</p></details></li>
+<li><span class="lvl">Avanzado</span>Acelerómetro de 10 g sobre una pieza de 90 g (masa modal). Cambio de frecuencia.
+<details><summary>Respuesta</summary><p>\(\sqrt{0{,}9}=0{,}949\): baja 5,1 %.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>Hunt, <em>Electroacoustics</em> (1954). Beranek y Mellow, <em>Acoustics</em>. Tilmans, J. Micromech. Microeng. 6 (1996) 157.</p></div>
+</section>
+</template>
+
+<template class="chapter-src" data-id="ruido" data-num="6" data-title="Ruido y límites físicos" data-part="Parte I · Fundamentos" data-short="Johnson, disparo y 1/f; densidad espectral, ancho de banda de ruido, SNR y detección">
+<p class="lead">Aunque todo lo demás fuera perfecto, la agitación térmica y la granularidad de la carga fijan un piso. La resolución se negocia con el ancho de banda.</p>
+<section>
+<h2>Fuentes fundamentales</h2>
+<div class="eq key" data-name="Johnson–Nyquist y ruido de disparo">\[e_n=\sqrt{4k_BTR\,\Delta f}\quad(\mathrm{V_{rms}}),\qquad i_n=\sqrt{2qI\,\Delta f}\quad(\mathrm{A_{rms}}).\]</div>
+<p>El primero aparece en cualquier resistencia en equilibrio (es una consecuencia del teorema de fluctuación–disipación). El segundo, en corrientes de portadores que cruzan una barrera de forma independiente (un fotodiodo); no en la corriente de un conductor metálico, donde los portadores están correlacionados. Además hay <b>ruido 1/f</b>, de origen variado (contactos, trampas en semiconductores), que domina a baja frecuencia.</p>
+<div class="box ex"><h4>Piso de una resistencia</h4><p>1 kΩ a 300 K da \(4{,}07\un{nV}/\sqrt{\mathrm{Hz}}\). En 10 kHz: \(0{,}41\;\mu\mathrm V\) rms.</p></div>
+</section>
+<section>
+<h2>Densidad espectral y ancho de banda</h2>
+<p>La varianza es la integral de la densidad espectral \(S(f)\). Para ruido blanco filtrado por un primer orden de corte \(f_c\), el <em>ancho de banda equivalente de ruido</em> es \(\Delta f_N=\tfrac{\pi}{2}f_c\). Ruidos independientes se suman en cuadratura.</p>
+<p>Como \(\sigma\propto\sqrt{\Delta f}\) para ruido blanco, promediar \(N\) muestras independientes reduce \(\sigma\) en \(\sqrt N\). Con ruido 1/f eso deja de funcionar: cada década de frecuencia aporta la misma potencia, así que se recurre a <b>modular</b> la señal (puente de alterna, chopper, detección síncrona) para llevarla lejos del origen.</p>
+<div class="sim" data-sim="n-filtro" data-title="Señal lenta con ruido: promediar reduce el ruido y retrasa la señal"></div>
+<div class="sim" data-sim="n-lockin" data-title="Detección síncrona: recuperar una señal enterrada en ruido y deriva"></div>
+<div class="sim-guide"><ul>
+<li>La detección síncrona multiplica por la referencia y filtra: solo sobrevive lo que está a la frecuencia y en fase.</li>
+<li>Suba la deriva: la medida en continua se arruina y la síncrona casi no se entera.</li>
+</ul></div>
+</section>
+<section>
+<h2>Relación señal-ruido y límite de detección</h2>
+<p>\(\mathrm{SNR_{dB}}=20\log_{10}(V_{\text{señal,rms}}/V_{\text{ruido,rms}})\). La <span class="term">densidad de resolución</span> de un sensor se expresa por \(\sqrt{\mathrm{Hz}}\) (µg/√Hz en acelerómetros, nV/√Hz en amplificadores). La resolución en una banda es esa densidad por \(\sqrt{\Delta f_N}\).</p>
+<div class="box note"><p>El límite de detección suele definirse como la señal igual a tres desviaciones típicas del ruido en vacío. Es un convenio: decláralo junto con el ancho de banda.</p></div>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Ruido de disparo de 1 µA en 1 kHz.
+<details><summary>Respuesta</summary><p>\(\sqrt{2(1{,}602\times10^{-19})(10^{-6})(10^3)}=17{,}9\un{pA}\) rms.</p></details></li>
+<li><span class="lvl">Intermedio</span>Acelerómetro de 100 µg/√Hz filtrado a 50 Hz (primer orden).
+<details><summary>Respuesta</summary><p>\(100\sqrt{1{,}571\times50}=886\;\mu g\) rms.</p></details></li>
+<li><span class="lvl">Avanzado</span>¿Cuántas muestras independientes promediar para bajar de 2 mV a 0,1 mV?
+<details><summary>Respuesta</summary><p>\((2/0{,}1)^2=400\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>J. B. Johnson y H. Nyquist, Phys. Rev. 32 (1928). Ott, <em>Electromagnetic Compatibility Engineering</em>, cap. 8. Horowitz y Hill, <em>The Art of Electronics</em>, cap. 8.</p></div>
+</section>
+</template>

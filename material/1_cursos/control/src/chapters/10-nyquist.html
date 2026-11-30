@@ -1,0 +1,66 @@
+<template class="chapter-src" data-id="nyquist" data-num="10" data-title="Criterio de Nyquist y márgenes de estabilidad" data-part="Parte IV · Respuesta en frecuencia" data-short="Principio del argumento y criterio de Nyquist, contorno con sangrías, plantas inestables y con retardo, margen de ganancia, de fase y de retardo, pico de sensibilidad, estabilidad condicional y relación entre el margen de fase y el amortiguamiento">
+<p class="lead">El criterio de Routh dice si un polinomio es estable, pero exige conocer el polinomio. En 1932 Harry Nyquist, estudiando los amplificadores realimentados de la telefonía de larga distancia, mostró que la estabilidad del lazo cerrado se puede decidir mirando únicamente la respuesta en frecuencia <em>medida</em> del lazo abierto, sin modelo y aun con retardos. Más aún, la misma curva mide <em>qué tan lejos</em> se está de la inestabilidad: es el origen de los márgenes de ganancia y de fase, las medidas de robustez más usadas de la ingeniería de control.</p>
+
+<section>
+<h2>El principio del argumento</h2>
+<p>Sea \(F(s)=1+L(s)\), cuyos ceros son los polos del lazo cerrado y cuyos polos son los del lazo abierto. Si un contorno cerrado \(\Gamma\) del plano \(s\), recorrido en sentido antihorario, encierra \(Z_\Gamma\) ceros y \(P_\Gamma\) polos de \(F\), el cambio de argumento de \(F\) a lo largo de \(\Gamma\) es \(2\pi(Z_\Gamma-P_\Gamma)\): la imagen \(F(\Gamma)\) rodea el origen \(Z_\Gamma-P_\Gamma\) veces en sentido antihorario.</p>
+<p>Para decidir la estabilidad se toma como contorno el <span class="term">contorno de Nyquist</span>: el eje imaginario de \(-\jw\infty\) a \(+\jw\infty\), cerrado por un semicírculo de radio infinito en el semiplano derecho, de modo que encierra <em>todo</em> el semiplano derecho. Como \(L\to0\) en el semicírculo (si \(L\) es estrictamente propia), \(F\to1\) y la imagen se reduce a la de \(L(\jw)\). Observar \(1+L\) rodeando 0 es lo mismo que observar \(L\) rodeando \(-1\):</p>
+<div class="eq key" data-name="Criterio de Nyquist">\[Z=P+N,\]</div>
+<p>donde \(Z\) es el número de polos del lazo <em>cerrado</em> en el semiplano derecho, \(P\) el de polos de \(L\) en el semiplano derecho (lazo abierto inestables), y \(N\) el número neto de encierros <b>horarios</b> del punto \(-1\) por la curva de Nyquist \(L(\jw)\), \(-\infty<\omega<\infty\) (la parte \(\omega<0\) es el reflejo de la de \(\omega>0\) respecto del eje real). El lazo cerrado es estable si y solo si \(Z=0\), es decir, \(N=-P\): si el lazo abierto es estable (\(P=0\)), la curva no debe rodear a \(-1\); si tiene \(P\) polos inestables, debe rodearlo \(P\) veces en sentido <em>antihorario</em>.</p>
+<p>Si \(L\) tiene polos sobre el eje imaginario (integradores, osciladores), el contorno los esquiva con pequeños semicírculos hacia la derecha, y la curva de \(L\) los recorre con un arco de radio infinito: por cada integrador, un semicírculo en sentido horario (\(-180^\circ\)) que une el extremo de \(\omega\to0^-\) con el de \(\omega\to0^+\). Si hay retardo, \(L(\jw)\) sigue siendo calculable y la regla vale tal cual, aunque \(L\) no sea racional.</p>
+<div class="box ex"><h4>Un lazo estable que se vuelve inestable</h4>
+<p>\(L=\dfrac{K}{(s+1)(s+2)(s+3)}\) es estable en abierto (\(P=0\)). Use Nyquist para hallar el \(K\) máximo.</p>
+<details><summary>Solución</summary><p>La curva empieza en \(L(0)=K/6\) sobre el eje real positivo, gira en sentido horario por los cuadrantes IV y III (cada polo resta hasta 90° de fase) y llega al origen con fase −270°. Cruza el eje real negativo cuando la fase es −180° (en \(\omega=\sqrt{11}=3.32\), con \(L=-K/60\)). Mientras \(K<60\) el cruce está entre 0 y −1, sin rodear el punto crítico: \(N=0\), \(Z=0\), estable. Con \(K>60\) cruza a la izquierda de −1 y rodea dos veces el punto (la curva y su reflejo): \(N=2\), \(Z=2\). Coincide con Routh (\(K<60\), capítulo 5).</p></details>
+</div>
+<div class="sim" data-sim="nyquist" data-title="Curva de Nyquist y conteo de encierros: cinco lazos"></div>
+<div class="sim-guide"><ul>
+<li><b>A</b> con \(K=5\): \(N=0\), estable; con \(K=80\): la curva cruza más allá de −1 y \(N=2\), \(Z=2\): dos polos inestables. El conteo coincide con los polos calculados del lazo cerrado.</li>
+<li><b>B</b>, con un integrador: la curva viene del infinito en \(\omega\to0^+\) (con asíntota vertical \(-3K/4\)). Con \(K=2\): estable (\(N=0\)); con \(K=10\): \(N=2\), inestable; el umbral es \(K=6\), donde la curva pasa exactamente por −1 (marginal).</li>
+<li><b>C</b>, \(L=K/(s-1)\), tiene un polo inestable: \(P=1\). Para \(K<1\), \(N=0\) y \(Z=1\) (el lazo cerrado conserva un polo inestable: \(s=1-K\)); para \(K>1\), la curva rodea a −1 una vez en sentido antihorario (\(N=-1\)) y \(Z=0\): <em>la realimentación estabiliza un sistema inestable</em>.</li>
+<li><b>D</b>, con el retardo de 0.5 s: la curva es una espiral; estable para \(K\le3.81\) y con dos polos inestables más cada vez que la espiral rodea de nuevo a −1 (\(K=5\): \(N=2\); \(K=40\): \(N=6\)).</li>
+<li><b>E</b>, \(L=K(s+1)^2/s^3\): <em>condicionalmente estable</em>, estable solo para \(K>0.5\). Con \(K=0.3\), \(N=2\): inestable <em>por tener poca ganancia</em>. Es un caso en que bajar la ganancia, que casi siempre ayuda, desestabiliza.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Márgenes de ganancia y de fase</h2>
+<p>El punto \(-1\) es el punto crítico: si la curva pasa por él, hay una raíz sobre el eje imaginario. Cuán lejos pasa la curva de ese punto mide la <em>robustez</em> del lazo. Se definen dos distancias, una sobre el eje real y otra sobre el círculo unitario:</p>
+<div class="eq key" data-name="Márgenes de ganancia y de fase">\[\text{GM}=\frac{1}{|L(\jw_{pc})|},\ \ \angle L(\jw_{pc})=-180^\circ;\qquad \text{PM}=180^\circ+\angle L(\jw_{gc}),\ \ |L(\jw_{gc})|=1.\]</div>
+<ul>
+<li>El <span class="term">margen de ganancia</span> es el factor por el que se puede multiplicar la ganancia del lazo antes de llegar a la inestabilidad (suele darse en dB: \(20\log\text{GM}\)). Para \(L=K/(s(s+1)(s+2))\), \(\text{GM}=6/K\).</li>
+<li>El <span class="term">margen de fase</span> es el desfase negativo adicional que lleva al límite; guarda relación directa con el amortiguamiento. Para el segundo orden \(L=\omega_n^2/(s(s+2\zeta\omega_n))\) se tiene exactamente \(\text{PM}=\arctan\bigl(2\zeta/\sqrt{\sqrt{1+4\zeta^4}-2\zeta^2}\bigr)\), que es casi \(100\zeta\) grados (11.4° para \(\zeta=0.1\), 51.8° para 0.5, 65.2° para 0.7).</li>
+<li>El <span class="term">margen de retardo</span> \(D_m=\text{PM}/\omega_{gc}\) (con PM en radianes) es el retardo puro adicional que el lazo tolera: un retardo \(\theta\) resta \(\omega\theta\) de fase, y en el cruce de ganancia el lazo se vuelve inestable cuando \(\omega_{gc}\theta=\text{PM}\).</li>
+<li>La medida más honesta es el <span class="term">pico de sensibilidad</span> \(M_s=\max|S(\jw)|=1/\min|1+L(\jw)|\), la inversa de la distancia mínima de la curva a \(-1\) (no solo en dos puntos). Se cumple \(\text{GM}\ge M_s/(M_s-1)\) y \(\text{PM}\ge2\arcsin\bigl(1/(2M_s)\bigr)\). Valores de \(M_s\) entre 1.2 y 2 son lo habitual; \(M_s>3\) delata un lazo frágil aunque GM y PM parezcan buenos.</li>
+</ul>
+<p>Las reglas prácticas: PM de 30° a 60° y GM de 6 a 12 dB (2 a 4 veces). Ninguno de los dos garantiza por sí solo la robustez: un lazo con GM y PM grandes puede tener una curva que pasa cerca de \(-1\) entre ambos cruces (por eso \(M_s\) es mejor).</p>
+<div class="sim" data-sim="margenes" data-title="Márgenes, retardo y Nyquist de un lazo de tercer orden"></div>
+<div class="sim-guide"><ul>
+<li>Con \(K=2\), \(\theta=0\): GM 9.54 dB (\(\omega_{pc}=1.414\)), PM 32.6° (\(\omega_{gc}=0.749\)), margen de retardo 0.76 s, \(M_s=2.31\), y el escalón tiene 39 % de sobreimpulso. Baje a \(K=1\): GM 15.6 dB, PM 53.4°, \(D_m=2.09\) s, \(M_s=1.57\), sobreimpulso 14 %.</li>
+<li>Con \(K=1\) añada un retardo \(\theta=1\) s: el PM baja de 53.4° a 27.9° (la mitad es \(0.446\times57.3^\circ=25.5^\circ\) del retardo), el margen de retardo restante es 1.09 s (\(=2.09-1\)) y \(M_s\) sube a 3.15. Con \(\theta=1.5\) s: PM 15°, \(M_s=5.9\); con \(\theta=2.1\) s el lazo es inestable (\(\text{PM}\approx0\)).</li>
+<li>Con \(K=3\): PM 20° y GM 6.0 dB. Con \(K=5\): PM 5° y GM 1.6 dB: «estable» pero con una respuesta casi sin amortiguar. Los márgenes dicen cuán cerca está de dejar de serlo.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Estabilidad condicional y lectura práctica</h2>
+<p>Un sistema <em>condicionalmente estable</em> pasa de inestable a estable al subir la ganancia: su curva cruza el eje real negativo más de una vez y \(-1\) queda entre los cruces. Son frecuentes en lazos con integradores múltiples y adelantos (el caso E de arriba). Obligan a cuidar el arranque, la saturación (que reduce la ganancia efectiva y puede llevar al lazo a la zona inestable) y los fallos de un actuador. Los márgenes en estos sistemas se miden hacia <em>ambos</em> lados: factor de aumento y de reducción de la ganancia.</p>
+<p>Nyquist es el criterio que funciona con datos: se mide \(L(\jw)\) con un barrido de frecuencia, se traza y se cuentan los encierros. No necesita el modelo, ni que sea racional, y admite retardos: por eso sigue siendo la herramienta de validación final de un lazo, aunque el diseño se haga en otro dominio.</p>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Para \(L=K/(s(s+1)(s+2))\), ¿cuánto vale el margen de ganancia con \(K=1.5\)?
+<details><summary>Respuesta</summary><p>\(K_c=6\): \(\text{GM}=6/1.5=4\), es decir 12.04 dB.</p></details></li>
+<li><span class="lvl">Básico</span>Un lazo estable en abierto con una curva de Nyquist que no rodea a \(-1\): ¿es estable en cerrado? ¿Y si el lazo abierto tiene 2 polos inestables y la curva rodea a \(-1\) dos veces en sentido antihorario?
+<details><summary>Respuesta</summary><p>Primero: \(P=0\), \(N=0\), \(Z=0\): estable. Segundo: \(P=2\), \(N=-2\), \(Z=0\): estable en cerrado.</p></details></li>
+<li><span class="lvl">Intermedio</span>El lazo \(L=2e^{-\theta s}/(s+1)\): ¿cuál es el retardo máximo para que sea estable?
+<details><summary>Respuesta</summary><p>\(|L|=1\Rightarrow2/\sqrt{1+\omega^2}=1\Rightarrow\omega_{gc}=\sqrt3=1.732\) y \(\angle L=-\omega\theta-\arctan\omega\). PM \(=180^\circ-\arctan\sqrt3=120^\circ\) sin retardo; \(D_m=\dfrac{120\pi/180}{1.732}=1.21\) s. Con \(\theta>1.21\) s, inestable.</p></details></li>
+<li><span class="lvl">Intermedio</span>Un lazo tiene PM \(=45^\circ\) y \(\omega_{gc}=4\) rad/s. ¿Qué retardo adicional tolera?
+<details><summary>Respuesta</summary><p>\(D_m=(45\pi/180)/4=0.196\) s.</p></details></li>
+<li><span class="lvl">Avanzado</span>Demuestre que \(\text{PM}\ge2\arcsin(1/(2M_s))\): la distancia de la curva a \(-1\) es al menos \(1/M_s\).
+<details><summary>Respuesta</summary><p>En \(\omega_{gc}\), \(|L|=1\) y el punto de la curva está sobre el círculo unitario a un ángulo \(\text{PM}\) de \(-1\): la distancia a \(-1\) es \(|1+L|=2\sin(\text{PM}/2)\). Esa distancia no puede ser menor que la mínima, \(1/M_s\): \(2\sin(\text{PM}/2)\ge1/M_s\Rightarrow\text{PM}\ge2\arcsin\bigl(1/(2M_s)\bigr)\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>H. Nyquist, «Regeneration theory», <em>Bell Syst. Tech. J.</em> 11, 126 (1932). H. W. Bode, <em>Network Analysis and Feedback Amplifier Design</em>, Van Nostrand, 1945. K. Ogata, <em>Ingeniería de control moderna</em>, 5.ª ed., Pearson, 2010, cap. 8. K. J. Åström y R. M. Murray, <em>Feedback Systems</em>, 2.ª ed., Princeton, 2021, cap. 10. J. Doyle, B. Francis y A. Tannenbaum, <em>Feedback Control Theory</em>, Macmillan, 1992. S. Skogestad e I. Postlethwaite, <em>Multivariable Feedback Control</em>, 2.ª ed., Wiley, 2005, cap. 2.</p></div>
+</section>
+</template>

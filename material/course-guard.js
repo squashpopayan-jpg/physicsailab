@@ -71,7 +71,12 @@
         "instalacion": ["OBRA-ELECTRICA-2026", "INSTALACION-2026", "OBANDO-OBRA-26", "INST-8492-26"],
         "esp32_display": ["ESP32-DISPLAY-2026", "OBANDO-ESP32-26", "ESP-DISP-26"],
         "oro": ["OBANDO-ADMIN-2026", "ORO-2026", "XAUUSD-2026", "OBANDO-ORO-26"],
-        "calibre": ["CALIBRE-2026", "VERNIER-2026", "MICROMETRO-2026", "OBANDO-CAL-26"]
+        "calibre": ["CALIBRE-2026", "VERNIER-2026", "MICROMETRO-2026", "OBANDO-CAL-26"],
+        "estatica": ["ESTATICA-2026", "OBANDO-ESTATICA-26", "EST-7K9A-26"],
+        "transductores": ["TRANSDUCTORES-2026", "OBANDO-TRANS-26", "TRA-9M4Z-26"],
+        "control": ["CONTROL-2026", "SISTEMAS-CONTROL-26", "CTR-3L8P-26"],
+        "rozamiento": ["ROZAMIENTO-2026", "OBANDO-FRICCION-26", "ROZ-5V2D-26"],
+        "lanzapelotas": ["LANZADORA-2026", "SQUASH-LANZADORA-26", "LAN-8X1C-26"]
     };
 
     function getCurrentCourseId() {
@@ -96,9 +101,19 @@
             if (raw === 'esp32_display' || raw === 'esp32-display') return 'esp32_display';
             if (raw === 'oro' || raw === 'oro-con-metodo') return 'oro';
             if (raw === 'calibre' || raw === 'calibrador' || raw === 'vernier' || raw === 'metrologia') return 'calibre';
+            if (raw === 'estatica') return 'estatica';
+            if (raw === 'transductores') return 'transductores';
+            if (raw === 'control') return 'control';
+            if (raw === 'rozamiento') return 'rozamiento';
+            if (raw === 'lanzapelotas' || raw === 'lanzadora') return 'lanzapelotas';
             return raw;
         }
 
+        if (p.includes('/1_cursos/estatica') || p.includes('estatica')) return 'estatica';
+        if (p.includes('/1_cursos/transductores') || p.includes('transductores')) return 'transductores';
+        if (p.includes('/1_cursos/control') || p.includes('sistemas-control')) return 'control';
+        if (p.includes('/1_cursos/rozamiento') || p.includes('rozamiento') || p.includes('friccion')) return 'rozamiento';
+        if (p.includes('/1_cursos/lanzapelotas') || p.includes('lanzapelotas') || p.includes('lanzadora')) return 'lanzapelotas';
         if (p.includes('/1_cursos/calibre') || p.includes('calibrador') || p.includes('vernier') || p.includes('micrometro') || p.includes('metrologia')) return 'calibre';
         if (p.includes('/1_cursos/oro') || p.includes('oro-con-metodo') || p.includes('/oro/')) return 'oro';
         if (p.includes('esp32_display') || p.includes('esp32-display') || p.includes('guia-esp32-display') || p.includes('ojo-de-murcielago')) return 'esp32_display';
@@ -179,6 +194,11 @@
         if (t.includes('fisicoquímica') || t.includes('fisicoquimica')) return 'fisicoquimica';
         if (t.includes('oro con método') || t.includes('oro con metodo') || t.includes('xauusd')) return 'oro';
         if (t.includes('vernier') || t.includes('micrómetro') || t.includes('micrometro') || t.includes('calibrador') || t.includes('metrología') || t.includes('metrologia')) return 'calibre';
+        if (t.includes('estática') || t.includes('estatica')) return 'estatica';
+        if (t.includes('transductor') || t.includes('sensores y acondicionamiento')) return 'transductores';
+        if (t.includes('sistemas de control') || t.includes('teoría de control') || t.includes('teoria de control')) return 'control';
+        if (t.includes('rozamiento') || t.includes('plano inclinado')) return 'rozamiento';
+        if (t.includes('lanzapelotas') || t.includes('lanzadora de pelotas') || t.includes('máquina lanzapelotas') || t.includes('maquina lanzapelotas')) return 'lanzapelotas';
 
         return 'general';
     }

@@ -1,0 +1,81 @@
+<template class="chapter-src" data-id="pid" data-num="12" data-title="El controlador PID" data-part="Parte V · Control PID" data-short="Estructura proporcional–integral–derivativa, formas ideal, paralela y serie, efecto de cada acción, filtro de la derivada y ruido, saturación del actuador y antiwindup, ponderación del punto de consigna y controlador de dos grados de libertad, implementación digital">
+<p class="lead">Más del 90 % de los lazos de control industriales son PID. No es por falta de imaginación: un PID reúne en tres números el presente (la acción proporcional al error), el pasado (la integral, que elimina el error permanente) y el futuro (la derivada, que anticipa el error por su tendencia), y funciona razonablemente en una enorme variedad de procesos. Hacerlo bien exige entender lo que pasa dentro: cómo cada término cambia el lazo, qué hacer con el ruido, qué hacer cuando el actuador satura y cómo dar al punto de consigna un tratamiento distinto del de las perturbaciones.</p>
+
+<section>
+<h2>Las tres acciones</h2>
+<p>El PID calcula la señal de control a partir del error \(e=r-y\):</p>
+<div class="eq key" data-name="PID ideal">\[u(t)=K_p\Bigl[e(t)+\frac1{T_i}\int_0^te(\tau)\dd\tau+T_d\frac{\dd e}{\dd t}\Bigr]\quad\Longleftrightarrow\quad C(s)=K_p\Bigl(1+\frac1{T_is}+T_ds\Bigr)=K_p+\frac{K_i}{s}+K_ds,\]</div>
+<p>con \(K_i=K_p/T_i\) y \(K_d=K_pT_d\) en la forma paralela. La acción <span class="term">proporcional</span> responde al error actual; la <span class="term">integral</span> acumula el error pasado y solo se detiene cuando \(e=0\), lo que elimina el error en régimen permanente (capítulo 6); la <span class="term">derivada</span> responde a la rapidez con que cambia el error y ayuda a amortiguar. El efecto cualitativo de aumentar cada parámetro, con los otros fijos, es:</p>
+<div class="tablewrap"><table>
+<tr><th>Al aumentar</th><th class="c">Tiempo de subida</th><th class="c">Sobreimpulso</th><th class="c">Asentamiento</th><th class="c">Error permanente</th></tr>
+<tr><td>\(K_p\)</td><td class="c">disminuye</td><td class="c">aumenta</td><td class="c">poco cambio</td><td class="c">disminuye</td></tr>
+<tr><td>\(K_i\) (reduce \(T_i\))</td><td class="c">disminuye</td><td class="c">aumenta</td><td class="c">aumenta</td><td class="c">se elimina</td></tr>
+<tr><td>\(K_d\) (aumenta \(T_d\))</td><td class="c">poco cambio</td><td class="c">disminuye</td><td class="c">disminuye</td><td class="c">sin efecto</td></tr>
+</table></div>
+<p>Esa tabla es una guía de sintonía a mano, no un teorema: depende de la planta (por ejemplo, un exceso de derivada con un retardo desestabiliza). Hay otras formas equivalentes, la <em>serie</em> \(C=K_c(1+1/(T_{i}'s))(1+T_d's)\) de los reguladores neumáticos y la paralela, y conviene saber con cuál trabaja cada instrumento antes de usar los valores de otro: las fórmulas de conversión son \(K_p=K_c(1+T_d'/T_i')\), \(T_i=T_i'+T_d'\), \(T_d=T_i'T_d'/(T_i'+T_d')\).</p>
+<div class="sim" data-sim="pid-efectos" data-title="El PID sobre un proceso de tercer orden: efecto de K_p, T_i y T_d"></div>
+<div class="sim-guide"><ul>
+<li>Planta \(1/(s+1)^3\). Con \(P\) solo (\(K_p=1.5\), \(T_i=\infty\)): la respuesta nunca llega a 1 (se estabiliza en \(K_p/(1+K_p)=0.6\), error permanente de 40 %) y tras la perturbación queda a 0.60 de la referencia. Suba a \(K_p=3\): el error baja a 25 % pero la respuesta oscila alrededor de 0.75 (llega a pasar de 1) por la pérdida de amortiguamiento: la ganancia crítica es 8.</li>
+<li>PI con \(K_p=1.5\) y \(T_i=3\): sobreimpulso 12.7 %, asentamiento 9.8 s, y la perturbación solo desvía 0.178 y se corrige. Reducir \(T_i\) a 1: sobreimpulso de 75 %, casi inestable: demasiada integral.</li>
+<li>PID con \(K_p=2.5\), \(T_i=3\), \(T_d=0.8\): sobreimpulso 8.1 %, asentamiento 9.4 s, desviación por la perturbación de 0.107 (frente a 0.178 del PI) y el error integrado de la perturbación cae de 0.80 a 0.48. Con \(T_d=1.5\) mejora la perturbación (0.087) pero empeora el seguimiento (asentamiento 13.2 s) y el esfuerzo de control sube.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>El término derivativo: ruido y filtro</h2>
+<p>La derivada pura \(T_ds\) tiene ganancia que crece sin límite con la frecuencia y amplifica todo el ruido de medida. Por eso en la práctica se filtra: \(\dfrac{T_ds}{1+(T_d/N)s}\) (un polo en \(N/T_d\)), con \(N\) entre 5 y 20 típicamente; la ganancia a alta frecuencia queda limitada a \(K_p(1+N)\). Además se evita el <em>golpe derivativo</em> (<em>derivative kick</em>): un escalón de la referencia produce un impulso en \(\dd e/\dd t\) que satura el actuador. La solución estándar es derivar solo la <em>medida</em> \(y\), no el error (el peso \(c=0\) de abajo): la derivada de \(y\) es suave aunque \(r\) salte.</p>
+<div class="sim" data-sim="ruido-deriv" data-title="Ruido en el sensor: lo que le hace un filtro de derivada mal elegido a la señal de control"></div>
+<div class="sim-guide"><ul>
+<li>Con ruido de 0.01 y \(T_d=1\), \(N=10\): la señal de control tiene desviación típica 0.255, diez veces la del PI (0.025); con \(N=100\), 1.45 (58 veces más), y la salida apenas mejora. Con \(N=3\), 0.097: el filtro más fuerte reduce el ruido pero también el efecto derivativo.</li>
+<li>El ruido se amplifica en la señal de control, no en la salida: la planta, de tercer orden, filtra las altas frecuencias. Pero un actuador que se mueve de manera errática se desgasta (válvulas) o consume energía (motores).</li>
+<li>Regla práctica: usar \(N\) lo más bajo que dé un amortiguamiento aceptable (5 a 10), o filtrar la medida, y comprobar la desviación de \(u\) con el ruido real del sensor.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Saturación y «windup» integral</h2>
+<p>Todo actuador tiene límites (una válvula no abre más que el 100 %, un motor tiene un voltaje máximo). Cuando el controlador pide más de lo que el actuador puede dar, el lazo queda <em>abierto</em>: la salida no responde, el error persiste y el integrador sigue acumulando, <em>enrollándose</em> (<em>windup</em>) a valores enormes. Al llegar a la referencia, el integrador está lleno y empuja la salida mucho más allá, con un sobreimpulso grande y largo. La cura es el <span class="term">antiwindup</span>:</p>
+<div class="eq key" data-name="Antiwindup por retrocálculo">\[\frac{\dd I}{\dd t}=\frac{K_p}{T_i}\,e+\frac{1}{T_t}\,(u_{sat}-v),\qquad v=K_pe+I+D,\ \ u_{sat}=\operatorname{sat}(v).\]</div>
+<p>El término añadido solo actúa cuando hay saturación (\(u_{sat}\ne v\)) y empuja el integrador hacia valores que producen la señal saturada; \(T_t\) (el tiempo de seguimiento) fija la velocidad (típicamente \(T_t\approx T_i\) o \(\sqrt{T_iT_d}\)). La alternativa más sencilla es el <em>recorte</em> (<em>clamping</em>): detener la integración mientras el actuador esté saturado y el error empuje en el mismo sentido.</p>
+<div class="sim" data-sim="windup" data-title="El actuador satura: sin antiwindup, con retrocálculo y con recorte"></div>
+<div class="sim-guide"><ul>
+<li>Con \(|u|\le1\) y \(T_i=2\): sin antiwindup, el sobreimpulso es de 25.6 % (la salida llega a 1.88 con una referencia de 1.5); con retrocálculo, 4.1 %; con recorte, 0 %. La señal de control de abajo muestra el motivo: sin antiwindup permanece saturada mucho después de que el error cambió de signo.</li>
+<li>Con \(T_i=4\), el sobreimpulso sin antiwindup baja a 10.8 % (menos integral acumulada) y desaparece con cualquier antiwindup. Cuanto menor \(T_i\) y más tiempo satura el actuador, mayor el efecto.</li>
+<li>Es un problema de diseño de la implementación, no del controlador: toda implementación de un PID debe incluir antiwindup, y también el cambio sin saltos manual–automático (que usa el mismo mecanismo).</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Dos grados de libertad</h2>
+<p>En un lazo con realimentación pura, la respuesta a la referencia y la respuesta a las perturbaciones <em>no se pueden elegir por separado</em>: ambas dependen de \(S\) y \(T\). Un controlador de <span class="term">dos grados de libertad</span> trata distinto la referencia: el proporcional actúa sobre \(b\,r-y\) en lugar de \(r-y\), con \(0\le b\le1\) (y el derivativo sobre \(c\,r-y\), con \(c=0\) usual):</p>
+<div class="eq key" data-name="PID con ponderación del punto de consigna">\[u=K_p\bigl(b\,r-y\bigr)+K_i\!\int(r-y)\dd t+K_d\frac{\dd}{\dd t}\bigl(c\,r-y\bigr).\]</div>
+<p>La integral debe actuar sobre el error completo \(r-y\) (para el error permanente nulo). Con \(b<1\) se reduce el salto inicial de \(u\) y el sobreimpulso de la respuesta a la referencia, y se pierde un poco de velocidad, <em>sin cambiar</em> la respuesta a perturbaciones y al ruido, que dependen solo de \(C\) en la rama de realimentación.</p>
+<div class="sim" data-sim="dos-gdl" data-title="Ponderación del punto de consigna: menos sobreimpulso sin tocar la rechazo de perturbaciones"></div>
+<div class="sim-guide"><ul>
+<li>PI de \(K_p=3\), \(T_i=2.5\) sobre \(1/(s+1)^3\): con \(b=1\) el sobreimpulso es 54.3 %, \(t_r=1.14\) s y el pico de control 3.49. Con \(b=0.5\): 13.7 %, \(t_r=1.65\) s, pico 2.22. Con \(b=0\): 4.8 %, \(t_r=2.57\) s, pico 1.55.</li>
+<li>La desviación por la perturbación (0.17–0.18) es la misma, porque \(b\) no entra en la transferencia de \(d\) a \(y\): el lazo de realimentación no se toca. Un único parámetro cambia el carácter de la respuesta a la referencia.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Implementación digital</h2>
+<p>Un PID se implementa casi siempre en un procesador con periodo de muestreo \(h\). Con la aproximación de Euler, la integral es \(I_{k+1}=I_k+K_ph\,e_k/T_i\) y la derivada filtrada \(D_k=\dfrac{T_d}{T_d+Nh}D_{k-1}-\dfrac{K_pT_dN}{T_d+Nh}(y_k-y_{k-1})\) (hacia atrás, estable para todo \(h\)). Reglas útiles: muestrear al menos unas 10 veces más rápido que el tiempo de subida deseado; filtrar antes de muestrear (antialiasing, capítulo 21); calcular el término integral con el valor limitado (antiwindup); y asegurar la <em>transferencia sin saltos</em> al pasar de manual a automático inicializando \(I\) para que \(u\) coincida con el valor manual. El capítulo 22 retoma el diseño digital.</p>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Un PID ideal tiene \(K_p=4\), \(T_i=2\) s, \(T_d=0.5\) s. Escríbalo en forma paralela.
+<details><summary>Respuesta</summary><p>\(K_i=K_p/T_i=2\) s⁻¹; \(K_d=K_pT_d=2\) s. \(C(s)=4+2/s+2s\).</p></details></li>
+<li><span class="lvl">Básico</span>Con \(K_p=2.5\) y \(N=10\), ¿cuánto vale la ganancia de alta frecuencia del controlador, en dB?
+<details><summary>Respuesta</summary><p>\(K_p(1+N)=27.5\), es decir \(20\log27.5=28.8\) dB (a frecuencias por encima de \(N/T_d\)).</p></details></li>
+<li><span class="lvl">Intermedio</span>Con antiwindup por retrocálculo (\(T_t=T_i\)), \(K_p=2\), \(T_i=4\), error \(e=0.5\), \(v=2\) y \(u_{sat}=1.2\): ¿cuánto vale \(\dd I/\dd t\)?
+<details><summary>Respuesta</summary><p>\(\dfrac{K_p}{T_i}e+\dfrac{u_{sat}-v}{T_t}=\dfrac{2}{4}\cdot0.5+\dfrac{1.2-2}{4}=0.25-0.20=0.05\). Sin el término, el integrador crecería a 0.25: el antiwindup lo frena en 80 %.</p></details></li>
+<li><span class="lvl">Intermedio</span>Un controlador PI con \(b=0\): ¿cuánto vale la señal de control en \(t=0^+\) tras un escalón unitario de referencia, con \(y(0)=0\) e \(I(0)=0\)? ¿Y con \(b=1\), \(K_p=3\)?
+<details><summary>Respuesta</summary><p>\(u(0^+)=K_p(b\cdot1-0)+I(0)\): con \(b=0\), \(u=0\) (el golpe proporcional desaparece y el control sube solo por la integral); con \(b=1\), \(u=3\).</p></details></li>
+<li><span class="lvl">Avanzado</span>Demuestre que con \(b\ne1\) la función de transferencia de la perturbación \(d\) a la salida no depende de \(b\), pero la de \(r\) a \(y\) sí.
+<details><summary>Respuesta</summary><p>Con \(u=C_r\,r-C_y\,y\), donde \(C_y=K_p+K_i/s+K_ds\) y \(C_r=bK_p+K_i/s+cK_ds\), el lazo cerrado es \(y=\dfrac{P\,C_r}{1+PC_y}r+\dfrac{P}{1+PC_y}d\). El denominador y la transferencia de \(d\) usan solo \(C_y\); \(b\) y \(c\) aparecen únicamente en el numerador de \(r\to y\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>K. J. Åström y T. Hägglund, <em>Advanced PID Control</em>, ISA, 2006. K. J. Åström y T. Hägglund, <em>PID Controllers: Theory, Design and Tuning</em>, 2.ª ed., ISA, 1995. A. O'Dwyer, <em>Handbook of PI and PID Controller Tuning Rules</em>, 3.ª ed., Imperial College Press, 2009. S. Skogestad, «Simple analytic rules for model reduction and PID controller tuning», <em>J. Process Control</em> 13, 291 (2003). R. Isermann, <em>Digital Control Systems</em>, Springer, 1989. K. Ogata, <em>Ingeniería de control moderna</em>, 5.ª ed., Pearson, 2010, cap. 8.</p></div>
+</section>
+</template>

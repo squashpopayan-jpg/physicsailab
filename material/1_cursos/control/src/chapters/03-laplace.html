@@ -1,0 +1,113 @@
+<template class="chapter-src" data-id="laplace" data-num="3" data-title="Transformada de Laplace y funciones de transferencia" data-part="Parte I · Fundamentos" data-short="Transformada de Laplace y sus propiedades, función de transferencia, polos y ceros, mapa del plano s y respuesta temporal, fracciones parciales y modos, álgebra de diagramas de bloques, teoremas del valor inicial y final, retardo puro y aproximación de Padé">
+<p class="lead">Una ecuación diferencial lineal es difícil de manipular; una ecuación algebraica no. La transformada de Laplace convierte la primera en la segunda: derivar se vuelve multiplicar por \(s\), resolver un circuito es resolver un cociente de polinomios y conectar dos sistemas es multiplicar sus funciones de transferencia. Más importante aún, los ceros del denominador (los polos) dicen en un vistazo cómo se comporta el sistema en el tiempo. Este capítulo construye ese lenguaje, que se usa en todo el resto de la teoría clásica.</p>
+
+<section>
+<h2>La transformada de Laplace</h2>
+<p>Para una señal \(f(t)\) nula antes de \(t=0\), la <span class="term">transformada de Laplace</span> es</p>
+<div class="eq key" data-name="Transformada de Laplace">\[F(s)=\mathcal L\{f(t)\}=\int_0^\infty f(t)\,e^{-st}\,\dd t,\qquad s=\sigma+\jw .\]</div>
+<p>La variable \(s\) es compleja: su parte real \(\sigma\) amortigua la integral y asegura que converja para señales que crecen no demasiado rápido; con \(\sigma=0\) se recupera la transformada de Fourier. Las propiedades que se usan siempre son pocas:</p>
+<div class="tablewrap"><table>
+<tr><th>Propiedad</th><th class="c">Dominio del tiempo</th><th class="c">Dominio de \(s\)</th></tr>
+<tr><td>Linealidad</td><td class="c">\(a f+b g\)</td><td class="c">\(aF+bG\)</td></tr>
+<tr><td>Derivada</td><td class="c">\(\dot f(t)\)</td><td class="c">\(sF(s)-f(0)\)</td></tr>
+<tr><td>Derivada segunda</td><td class="c">\(\ddot f(t)\)</td><td class="c">\(s^2F(s)-sf(0)-\dot f(0)\)</td></tr>
+<tr><td>Integral</td><td class="c">\(\int_0^t f\,\dd\tau\)</td><td class="c">\(F(s)/s\)</td></tr>
+<tr><td>Desplazamiento en \(s\)</td><td class="c">\(e^{-at}f(t)\)</td><td class="c">\(F(s+a)\)</td></tr>
+<tr><td>Retardo</td><td class="c">\(f(t-\theta)\,u(t-\theta)\)</td><td class="c">\(e^{-\theta s}F(s)\)</td></tr>
+<tr><td>Convolución</td><td class="c">\((f*g)(t)\)</td><td class="c">\(F(s)\,G(s)\)</td></tr>
+</table></div>
+<div class="tablewrap"><table>
+<tr><th>Señal \(f(t)\), \(t\ge0\)</th><th class="c">\(F(s)\)</th><th>Señal \(f(t)\)</th><th class="c">\(F(s)\)</th></tr>
+<tr><td>impulso \(\delta(t)\)</td><td class="c">\(1\)</td><td>\(\operatorname{sen}\omega t\)</td><td class="c">\(\dfrac{\omega}{s^2+\omega^2}\)</td></tr>
+<tr><td>escalón \(1\)</td><td class="c">\(1/s\)</td><td>\(\cos\omega t\)</td><td class="c">\(\dfrac{s}{s^2+\omega^2}\)</td></tr>
+<tr><td>rampa \(t\)</td><td class="c">\(1/s^2\)</td><td>\(e^{-at}\operatorname{sen}\omega t\)</td><td class="c">\(\dfrac{\omega}{(s+a)^2+\omega^2}\)</td></tr>
+<tr><td>\(e^{-at}\)</td><td class="c">\(1/(s+a)\)</td><td>\(e^{-at}\cos\omega t\)</td><td class="c">\(\dfrac{s+a}{(s+a)^2+\omega^2}\)</td></tr>
+<tr><td>\(t\,e^{-at}\)</td><td class="c">\(1/(s+a)^2\)</td><td>\(t^n/n!\)</td><td class="c">\(1/s^{n+1}\)</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>Función de transferencia, polos y ceros</h2>
+<p>Un sistema lineal e invariante descrito por \(a_n y^{(n)}+\dots+a_1\dot y+a_0y=b_mu^{(m)}+\dots+b_0u\) con condiciones iniciales nulas se transforma en \(Y(s)=G(s)U(s)\), con la <span class="term">función de transferencia</span></p>
+<div class="eq key" data-name="Función de transferencia">\[G(s)=\frac{Y(s)}{U(s)}=\frac{b_ms^m+\dots+b_0}{a_ns^n+\dots+a_0}=K\,\frac{\prod_i(s-z_i)}{\prod_j(s-p_j)},\qquad m\le n.\]</div>
+<p>Los \(z_i\) son los <span class="term">ceros</span> y los \(p_j\), los <span class="term">polos</span>; \(n\) es el orden del sistema, \(n-m\) su <em>grado relativo</em> y \(G(0)\) su ganancia estática. La función de transferencia es la transformada de la respuesta al impulso, \(g(t)=\mathcal L^{-1}\{G(s)\}\), y no depende de la entrada: caracteriza al sistema. Si algún polo tiene parte real positiva, la respuesta al impulso crece sin límite; si todos la tienen negativa, decae. Esa es la <b>regla de oro</b>: la estabilidad se lee en el plano \(s\).</p>
+<p>Cada polo \(p=\sigma+\jw_d\) aporta a la respuesta un modo \(e^{\sigma t}\cos(\omega_dt+\phi)\): la parte real fija la rapidez con que crece o decae, la imaginaria la frecuencia de oscilación. Para un par complejo con \(\omega_n=|p|\) y \(\zeta=-\sigma/\omega_n\), las rectas de \(\zeta\) constante salen del origen: más cerca del eje imaginario, más oscilación; más a la izquierda, más rápido.</p>
+<div class="sim" data-sim="pz" data-title="Un par de polos: su posición en el plano s y la respuesta al escalón"></div>
+<div class="sim-guide"><ul>
+<li>Con \(\sigma=-0.8\) y \(\omega_d=3\): \(\omega_n=3.10\) rad/s, \(\zeta=0.258\), sobreimpulso de 43.3 % y asentamiento (2 %) en 4.5 s. Mueva \(\sigma\) hacia 0: las oscilaciones tardan cada vez más en extinguirse; cuando \(\sigma=0\) no se extinguen nunca (marginal); con \(\sigma>0\) crecen.</li>
+<li>Ponga \(\omega_d=0\): el par se vuelve un polo real doble en \(\sigma\), sin oscilación. La frecuencia de oscilación depende solo de \(\omega_d\), y el decaimiento solo de \(\sigma\).</li>
+<li>Active el cero en \(s=-2\): modifica la forma de la respuesta (más sobreimpulso, más rápida) sin cambiar el decaimiento. Los ceros no afectan la estabilidad, pero sí el transitorio (capítulo 4).</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Fracciones parciales: la respuesta como suma de modos</h2>
+<p>Para pasar de \(Y(s)\) a \(y(t)\) se descompone en fracciones simples, cada una de las cuales está en la tabla. Si todos los polos son distintos, \(Y(s)=\sum_i r_i/(s-p_i)\) con el <span class="term">residuo</span> \(r_i=\lim_{s\to p_i}(s-p_i)Y(s)=N(p_i)/D'(p_i)\), y \(y(t)=\sum_ir_ie^{p_it}\). Los polos complejos aparecen en pares conjugados, y sus residuos también, de modo que la suma da \(2|r|e^{\sigma t}\cos(\omega t+\angle r)\).</p>
+<div class="box ex"><h4>Resolver una ecuación diferencial con Laplace</h4>
+<p>Resuelva \(\ddot y+3\dot y+2y=1\) con \(y(0)=\dot y(0)=0\).</p>
+<details><summary>Solución</summary><p>Transformando: \((s^2+3s+2)Y=1/s\), de modo que \(Y=\dfrac{1}{s(s+1)(s+2)}=\dfrac{1/2}{s}-\dfrac{1}{s+1}+\dfrac{1/2}{s+2}\) (los residuos son \(1/2\), \(-1\) y \(1/2\)). Por tanto \(y(t)=\tfrac12-e^{-t}+\tfrac12e^{-2t}\). En \(t=1\): \(y=0.5-0.3679+0.0677=0.1998\), que coincide con la integración numérica del sistema. El modo \(e^{-t}\) es el lento y manda en el asentamiento; el modo \(e^{-2t}\) se extingue en la mitad del tiempo.</p></details>
+</div>
+<div class="sim" data-sim="parciales" data-title="La respuesta al escalón de un tercer orden como suma de modos"></div>
+<div class="sim-guide"><ul>
+<li>Con el polo real en \(-2\) y el par en \(-0.6\pm4\jw\), la respuesta es una constante (el valor final) más una exponencial (el polo real) más una oscilación (el par). La que decae más lento, la del par (\(\tau=1.67\) s), domina la cola.</li>
+<li>Acerque el polo real al origen (\(p=0.2\)): su modo pasa a dominar y la respuesta se parece a la de un primer orden lento. Aleje \(p\) hasta 8: su modo se vuelve despreciable y la respuesta es la del par. Es la idea de los <span class="term">polos dominantes</span> del capítulo 4.</li>
+<li>Los residuos son la «cantidad» de cada modo: un cero cercano a un polo hace pequeño su residuo y casi cancela su efecto, aunque el polo siga ahí.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Álgebra de bloques</h2>
+<p>Un diagrama de bloques representa cada subsistema por su función de transferencia y las señales por líneas. Tres reglas, junto con mover puntos de suma y de derivación, reducen cualquier diagrama a una sola función de transferencia:</p>
+<ul>
+<li><b>Serie:</b> \(G_1G_2\). <b>Paralelo:</b> \(G_1\pm G_2\).</li>
+<li><b>Lazo de realimentación negativa:</b> \(\dfrac{G}{1+GH}\), con \(G\) en la rama directa y \(H\) en la de realimentación. El producto \(GH\) es la <em>función de lazo</em> y \(1+GH=0\) la ecuación característica: sus raíces son los polos del lazo cerrado.</li>
+</ul>
+<p>Para diagramas con muchos lazos entrecruzados la <span class="term">regla de Mason</span> da la transferencia como \(\sum_kP_k\Delta_k/\Delta\), donde \(\Delta=1-\sum L_i+\sum L_iL_j-\dots\) con las ganancias de los lazos \(L_i\) y \(P_k\) las de los caminos directos; es la forma más corta de reducir un grafo de flujo.</p>
+<div class="box ex"><h4>Reducción de un diagrama</h4>
+<p>Sean \(G_1=2/(s+1)\) y \(G_2=5/(s+4)\). Halle \(G_1G_2\), \(G_1+G_2\) y el lazo cerrado con \(G_1\) en la rama directa y \(G_2\) en la realimentación.</p>
+<details><summary>Solución</summary><p>Serie: \(\dfrac{10}{s^2+5s+4}\). Paralelo: \(\dfrac{2(s+4)+5(s+1)}{(s+1)(s+4)}=\dfrac{7s+13}{s^2+5s+4}\). Lazo cerrado: \(\dfrac{G_1}{1+G_1G_2}=\dfrac{2(s+4)}{(s+1)(s+4)+10}=\dfrac{2s+8}{s^2+5s+14}\), con polos en \(-2.5\pm2.78\jw\): la realimentación convirtió dos polos reales (\(-1\) y \(-4\)) en un par complejo.</p></details>
+</div>
+<div class="sim" data-sim="bloques" data-title="Conexión de dos bloques: la función de transferencia equivalente"></div>
+<div class="sim-guide"><ul>
+<li>En «serie» los polos son los de ambos (\(-1\), \(-4\)); en «paralelo» también, pero el numerador cambia (\(7s+13\)); en el «lazo cerrado» los polos se mueven (\(-2.5\pm2.78\jw\)): solo la realimentación cambia los polos.</li>
+<li>En «lazo con sensor», con \(H=0.5\) el resultado es \(10/(s^2+5s+9)\), polos en \(-2.5\pm1.66\jw\). A \(H\) alto el par se aleja del eje real: más rápido y más oscilatorio.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Teoremas del valor inicial y final</h2>
+<p>Sin resolver la ecuación se puede leer el valor de \(y(t)\) en los extremos del tiempo:</p>
+<div class="eq key" data-name="Teoremas del valor inicial y final">\[y(0^+)=\lim_{s\to\infty}sY(s),\qquad \lim_{t\to\infty}y(t)=\lim_{s\to0}sY(s)\ \ \text{(si todos los polos de }sY\text{ están en el semiplano izquierdo).}\]</div>
+<p>Para un escalón de entrada, \(Y=G(s)/s\) y el valor final es la ganancia estática, \(G(0)\). La condición es esencial: \(y=\operatorname{sen}t\) tiene \(sY=s/(s^2+1)\to0\), pero no converge a nada. Con \(G=5/(s^2+3s+2)\), \(y(\infty)=5/2=2.5\). Para una planta con integrador no hay valor final finito en lazo abierto.</p>
+</section>
+
+<section>
+<h2>Retardo puro y la aproximación de Padé</h2>
+<p>Muchos procesos tienen <span class="term">tiempo muerto</span>: el material tarda \(\theta\) segundos en llegar del actuador al sensor (una cinta transportadora, una tubería, un lazo de comunicación). Su transferencia, \(e^{-\theta s}\), no es racional: tiene módulo 1 y fase \(-\omega\theta\), y los métodos algebraicos (Routh, lugar de las raíces) la necesitan racional. La <span class="term">aproximación de Padé</span> de orden \(n\) la sustituye por un cociente de polinomios con las mismas \(2n\) primeras derivadas en \(s=0\); la de primer orden es</p>
+<div class="eq key" data-name="Padé de primer orden">\[e^{-\theta s}\approx\frac{1-\theta s/2}{1+\theta s/2}\]</div>
+<p>(módulo exactamente 1, fase \(-2\arctan(\omega\theta/2)\)). Tiene un cero en el semiplano derecho en \(2/\theta\): un sistema de <em>fase no mínima</em>, que responde primero en sentido contrario (un «subimpulso») antes de seguir el escalón, y es una limitación real, no un artefacto de la aproximación: los procesos con retardo se comportan así de cara al control.</p>
+<div class="sim" data-sim="pade" data-title="Retardo exacto frente a Padé de orden 1, 2 y 3"></div>
+<div class="sim-guide"><ul>
+<li>Con \(\theta=1\) s, el Padé de orden 1 comete como máximo 4.2° de error de fase hasta \(\omega=1/\theta\), y 24.6° hasta \(2/\theta\); el de orden 2, 0.08° y 2.0°; el de orden 3, 0.001° y 0.06°. La aproximación es excelente por debajo de unos \(1/\theta\) y mala por encima: no la use para estudiar lazos con ancho de banda mayor.</li>
+<li>El Padé de orden 1 aplicado a \(1/(s+1)\) produce un hundimiento inicial del 12.5 % antes de subir: es el efecto del cero en \(s=+2\).</li>
+<li>Los polos del Padé están en el semiplano izquierdo y los ceros son sus espejos en el derecho; esa simetría es la que da módulo 1.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Halle la transformada de \(f(t)=3e^{-2t}-\cos 4t\).
+<details><summary>Respuesta</summary><p>\(F(s)=\dfrac{3}{s+2}-\dfrac{s}{s^2+16}\).</p></details></li>
+<li><span class="lvl">Básico</span>Una planta tiene \(G(s)=\dfrac{10}{(s+1)(s+5)}\). ¿Cuál es el valor final de la respuesta a un escalón unitario? ¿Y a un escalón de 3?
+<details><summary>Respuesta</summary><p>\(G(0)=10/5=2\). Con escalón de 3, \(y(\infty)=6\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Halle \(y(t)\) para \(Y(s)=\dfrac{4}{s(s+4)}\) y verifique con los teoremas inicial y final.
+<details><summary>Respuesta</summary><p>\(Y=\dfrac1s-\dfrac1{s+4}\), \(y(t)=1-e^{-4t}\). Final: \(sY\to4/4=1\). Inicial: \(sY\to4/(s+4)\to0\) cuando \(s\to\infty\), \(y(0)=0\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Con \(G_1=\dfrac{1}{s+2}\) en la rama directa y \(H=3\) en la realimentación, halle el lazo cerrado y su polo.
+<details><summary>Respuesta</summary><p>\(\dfrac{G_1}{1+G_1H}=\dfrac{1}{s+2+3}=\dfrac1{s+5}\): el polo pasa de \(-2\) a \(-5\). La realimentación negativa aceleró el sistema, aunque su ganancia estática bajó de 0.5 a 0.2.</p></details></li>
+<li><span class="lvl">Avanzado</span>Demuestre que el Padé de primer orden tiene módulo 1 en el eje imaginario y calcule el error de fase en \(\omega\theta=1\).
+<details><summary>Respuesta</summary><p>\(|1-\jw\theta/2|=|1+\jw\theta/2|\), por lo que el cociente tiene módulo 1. La fase es \(-2\arctan(\omega\theta/2)\); en \(\omega\theta=1\): \(-2\arctan0.5=-53.13^\circ\) frente a \(-57.30^\circ\) del retardo: un error de 4.2°.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>K. Ogata, <em>Ingeniería de control moderna</em>, 5.ª ed., Pearson, 2010, caps. 2 y 3. G. F. Franklin, J. D. Powell y A. Emami-Naeini, <em>Feedback Control of Dynamic Systems</em>, 8.ª ed., Pearson, 2019, cap. 3. S. J. Mason, «Feedback theory: some properties of signal flow graphs», <em>Proc. IRE</em> 41, 1144 (1953). H. Padé, «Sur la représentation approchée d'une fonction par des fractions rationnelles», <em>Ann. Sci. École Norm. Sup.</em> 9, 3 (1892). J. Doyle, B. Francis y A. Tannenbaum, <em>Feedback Control Theory</em>, Macmillan, 1992, cap. 2.</p></div>
+</section>
+</template>

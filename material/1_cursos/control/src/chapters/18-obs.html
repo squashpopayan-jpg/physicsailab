@@ -1,0 +1,74 @@
+<template class="chapter-src" data-id="obs" data-num="18" data-title="Observadores y compensadores dinámicos" data-part="Parte VI · Espacio de estados" data-short="Observador de Luenberger para estimar el estado a partir de la salida, diseño por dualidad, compromiso entre velocidad y ruido, principio de separación, compensador dinámico de orden completo y su función de transferencia, péndulo invertido controlado con solo la posición y el ángulo medidos">
+<p class="lead">La realimentación de estados supone conocer todo el estado, y casi nunca se mide todo: no hay sensor para la velocidad angular de un péndulo, o es ruidoso; no se puede poner un termómetro en cada punto de una pieza. Un <span class="term">observador</span> es un modelo del sistema que corre en paralelo, en el computador, y se corrige con la diferencia entre lo que mide el sensor y lo que el modelo predice. Con él, la ley \(u=-K\vb x\) pasa a \(u=-K\hat{\vb x}\), y el principio de separación asegura que el diseño del controlador y el del observador se pueden hacer por separado.</p>
+
+<section>
+<h2>El observador de Luenberger</h2>
+<p>Dado \(\dot{\vb x}=A\vb x+B u\), \(y=C\vb x\), el observador de David Luenberger (1964) es</p>
+<div class="eq key" data-name="Observador de estado">\[\dot{\hat{\vb x}}=A\hat{\vb x}+Bu+L\bigl(y-C\hat{\vb x}\bigr),\qquad \vb e=\vb x-\hat{\vb x}\ \Longrightarrow\ \dot{\vb e}=(A-LC)\,\vb e.\]</div>
+<p>Es una copia del modelo con un término de corrección \(L(y-\hat y)\): si el sensor da un valor distinto del que el modelo predice, el estado estimado se mueve para reducir esa diferencia. El error de estimación \(\vb e\) cumple una ecuación libre, independiente de \(u\) y de \(\vb x\), con la dinámica de \(A-LC\). Si el par \((A,C)\) es observable (capítulo 16), los polos de \(A-LC\) se pueden colocar a voluntad. Se calcula \(L\) por <em>dualidad</em>: \(\operatorname{eig}(A-LC)=\operatorname{eig}(A^{\mathsf T}-C^{\mathsf T}L^{\mathsf T})\), es decir, el mismo problema de ubicación de polos para \((A^{\mathsf T},C^{\mathsf T})\) (Ackermann o cualquier otro método; para \(p\) sensores, el observador tiene más libertad).</p>
+<p>La elección de los polos del observador es un compromiso: más rápidos hacen converger el error pronto, pero aumentan la ganancia \(L\) y amplifican el ruido del sensor al estado estimado; más lentos filtran el ruido, pero tardan en converger. La regla habitual es una velocidad de 2 a 5 veces la del lazo del controlador; el capítulo 20 muestra cómo escoger \(L\) óptimamente, el filtro de Kalman.</p>
+<div class="box ex"><h4>Estimar la velocidad con un sensor de posición</h4>
+<p>\(A=\begin{bmatrix}0&1\\-4&-0.4\end{bmatrix}\), \(C=[1\ 0]\) (masa–resorte con \(m=1\), \(c=0.4\), \(k=4\)). Diseñe un observador con polo doble en \(-6\).</p>
+<details><summary>Solución</summary><p>\(A-LC=\begin{bmatrix}-l_1&1\\-4-l_2&-0.4\end{bmatrix}\), con ecuación característica \(s^2+(l_1+0.4)s+(0.4l_1+4+l_2)\). Se pide \((s+6)^2=s^2+12s+36\): \(l_1=11.6\) y \(l_2=36-4-0.4\cdot11.6=27.36\). El estimador: \(\dot{\hat x}_1=\hat x_2+11.6\,(y-\hat x_1)\), \(\dot{\hat x}_2=-4\hat x_1-0.4\hat x_2+u+27.36\,(y-\hat x_1)\). El error converge como \(e^{-6t}\) (tiempo al 2 %: 1.26 s).</p></details>
+</div>
+<div class="sim" data-sim="observador" data-title="Observador: la velocidad estimada con solo la posición medida"></div>
+<div class="sim-guide"><ul>
+<li>Con \(\omega_o=6\) rad/s: \(L=[11.6,\ 27.4]\), el error de velocidad converge en 1.26 s (curva verde, sin ruido) y con un ruido de 0.02 en la posición queda un error eficaz de 0.0034 en la velocidad.</li>
+<li>El compromiso en números (ruido 0.02):
+<div class="tablewrap"><table><tr><th>\(\omega_o\)</th><th>3</th><th>6</th><th>10</th><th>20</th><th>40</th></tr><tr><td>convergencia (s)</td><td>2.20</td><td>1.26</td><td>0.82</td><td>0.45</td><td>0.24</td></tr><tr><td>error eficaz de \(\dot x\)</td><td>0.0019</td><td>0.0034</td><td>0.0086</td><td>0.027</td><td>0.079</td></tr><tr><td>\(l_2\)</td><td>2.8</td><td>27</td><td>88</td><td>380</td><td>1564</td></tr></table></div>
+Ser 13 veces más rápido (de 3 a 40) multiplica el ruido por 42. La ganancia \(l_2\) crece como \(\omega_o^2\): derivar la medida tiene un precio.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>El principio de separación</h2>
+<p>Sea \(u=-K\hat{\vb x}\). Con el estado real y el error como variables, \(\dot{\vb x}=A\vb x-BK\hat{\vb x}=(A-BK)\vb x+BK\,\vb e\) y \(\dot{\vb e}=(A-LC)\vb e\), de modo que</p>
+<div class="eq key" data-name="Principio de separación">\[\begin{bmatrix}\dot{\vb x}\\\dot{\vb e}\end{bmatrix}=\begin{bmatrix}A-BK&BK\\0&A-LC\end{bmatrix}\begin{bmatrix}\vb x\\\vb e\end{bmatrix},\qquad\operatorname{eig}=\operatorname{eig}(A-BK)\ \cup\ \operatorname{eig}(A-LC).\]</div>
+<p>La matriz es triangular por bloques: los polos del lazo cerrado con observador son los del controlador <em>más</em> los del observador. Se puede diseñar \(K\) como si se midiera todo el estado, \(L\) por separado, y el resultado se estabiliza. Es una propiedad notable de los sistemas lineales (para los no lineales, en general, no vale). La parte «controlador» de este esquema, desde \(y\) hasta \(u\), es un <span class="term">compensador dinámico</span> de orden \(n\) con función de transferencia</p>
+<div class="eq key" data-name="Compensador basado en observador">\[u=-C_c(s)\,y,\qquad C_c(s)=K\,(sI-A+BK+LC)^{-1}L.\]</div>
+<p>Es un controlador clásico más: se puede dibujar su Bode, analizar su estabilidad y ponerlo en la forma de adelanto–atraso. Con frecuencia es inestable por sí mismo (sobre todo para plantas inestables, como el péndulo, donde \(C_c(s)\) tiene un polo en el semiplano derecho), aunque el lazo cerrado sea estable: se llama <em>estabilidad condicional</em> (capítulo 10).</p>
+<div class="sim" data-sim="separacion" data-title="Control con observador frente a control con el estado real: polos y respuesta"></div>
+<div class="sim-guide"><ul>
+<li>Con \(\omega_c=3\) y una razón de 4 (\(\omega_o=12\)): el controlador coloca \(-2.12\pm2.12\jw\) y el observador, el polo doble en −12; los cuatro son los polos del lazo completo. La respuesta con el observador (azul) se separa al inicio de la del estado real (trazos) porque el observador parte de cero con el estado en \((1,0)\), y converge en menos de un segundo.</li>
+<li>Con razón 10 (\(\omega_o=30\)): el observador converge casi de inmediato y las dos curvas se funden; el compensador \(C_c(s)\) tiene polos en \(-31.9\pm10.7\jw\) y el lazo \(C_cP\) un margen de ganancia de 25.6 dB, margen de fase de 70.5° y \(M_s=1.16\). Con razón 3: 19.4 dB, 67.4° y \(M_s=1.30\): robusto en esta planta estable.</li>
+<li>Suba la razón mucho más: los polos del observador se alejan, la ganancia del compensador crece y en la práctica el ruido de medida domina; no conviene pasar de 5 a 10.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>El péndulo invertido con observador</h2>
+<p>Para el péndulo sobre un carro con solo la posición \(x\) y el ángulo \(\theta\) medidos (por un encoder y un potenciómetro, sin velocidades), el controlador de ubicación de polos de \(\omega_0=5\) rad/s del capítulo 17 se combina con un observador de dos sensores. Ubicar los polos con un solo sensor (\(x\)) exige ganancias de miles (\(L\) del orden de \(10^4\)) y no funciona en la práctica: la información sobre el ángulo que contiene \(x\) es muy débil. Con los dos sensores se calcula \(L\) con la estimación de varianza mínima del capítulo 20 (la intensidad \(q\) del ruido de proceso fija la velocidad).</p>
+<div class="sim" data-sim="pendulo-obs" data-title="Péndulo invertido controlado con solo x y θ medidos: observador en el modelo no lineal"></div>
+<div class="sim-guide"><ul>
+<li>Con \(q=1\) (observador lento, polos \(-7.9\pm6.3\jw\) y \(-7.1\pm7.1\jw\)): el péndulo parte de 10° y el estimador de cero tarda en alcanzarlo: el ángulo real llega a 18.5° antes de estabilizarse (pico de fuerza 13.8 N). Con \(q=100\) (polos \(\approx-22\pm22\jw\)): el máximo es 14.2° y la fuerza llega al límite de 30 N. Con \(q=10^4\) (polos \(-71\pm71\jw\)): el péndulo casi no se desvía de los 10° iniciales.</li>
+<li>El precio del observador rápido es el ruido: con sensores de 0.002 de desviación, la fuerza varía con una desviación típica de 0.07 N (\(q=1\)), 0.26 N (\(q=100\)) y 1.23 N (\(q=10^4\)). Un observador demasiado rápido hace temblar el actuador. Con 0.01 de ruido y \(q=100\): 1.28 N y el ángulo oscila 0.37° eficaces.</li>
+<li>El ángulo estimado (azul punteado) sigue al real (rojo) pocos décimas de segundo después de arrancar; el observador no «ve» el desplazamiento inicial del ángulo, solo el que ha medido.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Variantes y límites</h2>
+<ul>
+<li><b>Observador de orden reducido:</b> si \(p\) estados se miden directamente, basta estimar los \(n-p\) restantes (menos cálculo, pero la medida entra sin filtrar).</li>
+<li><b>Observador de perturbaciones:</b> se aumenta el modelo con un estado que representa una perturbación constante (\(\dot d=0\)) y se estima junto con los demás: da acción integral sin integrador y es la base del <em>control por rechazo activo de perturbaciones</em> (ADRC).</li>
+<li><b>Robustez:</b> un observador no garantiza los márgenes del controlador: el lazo \(C_c(s)P(s)\) puede tener márgenes muy distintos de los de \(K(sI-A)^{-1}B\). Doyle mostró en 1978 que combinando LQR y filtro de Kalman los márgenes pueden ser arbitrariamente malos (capítulo 20).</li>
+</ul>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Con \(A=\begin{bmatrix}0&1\\-4&-0.4\end{bmatrix}\), \(C=[1\ 0]\): ¿qué \(L\) da polos del observador en \(-3\) y \(-4\)?
+<details><summary>Respuesta</summary><p>\(s^2+(l_1+0.4)s+(0.4l_1+4+l_2)=(s+3)(s+4)=s^2+7s+12\): \(l_1=6.6\), \(l_2=12-4-0.4\cdot6.6=5.36\).</p></details></li>
+<li><span class="lvl">Básico</span>El controlador tiene polos en \(-2\) y \(-3\); el observador, en \(-10\) y \(-12\). ¿Cuáles son los polos del lazo cerrado con observador?
+<details><summary>Respuesta</summary><p>La unión: \(-2\), \(-3\), \(-10\) y \(-12\) (principio de separación).</p></details></li>
+<li><span class="lvl">Intermedio</span>El error inicial de estimación es \(\vb e(0)\) y los polos del observador están en \(-5\) (doble). ¿Qué tiempo tarda en caer al 2 %?
+<details><summary>Respuesta</summary><p>El modo \(e^{-5t}\) (con un factor lineal por el polo doble, \((1+5t)e^{-5t}\)): para 2 %, \(t\approx1.2\) s (\(\ln50/5=0.78\) s sin el factor lineal).</p></details></li>
+<li><span class="lvl">Intermedio</span>¿Cuál es el orden del compensador \(C_c(s)\) para una planta de cuarto orden con observador de orden completo? ¿Y con observador de orden reducido y 2 estados medidos?
+<details><summary>Respuesta</summary><p>Cuarto orden (orden completo, \(n=4\)); con orden reducido, \(n-p=4-2=2\).</p></details></li>
+<li><span class="lvl">Avanzado</span>Demuestre el principio de separación con \(u=-K\hat{\vb x}\), \(\vb e=\vb x-\hat{\vb x}\).
+<details><summary>Respuesta</summary><p>\(\dot{\vb x}=A\vb x-BK(\vb x-\vb e)=(A-BK)\vb x+BK\vb e\). \(\dot{\vb e}=\dot{\vb x}-\dot{\hat{\vb x}}=A\vb x+Bu-[A\hat{\vb x}+Bu+LC(\vb x-\hat{\vb x})]=(A-LC)\vb e\). La matriz del par \((\vb x,\vb e)\) es triangular por bloques, y su polinomio característico es el producto de los dos.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>D. G. Luenberger, «Observing the state of a linear system», <em>IEEE Trans. Mil. Electron.</em> 8, 74 (1964); «An introduction to observers», <em>IEEE Trans. Autom. Control</em> 16, 596 (1971). J. C. Doyle, «Guaranteed margins for LQG regulators», <em>IEEE Trans. Autom. Control</em> 23, 756 (1978). J. Han, «From PID to active disturbance rejection control», <em>IEEE Trans. Ind. Electron.</em> 56, 900 (2009). K. Ogata, <em>Ingeniería de control moderna</em>, 5.ª ed., Pearson, 2010, cap. 10. G. F. Franklin, J. D. Powell y A. Emami-Naeini, <em>Feedback Control of Dynamic Systems</em>, 8.ª ed., Pearson, 2019, cap. 7.</p></div>
+</section>
+</template>

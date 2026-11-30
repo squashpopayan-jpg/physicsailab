@@ -1,0 +1,209 @@
+<template class="chapter-src" data-id="potenciometro" data-num="7" data-title="Potenciómetros" data-part="Parte II · Transductores resistivos" data-short="Posición por divisor de tensión, resolución, error de carga y linealización">
+<p class="lead">El sensor de posición más sencillo: un cursor sobre una pista resistiva. Sirve para presentar la idea de excitación ratiométrica y el error de carga.</p>
+<section>
+<h2>Principio</h2>
+<p>La resistencia de un conductor uniforme es \(R=\rho l/A\): proporcional a la longitud. Con el cursor en la fracción \(x\) del recorrido y excitación \(V_s\), en vacío \(V_o=x\,V_s\). Si el conversor usa la misma \(V_s\) como referencia, la lectura es \(x\) y no depende de \(V_s\): medida <b>ratiométrica</b>.</p>
+<p>Los bobinados tienen resolución finita (el cursor salta de espira en espira, \(1/N\)); los de plástico conductor o cermet son casi continuos, a cambio de mayor coeficiente térmico. El rozamiento limita la vida útil y añade ruido de contacto.</p>
+</section>
+<section>
+<h2>Error de carga</h2>
+<p>Con una carga \(R_L\) entre cursor y masa, el tramo inferior \(xR_p\) queda en paralelo con ella. Resolviendo el divisor,</p>
+<div class="eq key" data-name="Divisor cargado">\[\frac{V_o}{V_s}=\frac{x}{1+x(1-x)\,r},\qquad r=\frac{R_p}{R_L}.\]</div>
+<p>El error es nulo en los extremos y, para \(r\ll1\), vale \(\approx -x^2(1-x)\,r\), máximo en \(x=2/3\) con magnitud \(4r/27\approx0{,}148\,r\).</p>
+<div class="box ex"><h4>Elegir la carga</h4><p>\(R_p=10\un{k\Omega}\). Se tolera 0,1 % del fondo de escala.</p>
+<details><summary>Solución</summary><p>\(4r/27\le10^{-3}\Rightarrow r\le6{,}75\times10^{-3}\Rightarrow R_L\ge1{,}48\un{M\Omega}\). Mejor un seguidor con amplificador operacional.</p></details></div>
+<div class="sim" data-sim="pt-carga" data-title="Potenciómetro con carga: característica y error"></div>
+<div class="sim-guide"><ul>
+<li>El máximo del error se desplaza hacia \(x\) menores al crecer \(r\).</li>
+<li>Resolución finita: baje el número de espiras y vea la escalera.</li>
+</ul></div>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Potenciómetro de 300° alimentado a 5 V. Salida a 120°.
+<details><summary>Respuesta</summary><p>2,00 V.</p></details></li>
+<li><span class="lvl">Intermedio</span>\(r=0{,}1\), \(x=0{,}5\): error en % del fondo de escala.
+<details><summary>Respuesta</summary><p>\(0{,}5/1{,}025-0{,}5=-0{,}0122\Rightarrow-1{,}22\,\%\).</p></details></li>
+<li><span class="lvl">Avanzado</span>Potencia máxima 0,25 W y \(R_p=1\un{k\Omega}\). Tensión máxima de excitación.
+<details><summary>Respuesta</summary><p>\(\sqrt{0{,}25\times1000}=15{,}8\un V\) (en vacío).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>Pallás-Areny y Webster, §2.1.</p></div>
+</section>
+</template>
+
+<template class="chapter-src" data-id="galgas" data-num="8" data-title="Galgas extensométricas" data-part="Parte II · Transductores resistivos" data-short="Factor de galga deducido, metálicas y semiconductoras, viga en voladizo y compensación térmica">
+<p class="lead">Estirar un hilo lo alarga, lo adelgaza y cambia su resistividad. Con eso se miden deformaciones de una millonésima y, a través de un elemento elástico, fuerza, presión, par y masa.</p>
+<section>
+<h2>Deducción del factor de galga</h2>
+<p>De \(R=\rho l/A\), diferenciando el logaritmo:</p>
+<div class="eq">\[\frac{\mathrm dR}{R}=\frac{\mathrm d\rho}{\rho}+\frac{\mathrm dl}{l}-\frac{\mathrm dA}{A}.\]</div>
+<p>Con deformación axial \(\varepsilon=\mathrm dl/l\) y coeficiente de Poisson \(\nu\), el diámetro cambia \(-\nu\varepsilon\), así que \(\mathrm dA/A=-2\nu\varepsilon\). Por tanto,</p>
+<div class="eq key" data-name="Factor de galga">\[G=\frac{\Delta R/R}{\varepsilon}=\underbrace{1+2\nu}_{\text{geometría}}+\underbrace{\frac{\Delta\rho/\rho}{\varepsilon}}_{\text{piezorresistividad}}.\]</div>
+<p>En constantán \(G\approx2\): el término geométrico (\(1+2\times0{,}3=1{,}6\)) pesa casi todo. En silicio dopado la piezorresistividad domina y \(|G|\) llega a cientos (negativo en tipo n), pero con fuerte dependencia térmica y no linealidad.</p>
+<div class="box ex"><h4>Cuánto cambia R</h4><p>Galga de 350 Ω, \(G=2{,}1\), \(\varepsilon=1000\;\mu\varepsilon\) (deformación grande pero todavía elástica en muchos aluminios).</p>
+<details><summary>Solución</summary><p>\(\Delta R=350\times2{,}1\times10^{-3}=0{,}735\;\Omega\), un 0,21 %. Por eso se necesita un puente (capítulo 9).</p></details></div>
+</section>
+<section>
+<h2>Instalación y efectos parásitos</h2>
+<ul>
+<li><b>Adherencia</b>: la galga mide la deformación de su soporte; un pegado deficiente introduce fluencia e histéresis.</li>
+<li><b>Temperatura</b>: cambia \(\rho\) y la dilatación diferencial entre galga y pieza produce «deformación aparente»: \(\varepsilon_{ap}=\left[\alpha_R/G+(\beta_{\text{pieza}}-\beta_{\text{galga}})\right]\Delta T\). Hay galgas autocompensadas para acero o aluminio.</li>
+<li><b>Sensibilidad transversal</b>: las espiras de retorno responden a la deformación perpendicular.</li>
+<li><b>Autocalentamiento</b>: limita la tensión de puente.</li>
+</ul>
+</section>
+<section>
+<h2>Viga en voladizo</h2>
+<p>Para una viga de sección rectangular \(b\times h\) con carga \(F\) en el extremo, el momento en la posición \(x\) es \(F(L-x)\) y la deformación en la fibra superficial es \(\varepsilon=Mc/(EI)\) con \(c=h/2\), \(I=bh^3/12\):</p>
+<div class="eq key" data-name="Deformación superficial">\[\varepsilon(x)=\frac{6F(L-x)}{Ebh^2}.\]</div>
+<p>Arriba hay tracción y abajo compresión igual: dos galgas opuestas en un medio puente duplican la señal y cancelan la deformación térmica común.</p>
+<div class="sim" data-sim="g-voladizo" data-title="Viga en voladizo con galgas: deformación, resistencia y salida del puente"></div>
+<div class="sim-guide"><ul>
+<li>Cambie de cuarto a medio y a puente completo: la salida se multiplica por 2 y por 4.</li>
+<li>Suba la temperatura sin carga: solo el cuarto de puente lo confunde con fuerza.</li>
+</ul></div>
+</section>
+<section>
+<h2>Rosetas</h2>
+<p>Una sola galga mide una componente. Para conocer el estado plano de deformación hacen falta tres direcciones. Con una roseta rectangular (0°, 45°, 90°):</p>
+<div class="eq">\[\varepsilon_{1,2}=\frac{\varepsilon_a+\varepsilon_c}{2}\pm\frac{1}{\sqrt2}\sqrt{(\varepsilon_a-\varepsilon_b)^2+(\varepsilon_b-\varepsilon_c)^2},\quad\tan2\theta=\frac{2\varepsilon_b-\varepsilon_a-\varepsilon_c}{\varepsilon_a-\varepsilon_c}.\]</div>
+<div class="sim" data-sim="g-roseta" data-title="Roseta rectangular: deformaciones principales y círculo de Mohr"></div>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>\(\Delta R=0{,}24\;\Omega\) en 120 Ω con \(G=2\). Deformación.
+<details><summary>Respuesta</summary><p>1000 µε.</p></details></li>
+<li><span class="lvl">Intermedio</span>Voladizo de aluminio (E = 70 GPa), L = 200 mm, b = 20 mm, h = 2 mm, F = 5 N, galga a x = 30 mm.
+<details><summary>Respuesta</summary><p>\(\varepsilon=6\times5\times0{,}17/(70\times10^9\times0{,}02\times0{,}002^2)=911\;\mu\varepsilon\).</p></details></li>
+<li><span class="lvl">Avanzado</span>Roseta: 800, 300, −200 µε. Deformaciones principales.
+<details><summary>Respuesta</summary><p>Centro 300, radio \(\sqrt{500^2+500^2}/\sqrt2=500\): \(\varepsilon_1=800\), \(\varepsilon_2=-200\;\mu\varepsilon\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>Hoffmann, <em>An Introduction to Measurements using Strain Gages</em> (HBM). C. S. Smith, Phys. Rev. 94 (1954) 42, piezorresistencia en Si y Ge.</p></div>
+</section>
+</template>
+
+<template class="chapter-src" data-id="puente" data-num="9" data-title="El puente de Wheatstone" data-part="Parte II · Transductores resistivos" data-short="Cuarto, medio y puente completo; no linealidad, resistencia de cables y medida a tres hilos">
+<p class="lead">Convertir un cambio de 0,1 % de resistencia en una tensión que parta de cero: ese es el trabajo del puente.</p>
+<section>
+<h2>Ecuación general</h2>
+<p>Dos divisores alimentados por \(V_s\); la salida es la diferencia entre sus puntos medios. Con \(R_1,R_2\) en una rama y \(R_3,R_4\) en la otra:</p>
+<div class="eq key" data-name="Puente en vacío">\[\frac{V_o}{V_s}=\frac{R_2}{R_1+R_2}-\frac{R_4}{R_3+R_4}.\]</div>
+<p>Equilibrio (\(V_o=0\)) si \(R_1R_4=R_2R_3\).</p>
+</section>
+<section>
+<h2>Configuraciones</h2>
+<div class="tablewrap"><table>
+<tr><th>Configuración (δ = ΔR/R)</th><th class="c">Vo/Vs</th><th class="c">Lineal</th></tr>
+<tr><td>Cuarto: un brazo activo</td><td class="c">\(\delta/(4+2\delta)\)</td><td class="c">No</td></tr>
+<tr><td>Medio: dos brazos de la misma rama con \(\pm\delta\)</td><td class="c">\(\delta/2\)</td><td class="c">Sí</td></tr>
+<tr><td>Completo: cuatro brazos</td><td class="c">\(\delta\)</td><td class="c">Sí</td></tr>
+</table></div>
+<p>La no linealidad relativa del cuarto de puente es aproximadamente \(-\delta/2\): insignificante en galgas metálicas (\(\delta\sim10^{-3}\)), importante en una RTD en un rango amplio (\(\delta\sim1\)). Se corrige por software o excitando con corriente y usando una topología linealizada.</p>
+<div class="sim" data-sim="p-puente" data-title="Salida del puente y su no linealidad según la configuración"></div>
+</section>
+<section>
+<h2>Cables: dos y tres hilos</h2>
+<p>Un sensor remoto conectado con dos hilos suma \(2r_\ell\) a su resistencia, y \(r_\ell\) cambia con la temperatura del recorrido. La conexión a <b>tres hilos</b> pone un cable en cada una de dos ramas adyacentes: sus efectos se cancelan si ambos cables son iguales. El tercer hilo lleva la medida de tensión, sin corriente apreciable.</p>
+<div class="box ex"><h4>Pt100 a dos hilos</h4><p>20 m de cable de cobre de 0,5 mm² (ρ = 1,72×10⁻⁸ Ω·m).</p>
+<details><summary>Solución</summary><p>Cada hilo: \(1{,}72\times10^{-8}\times20/0{,}5\times10^{-6}=0{,}69\;\Omega\). Ida y vuelta 1,38 Ω, que a 0,385 Ω/°C son <b>3,6 °C</b> de error.</p></details></div>
+<div class="sim" data-sim="p-hilos" data-title="Error por la resistencia de los cables: 2, 3 y 4 hilos"></div>
+</section>
+<section>
+<h2>Excitación de alterna</h2>
+<p>Alimentar el puente con alterna (o invertir periódicamente la polaridad) elimina fuerzas electromotrices térmicas de las conexiones y desplaza la señal fuera de la zona de ruido 1/f. La señal se recupera con detección síncrona (capítulo 6).</p>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Puente completo, \(G=2\), 500 µε, \(V_s=5\un V\). Salida.
+<details><summary>Respuesta</summary><p>\(5\times2\times5\times10^{-4}=5\un{mV}\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Cuarto de puente con \(\delta=0{,}1\): salida real y error respecto de \(\delta/4\).
+<details><summary>Respuesta</summary><p>\(0{,}1/4{,}2=0{,}02381\) frente a 0,025: −4,8 %.</p></details></li>
+<li><span class="lvl">Avanzado</span>Sensibilidad de \(V_o/V_s\) a un brazo con \(R_1=nR_2\) en equilibrio. ¿Qué \(n\) la maximiza?
+<details><summary>Respuesta</summary><p>\(\propto n/(1+n)^2\), máxima en \(n=1\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>Pallás-Areny y Webster, cap. 3.</p></div>
+</section>
+</template>
+
+<template class="chapter-src" data-id="rtd" data-num="10" data-title="Detectores resistivos de temperatura (RTD)" data-part="Parte II · Transductores resistivos" data-short="Platino, ecuación de Callendar–Van Dusen (IEC 60751), clases de tolerancia y autocalentamiento">
+<p class="lead">La resistividad de un metal crece con la temperatura porque los fonones dispersan más a los electrones. El platino lo hace de forma estable y reproducible.</p>
+<section>
+<h2>Por qué crece R(T) en un metal</h2>
+<p>Con la regla de Matthiessen, \(\rho=\rho_{\text{impurezas}}+\rho_{\text{fonones}}(T)\). Muy por encima de la temperatura de Debye, el número de fonones es proporcional a \(T\), y por eso \(\rho\) es casi lineal. La pureza del platino fija el coeficiente: \(\alpha=(R_{100}-R_0)/(100R_0)=0{,}003851\;\mathrm{K^{-1}}\) en IEC 60751.</p>
+</section>
+<section>
+<h2>Callendar–Van Dusen</h2>
+<div class="eq key" data-name="IEC 60751">\[R(t)=\begin{cases}R_0\,(1+At+Bt^2) & 0\le t\le850\,{}^\circ\mathrm C\\ R_0\left[1+At+Bt^2+C(t-100)t^3\right] & -200\le t\lt0\,{}^\circ\mathrm C\end{cases}\]</div>
+<p>\(A=3{,}9083\times10^{-3}\), \(B=-5{,}775\times10^{-7}\), \(C=-4{,}183\times10^{-12}\). Para \(t\ge0\) la inversa es la raíz de una cuadrática.</p>
+<div class="tablewrap"><table>
+<tr><th>Clase (IEC 60751)</th><th>Tolerancia en °C</th></tr>
+<tr><td>AA</td><td>\(\pm(0{,}10+0{,}0017|t|)\)</td></tr>
+<tr><td>A</td><td>\(\pm(0{,}15+0{,}002|t|)\)</td></tr>
+<tr><td>B</td><td>\(\pm(0{,}30+0{,}005|t|)\)</td></tr>
+<tr><td>C</td><td>\(\pm(0{,}6+0{,}01|t|)\)</td></tr>
+</table></div>
+<p>Cada clase vale en un intervalo limitado, que depende de la construcción; consulte la norma vigente.</p>
+<div class="sim" data-sim="rt-curva" data-title="Pt100: característica, error de la aproximación lineal y tolerancias"></div>
+</section>
+<section>
+<h2>Autocalentamiento</h2>
+<p>La corriente de medida disipa \(P=I^2R\) en el sensor, que se calienta hasta que la pérdida al medio la iguala: \(\Delta T=P/\delta\), con \(\delta\) el <em>factor de disipación</em> (W/K), mucho mayor en agua agitada que en aire quieto.</p>
+<div class="box ex"><h4>Pt100 en aire</h4><p>1 mA a 100 °C, \(\delta=2\un{mW/K}\).</p>
+<details><summary>Solución</summary><p>\(P=10^{-6}\times138{,}5=0{,}139\un{mW}\Rightarrow\Delta T=0{,}069\,{}^\circ\mathrm C\). Con 5 mA serían 25 veces más: 1,7 °C.</p></details></div>
+<div class="sim" data-sim="rt-auto" data-title="Autocalentamiento frente a señal: elegir la corriente de excitación"></div>
+<div class="sim-guide"><ul>
+<li>La señal crece con \(I\) y el error térmico con \(I^2\). El ruido de la electrónica impone un mínimo; el calentamiento, un máximo.</li>
+</ul></div>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Resistencia de una Pt100 a 200 °C.
+<details><summary>Respuesta</summary><p>\(100(1+0{,}78166-0{,}0231)=175{,}86\;\Omega\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Temperatura para \(R=119{,}40\;\Omega\).
+<details><summary>Respuesta</summary><p>≈ 50,0 °C.</p></details></li>
+<li><span class="lvl">Avanzado</span>Tolerancia de clase A a 300 °C y su equivalente en ohmios (dR/dt ≈ 0,356 Ω/°C).
+<details><summary>Respuesta</summary><p>±0,75 °C ≈ ±0,27 Ω.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>IEC 60751:2022. Callendar, Phil. Trans. A 178 (1887) 161. Nicholas y White, <em>Traceable Temperatures</em>.</p></div>
+</section>
+</template>
+
+<template class="chapter-src" data-id="termistores" data-num="11" data-title="Termistores y otros resistivos" data-part="Parte II · Transductores resistivos" data-short="NTC: modelo beta y Steinhart–Hart, linealización; PTC, fotorresistencias y sensores de gas resistivos">
+<p class="lead">Un semiconductor cerámico cuya resistencia cae varios por ciento por cada grado: mucha sensibilidad, poca linealidad.</p>
+<section>
+<h2>Modelo beta y Steinhart–Hart</h2>
+<p>La conducción activada térmicamente da \(R\propto e^{E/k_BT}\):</p>
+<div class="eq key" data-name="Modelo beta">\[R(T)=R_0\exp\!\left[B\left(\frac1T-\frac1{T_0}\right)\right],\qquad\alpha=\frac1R\frac{\mathrm dR}{\mathrm dT}=-\frac{B}{T^2}.\]</div>
+<p>Temperaturas en kelvin. Con \(B=3950\un K\), a 25 °C \(\alpha=-4{,}4\,\%/\mathrm K\), unas once veces la del platino. En un intervalo amplio \(B\) no es constante; la ecuación empírica de Steinhart–Hart ajusta mucho mejor:</p>
+<div class="eq">\[\frac1T=a+b\ln R+c\,(\ln R)^3.\]</div>
+<p>Los tres coeficientes salen de tres puntos de calibración.</p>
+<div class="sim" data-sim="tm-sh" data-title="Modelo beta frente a Steinhart–Hart con tres puntos de calibración"></div>
+</section>
+<section>
+<h2>Linealización con una resistencia</h2>
+<p>Una resistencia fija \(R_p\) en paralelo suaviza la curva. Imponiendo que el punto de inflexión de \(R_p\parallel R(T)\) quede en la temperatura central \(T_m\):</p>
+<div class="eq key" data-name="Resistencia de linealización">\[R_p=R(T_m)\,\frac{B-2T_m}{B+2T_m}.\]</div>
+<p>Se gana linealidad a costa de sensibilidad. La misma idea, con \(R_p\) como resistencia en serie de un divisor, linealiza la tensión.</p>
+<div class="sim" data-sim="tm-lin" data-title="Divisor con NTC: elegir la resistencia fija"></div>
+</section>
+<section>
+<h2>PTC y otros sensores resistivos</h2>
+<p>Los <b>PTC cerámicos</b> (BaTiO₃) saltan bruscamente de resistencia al pasar su temperatura de Curie: se usan como protección y calefactor autorregulado. Las <b>fotorresistencias</b> se tratan en el capítulo 19. Los sensores de <b>óxido metálico</b> (SnO₂) cambian de resistencia al reaccionar gases reductores con el oxígeno adsorbido, con respuesta del tipo \(R_s/R_0=A\,c^{-\alpha}\): baratos, pero poco selectivos y sensibles a humedad y temperatura. Los higrómetros resistivos usan polímeros o sales cuya conductividad iónica crece con la humedad y se excitan en alterna para no electrolizarlos.</p>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>NTC de 10 kΩ a 25 °C, B = 3950 K. Resistencia a 50 °C.
+<details><summary>Respuesta</summary><p>\(10000\,e^{3950(1/323{,}15-1/298{,}15)}=3588\;\Omega\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Para esa NTC, \(R_p\) que linealiza en torno a 25 °C.
+<details><summary>Respuesta</summary><p>\(10000(3950-596{,}3)/(3950+596{,}3)=7377\;\Omega\).</p></details></li>
+<li><span class="lvl">Avanzado</span>Con \(\delta=5\un{mW/K}\), potencia máxima para menos de 0,1 K de autocalentamiento.
+<details><summary>Respuesta</summary><p>0,5 mW.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>Steinhart y Hart, Deep-Sea Research 15 (1968) 497. Fraden, <em>Handbook of Modern Sensors</em>, cap. sobre temperatura.</p></div>
+</section>
+</template>

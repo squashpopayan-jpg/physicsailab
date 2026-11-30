@@ -1,0 +1,97 @@
+<template class="chapter-src" data-id="segundo-orden" data-num="4" data-title="Respuesta transitoria: primer y segundo orden" data-part="Parte II · Análisis en el dominio del tiempo" data-short="Respuesta de sistemas de primer orden y de segundo orden a escalón y rampa, especificaciones de sobreimpulso, tiempo de pico, de subida y de asentamiento, región de polos admisibles, efecto de los ceros y de polos adicionales, polos dominantes">
+<p class="lead">¿Qué tan rápido responde el sistema, cuánto se pasa de la referencia y cuánto tarda en quedarse quieto? Son las preguntas con las que se evalúa casi todo diseño, y se contestan con unos pocos números medidos sobre la respuesta al escalón. Dos modelos, el de primer y el de segundo orden, bastan para entender por qué: el comportamiento de sistemas mucho más complejos se parece al de uno de ellos, el que determinan sus <em>polos dominantes</em>.</p>
+
+<section>
+<h2>Sistemas de primer orden</h2>
+<p>Un sistema \(G(s)=K/(\tau s+1)\) (un tanque, un calentador, un circuito RC, la velocidad de un motor) tiene un solo polo en \(s=-1/\tau\). Su respuesta al escalón unitario es una exponencial:</p>
+<div class="eq key" data-name="Primer orden">\[y(t)=K\bigl(1-e^{-t/\tau}\bigr),\qquad \dot y(0)=K/\tau .\]</div>
+<p>La <span class="term">constante de tiempo</span> \(\tau\) es el tiempo en que la salida recorre el 63.2 % del camino: en \(t=\tau,2\tau,3\tau,4\tau\) llega al 63.2, 86.5, 95.0 y 98.2 %. La tangente en el origen corta el valor final justo en \(t=\tau\), lo que da una forma gráfica de medirla. El tiempo de subida del 10 al 90 % es \(\ln9\,\tau=2.197\,\tau\); el de asentamiento al 2 %, \(\ln50\,\tau=3.912\,\tau\) (al 5 %, \(3\tau\)). Para una rampa \(r=t\), la salida termina siguiendo a la entrada con un retraso constante \(\tau\): \(y\to K(t-\tau)\), un <em>error de seguimiento</em> \(K\tau\) que el capítulo 6 reduce a cero con acción integral.</p>
+<div class="sim" data-sim="primer-orden" data-title="Primer orden: constante de tiempo, escalón y rampa"></div>
+<div class="sim-guide"><ul>
+<li>Con \(\tau=1\) s la respuesta llega a 63.2 % en 1 s y a 98.2 % en 4 s. Con \(\tau=2.5\) s el mismo recorrido tarda 2.5 veces más. Duplicar \(K\) duplica el valor final pero no cambia la rapidez.</li>
+<li>Seleccione la rampa: la salida se acerca a la recta \(K(t-\tau)\) paralela a la entrada. Cuanto mayor \(\tau\), mayor el retraso; un sensor con \(\tau\) grande ve la señal con atraso.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Sistemas de segundo orden</h2>
+<p>La forma estándar \(G(s)=\omega_n^2/(s^2+2\zeta\omega_ns+\omega_n^2)\) tiene polos en \(s=-\zeta\omega_n\pm\jw_d\), con la frecuencia amortiguada \(\omega_d=\omega_n\sqrt{1-\zeta^2}\). Según \(\zeta\) hay cuatro casos: sin amortiguamiento (\(\zeta=0\), polos imaginarios, oscilación perpetua), subamortiguado (\(0<\zeta<1\)), críticamente amortiguado (\(\zeta=1\), polo real doble) y sobreamortiguado (\(\zeta>1\), dos polos reales). Para \(0<\zeta<1\) la respuesta al escalón es</p>
+<div class="eq key" data-name="Segundo orden subamortiguado">\[y(t)=1-\frac{e^{-\zeta\omega_nt}}{\sqrt{1-\zeta^2}}\operatorname{sen}\!\bigl(\omega_dt+\arccos\zeta\bigr).\]</div>
+<p>Las <span class="term">especificaciones transitorias</span> estándar se miden sobre ella, y tienen fórmulas cerradas o aproximadas:</p>
+<div class="tablewrap"><table>
+<tr><th>Especificación</th><th class="c">Definición</th><th class="c">Fórmula</th></tr>
+<tr><td>Sobreimpulso \(M_p\)</td><td class="c">exceso máximo sobre el valor final</td><td class="c">\(M_p=\exp\!\bigl(-\pi\zeta/\sqrt{1-\zeta^2}\bigr)\)</td></tr>
+<tr><td>Tiempo de pico \(t_p\)</td><td class="c">instante del máximo</td><td class="c">\(t_p=\pi/\omega_d\)</td></tr>
+<tr><td>Tiempo de subida \(t_r\)</td><td class="c">de 10 % a 90 % del valor final</td><td class="c">\(\approx(2.16\zeta+0.60)/\omega_n\) para \(0.3\le\zeta\le0.8\); \(\approx1.8/\omega_n\) como regla rápida</td></tr>
+<tr><td>Asentamiento \(t_s\)</td><td class="c">entra y permanece en ±2 %</td><td class="c">\(t_s\approx4/(\zeta\omega_n)\) (aprox., conservadora)</td></tr>
+</table></div>
+<p>El sobreimpulso depende <em>solo</em> de \(\zeta\) (del ángulo del polo con el eje real); el asentamiento, de la parte real \(\sigma=\zeta\omega_n\) (el decaimiento \(e^{-\sigma t}\)); el tiempo de pico, de la parte imaginaria. Valores exactos obtenidos de la solución cerrada (con \(\omega_n=1\)):</p>
+<div class="tablewrap"><table>
+<tr><th class="c">\(\zeta\)</th><th class="c">0.1</th><th class="c">0.2</th><th class="c">0.3</th><th class="c">0.4</th><th class="c">0.5</th><th class="c">0.6</th><th class="c">0.7</th><th class="c">0.8</th><th class="c">0.9</th><th class="c">1.0</th></tr>
+<tr><td>\(M_p\) (%)</td><td class="c">72.9</td><td class="c">52.7</td><td class="c">37.2</td><td class="c">25.4</td><td class="c">16.3</td><td class="c">9.5</td><td class="c">4.6</td><td class="c">1.5</td><td class="c">0.15</td><td class="c">0</td></tr>
+<tr><td>\(\omega_nt_p\)</td><td class="c">3.16</td><td class="c">3.21</td><td class="c">3.29</td><td class="c">3.43</td><td class="c">3.63</td><td class="c">3.93</td><td class="c">4.40</td><td class="c">5.24</td><td class="c">7.21</td><td class="c">—</td></tr>
+<tr><td>\(\omega_nt_r\)</td><td class="c">1.10</td><td class="c">1.20</td><td class="c">1.32</td><td class="c">1.46</td><td class="c">1.64</td><td class="c">1.85</td><td class="c">2.13</td><td class="c">2.47</td><td class="c">2.88</td><td class="c">3.36</td></tr>
+<tr><td>\(\omega_nt_s\) (2 %)</td><td class="c">38.4</td><td class="c">19.6</td><td class="c">11.2</td><td class="c">8.4</td><td class="c">8.1</td><td class="c">5.9</td><td class="c">6.0</td><td class="c">3.8</td><td class="c">4.7</td><td class="c">5.8</td></tr>
+</table></div>
+<p>Note que el asentamiento exacto no varía monótonamente con \(\zeta\) (la respuesta puede entrar a la banda de ±2 % durante un ciclo y salir en el siguiente), por lo que \(4/(\zeta\omega_n)\) es una estimación y no un valor exacto: por ejemplo, 13.3 frente al exacto 11.2 para \(\zeta=0.3\); coincide con el exacto (8.0 y 8.1) para \(\zeta=0.5\). Para un \(M_p\) de 10 %, 5 % o 20 % se necesita \(\zeta=0.591\), 0.690 o 0.456.</p>
+<div class="sim" data-sim="segundo-orden" data-title="Segundo orden: ζ y ω_n, polos y especificaciones transitorias"></div>
+<div class="sim-guide"><ul>
+<li>Con \(\zeta=0.5\) y \(\omega_n=2\): \(M_p=16.3\,\%\), \(t_p=1.81\) s, \(t_r=0.82\) s, \(t_s\approx4.0\) s. El polo está a 60° del eje real negativo (\(\zeta=\cos60^\circ\)).</li>
+<li>Duplique \(\omega_n\) manteniendo \(\zeta\): el sobreimpulso no cambia, todos los tiempos se dividen por dos. Es la regla de escala del segundo orden: \(\omega_n\) fija la <em>escala de tiempo</em>, \(\zeta\) la <em>forma</em>.</li>
+<li>Con \(\zeta=1\) no hay sobreimpulso y la respuesta es la más rápida sin pasarse; con \(\zeta=2\) el sistema se vuelve lento porque un polo real se acerca al origen: sobreamortiguar tiene un precio.</li>
+</ul></div>
+<div class="box ex"><h4>Un servo de posición</h4>
+<p>Un motor con posición \(G(s)=K/(s(s+2))\) se cierra con realimentación unitaria. Halle \(\zeta\), \(\omega_n\), \(M_p\) y \(t_s\) en función de \(K\) y la ganancia máxima para \(M_p\le10\,\%\).</p>
+<details><summary>Solución</summary><p>Lazo cerrado: \(\dfrac{K}{s^2+2s+K}\), así que \(\omega_n=\sqrt K\) y \(2\zeta\omega_n=2\Rightarrow\zeta=1/\sqrt K\). Entonces \(\sigma=\zeta\omega_n=1\) cualquiera sea \(K\): el asentamiento \(4/\sigma=4\) s <em>no depende de \(K\)</em>, y solo el sobreimpulso empeora al subir \(K\): \(K=2\): \(\zeta=0.707\), \(M_p=4.3\,\%\); \(K=5\): \(\zeta=0.447\), \(M_p=20.8\,\%\); \(K=20\): \(\zeta=0.224\), \(M_p=48.6\,\%\). Para \(M_p\le10\,\%\) se necesita \(\zeta\ge0.591\), es decir \(K\le1/\zeta^2=2.86\). Subir la ganancia no acelera el asentamiento; solo hace al sistema más oscilatorio, una lección que motiva el lugar de las raíces (capítulo 7): los polos se mueven <em>sobre una vertical</em> \(\sigma=-1\) y luego se alejan hacia arriba.</p></details>
+</div>
+</section>
+
+<section>
+<h2>Región de polos admisibles</h2>
+<p>Cada especificación se traduce en una región del plano \(s\) donde deben estar los polos dominantes: \(M_p\le M^*\Rightarrow\zeta\ge\zeta^*\) (un sector alrededor del eje real negativo, con el ángulo \(\arccos\zeta^*\)); \(t_s\le t^*\Rightarrow\sigma\ge4/t^*\) (a la izquierda de una vertical); \(t_r\le t^*\Rightarrow\omega_n\gtrsim1.8/t^*\) (fuera de un círculo). La intersección es la <span class="term">región de diseño</span>, y diseñar es llevar los polos a ella.</p>
+<div class="sim" data-sim="region" data-title="Región del plano s que cumple las especificaciones, con un polo que puede colocar"></div>
+<div class="sim-guide"><ul>
+<li>Con \(M_p\le15\,\%\), \(t_s\le2\) s y \(t_r\le0.6\) s: \(\zeta\ge0.517\), \(\sigma\ge2\), \(\omega_n\ge3\). El polo en \(-2.6\pm3.5\jw\) (\(\omega_n=4.36\), \(\zeta=0.596\)) está dentro de la región y la respuesta lo confirma: \(M_p=9.7\,\%\), \(t_s=1.36\) s, \(t_r=0.42\) s.</li>
+<li>Ponga \(\sigma=-1.5\) y \(\omega_d=1.5\): \(\zeta=0.707\) (el sobreimpulso, 4.3 %, es bueno) pero el asentamiento es de 2.8 s y no cumple. Con \(\sigma=-2.6\) y \(\omega_d=9\) el asentamiento y la subida son buenos (1.48 s y 0.14 s) pero el sobreimpulso sube a 40 %.</li>
+<li>La región no está vacía solo si las especificaciones son compatibles: pedir mucha rapidez con poco sobreimpulso y sin saturar el actuador puede ser imposible.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Efecto de ceros y de polos adicionales</h2>
+<p>Un sistema real casi nunca es un segundo orden puro. Un cero en \(s=-z\) multiplica la transferencia por \((1+s/z)\): suma a la respuesta su propia derivada dividida por \(z\), \(y_z=y+\dot y/z\), de modo que un cero cercano al origen (\(z\) pequeña) acelera la subida y aumenta el sobreimpulso. Para \(\zeta=0.5\), \(\omega_n=1\), el sobreimpulso que sin cero es 16.3 % sube a 19.1 % con el cero en \(-2\), a 29.8 % con el cero en \(-1\) y a 69.9 % con el cero en \(-0.5\); un cero lejano (\(z\ge10\)) casi no se nota (16.4 %).</p>
+<p>Si el cero está en el semiplano derecho, \(s=+z\), la transferencia \((1-s/z)\) resta la derivada: la respuesta empieza yendo en <em>sentido contrario</em> (<span class="term">subimpulso</span>) antes de avanzar. Es el sello de los sistemas de <em>fase no mínima</em>: el timón de profundidad de un avión que primero hunde el morro, el nivel del tambor de una caldera (efecto de «hinchamiento»), el automóvil que da marcha atrás hacia un lado. Para \(z=2\) el hundimiento es de 9.1 %; para \(z=1\), de 28 %; y para \(z=0.5\), de 75 %. Ningún controlador puede quitar el cero del semiplano derecho: limita la rapidez alcanzable (capítulo 23).</p>
+<div class="sim" data-sim="ceros" data-title="Un cero cambia la respuesta: sobreimpulso adicional o subimpulso"></div>
+<div class="sim-guide"><ul>
+<li>Cero en el semiplano izquierdo, \(z=0.5\): el sobreimpulso sube de 16 % a casi 70 % y el pico llega mucho antes (1.8 s frente a 3.6 s). El cero «adelanta» la fase.</li>
+<li>Cero en el semiplano derecho, \(z=1\): hundimiento de 28 % a los 0.6 s antes de subir, y un sobreimpulso final de 20.9 %. Cuanto más cerca está el cero del origen, peor.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Polos dominantes: cuándo un sistema de orden alto se parece a uno de segundo</h2>
+<p>Un polo real adicional en \(s=-p\) añade un factor \(p/(s+p)\), un retraso de primer orden. Si está mucho más a la izquierda que la parte real del par complejo (\(p\gg\zeta\omega_n\)), se extingue pronto y el sistema se parece al de segundo orden: el par que queda cerca del eje imaginario es el de <span class="term">polos dominantes</span>. Con \(\zeta=0.5\), \(\omega_n=1\): el sobreimpulso del sistema de tercer orden es de 8.1 % con \(p=2\zeta\omega_n\), de 13.9 % con \(4\zeta\omega_n\), de 15.9 % con \(10\zeta\omega_n\) y de 16.3 % (igual al de segundo orden) con \(40\zeta\omega_n\). La regla práctica es que el polo extra debe estar al menos 5 a 10 veces más lejos que los dominantes para despreciarlo; un polo más cercano retrasa y «redondea» la respuesta.</p>
+<div class="sim" data-sim="dominantes" data-title="Un polo extra: ¿cuándo se puede despreciar?"></div>
+<div class="sim-guide"><ul>
+<li>Con \(p=6\zeta\omega_n\): \(M_p=15.2\,\%\) frente a 16.3 %, y el tiempo de subida pasa de 1.64 a 1.76 s: la aproximación es buena para el sobreimpulso, y peor para la forma de la subida.</li>
+<li>Con \(p=\zeta\omega_n\) (el polo real igual de cerca que el par), la respuesta ni siquiera tiene sobreimpulso: la reducción de orden fracasa. Compruebe el par y el polo extra en el mapa de polos de la derecha.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Un termómetro de primer orden tarda 6 s en indicar el 90 % de un salto de temperatura. ¿Cuánto vale \(\tau\) y cuánto tarda en llegar al 98 %?
+<details><summary>Respuesta</summary><p>\(1-e^{-6/\tau}=0.9\Rightarrow\tau=6/\ln10=2.61\) s. Al 98 %: \(t=\tau\ln50=10.2\) s.</p></details></li>
+<li><span class="lvl">Básico</span>Para \(G=\dfrac{9}{s^2+2.4s+9}\) halle \(\omega_n\), \(\zeta\), \(M_p\) y \(t_p\).
+<details><summary>Respuesta</summary><p>\(\omega_n=3\), \(2\zeta\omega_n=2.4\Rightarrow\zeta=0.4\). \(M_p=\exp(-\pi\cdot0.4/\sqrt{1-0.16})=25.4\,\%\). \(\omega_d=3\sqrt{0.84}=2.75\) y \(t_p=\pi/2.75=1.14\) s.</p></details></li>
+<li><span class="lvl">Intermedio</span>Se pide \(M_p\le5\,\%\) y \(t_s\le1\) s (2 %). ¿Dónde deben estar los polos dominantes?
+<details><summary>Respuesta</summary><p>\(\zeta\ge0.690\) (ángulo \(\le46.4^\circ\) con el eje real negativo) y \(\sigma\ge4/1=4\). El polo \(-4\pm4.2\jw\) (\(\omega_n=5.8\), \(\zeta=0.69\)) está justo en el borde.</p></details></li>
+<li><span class="lvl">Intermedio</span>En el servo \(K/(s(s+2))\), ¿qué valor de \(K\) da \(\zeta=1\) y cuál es el polo doble?
+<details><summary>Respuesta</summary><p>\(\zeta=1/\sqrt K=1\Rightarrow K=1\); polo doble en \(s=-1\), de modo que \(t_s=5.8/\omega_n=5.8\) s. Es el \(K\) máximo sin sobreimpulso.</p></details></li>
+<li><span class="lvl">Avanzado</span>Demuestre que el sobreimpulso del segundo orden es \(M_p=\exp(-\pi\zeta/\sqrt{1-\zeta^2})\).
+<details><summary>Respuesta</summary><p>El máximo ocurre donde \(\dot y=0\): \(\dot y=\dfrac{\omega_n}{\sqrt{1-\zeta^2}}e^{-\zeta\omega_nt}\operatorname{sen}\omega_dt=0\Rightarrow t_p=\pi/\omega_d\). Evaluando \(y(t_p)-1=-\dfrac{e^{-\zeta\omega_nt_p}}{\sqrt{1-\zeta^2}}\operatorname{sen}(\pi+\arccos\zeta)=e^{-\pi\zeta/\sqrt{1-\zeta^2}}\), porque \(\operatorname{sen}(\arccos\zeta)=\sqrt{1-\zeta^2}\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>K. Ogata, <em>Ingeniería de control moderna</em>, 5.ª ed., Pearson, 2010, cap. 5. G. F. Franklin, J. D. Powell y A. Emami-Naeini, <em>Feedback Control of Dynamic Systems</em>, 8.ª ed., Pearson, 2019, cap. 3. N. S. Nise, <em>Control Systems Engineering</em>, 8.ª ed., Wiley, 2019, cap. 4. K. J. Åström y R. M. Murray, <em>Feedback Systems</em>, 2.ª ed., Princeton, 2021, cap. 6. R. C. Dorf y R. H. Bishop, <em>Modern Control Systems</em>, 14.ª ed., Pearson, 2022, cap. 5.</p></div>
+</section>
+</template>

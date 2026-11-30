@@ -1,0 +1,144 @@
+<nav><div class="wrap">
+<a href="#anatomia">Anatomía</a><a href="#fisica">Física</a><a href="#cancha">Cancha</a><a href="#materiales">Materiales</a><a href="#planos">Planos</a><a href="#armado">Paso a paso</a><a href="#electronica">Electrónica</a><a href="#calibrar">Calibrar y entrenar</a><a href="#seguridad">Seguridad</a><a href="#cotizacion">Cotización</a><a href="#fuentes">Fuentes</a>
+</div></nav>
+<main class="wrap">
+<header>
+  <h1>Lanzadora de squash<i></i></h1>
+  <p class="lead">Manual para construir, calibrar y usar en cancha una lanzapelotas de dos ruedas. Con modelo 3D por dentro, simuladores, planos, programa y cotización en pesos colombianos.</p>
+  <div class="figs" id="figs"></div>
+  <p class="by">Elaborado por Mg. Manuel Alejandro Obando · Departamento de Física, Universidad del Cauca</p>
+  <p class="warn"><strong>Antes de construir.</strong> Es un diseño calculado, no un prototipo probado. Las velocidades y los entrenamientos salen de un modelo y deben calibrarse con su máquina. Las ruedas y las pelotas pueden lesionar: guarda, paro de emergencia y gafas son obligatorios.</p>
+</header>
+
+<section id="anatomia">
+  <h2>Anatomía de la máquina</h2>
+  <p>Arrastre para girar. Toque una pieza o un número para saber qué hace. «Explotar» la desarma y «Corte» la abre con un plano.</p>
+  <div class="grid">
+    <div>
+      <div class="stage"><canvas id="c3d" class="v3d" tabindex="0" aria-label="Modelo 3D de la lanzadora. Flechas para girar, más y menos para acercar."></canvas><div id="pins"></div></div>
+      <div class="bar"><button id="bPlay" aria-pressed="false">Poner en marcha</button><button id="bX" aria-pressed="false">Rayos X</button><button id="bPins" aria-pressed="true">Números</button><button id="bZin" aria-label="Acercar">+</button><button id="bZout" aria-label="Alejar">−</button><button id="bSide">Vista lateral</button><button id="bIso">Vista libre</button></div>
+      <div class="half">
+        <label class="s">Explotar<output id="oEx">0 %</output><input id="rEx" type="range" min="0" max="100" value="0"></label>
+        <label class="s">Corte<output id="oCut">sin corte</output><input id="rCut" type="range" min="0" max="100" value="0"></label>
+      </div>
+      <div class="bar" id="layers"></div>
+    </div>
+    <aside class="panel"><div id="info" aria-live="polite"></div><h3>Piezas</h3><div class="scroll" style="max-height:420px;overflow:auto"><table id="partList"></table></div></aside>
+  </div>
+</section>
+
+<section id="fisica">
+  <h2>Principios físicos</h2>
+  <p>Dos ruedas giran en sentidos opuestos y aprietan una pelota más ancha que el hueco que las separa. La compresión crea fuerza normal, la normal permite fricción y la fricción acelera la pelota en unos 5 a 10 milisegundos. La diferencia de velocidad entre ruedas le da efecto.</p>
+  <div class="formula">Sin deslizamiento (límite ideal):   v = (u₁ + u₂)/2      ω = (u₁ − u₂)/(2r)      u = ω_rueda · R
+Compresión y normal:                δ = Ø_pelota − separación          N ≈ k_f · k · δ
+Para que la pelota entre sola:      μ &gt; L/(R + g/2)      L = √((R+r)² − (R+g/2)²)
+Límite por agarre (aprox.):         v² ≈ 2 · (2μN̄/m) · 2L
+Energía por lanzamiento:            ½mv² + ½Iω² + calor  =  pérdida de ½I_r·ω_r² en las ruedas</div>
+  <p>La lección principal del modelo: subir las revoluciones sirve solo hasta cierto punto. Después la pelota patina y para ganar velocidad hay que apretar más (menor separación), usar ruedas más grandes o con más agarre. <strong>k_f</strong> es el factor de rigidez dinámica (la WSF mide k = 3,2 N/mm con la pelota quieta); se ajusta en Calibrar.</p>
+  <h3>Simulador 1: la mordida</h3>
+  <div class="grid">
+    <div><div class="stage"><canvas id="cNip" height="320" style="height:320px"></canvas></div><div class="read" id="nipRead" aria-live="polite"></div><div class="stage"><canvas id="cNipPlot" style="height:150px"></canvas></div></div>
+    <div class="panel" id="nipCtl"></div>
+  </div>
+  <h3>Simulador 2: motores, recuperación y batería</h3>
+  <p>Cada pelota frena las ruedas. El motor debe recuperarlas antes de la siguiente.</p>
+  <div class="grid">
+    <div><div class="stage"><canvas id="cMot" style="height:260px"></canvas></div><div class="read" id="motRead" aria-live="polite"></div></div>
+    <div class="panel" id="motCtl"></div>
+  </div>
+</section>
+
+<section id="cancha">
+  <h2>Simulador 3: la pelota en la cancha</h2>
+  <p>Arrastre, efecto Magnus, gravedad y rebotes en las cuatro paredes y el piso. El rebote depende de la temperatura de la pelota: caliéntela antes de entrenar. La altitud cambia la densidad del aire (Popayán, 1760 m).</p>
+  <div class="bar" id="drillBtns"></div>
+  <p id="drillTxt" class="lead"></p>
+  <div class="grid">
+    <div><div class="stage"><canvas id="cTop" style="height:420px" aria-label="Cancha vista desde arriba"></canvas></div><div class="stage"><canvas id="cSide" style="height:230px" aria-label="Cancha vista lateral"></canvas></div><div class="read" id="courtRead" aria-live="polite"></div></div>
+    <div class="panel" id="courtCtl"></div>
+  </div>
+</section>
+
+<section id="materiales">
+  <h2>Elementos y materiales</h2>
+  <p>Cada elemento tiene una opción comercial y, cuando es seguro, una reciclada o hecha en casa.</p>
+  <div class="scroll"><table id="matTable"></table></div>
+  <h3>Herramientas</h3>
+  <ul id="tools"></ul>
+</section>
+
+<section id="planos">
+  <h2>Planos de fabricación</h2>
+  <p>Cotas en milímetros. Los dibujos están a escala entre sí, no 1:1 en pantalla: trace las cotas sobre el material. Verifique las medidas de sus motores y ruedas antes de perforar.</p>
+  <div class="half" id="draws"></div>
+</section>
+
+<section id="armado">
+  <h2>Construcción paso a paso</h2>
+  <div class="grid">
+    <div>
+      <div class="stage"><canvas id="cStep" class="v3d" tabindex="0" aria-label="Estado de la máquina en este paso; las piezas nuevas aparecen resaltadas."></canvas></div>
+      <div class="bar"><button id="sPrev">Anterior</button><button id="sNext">Siguiente</button><span class="by" id="sNum"></span></div>
+      <div class="panel" id="stepTxt" aria-live="polite"></div>
+    </div>
+    <ol class="steps-list panel" id="stepList"></ol>
+  </div>
+</section>
+
+<section id="electronica">
+  <h2>Electrónica y programa</h2>
+  <p>El paro de emergencia no conduce la corriente de los motores: corta la bobina de un relé, y el relé corta toda la máquina. El relé queda enclavado por su propio contacto, así que soltar el paro no arranca nada: hay que pulsar «rearme» y después «inicio». Al parar, las ruedas siguen girando unos segundos por inercia.</p>
+  <div class="draw scroll" id="wiring"></div>
+  <h3>Conexiones</h3>
+  <div class="scroll"><table id="pinTable"></table></div>
+  <h3>Programa (lanzadora.ino)</h3>
+  <p>Compila para Arduino Nano con la librería Servo (4070 bytes). No se ha probado en hardware. En clones con chip CH340 puede necesitar el controlador USB y elegir «Old Bootloader».</p>
+  <div class="bar"><button id="bCopyCode">Copiar el programa</button></div>
+  <pre class="code" id="code"></pre>
+</section>
+
+<section id="calibrar">
+  <h2>Calibrar y entrenar</h2>
+  <h3>1. Medir la velocidad real</h3>
+  <p>Ponga dos marcas separadas 2,00 m delante de la boca, grabe de lado en cámara lenta (240 cuadros/s) y cuente los cuadros que tarda la pelota entre ellas: v = 2,00 × 240 / cuadros. Mida con rpm altas (4500 o más): a pocas rpm el ajuste no es fiable. Mida las rpm de las ruedas con un tacómetro óptico y escríbalo aquí.</p>
+  <div class="panel"><div class="bar"><label>rpm de las ruedas <input id="calRpm" type="number" value="5000" min="500" max="9000" step="100"></label><label>separación (mm) <input id="calGap" type="number" value="28" min="26" max="34"></label><label>cuadros en 2 m <input id="calFr" type="number" value="20" min="5" max="120"></label><button id="bCal">Ajustar k_f</button><button id="bCalReset">Volver a k_f = 3</button></div><p id="calOut" aria-live="polite"></p></div>
+  <h3>2. Tabla de perillas</h3>
+  <p>Rpm necesarias por entrenamiento con el k_f actual y separación de 28 mm. Márquelas junto a las perillas después de medir.</p>
+  <div class="scroll"><table id="drillTable"></table></div>
+  <h3>3. Antes de cada sesión</h3>
+  <ul><li>Caliente las pelotas (peloteo de 3 a 5 minutos o una bolsa térmica a no más de 45 °C).</li><li>Use pelotas del mismo tipo y desgaste.</li><li>Revise tornillos, ruedas y guarda. Cargue la batería al terminar; no la deje descargada.</li><li>Empiece con intervalo de 8 s y baje a medida que mejore la recuperación a la T.</li></ul>
+</section>
+
+<section id="seguridad">
+  <h2>Seguridad y solución de fallas</h2>
+  <div class="warn"><ul>
+    <li>Gafas de squash certificadas para todos dentro de la cancha. Una pelota a 90 km/h puede dañar un ojo.</li>
+    <li>Nunca mire por la boca ni meta la mano. Espere a que las ruedas paren y desconecte la batería antes de tocar.</li>
+    <li>No supere 6000 rpm con ruedas de scooter: no están certificadas para girar como volante. Deséchelas si tienen grietas o despegue.</li>
+    <li>Fusible junto a la batería. Sin conexión a la red eléctrica dentro de la cancha; cargue afuera.</li>
+    <li>Menores solo con un adulto en el paro. El jugador a 4 m o más de la boca.</li>
+    <li>Proteja el piso: patas con goma y batería sellada.</li>
+  </ul></div>
+  <div class="scroll"><table id="faults"></table></div>
+</section>
+
+<section id="cotizacion">
+  <h2>Cotización en Colombia</h2>
+  <p>Consulta del 29 de noviembre de 2026, sin envíos. <span class="tag ficha">ficha</span> página del producto abierta · <span class="tag listado">listado</span> precio visto en resultados de búsqueda · <span class="tag estimado">estimado</span> cálculo propio sin fuente. Desmarque lo que ya tiene o va a reciclar.</p>
+  <div class="bar"><span class="total" id="total" aria-live="polite"></span></div>
+  <p class="by" id="breakdown"></p>
+  <div class="bar"><button id="bAll">Marcar todo</button><button id="bMin">Solo lo imprescindible</button><button id="bCsv">Copiar como CSV</button><span class="by" id="csvMsg" aria-live="polite"></span></div>
+  <textarea id="csvBox" hidden rows="6" style="width:100%" aria-label="CSV de la cotización"></textarea>
+  <div class="scroll"><table id="quote"></table></div>
+  <p>Como referencia, las máquinas comerciales vistas cuestan entre US$1692 y £2699 antes de importación.</p>
+</section>
+
+<section id="fuentes">
+  <h2>Fuentes y supuestos</h2>
+  <ul id="srcs"></ul>
+  <h3>Lo que es supuesto del modelo</h3>
+  <p>Coeficiente de fricción μ = 0,9; k_f = 3; datos del motor «rápido» (10 000 rpm, 0,35 Ω, 1,5 A en vacío); inercia de rueda 2,5·10⁻⁴ kg·m²; coeficiente de arrastre 0,45; Magnus lineal con tope; pérdida tangencial del 20 % en cada rebote; restitución interpolada entre 23 y 45 °C a partir de la caída WSF de 2,54 m. Mida y ajuste lo que pueda.</p>
+</section>
+<footer>Elaborado por Mg. Manuel Alejandro Obando · Departamento de Física, Universidad del Cauca. Proyecto educativo y deportivo; no es un producto certificado.</footer>
+</main>

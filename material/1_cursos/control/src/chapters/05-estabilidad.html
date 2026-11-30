@@ -1,0 +1,94 @@
+<template class="chapter-src" data-id="estabilidad" data-num="5" data-title="Estabilidad y criterio de Routh–Hurwitz" data-part="Parte II · Análisis en el dominio del tiempo" data-short="Estabilidad asintótica y entrada–salida acotada, estabilidad interna y cancelaciones, criterio de Routh–Hurwitz con casos especiales, rango de ganancia estable, estabilidad relativa y cálculo del margen de decaimiento">
+<p class="lead">Un sistema inestable no sirve de nada: una pequeña perturbación crece sin límite hasta que algo se rompe o se satura. Por eso lo primero que debe cumplir un lazo cerrado es ser estable. Maxwell planteó en 1868 el problema de predecir la estabilidad de un regulador sin resolver su ecuación diferencial; Routh (1877) y Hurwitz (1895) dieron el criterio algebraico que lo resuelve con una tabla de operaciones elementales, sin calcular una sola raíz. Hoy un computador halla las raíces en microsegundos, pero el criterio sigue siendo la herramienta para hallar <em>rangos de parámetros</em> estables en forma literal.</p>
+
+<section>
+<h2>Qué significa estable</h2>
+<p>Hay varias nociones, que para un sistema lineal invariante coinciden bajo condiciones sencillas:</p>
+<ul>
+<li><b>Estabilidad asintótica:</b> con entrada nula, el estado vuelve a cero desde cualquier condición inicial. Equivale a que todos los polos (valores propios de \(A\)) tengan parte real negativa.</li>
+<li><b>Estabilidad BIBO</b> (<em>bounded input, bounded output</em>): toda entrada acotada produce una salida acotada. Equivale a que la respuesta al impulso sea absolutamente integrable, \(\int_0^\infty|g(t)|\dd t<\infty\), y, para una función de transferencia racional, a que todos los polos estén en el semiplano izquierdo abierto.</li>
+<li><b>Marginalmente estable:</b> polos simples sobre el eje imaginario y ninguno en el derecho. La respuesta al impulso no crece, pero tampoco decae; sin embargo, una entrada acotada puede excitarla hasta lo infinito (un seno a la frecuencia del polo, la <em>resonancia</em>).</li>
+<li><b>Inestable:</b> algún polo con parte real positiva, o polos repetidos sobre el eje imaginario.</li>
+</ul>
+<div class="box warn"><h4>Cancelaciones peligrosas: estabilidad interna</h4><p>La función \(G(s)=\dfrac{s-1}{(s-1)(s+2)}=\dfrac1{s+2}\) parece estable, y la transferencia lo es. Pero si el factor \(s-1\) venía de un modo inestable del sistema (la planta tenía un polo en \(+1\) y el controlador lo «canceló» con un cero), el estado interno asociado crece como \(e^{t}\) aunque la salida no lo muestre. Un diseño que cancela polos inestables es inaceptable: la cancelación nunca es exacta, y el modo escondido emerge con cualquier perturbación o error de modelo. Se exige <em>estabilidad interna</em>: todas las funciones de transferencia entre cualquier par de señales del lazo deben ser estables, no solo la de entrada a salida.</p></div>
+</section>
+
+<section>
+<h2>El criterio de Routh–Hurwitz</h2>
+<p>Dado el polinomio característico \(a_ns^n+a_{n-1}s^{n-1}+\dots+a_0\) con \(a_n>0\), una <em>condición necesaria</em> para que todas las raíces tengan parte real negativa es que todos los coeficientes sean positivos (no basta: \(s^3+s^2+s+10\) tiene todos positivos y es inestable). La condición necesaria y suficiente la da la <span class="term">tabla de Routh</span>:</p>
+<div class="eq key" data-name="Tabla de Routh">\[\begin{array}{c|ccc}
+s^n&a_n&a_{n-2}&a_{n-4}\\
+s^{n-1}&a_{n-1}&a_{n-3}&a_{n-5}\\
+s^{n-2}&b_1&b_2&\cdots\\
+s^{n-3}&c_1&c_2&\cdots\\
+\vdots&&&
+\end{array}\qquad b_1=\frac{a_{n-1}a_{n-2}-a_na_{n-3}}{a_{n-1}},\ \ b_2=\frac{a_{n-1}a_{n-4}-a_na_{n-5}}{a_{n-1}},\ \ c_1=\frac{b_1a_{n-3}-a_{n-1}b_2}{b_1}\ \dots\]</div>
+<p>Las dos primeras filas se llenan con los coeficientes alternados; cada elemento de las demás es el determinante \(2\times2\) de los dos de arriba a la izquierda (primera columna de las dos filas previas y la columna siguiente), dividido por el elemento de la primera columna de la fila inmediata superior. <b>El número de cambios de signo en la primera columna es el número de raíces con parte real positiva.</b> El sistema es estable si y solo si no hay cambios de signo (todos los elementos de la primera columna tienen el mismo signo).</p>
+<div class="box ex"><h4>Un cuarto grado</h4>
+<p>¿Cuántas raíces inestables tiene \(s^4+2s^3+3s^2+4s+5\)?</p>
+<details><summary>Solución</summary><p>Fila \(s^4\): \(1,\ 3,\ 5\). Fila \(s^3\): \(2,\ 4\). Fila \(s^2\): \((2\cdot3-1\cdot4)/2=1\) y \((2\cdot5-1\cdot0)/2=5\). Fila \(s^1\): \((1\cdot4-2\cdot5)/1=-6\). Fila \(s^0\): \(5\). La primera columna es \(1,\ 2,\ 1,\ -6,\ 5\): dos cambios de signo, dos raíces con parte real positiva. Las raíces son \(-1.29\pm0.86\jw\) y \(0.29\pm1.42\jw\): confirmado.</p></details>
+</div>
+<div class="sim" data-sim="routh" data-title="Tabla de Routh de un polinomio de cuarto grado y sus raíces"></div>
+<div class="sim-guide"><ul>
+<li>Con \((1,2,3,4,5)\) la primera columna es \(1,2,1,-6,5\): dos cambios de signo y dos raíces a la derecha. Baje \(a_0\): la fila de \(s^1\) vale \(4-2a_0\), de modo que con \(a_0<2\) todo es positivo y el sistema es estable (para \(a_0=1\), raíces \(-1.49,-0.31,-0.10\pm1.47\jw\)). En \(a_0=2\) la fila es nula y hay raíces en \(\pm\jw\sqrt2\) (marginal); con \(a_0=3\) vuelven los dos cambios de signo.</li>
+<li>Para tercer grado \(s^3+a_2s^2+a_1s+a_0\), Routh se reduce a la <em>condición de Maxwell</em>: todos positivos y \(a_2a_1>a_0\); para segundo, basta que los tres coeficientes sean positivos. En el cuarto grado, las condiciones son \(a_i>0\), \(a_3a_2>a_1\) y \(a_3a_2a_1>a_1^2+a_3^2a_0\).</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Casos especiales</h2>
+<p>Hay dos situaciones en que la tabla se detiene:</p>
+<ul>
+<li><b>Un cero en la primera columna, con otros elementos distintos de cero en su fila.</b> No se puede dividir por cero. Se sustituye el cero por un número positivo pequeño \(\epsilon\), se continúa y se hace \(\epsilon\to0\) al contar los cambios de signo.</li>
+<li><b>Una fila entera de ceros.</b> Significa que hay un factor par: raíces simétricas respecto al origen (pares reales \(\pm a\), pares imaginarios \(\pm\jw\) o cuartetos \(\pm a\pm\jw\)). Se forma el <span class="term">polinomio auxiliar</span> con la fila anterior (cuyo grado es par), se sustituye la fila de ceros por los coeficientes de su derivada y se continúa. Las raíces del auxiliar son raíces del polinomio original; los cambios de signo restantes cuentan las demás.</li>
+</ul>
+<div class="sim" data-sim="routh-especial" data-title="Casos especiales de la tabla de Routh: un cero o una fila de ceros"></div>
+<div class="sim-guide"><ul>
+<li>En «fila de ceros» el polinomio \(s^5+2s^4+24s^3+48s^2-25s-50=(s+2)(s^2+25)(s^2-1)\) tiene la fila de \(s^3\) nula. El auxiliar \(2s^4+48s^2-50\) tiene raíces \(\pm1\) y \(\pm5\jw\). La primera columna \(1,2,8,24,112.7,-50\) tiene un cambio de signo: una raíz positiva, \(s=+1\). Las raíces del auxiliar que están sobre el eje imaginario (\(\pm5\jw\)) son marginales.</li>
+<li>En «marginal», \(s^3+2s^2+s+2=(s+2)(s^2+1)\) no tiene cambios de signo, pero la fila de ceros señala las raíces \(\pm\jw\): el sistema oscila sin extinguirse. Es el caso en que \(a_2a_1=a_0\) exactamente.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Rango de ganancia estable</h2>
+<p>La aplicación más útil del criterio es hallar los valores de un parámetro (casi siempre la ganancia \(K\) del controlador) que mantienen estable el lazo cerrado. La ecuación característica se escribe con \(K\) dentro de los coeficientes y se exige que toda la primera columna sea positiva: cada elemento da una desigualdad en \(K\).</p>
+<div class="box ex"><h4>Ganancia máxima de un lazo de tercer orden</h4>
+<p>Una planta \(G(s)=\dfrac{K}{s(s+2)(s+4)}\) se cierra con realimentación unitaria. ¿Para qué \(K\) es estable el lazo y cuál es la frecuencia de oscilación en el límite?</p>
+<details><summary>Solución</summary><p>La ecuación característica es \(s^3+6s^2+8s+K=0\). Tabla: \(s^3\): \(1,\ 8\); \(s^2\): \(6,\ K\); \(s^1\): \((6\cdot8-K)/6=(48-K)/6\); \(s^0\): \(K\). Estabilidad: \(48-K>0\) y \(K>0\), es decir \(0<K<48\). En \(K=48\) la fila de \(s^1\) es nula; el auxiliar \(6s^2+48=0\) da \(s=\pm\jw\sqrt8=\pm2.83\jw\), y el tercer polo es \(-6\). El lazo oscila a \(2.83\) rad/s; con \(K=49\) los polos complejos pasan a \(+0.011\pm2.85\jw\).</p></details>
+</div>
+<div class="sim" data-sim="rango-k" data-title="Un lazo de tercer orden: de estable a inestable al subir la ganancia"></div>
+<div class="sim-guide"><ul>
+<li>Con \(K=20\) los polos del lazo cerrado son \(-5.20\) y \(-0.40\pm1.92\jw\): estable pero con 48 % de sobreimpulso y asentamiento de 8.9 s: está lejos de ser un buen diseño. Con \(K=10\): polos \(-4.76\) y \(-0.62\pm1.31\jw\).</li>
+<li>Súbalo a 47: el par está en \(-0.011\pm2.80\jw\), casi sobre el eje. En \(K=48\) oscila indefinidamente a \(2.83\) rad/s; en 49, la amplitud crece. Esa es la <b>ganancia crítica</b> \(K_u\) y su periodo \(P_u=2\pi/\omega_u=2.22\) s, los datos del método de Ziegler–Nichols (capítulo 13).</li>
+<li>Las trazas finas son el lugar de las raíces (capítulo 7): al subir \(K\) los dos polos de la derecha se encuentran, salen del eje real y cruzan el eje imaginario justo en \(K=48\).</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Estabilidad relativa</h2>
+<p>Estable no es suficiente: un polo en \(-0.01\) es estable pero tarda minutos en asentarse. Interesa saber <em>cuán estable</em>, es decir, cuán lejos del eje imaginario están los polos. Para exigir que todos tengan \(\operatorname{Re}s<-\alpha\), se desplaza el eje con \(s=z-\alpha\) y se aplica Routh al polinomio en \(z\): si ya es estable, todas las raíces originales están a la izquierda de \(-\alpha\).</p>
+<p>Para \(s^3+6s^2+8s+K\): con \(\alpha=0.4\), el polinomio desplazado es \(z^3+4.8z^2+3.68z+(K-2.304)\), y exigir que sea estable da el intervalo \(2.30<K<19.97\); con \(\alpha=0.5\), \(2.63<K<15.0\); con \(\alpha=0.8\), \(3.07<K<4.22\); con \(\alpha=1\), el coeficiente de \(z\) es \(-1<0\) y el intervalo es vacío. En general el polinomio desplazado es \(z^3+(6-3\alpha)z^2+(3\alpha^2-12\alpha+8)z+(K-8\alpha+6\alpha^2-\alpha^3)\), y el coeficiente de \(z\) se anula en \(\alpha=2-2/\sqrt3=0.845\). Es decir, para esta planta <em>ninguna</em> ganancia permite un decaimiento mejor que \(e^{-0.845t}\) (alcanzado en \(K=3.08\)): la estructura de la planta, no la falta de ganancia, impone ese límite, algo que el diseño por lugar de las raíces mostrará con claridad.</p>
+<div class="sim" data-sim="relativa" data-title="Estabilidad relativa: ¿están todas las raíces a la izquierda de −α?"></div>
+<div class="sim-guide"><ul>
+<li>Con \(K=10\), \(\alpha=0.4\): el polinomio desplazado \(z^3+4.8z^2+3.68z+7.70\) tiene primera columna positiva (cero cambios): todas las raíces están a la izquierda de \(-0.4\). La más lenta está en \(-0.62\), lo que se comprueba a la derecha.</li>
+<li>Suba \(\alpha\) a 0.7: aparece un cambio de signo, porque la parte real \(-0.62\) queda a la derecha de \(-0.7\). Con \(K=3.5\) y \(\alpha=0.8\) todavía se cumple (la raíz más lenta está en \(-0.828\)); con \(K=3\) falla (\(-0.697\)).</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>¿Es estable \(s^3+4s^2+5s+2\)? ¿Y \(s^3+s^2+2s+8\)?
+<details><summary>Respuesta</summary><p>Primero: \(a_2a_1=20>a_0=2\) y todos positivos: estable (raíces \(-2,-1,-1\)). Segundo: \(a_2a_1=2<a_0=8\): inestable (dos raíces con parte real positiva).</p></details></li>
+<li><span class="lvl">Básico</span>Un sistema de segundo orden \(s^2+as+b\) es estable si y solo si \(a>0\) y \(b>0\). Demuéstrelo con Routh.
+<details><summary>Respuesta</summary><p>Primera columna: \(1,\ a,\ b\) (la fila \(s^0\) es \((a\cdot b-1\cdot0)/a=b\)). Sin cambios de signo si y solo si \(a>0\) y \(b>0\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Halle el intervalo de \(K\) para el cual \(s^3+3s^2+2s+K\) es estable.
+<details><summary>Respuesta</summary><p>Tabla: \(1,\ 2\) / \(3,\ K\) / \((6-K)/3\) / \(K\). Estable para \(0<K<6\). En \(K=6\), el auxiliar \(3s^2+6\) da \(s=\pm\jw\sqrt2\) (la frecuencia de cruce del lazo \(1/(s(s+1)(s+2))\), que el capítulo 7 recupera).</p></details></li>
+<li><span class="lvl">Intermedio</span>Para \(s^4+s^3+2s^2+2s+3\), ¿cuántas raíces tiene en el semiplano derecho?
+<details><summary>Respuesta</summary><p>Fila \(s^2\): \((1\cdot2-1\cdot2)/1=0\) y \(3\): se sustituye el cero por \(\epsilon\). Fila \(s^1\): \((2\epsilon-3)/\epsilon\to-\infty\). Fila \(s^0\): \(3\). Primera columna: \(1,\ 1,\ \epsilon,\ -\infty,\ 3\): dos cambios de signo, dos raíces inestables (en \(0.41\pm1.29\jw\)).</p></details></li>
+<li><span class="lvl">Avanzado</span>Con \(s^3+6s^2+8s+K\), halle el valor de \(K\) que da la mejor estabilidad relativa (mayor \(\alpha\)).
+<details><summary>Respuesta</summary><p>El coeficiente de \(z\) en \(P(z-\alpha)\) vale \(3\alpha^2-12\alpha+8\) y se anula en \(\alpha=2-2/\sqrt3=0.845\); el término independiente se anula con \(K=\alpha^3-6\alpha^2+8\alpha=3.08\). El polinomio desplazado queda \(z^2(z+3.46)\): polo doble en \(s=-0.845\) y un tercero en \(-4.31\). Es el punto de ruptura del lugar de las raíces de \(1/(s(s+2)(s+4))\) (capítulo 7).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>J. C. Maxwell, «On governors», <em>Proc. Roy. Soc. London</em> 16, 270 (1868). E. J. Routh, <em>A Treatise on the Stability of a Given State of Motion</em>, Macmillan, 1877. A. Hurwitz, «Über die Bedingungen, unter welchen eine Gleichung nur Wurzeln mit negativen reellen Teilen besitzt», <em>Math. Ann.</em> 46, 273 (1895). K. Ogata, <em>Ingeniería de control moderna</em>, 5.ª ed., Pearson, 2010, cap. 5. F. R. Gantmacher, <em>The Theory of Matrices</em>, vol. 2, Chelsea, 1959, cap. XV. A. Lienard y M. H. Chipart, <em>J. Math. Pures Appl.</em> 10, 291 (1914).</p></div>
+</section>
+</template>

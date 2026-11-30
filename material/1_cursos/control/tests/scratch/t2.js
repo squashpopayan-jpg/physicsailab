@@ -1,0 +1,17 @@
+const EM=require('../../src/core/32-ss.js');
+const {ct,ss,la,poly}=EM;
+const G=ct.tf([1],[1,3,2,0]);
+console.log('margins',JSON.stringify(ct.margins(ct.series(ct.tf([10],[1]),G))));
+console.log('routh',JSON.stringify(ct.routh([1,3,3,1,4,2]).first), ct.routh([1,3,3,1,4,2]).changes, poly.roots([1,3,3,1,4,2]).map(r=>r[0].toFixed(3)).join());
+console.log('routh2',JSON.stringify(ct.routh([1,2,1,2]).table), ct.routh([1,2,1,2]).imag);
+const L=ct.tf([1],[1,3,2,0]);
+console.log('kcrit',JSON.stringify(ct.kcrit(L)));
+console.log('brk',JSON.stringify(ct.breakaway(L)));
+console.log('nyq K=1',JSON.stringify(ct.nyquistCount(ct.tf([1],[1,3,2,0]))), 'K=10',JSON.stringify(ct.nyquistCount(ct.tf([10],[1,3,2,0]))));
+console.log('unstable ol', JSON.stringify(ct.nyquistCount(ct.tf([2],[1,-1]))), JSON.stringify(ct.nyquistCount(ct.tf([0.5],[1,-1]))));
+const S=ss.tf2ss(ct.tf([1,2],[1,3,2,5]));console.log(JSON.stringify(S), JSON.stringify(ss.ss2tf(S)));
+const st=ss.stepTF(ct.tf([1],[1,1]),5,6);console.log(JSON.stringify(st.y));
+const lq=ss.lqr([[0,1],[0,0]],[[0],[1]],[[1,0],[0,0]],[[1]]);console.log(JSON.stringify(lq));
+console.log(JSON.stringify(ss.acker([[0,1],[0,0]],[[0],[1]],[[-2,0],[-3,0]])));
+console.log(JSON.stringify(ss.hinf(ss.tf2ss(ct.tf([1],[1,0.2,1])))));
+console.log(JSON.stringify(ct.stepInfo(...(()=>{const r=ss.stepTF(ct.tf([1],[1,0.6,1]),40,4001);return [r.t,r.y,1]})())));

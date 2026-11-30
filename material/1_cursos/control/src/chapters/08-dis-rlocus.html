@@ -1,0 +1,77 @@
+<template class="chapter-src" data-id="dis-rlocus" data-num="8" data-title="Diseño con el lugar de las raíces" data-part="Parte III · Lugar de las raíces" data-short="Compensación de un lazo: controladores PD, de adelanto, PI, de atraso y atraso–adelanto, diseño de un compensador de adelanto con las condiciones de ángulo y módulo, mejora del error con un compensador de atraso, cancelación de polos y compromisos">
+<p class="lead">Cuando el lugar de las raíces de la planta no pasa por la región donde deben estar los polos, la ganancia sola no basta (capítulo 7) y hay que modificar el lugar. Eso es <em>compensar</em>: añadir al lazo polos y ceros que doblen las ramas hacia donde se las necesita. Este capítulo muestra cómo escoger la posición de un cero y un polo con la condición de ángulo, cómo calcular la ganancia con la de módulo, y qué cuesta cada elección.</p>
+
+<section>
+<h2>Los compensadores y lo que hacen</h2>
+<p>Un compensador \(C(s)\) en serie con la planta cambia la función de lazo a \(L=CP\). Con ceros y polos reales hay cinco familias, cada una pensada para un propósito:</p>
+<div class="tablewrap"><table>
+<tr><th>Compensador</th><th class="c">\(C(s)\)</th><th class="c">Efecto en el lugar</th><th>Para qué sirve</th></tr>
+<tr><td>Ganancia</td><td class="c">\(K\)</td><td class="c">mueve el polo sobre el lugar</td><td>ajuste fino</td></tr>
+<tr><td>PD</td><td class="c">\(K(s+z)\)</td><td class="c">añade un cero: dobla el lugar a la izquierda</td><td>amortiguar, acelerar</td></tr>
+<tr><td>Adelanto (<em>lead</em>)</td><td class="c">\(K\dfrac{s+z}{s+p},\ p>z\)</td><td class="c">cero y polo; el cero domina a frecuencias medias</td><td>mejora el transitorio sin derivar puro</td></tr>
+<tr><td>PI</td><td class="c">\(K\dfrac{s+z}{s}\)</td><td class="c">añade un integrador y un cero</td><td>error estacionario nulo</td></tr>
+<tr><td>Atraso (<em>lag</em>)</td><td class="c">\(\dfrac{s+z}{s+p},\ p<z\)</td><td class="c">dipolo cerca del origen</td><td>sube \(K_v\) sin alterar el transitorio</td></tr>
+<tr><td>Atraso–adelanto</td><td class="c">producto de los dos</td><td class="c">combina ambos</td><td>transitorio y error a la vez</td></tr>
+</table></div>
+<p>El controlador PD, \(K(1+T_ds)\), tiene ganancia infinita a frecuencias altas (un derivador puro no es físicamente realizable ni deseable por el ruido); el compensador de adelanto es su versión realizable, con un polo lejano que limita la ganancia. Del mismo modo, el PI es un caso límite del de atraso con el polo en el origen.</p>
+</section>
+
+<section>
+<h2>Compensador de adelanto con la condición de ángulo</h2>
+<p>Se quiere que el lugar pase por un polo deseado \(s_d=-\zeta\omega_n+\jw_n\sqrt{1-\zeta^2}\), que cumple la especificación (capítulo 4). Si \(\angle P(s_d)\) no es \(-180^\circ\), el compensador debe aportar la diferencia, el <em>déficit de ángulo</em> \(\phi=-180^\circ-\angle P(s_d)\), que será positivo para los sistemas que necesitan adelanto. El procedimiento es:</p>
+<ol>
+<li>Calcular \(\phi\) con \(\angle P(s_d)\).</li>
+<li>Elegir la posición del cero \(-z\) (a menudo cancelando un polo lento de la planta, o bajo el polo deseado).</li>
+<li>Hallar el polo \(-p\) tal que \(\angle(s_d+z)-\angle(s_d+p)=\phi\).</li>
+<li>Calcular \(K\) con la condición de módulo \(|K\,C_0(s_d)P(s_d)|=1\).</li>
+<li>Verificar con la respuesta temporal y el error: los demás polos y los ceros restantes afectan el resultado.</li>
+</ol>
+<div class="box ex"><h4>Un servo rápido</h4>
+<p>Para \(P(s)=\dfrac1{s(s+2)}\) se pide \(M_p\le16\,\%\) (\(\zeta=0.5\)) y \(t_s\le1\) s (\(\sigma\ge4\)). Con solo ganancia, los polos de \(s^2+2s+K\) tienen siempre \(\sigma=1\): el asentamiento es de al menos 4 s. Diseñe un adelanto.</p>
+<details><summary>Solución</summary><p>Se pide \(\sigma=4\) y \(\zeta=0.5\): \(\omega_n=8\), \(s_d=-4+6.93\jw\). \(\angle P(s_d)=-(120^\circ+106.1^\circ)=-226.1^\circ\); el déficit es \(\phi=46.1^\circ\). Con el cero cancelando el polo de la planta en \(-2\), \(\angle(s_d+2)=106.1^\circ\) y el polo debe aportar \(\angle(s_d+p)=106.1-46.1=60^\circ\): \(p=4+6.93/\tan60^\circ=8\). El lazo queda \(L=\dfrac{K}{s(s+8)}\) y la condición de módulo \(K=|s_d||s_d+8|=8\times8=64\). El lazo cerrado es \(s^2+8s+64\) (\(\omega_n=8\), \(\zeta=0.5\)): \(M_p=16.3\,\%\), \(t_s=1.01\) s, cuatro veces más rápido que con ganancia sola (4.0 s), y \(K_v=64/8=8\) (error a la rampa 0.125, frente a 0.5 con \(\zeta=0.5\) por ganancia pura). El precio es una acción de control inicial de \(K=64\) veces el error, que el actuador debe poder dar.</p></details>
+</div>
+<div class="sim" data-sim="lead" data-title="Diseñe un compensador de adelanto: ubique el polo deseado y compruebe"></div>
+<div class="sim-guide"><ul>
+<li>Pulse «Diseñar» con \(\zeta=0.5\), \(\omega_n=8\), \(z=2\): \(p=8\), \(K_c=64\), polos \(-4\pm6.93\jw\) (y el \(-2\) cancelado por el cero), \(M_p=16.3\,\%\), \(t_s=1.01\) s. Compare con la curva de trazos, el mismo \(\zeta\) por ganancia pura: unas cuatro veces más lenta (\(t_s=4.0\) s).</li>
+<li>Ponga el cero en \(-3\) (sin cancelar): \(p=9.39\), \(K_c=72.3\), pero el cero aún presente sube el sobreimpulso a 23 %; con \(z=4\), \(p=11.2\), \(K_c=83.2\), \(M_p=27.4\,\%\). Un cero que no cancela nada cuesta sobreimpulso: la ubicación del cero es una decisión de diseño.</li>
+<li>Con \(\zeta=0.707\), \(\omega_n=6\), \(z=2\): \(p=8.48\), \(K_c=36\), \(M_p=4.3\,\%\), \(t_s=0.99\) s. El déficit de ángulo aumenta con \(\omega_n\) y \(\zeta\): para ganancias de adelanto de más de unos 60°, un solo compensador no alcanza y hay que usar dos etapas.</li>
+</ul></div>
+<div class="box warn"><h4>Cancelar polos de la planta: cuándo sí y cuándo no</h4><p>Cancelar un polo <em>estable</em> y rápido de la planta con un cero del controlador simplifica el diseño (el lazo queda \(K/(s(s+8))\)). Pero la cancelación no es exacta cuando el modelo de la planta es aproximado, y el polo residual no desaparece de la respuesta a perturbaciones. Nunca debe cancelarse un polo inestable ni uno en el eje imaginario (capítulo 5): el modo escondido es inestable y no se ve en la salida.</p></div>
+</section>
+
+<section>
+<h2>Compensador de atraso: mejorar el error sin tocar el transitorio</h2>
+<p>El problema inverso: el transitorio es el deseado, pero el error \(1/K_v\) es demasiado grande. Un compensador de atraso \(C=\dfrac{s+z}{s+p}\) con \(p<z\) tiene a baja frecuencia una ganancia \(z/p=\beta\), y a alta frecuencia, 1. Si \(z\) y \(p\) están muy cerca del origen, frente a la escala de los polos dominantes, su ángulo es casi cero en \(s_d\) y su módulo casi 1: los polos dominantes casi no se mueven, y \(K_v\) se multiplica por \(\beta\). El precio es un polo lento cerca del cero, un <em>dipolo</em> \(-p\)–\(-z\) que añade a la respuesta una cola lenta de poca amplitud.</p>
+<div class="box ex"><h4>Bajar el error a la rampa a la décima parte</h4>
+<p>\(P=\dfrac{4}{s(s+2)}\) en lazo cerrado tiene \(\zeta=0.5\), \(\omega_n=2\) (\(M_p=16.3\,\%\), \(t_s=4.0\) s) pero \(K_v=2\) (error a la rampa 0.5). Se pide un error de 0.05.</p>
+<details><summary>Solución</summary><p>Hace falta \(K_v=20\), \(\beta=10\). Con \(C=(s+0.1)/(s+0.01)\): los polos dominantes pasan de \(-1\pm1.73\jw\) a \(-0.95\pm1.71\jw\) (un 5 % menos de parte real) y aparece un polo lento en \(-0.105\) casi sobre el cero en \(-0.1\). El sobreimpulso sube a 22 % y el asentamiento a 8.7 s por la cola del dipolo; el error a la rampa baja a 0.05. Con el cero más a la izquierda, \(z=0.2\), el polo lento se aleja a \(-0.22\) y el asentamiento baja a 7.4 s, pero el sobreimpulso sube a 28 %: el cero cercano a los dominantes les resta ángulo.</p></details>
+</div>
+<div class="sim" data-sim="lag" data-title="Compensador de atraso: más K_v a cambio de una cola lenta"></div>
+<div class="sim-guide"><ul>
+<li>Con \(z=0.1\) y \(\beta=10\): el error a la rampa baja de 0.5 a 0.05 (derecha), pero la respuesta al escalón se vuelve más oscilatoria y su cola larga tarda 8.7 s (izquierda). Con \(\beta=5\): error 0.1, \(M_p=21.6\,\%\).</li>
+<li>Con \(z=0.05\) y \(\beta=20\): \(K_v=40\), error 0.025, \(M_p=19.5\,\%\), asentamiento 6.2 s. Cuanto más cerca del origen el dipolo, menos perturba a los polos dominantes, pero más lenta es la cola que genera: es un compromiso que se resuelve eligiendo \(z\) un orden de magnitud menor que \(\sigma\) de los dominantes.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>PI por cancelación y atraso–adelanto</h2>
+<p>El <b>PI</b> \(C=K_p(1+1/(T_is))=K_p(s+1/T_i)/s\) es el compensador de atraso con \(p=0\): sube el tipo del sistema y elimina el error a un escalón. Si la planta es de primer orden, \(P=1/(\tau s+1)\), la cancelación \(T_i=\tau\) deja \(L=K_p/(\tau s)\) y un lazo cerrado de primer orden \(T=1/(\tau s/K_p+1)\): con \(\tau=2\) y \(K_p=5\), la constante de tiempo pasa de 2 s a 0.4 s sin error permanente. El <b>atraso–adelanto</b> aplica un adelanto al transitorio y un atraso al error, y es el análogo realizable de un PID. Ambas piezas se estudian de nuevo en el dominio de la frecuencia (capítulo 11), que ofrece una vista complementaria y un método más sistemático cuando el modelo es solo una medida.</p>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Un doble integrador \(P=1/s^2\) se controla con un PD, \(C=K(s+z)\). Halle \(K\) y \(z\) para \(\omega_n=10\), \(\zeta=0.7\).
+<details><summary>Respuesta</summary><p>Lazo cerrado \(s^2+Ks+Kz\): \(2\zeta\omega_n=K=14\) y \(\omega_n^2=Kz=100\Rightarrow z=7.14\).</p></details></li>
+<li><span class="lvl">Básico</span>En el servo \(1/(s(s+2))\) del texto, ¿cuál es la acción de control inicial (en \(t=0^+\)) para un escalón unitario con el adelanto \(C=64(s+2)/(s+8)\)?
+<details><summary>Respuesta</summary><p>En \(t=0^+\) la salida aún es 0 y el error vale \(e=1\); la parte directa del compensador responde con su ganancia de alta frecuencia, \(C(\infty)=64\): \(u(0^+)=64\). El actuador debe poder dar 64 veces la referencia, algo que casi nunca puede, y por eso hay que comprobar la saturación (capítulo 12).</p></details></li>
+<li><span class="lvl">Intermedio</span>Para \(P=1/(s(s+2))\) con \(\zeta=0.707\) y \(\omega_n=6\), calcule el déficit de ángulo y el polo del adelanto con el cero en \(-2\).
+<details><summary>Respuesta</summary><p>\(s_d=-4.24+4.24\jw\); \(\angle P(s_d)=-(135^\circ+117.8^\circ)=-252.8^\circ\); déficit \(72.8^\circ\). Con el cero en \(-2\), el polo aporta \(117.8-72.8=45^\circ\): \(p=4.24+4.24/\tan45^\circ=8.48\); \(K=|s_d||s_d+8.48|=6\times6=36\).</p></details></li>
+<li><span class="lvl">Intermedio</span>El servo \(4/(s(s+2))\) con \(C=(s+0.1)/(s+0.01)\): ¿cuánto vale \(K_v\)? ¿Y el error a la rampa?
+<details><summary>Respuesta</summary><p>\(K_v=\lim sCP=\dfrac{0.1}{0.01}\cdot\dfrac42=20\); error \(1/20=0.05\).</p></details></li>
+<li><span class="lvl">Avanzado</span>Un adelanto \(C=\dfrac{s+z}{s+p}\) con \(\alpha=z/p<1\) aporta el máximo ángulo \(\phi_{max}=\arcsin\dfrac{1-\alpha}{1+\alpha}\) a \(\omega_m=\sqrt{zp}\). ¿Qué \(\alpha\) da \(60^\circ\)?
+<details><summary>Respuesta</summary><p>\(\sin60^\circ=0.866=(1-\alpha)/(1+\alpha)\Rightarrow\alpha=(1-0.866)/(1+0.866)=0.0718\): el polo está 14 veces más lejos que el cero. Cuanto mayor el adelanto, mayor la ganancia a altas frecuencias, y mayor la amplificación del ruido.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>W. R. Evans, «Control system synthesis by root locus method», <em>Trans. AIEE</em> 69, 66 (1950). K. Ogata, <em>Ingeniería de control moderna</em>, 5.ª ed., Pearson, 2010, cap. 7. N. S. Nise, <em>Control Systems Engineering</em>, 8.ª ed., Wiley, 2019, cap. 9. G. F. Franklin, J. D. Powell y A. Emami-Naeini, <em>Feedback Control of Dynamic Systems</em>, 8.ª ed., Pearson, 2019, cap. 5. R. C. Dorf y R. H. Bishop, <em>Modern Control Systems</em>, 14.ª ed., Pearson, 2022, cap. 10.</p></div>
+</section>
+</template>

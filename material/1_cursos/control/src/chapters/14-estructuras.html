@@ -1,0 +1,81 @@
+<template class="chapter-src" data-id="estructuras" data-num="14" data-title="Estructuras de control: cascada, anticipación y tiempo muerto" data-part="Parte V · Control PID" data-short="Control en cascada con medida intermedia, anticipación (feedforward) a partir de una perturbación medida, predictor de Smith para procesos con tiempo muerto, y otras estructuras industriales: razón, selectores, rango dividido">
+<p class="lead">Un PID solo mira la variable que se quiere controlar. Pero muchas veces hay más información disponible: una variable intermedia que anticipa el efecto de las perturbaciones, la perturbación misma si se puede medir, o un modelo de cuánto tarda el proceso en reaccionar. Las estructuras de este capítulo no son controladores nuevos sino maneras de <em>conectar</em> controladores conocidos para sacar partido de esa información. Son las que han permitido el control de procesos grandes con PID desde los años 50.</p>
+
+<section>
+<h2>Control en cascada</h2>
+<p>Se usa cuando el actuador y la variable controlada están separados por una variable intermedia medible, y las perturbaciones más fuertes entran en el tramo rápido. El ejemplo típico es una válvula que regula el caudal de vapor de un reactor cuya temperatura se quiere controlar: si la presión del vapor cambia, el caudal cambia; con un solo lazo de temperatura el error aparece solo cuando la temperatura ya se ha desviado, mucho después. En cascada se agrega un <b>lazo interno</b> (rápido) que regula la variable intermedia (el caudal) y un <b>lazo externo</b> (lento) cuya salida es la consigna del interno:</p>
+<ul>
+<li>Las perturbaciones que entran al tramo interno son corregidas por el lazo interno antes de que alcancen a la salida.</li>
+<li>El lazo interno linealiza el actuador (la válvula, con su rozamiento y su no linealidad, deja de importar).</li>
+<li>El lazo externo ve un tramo interno casi unitario, por lo que se sintoniza para la planta «lenta».</li>
+</ul>
+<p>Reglas: el lazo interno debe ser <em>al menos entre 3 y 5 veces más rápido</em> que el externo; se sintoniza primero el interno, con el externo en manual, y luego el externo; y debe haber una variable intermedia medible que sea afectada por el actuador y afecte a la salida. El ejemplo más común es el servo de motor: lazo de corriente (rápidísimo, microsegundos a milisegundos), dentro del de velocidad (decenas de milisegundos), dentro del de posición.</p>
+<div class="box ex"><h4>Actuador rápido, proceso lento</h4>
+<p>Un actuador \(P_1=1/(s+1)\) mueve un proceso \(P_2=1/(10s+1)\); una perturbación de +1 entra a la entrada del actuador en \(t=60\) s. Compare un solo lazo PI (\(K_p=5\), \(T_i=10\)) con una cascada: PI interno (\(K_c=10\), \(T_i=1\)) y el mismo PI externo.</p>
+<details><summary>Solución</summary><p>Un solo lazo: sobreimpulso 4.5 %, y la perturbación desvía la salida 0.156 (IAE 1.99). Cascada: el lazo interno, con \(T_i=1\) cancelando el polo del actuador, es \(K_c/s\) en lazo abierto y queda un primer orden de constante \(1/K_c=0.1\) s: la perturbación se corrige 20 veces más rápido que lo que el externo reacciona (\(\tau\approx2\) s). Resultado: sin sobreimpulso, desviación de 0.0047 (33 veces menor) e IAE de 0.026 (unas 76 veces menor). El seguimiento de la referencia empeora un poco en tiempo de subida (4.2 s frente a 3.0 s) por el lazo extra, pero es más suave.</p></details>
+</div>
+<div class="sim" data-sim="cascada" data-title="Cascada frente a un solo lazo ante una perturbación en el actuador"></div>
+<div class="sim-guide"><ul>
+<li>Con \(K_p=5\), \(K_c=10\): el IAE de la perturbación baja de 1.99 (un solo lazo) a 0.026 (cascada), unas 76 veces menos. Reduzca \(K_c\) a 3 (el lazo interno solo 3 veces más rápido que el actuador): IAE 0.09, todavía 22 veces mejor.</li>
+<li>Con \(K_p=2\) (externo lento): el un solo lazo desvía 0.27 con IAE 5.0; la cascada desvía 0.006 (IAE 0.05). La ventaja crece cuanto más lento el lazo externo, porque más tarda un solo lazo en notar la perturbación.</li>
+<li>Si la perturbación entra en el tramo lento (después de \(x_1\)), la cascada no ayuda: la ventaja depende de dónde entra.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Anticipación (<em>feedforward</em>)</h2>
+<p>La realimentación actúa <em>después</em> de que el error aparece. Si la perturbación \(d\) se puede medir, el controlador puede <em>anticiparse</em>: sumar a la salida del PID un término que cancele el efecto que \(d\) va a tener. Con \(y=Pu+P_dd\), la anticipación \(u_{ff}=G_{ff}\,d\) cancela exactamente si</p>
+<div class="eq key" data-name="Anticipación ideal">\[G_{ff}(s)=-\frac{P_d(s)}{P(s)}.\]</div>
+<p>Es realizable si \(P_d/P\) es propia (el retardo de \(d\) a \(y\) no debe ser menor que el de \(u\) a \(y\)); si no, se usa la parte realizable (solo la ganancia estática, \(G_{ff}=-P_d(0)/P(0)\), que ya elimina la mayor parte). La anticipación sola es <em>no robusta</em>: un error en el modelo deja un error permanente, y es de lazo abierto respecto de \(d\). Por eso se usa siempre <em>junto con</em> un controlador realimentado, que corrige lo que el modelo no conoce.</p>
+<div class="box ex"><h4>Una perturbación medida</h4>
+<p>\(P=1/(5s+1)\), \(P_d=0.8/(3s+1)\), PI (\(K_p=2\), \(T_i=5\)). Un escalón de 1 en \(d\): diseñe la anticipación y evalúe un error del 20 % en el modelo.</p>
+<details><summary>Solución</summary><p>\(G_{ff}=-\dfrac{0.8/(3s+1)}{1/(5s+1)}=-0.8\dfrac{5s+1}{3s+1}\), un adelanto con ganancia estática \(-0.8\). Con el modelo exacto, la perturbación se cancela por completo. Sin anticipación (solo PI), la desviación máxima es 0.268 y el IAE 2.0; sin control, 0.8 de desviación permanente. Con un error de ganancia de \(\pm20\,\%\) en \(G_{ff}\): anticipación sola, error permanente de 0.16 (20 % de 0.8, <em>sin rechazarse nunca</em>); anticipación más PI: desviación máxima 0.054 (5 veces menor que con PI solo) e IAE 0.40; con un error de +50 % en la constante de tiempo, 0.065 e IAE 0.49.</p></details>
+</div>
+<div class="sim" data-sim="anticipacion" data-title="Anticipación con un modelo de la perturbación imperfecto"></div>
+<div class="sim-guide"><ul>
+<li>Con +20 % de error de ganancia: el PI solo deja 0.268 de desviación; la anticipación sola, 0.16 permanente; la combinación, 0.054. Cada parte cubre la debilidad de la otra: la anticipación es rápida y la realimentación, exacta.</li>
+<li>Con 0 % de error (modelo perfecto) la desviación desaparece por completo. Con +100 % de error en la constante de tiempo, la combinación sigue siendo mucho mejor que el PI solo.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Procesos con tiempo muerto: el predictor de Smith</h2>
+<p>Cuando el retardo \(L\) es largo frente a la constante de tiempo (\(L/T>1\)), el PID debe sintonizarse tan suave que el lazo cerrado queda lentísimo (capítulo 13): el controlador ve el efecto de lo que hizo hace \(L\) segundos y corrige en exceso. Otto Smith propuso en 1957 un esquema que le da al controlador una copia <em>sin retardo</em> del proceso. Si el modelo es \(P_0(s)e^{-L_ms}\), el controlador \(C\) actúa sobre</p>
+<div class="eq key" data-name="Predictor de Smith">\[e'=r-\bigl[y+P_0(s)\bigl(1-e^{-L_ms}\bigr)u\bigr],\qquad T(s)=\frac{CP_0}{1+CP_0}\,e^{-Ls}\ \ \text{(modelo exacto).}\]</div>
+<p>La señal \(y+P_0u-P_0e^{-L_ms}u\) suma a la medida la diferencia entre lo que el modelo daría sin retardo y con él; si el modelo es exacto, el controlador ve \(P_0u\), un proceso <em>sin retardo</em>, y se puede sintonizar agresivamente. El lazo cerrado resultante es el del proceso sin retardo, retrasado por \(L\): el retardo no puede eliminarse, pero ya no limita la ganancia. La contrapartida es la <b>sensibilidad al modelo</b>: si el retardo real difiere del del modelo, el predictor pierde buena parte de su ventaja.</p>
+<div class="sim" data-sim="smith" data-title="Predictor de Smith en un proceso con retardo largo (L/T = 2)"></div>
+<div class="sim-guide"><ul>
+<li>Proceso \(1/(5s+1)\) con \(L=10\) s. El PI convencional sintonizado con SIMC (\(\tau_c=L\): \(K_p=0.25\), \(T_i=5\)) tiene tiempo de subida de 19 s y se asienta en 61.5 s. Con el predictor y \(\tau_c=1.5\) s (\(K_p=3.33\)): subida de 3.3 s (después de los 10 s de retardo), sin sobreimpulso, asentamiento a los 16.9 s: 3.6 veces más rápido.</li>
+<li>Un PI de ganancia \(K_p=3.33\) <em>sin</em> predictor sería inestable: el retardo no lo tolera.</li>
+<li>Error del retardo del modelo: \(\pm10\,\%\) produce sobreimpulso de 9 % (más lento) y 24 % (más corto), con asentamiento superior a 44 s; \(\pm30\,\%\), 54 % y 122 % de sobreimpulso. Si el retardo real es 15 s con el modelo de 10 s, el lazo es inestable. Hay que ser conservador: elegir \(\tau_c\) mayor (por ejemplo 3 s) si el retardo es inseguro: con 30 % de error baja el sobreimpulso a 13–34 %.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Otras estructuras industriales</h2>
+<ul>
+<li><b>Control de razón</b> (<em>ratio</em>): mantiene la relación entre dos caudales (aire y combustible en un quemador) usando uno como referencia del otro.</li>
+<li><b>Selectores y <em>override</em></b>: un lazo secundario sustituye al principal si una variable de seguridad (presión, temperatura máxima) se acerca a su límite; el selector elige el menor (o mayor) de varias salidas de control.</li>
+<li><b>Rango dividido</b> (<em>split-range</em>): una salida del controlador comanda dos actuadores sucesivos (por ejemplo, calentar y enfriar un reactor).</li>
+<li><b>Programación de ganancias</b> (<em>gain scheduling</em>): los parámetros del PID cambian con el punto de operación (carga de un motor, altura de un avión) según una tabla.</li>
+<li><b>Control de dos grados de libertad</b>, ya visto en el capítulo 12, y el <b>control por modelo interno</b> (IMC), del que el predictor de Smith es un caso particular.</li>
+</ul>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>En una cascada de motor de c.c. el lazo de velocidad tiene un tiempo de subida de 50 ms. ¿Qué rapidez mínima debe tener el lazo de corriente?
+<details><summary>Respuesta</summary><p>Entre 3 y 5 veces más rápido: un tiempo de subida de 10 a 17 ms (o menos). Típicamente 1–5 ms.</p></details></li>
+<li><span class="lvl">Básico</span>Para \(P=1/(5s+1)\) y \(P_d=0.8/(3s+1)\), escriba la anticipación ideal y su valor estático.
+<details><summary>Respuesta</summary><p>\(G_{ff}=-P_d/P=-0.8(5s+1)/(3s+1)\); \(G_{ff}(0)=-0.8\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Con la anticipación del problema anterior con 20 % de error de ganancia y PI, ¿cuánto se reduce la desviación máxima frente al PI solo (0.268)?
+<details><summary>Respuesta</summary><p>A 0.054: unas 5 veces menos (80 %).</p></details></li>
+<li><span class="lvl">Intermedio</span>Con un predictor de Smith, un PI \(K_p=T/(K\tau_c)\), \(T_i=T\) y un modelo exacto \(Ke^{-Ls}/(Ts+1)\): ¿cuál es la función de transferencia del lazo cerrado?
+<details><summary>Respuesta</summary><p>\(CP_0=\dfrac{T}{K\tau_c}\dfrac{Ts+1}{Ts}\dfrac{K}{Ts+1}=\dfrac1{\tau_cs}\), de modo que \(\dfrac{CP_0}{1+CP_0}=\dfrac1{\tau_cs+1}\) y \(T(s)=\dfrac{e^{-Ls}}{\tau_cs+1}\): un primer orden de constante \(\tau_c\), retrasado \(L\).</p></details></li>
+<li><span class="lvl">Avanzado</span>Demuestre que con un modelo exacto la señal de realimentación del predictor de Smith es la salida del modelo sin retardo.
+<details><summary>Respuesta</summary><p>La realimentación es \(y+y_m-y_{md}\), con \(y_m=P_0u\) (modelo sin retardo) e \(y_{md}=P_0e^{-L_ms}u\) (con retardo). Si el modelo es exacto, \(y=y_{md}\), luego la realimentación vale \(y_m\): el controlador ve la planta sin retardo.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>O. J. M. Smith, «Closer control of loops with dead time», <em>Chem. Eng. Prog.</em> 53, 217 (1957). F. G. Shinskey, <em>Process Control Systems</em>, 4.ª ed., McGraw-Hill, 1996. K. J. Åström y T. Hägglund, <em>Advanced PID Control</em>, ISA, 2006, caps. 7 y 8. J. E. Normey-Rico y E. F. Camacho, <em>Control of Dead-time Processes</em>, Springer, 2007. D. E. Seborg, T. F. Edgar, D. A. Mellichamp y F. J. Doyle, <em>Process Dynamics and Control</em>, 4.ª ed., Wiley, 2016, caps. 15 y 16.</p></div>
+</section>
+</template>

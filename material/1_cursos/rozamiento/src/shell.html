@@ -1,0 +1,126 @@
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 40h40V14z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><rect x="19" y="14" width="14" height="9" rx="2" transform="rotate(-33 26 18.5)" fill="var(--c1)"/></svg>
+      <div><h1>Rozamiento en el plano inclinado</h1><p>Laboratorio de Mecánica · Departamento de Física, Universidad del Cauca</p></div>
+    </div>
+  </header>
+
+  <div class="cuerpo">
+    <section class="escenario" aria-label="Laboratorio">
+      <div class="vista">
+        <canvas id="gl" aria-label="Plano inclinado en 3D con bloque, tornillo elevador, transportador, inclinómetro y fotocompuertas"></canvas>
+        <div class="hud lect">
+          <div class="estado" id="estado" role="status">Bloque sujeto</div>
+          <dl class="lec">
+            <div><dt>inclinómetro</dt><dd><span id="r-th">0,0</span><i>°</i></dd></div>
+            <div><dt>Δt G1</dt><dd><span id="r-1">—</span><i>ms</i></dd></div>
+            <div><dt>Δt G2</dt><dd><span id="r-2">—</span><i>ms</i></dd></div>
+            <div><dt>t 1→2</dt><dd><span id="r-12">—</span><i>ms</i></dd></div>
+          </dl>
+        </div>
+        <div class="hud cams" id="camaras" role="group" aria-label="Cámara">
+          <button type="button" data-c="general" aria-pressed="true">General</button>
+          <button type="button" data-c="bloque" aria-pressed="false">Seguir bloque</button>
+          <button type="button" data-c="transportador" aria-pressed="false">Transportador</button>
+          <button type="button" data-c="inclinometro" aria-pressed="false">Inclinómetro</button>
+          <button type="button" data-c="compuerta" aria-pressed="false">Fotocompuerta</button>
+          <button type="button" data-c="cronometro" aria-pressed="false">Cronómetro</button>
+          <button type="button" data-c="lateral" aria-pressed="false">Lateral</button>
+        </div>
+        <div class="hud transp">
+          <button type="button" id="b-colocar">Colocar</button>
+          <button type="button" id="b-soltar" class="primario">Soltar</button>
+          <button type="button" id="b-golpe">Golpecito</button>
+          <span class="sep"></span>
+          <button type="button" id="b-subir" aria-pressed="false">▲ Subir</button>
+          <button type="button" id="b-parar">■ Detener</button>
+          <button type="button" id="b-bajar" aria-pressed="false">▼ Bajar</button>
+          <div class="seg" id="manivela" role="group" aria-label="Velocidad de la manivela">
+            <button type="button" data-v="lenta" aria-pressed="true">lenta</button>
+            <button type="button" data-v="media" aria-pressed="false">media</button>
+            <button type="button" data-v="rapida" aria-pressed="false">rápida</button>
+          </div>
+          <div class="seg" role="group" aria-label="Ajuste fino del ángulo">
+            <button type="button" data-fino="-0.1">−0,1°</button>
+            <button type="button" data-fino="0.1">+0,1°</button>
+          </div>
+        </div>
+        <p id="sinwebgl" class="sinwebgl" hidden>Este navegador no pudo iniciar WebGL. Abre el archivo en Chrome, Edge o Firefox actualizados.</p>
+      </div>
+
+      <div class="cuaderno">
+        <div class="gbox tabla-caja">
+          <div class="cab">
+            <h2>Cuaderno</h2>
+            <button type="button" id="b-ang" class="mini">Anotar ángulo</button>
+            <button type="button" id="b-tim" class="mini">Anotar tiempos</button>
+            <button type="button" id="b-csv" class="lnk">Copiar CSV</button>
+            <button type="button" id="b-borrar" class="lnk">Borrar todo</button>
+          </div>
+          <div class="tabla-w">
+            <table class="tabla">
+              <thead><tr><th>#</th><th>Tipo</th><th>Banco · superficies</th><th>Masa</th><th>θ (°)</th><th>d (cm)</th><th>Δt₁ (ms)</th><th>Δt₂ (ms)</th><th>a (m/s²)</th><th></th></tr></thead>
+              <tbody id="tb"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="gbox"><canvas id="graf" aria-label="Gráfica de a sobre g coseno theta contra tangente de theta, con sus puntos"></canvas></div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section>
+        <h2>Banco y superficies</h2>
+        <div class="controles">
+          <label class="campo">Banco de su grupo (1–24)<input type="number" id="s-banco" min="1" max="24" step="1" value="1"></label>
+          <label class="campo">Lámina de la tabla<select id="s-pista"></select></label>
+          <label class="campo">Cara de contacto del bloque<select id="s-cara"></select></label>
+          <label class="campo">Apoyo del bloque<select id="s-orient"></select></label>
+          <label class="campo">Masa adicional<select id="s-masa"></select></label>
+          <p class="nota">La balanza marca <b id="r-m"></b> en total.</p>
+        </div>
+      </section>
+      <section>
+        <h2>Posiciones sobre la regla</h2>
+        <div class="controles" id="posiciones"></div>
+        <p class="nota">Δt es el tiempo que la bandera de 5,0 cm tapa cada haz: v = 5,0 cm ÷ Δt y a = (v₂² − v₁²) / 2d.</p>
+      </section>
+      <section>
+        <h2>Instrumentos</h2>
+        <button type="button" id="b-cero" class="mini">Poner a cero el inclinómetro</button>
+        <p class="nota">Hágalo con la tabla abajo del todo. El inclinómetro trae su propio error de cero.</p>
+        <label class="sw auto"><input type="checkbox" id="tg-f"><span class="sw-b"></span><span class="sw-t">Diagrama de fuerzas</span></label>
+        <label class="sw auto"><input type="checkbox" id="tg-snd"><span class="sw-b"></span><span class="sw-t">Sonido del deslizamiento</span></label>
+      </section>
+      <section>
+        <h2>Procedimiento</h2>
+        <ol class="real">
+          <li><b>Cero.</b> Tabla abajo, ponga a cero el inclinómetro.</li>
+          <li><b>Ángulo crítico.</b> Colocar, Soltar (queda quieto) y Subir en lenta. Detenga apenas se mueva y anote el ángulo. Repita al menos 5 veces. μs = tan θc.</li>
+          <li><b>Masa y apoyo.</b> Repita con otra masa y con otra cara de apoyo. ¿Cambia θc? ¿Qué pasa con el bloque de pie?</li>
+          <li><b>Deslizamiento.</b> Con el bloque sujeto lleve la tabla a un ángulo mayor que θc, suelte y anote los tiempos. Calcule a y escríbala en el cuaderno. Use 4 ángulos o más.</li>
+          <li><b>Análisis.</b> a / (g cos θ) = tan θ − μk: la recta debe tener pendiente cercana a 1 y corte −μk.</li>
+          <li><b>Reto.</b> Entre θ de μk y θc el bloque está quieto: dele un golpecito y busque el ángulo en que baja con velocidad casi constante.</li>
+        </ol>
+        <p class="nota">g = 9,775 m/s² (Popayán). La manivela sigue girando hasta que usted la detiene.</p>
+      </section>
+      <section>
+        <h2>Mi resultado</h2>
+        <div class="controles dos">
+          <label class="campo">μs<input type="text" inputmode="decimal" id="i-mus"></label>
+          <label class="campo">μk<input type="text" inputmode="decimal" id="i-muk"></label>
+        </div>
+        <button type="button" id="b-revisar" class="mini">Revisar</button>
+        <div id="revision" class="resultados" aria-live="polite"></div>
+      </section>
+      <section>
+        <h2>Docente</h2>
+        <label class="campo">Clave<input type="password" id="i-clave" autocomplete="off"></label>
+        <div id="docente" class="tabla-w"></div>
+      </section>
+      <footer class="pie">Elaborado por Mg. Manuel Alejandro Obando · Departamento de Física, Universidad del Cauca. Los coeficientes son ilustrativos.</footer>
+    </aside>
+  </div>
+  <div id="toast" role="status"></div>
+</div>

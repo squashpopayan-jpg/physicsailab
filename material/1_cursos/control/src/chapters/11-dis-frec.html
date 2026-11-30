@@ -1,0 +1,91 @@
+<template class="chapter-src" data-id="dis-frec" data-num="11" data-title="Diseño en frecuencia: adelanto, atraso y formación del lazo" data-part="Parte IV · Respuesta en frecuencia" data-short="Formación del lazo en frecuencia (loop shaping), límites del cruce de ganancia, compensador de adelanto con el adelanto máximo y la razón α, compensador de atraso, atraso–adelanto, procedimientos de diseño sobre el diagrama de Bode con ejemplos resueltos">
+<p class="lead">El diseño en frecuencia procede sobre el diagrama de Bode del lazo abierto \(L=CP\): se quiere que tenga ganancia alta a bajas frecuencias (para seguir a la referencia y rechazar perturbaciones), baja a altas frecuencias (para no amplificar el ruido ni excitar dinámicas no modeladas) y que cruce 0 dB con la pendiente y la fase adecuadas para un buen margen. Moldear esa curva con unos pocos polos y ceros es <em>formar el lazo</em> (<em>loop shaping</em>). Es el método más usado de la ingeniería de control clásica, porque los requisitos de robustez y de desempeño se leen directamente sobre un solo gráfico.</p>
+
+<section>
+<h2>La forma del lazo</h2>
+<p>Los lazos bien diseñados comparten un perfil. A baja frecuencia, \(|L|\gg1\): ahí \(S\approx1/L\) es pequeña y el error se rechaza; cuanto más baja la frecuencia, más pendiente (integradores) y más precisión. A alta frecuencia, \(|L|\ll1\): \(T\approx L\) es pequeña y el ruido y los modos no modelados se atenúan. Entre las dos, el <b>cruce de ganancia</b> \(\omega_c\) debe tener pendiente cercana a −20 dB/dec: por la relación de Bode ganancia–fase, esa pendiente corresponde a una fase de unos −90° y un buen margen de fase, mientras que una pendiente de −40 dB/dec en el cruce lleva casi seguro a PM pequeño.</p>
+<p>La frecuencia de cruce fija la rapidez: el ancho de banda del lazo cerrado es del orden de \(\omega_c\), y \(t_r\approx2/\omega_c\) (capítulo 4). Subirla está limitado por todo lo que añade fase negativa en alta frecuencia:</p>
+<div class="tablewrap"><table>
+<tr><th>Limitación</th><th class="c">Cota práctica de \(\omega_c\)</th></tr>
+<tr><td>Retardo puro \(\theta\) (fase \(-\omega\theta\))</td><td class="c">\(\omega_c\lesssim0.5/\theta\) a \(1/\theta\) (resta ≈ 30–57° de PM)</td></tr>
+<tr><td>Cero en el semiplano derecho en \(z\)</td><td class="c">\(\omega_c\lesssim z/2\)</td></tr>
+<tr><td>Polo inestable en \(p\)</td><td class="c">\(\omega_c\gtrsim2p\) (hace falta ancho de banda para estabilizarlo)</td></tr>
+<tr><td>Modo flexible o resonancia en \(\omega_r\)</td><td class="c">\(\omega_c\lesssim\omega_r/3\) (o un filtro rechazabanda)</td></tr>
+<tr><td>Actuador de ancho de banda \(\omega_a\)</td><td class="c">\(\omega_c\lesssim\omega_a/3\)</td></tr>
+<tr><td>Frecuencia de muestreo \(\omega_s\)</td><td class="c">\(\omega_c\lesssim\omega_s/20\) (capítulo 22)</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>El compensador de adelanto</h2>
+<p>El adelanto, \(C(s)=K\dfrac{1+s/z}{1+s/p}\) con \(p>z\), añade fase positiva en la zona entre \(z\) y \(p\), justo donde está el cruce. Con \(\alpha=z/p<1\), la fase máxima y la frecuencia donde ocurre son</p>
+<div class="eq key" data-name="Adelanto máximo">\[\varphi_{max}=\arcsin\frac{1-\alpha}{1+\alpha},\qquad\omega_m=\sqrt{zp},\qquad \left|\frac{C(\jw_m)}{K}\right|=\frac{1}{\sqrt\alpha}.\]</div>
+<div class="tablewrap"><table>
+<tr><th class="c">\(\varphi_{max}\)</th><th class="c">20°</th><th class="c">30°</th><th class="c">40°</th><th class="c">50°</th><th class="c">60°</th><th class="c">70°</th></tr>
+<tr><td>\(\alpha\)</td><td class="c">0.490</td><td class="c">0.333</td><td class="c">0.217</td><td class="c">0.132</td><td class="c">0.072</td><td class="c">0.031</td></tr>
+<tr><td>subida de ganancia en \(\omega_m\) (dB)</td><td class="c">3.10</td><td class="c">4.77</td><td class="c">6.63</td><td class="c">8.78</td><td class="c">11.44</td><td class="c">15.07</td></tr>
+</table></div>
+<p>Con un solo adelanto práctico se llega a unos 60° (\(\alpha\approx0.07\)); más allá, la ganancia de alta frecuencia sube tanto que se amplifica el ruido y hay que usar dos etapas. El <b>procedimiento</b> estándar es:</p>
+<ol>
+<li>Fijar \(K\) con la especificación de error estacionario (por ejemplo \(K=K_v\)).</li>
+<li>Dibujar el Bode de \(K\,P\) y leer su margen de fase \(PM_0\) y su cruce.</li>
+<li>Calcular el adelanto necesario \(\varphi=PM_{des}-PM_0+(5^\circ\text{ a }10^\circ)\), el margen extra porque el cruce se desplaza a la derecha, donde la fase de la planta es peor.</li>
+<li>Calcular \(\alpha\) y situar \(\omega_m\) donde \(|KP(\jw)|=\sqrt\alpha\) (a \(-10\log(1/\alpha)\) dB): así el adelanto, que sube la ganancia en \(1/\sqrt\alpha\) en \(\omega_m\), lleva el cruce justo a \(\omega_m\).</li>
+<li>Hallar \(z=\omega_m\sqrt\alpha\), \(p=\omega_m/\sqrt\alpha\) y comprobar los márgenes y la respuesta; iterar si hace falta.</li>
+</ol>
+<div class="box ex"><h4>Un servo con \(K_v=20\) y PM de 50°</h4>
+<p>\(P=\dfrac1{s(s+1)}\) debe seguir una rampa con error \(\le0.05\) (\(K_v=20\)) y tener \(\text{PM}\ge50^\circ\).</p>
+<details><summary>Solución</summary><p>\(K=20\): \(\omega_{gc}=4.42\) rad/s y \(\text{PM}_0=12.8^\circ\); el lazo cerrado tiene 70 % de sobreimpulso. Se necesitan \(\varphi=50-12.8+5=42.2^\circ\): \(\alpha=0.196\) (la ganancia sube \(1/\sqrt\alpha=2.26=7.1\) dB). Se busca \(\omega_m\) donde \(|20P|=\sqrt\alpha=0.443\): \(\omega_m=6.68\) rad/s. Entonces \(z=6.68\sqrt{0.196}=2.96\) y \(p=6.68/\sqrt{0.196}=15.1\), y \(C=20\dfrac{1+s/2.96}{1+s/15.1}\). Resultado: cruce en 6.68 rad/s, \(\text{PM}=50.8^\circ\), sobreimpulso 22.9 %, \(t_r=0.17\) s, \(t_s=0.90\) s, con \(K_v=20\) intacta. Para PM \(=60^\circ\): \(\alpha=0.117\), \(z=2.60\), \(p=22.3\), sobreimpulso 14.5 %.</p></details>
+</div>
+<div class="sim" data-sim="adelanto-bode" data-title="Adelanto en el diagrama de Bode: del 70 % de sobreimpulso a 23 %"></div>
+<div class="sim-guide"><ul>
+<li>Pulse «Diseñar» con \(K_v=20\) y PM = 50°: \(z=2.96\), \(p=15.1\), \(\alpha=0.196\), adelanto máximo 42.2° en \(\omega_m=6.68\) rad/s. La curva de trazos es el lazo sin compensar (PM 12.8°, cruce 4.42 rad/s).</li>
+<li>Con PM = 60° el cruce sube a 7.6 rad/s y el sobreimpulso baja a 14.5 %; con \(K_v=10\) y PM = 45°: \(z=2.32\), \(p=7.57\), PM final 45.5°, sobreimpulso 26.9 %.</li>
+<li>El precio: la ganancia de alta frecuencia del compensador es \(1/\alpha=5.1\) veces la de baja, de modo que el ruido del sensor se amplifica y la señal de control inicial es \(K/\alpha=102\). El cruce más alto expone al lazo a lo que antes estaba por encima de él (retardos, modos): pida solo el adelanto que necesita.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>El compensador de atraso</h2>
+<p>El atraso, \(C(s)=K\beta\dfrac{1+s/z}{1+\beta s/z}\) con \(\beta>1\) (polo en \(p=z/\beta\)), tiene ganancia \(K\beta\) a baja frecuencia y \(K\) a alta: <em>atenúa</em> en \(1/\beta\) la ganancia por encima de \(z\). No se usa por su fase negativa, sino por su atenuación: permite elegir primero \(K\) por el margen de fase (donde la curva ya tiene la fase necesaria) y luego subir la ganancia de baja frecuencia en \(\beta\) para el error estacionario. Si el cero está una década por debajo del cruce, el atraso resta menos de unos 6° de fase en el cruce. El <b>procedimiento</b>:</p>
+<ol>
+<li>Hallar la frecuencia \(\omega_c'\) donde la fase de \(P\) es \(-180^\circ+PM_{des}+(5^\circ\text{ a }10^\circ)\); allí queda el nuevo cruce.</li>
+<li>Calcular \(K_1=1/|P(\jw_c')|\) para que el cruce sea \(\omega_c'\).</li>
+<li>Hallar la ganancia \(K\) que da el error requerido y \(\beta=K/K_1\).</li>
+<li>Poner el cero en \(z=\omega_c'/10\) y el polo en \(p=z/\beta\).</li>
+</ol>
+<div class="box ex"><h4>Un lazo de tipo 0 con 5 % de error</h4>
+<p>\(P=\dfrac{1}{(s+1)(s+2)(s+4)}\) (ganancia estática 1/8) debe tener un error de 5 % a un escalón (\(K_p=19\)) y \(\text{PM}\approx50^\circ\).</p>
+<details><summary>Solución</summary><p>Para \(e_{ss}=5\,\%\) hace falta \(K=8\times19=152\); con esa ganancia el lazo es <em>inestable</em> (GM −4.6 dB, PM −14.6°). La fase de \(P\) vale \(-125^\circ\) (PM 50° + 5°) en \(\omega_c'=1.75\) rad/s, donde \(|P|=0.0428\): \(K_1=23.4\). Entonces \(\beta=152/23.4=6.51\), \(z=0.175\), \(p=0.0269\). El lazo compensado tiene PM 49.9° y GM 11.1 dB, \(e_{ss}=5.0\,\%\) y 12.5 % de sobreimpulso. Con la ganancia \(K_1\) sola, el error sería de 25.5 %. El costo: la cola lenta del dipolo \(z\)–\(p\) alarga el asentamiento a 15.5 s.</p></details>
+</div>
+<div class="sim" data-sim="atraso-bode" data-title="Atraso: más ganancia a baja frecuencia sin tocar el cruce"></div>
+<div class="sim-guide"><ul>
+<li>Pulse «Diseñar el atraso» con 5 % y 50°: \(K_1=23.4\) (cruce en 1.75 rad/s), \(K=152\), \(\beta=6.5\), \(z=0.175\). El lazo de trazos (\(K_1\) sola) tiene el margen pero un error de 25 %; el compensado, 5 %.</li>
+<li>Pida error de 2 %: \(K=392\), \(\beta\) crece a 16.8 y el dipolo cae aún más cerca del origen: error menor, cola más lenta. El atraso se paga con tiempo, no con estabilidad.</li>
+<li>Mueva \(z\) hacia arriba (acercándolo al cruce): el atraso resta fase útil y el margen cae. Es el compromiso de colocar el cero a una década del cruce.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Atraso–adelanto, y el PID como caso particular</h2>
+<p>Cuando hacen falta las dos cosas (más error estacionario y más margen, como en una planta que reúne tipo 0 con polos lentos), se cascadean un atraso a baja frecuencia y un adelanto a alta. El resultado es un controlador con un cero doble y dos polos que se parece al PID realizable (capítulo 12): el PI es el atraso con \(p=0\), el PD el adelanto con \(p\to\infty\), y el PID un atraso–adelanto. El diseño sigue el mismo guion: primero el adelanto para fijar cruce y margen, luego el atraso para el error. En la práctica, los pasos se repiten dos o tres veces, porque cada compensador altera ligeramente lo que el otro había fijado.</p>
+<div class="box note"><h4>Adelanto frente a atraso: qué cambia</h4><p><b>Adelanto:</b> sube el cruce y el ancho de banda; mejora el margen de fase y el transitorio; no mejora (o empeora) el error estacionario; amplifica el ruido. <b>Atraso:</b> baja o conserva el cruce; mejora el error estacionario; deja el margen casi igual si el dipolo está lejos; añade una cola lenta. Un diseño con adelanto es más rápido y más sensible al ruido; uno con atraso, más lento y más preciso.</p></div>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Un adelanto con \(z=2\), \(p=20\): ¿cuánto vale el adelanto máximo, en qué frecuencia ocurre y cuánto sube la ganancia allí?
+<details><summary>Respuesta</summary><p>\(\alpha=0.1\): \(\varphi_{max}=\arcsin(0.9/1.1)=54.9^\circ\); \(\omega_m=\sqrt{2\cdot20}=6.32\) rad/s; la ganancia en \(\omega_m\) sube en \(1/\sqrt\alpha=3.16\), es decir 10 dB.</p></details></li>
+<li><span class="lvl">Básico</span>Con \(P=1/(s(s+1))\) y \(K=20\) (PM 12.8°), ¿qué adelanto hace falta para PM \(=45^\circ\) con 5° de holgura y cuál es \(\alpha\)?
+<details><summary>Respuesta</summary><p>\(\varphi=45-12.8+5=37.2^\circ\); \(\sin37.2^\circ=0.605\); \(\alpha=(1-0.605)/(1+0.605)=0.246\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Un atraso con \(z=0.5\) y \(\beta=10\): ¿cuál es su fase en \(\omega=5\) rad/s (una década sobre \(z\)) y cuál su atraso máximo?
+<details><summary>Respuesta</summary><p>\(p=0.05\): \(\varphi(5)=\arctan(5/0.5)-\arctan(5/0.05)=84.3-89.4=-5.1^\circ\). El máximo, en \(\sqrt{zp}=0.158\), es \(-\arcsin\dfrac{\beta-1}{\beta+1}=-54.9^\circ\): pero ocurre muy abajo del cruce.</p></details></li>
+<li><span class="lvl">Intermedio</span>Un proceso tiene un retardo de 0.2 s. Para que el retardo reste a lo sumo 30° de margen de fase, ¿qué cruce de ganancia puede tener el lazo?
+<details><summary>Respuesta</summary><p>\(\omega_c\theta\le30^\circ=0.524\) rad \(\Rightarrow\omega_c\le2.6\) rad/s: el tiempo de subida del lazo cerrado no será menor que \(2/\omega_c\approx0.8\) s.</p></details></li>
+<li><span class="lvl">Avanzado</span>Demuestre que la fase de \(C=(1+s/z)/(1+s/p)\) es máxima en \(\omega_m=\sqrt{zp}\) y vale \(\arcsin\dfrac{p-z}{p+z}\).
+<details><summary>Respuesta</summary><p>\(\varphi(\omega)=\arctan(\omega/z)-\arctan(\omega/p)\). \(\dd\varphi/\dd\omega=\dfrac{1/z}{1+\omega^2/z^2}-\dfrac{1/p}{1+\omega^2/p^2}=0\Rightarrow\omega^2=zp\). Entonces \(\tan\varphi=\dfrac{\omega/z-\omega/p}{1+\omega^2/(zp)}=\dfrac{\sqrt{p/z}-\sqrt{z/p}}{2}\), y \(\sin\varphi=\dfrac{p-z}{p+z}\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>H. W. Bode, <em>Network Analysis and Feedback Amplifier Design</em>, Van Nostrand, 1945. I. Horowitz, <em>Synthesis of Feedback Systems</em>, Academic Press, 1963. K. Ogata, <em>Ingeniería de control moderna</em>, 5.ª ed., Pearson, 2010, cap. 7. G. F. Franklin, J. D. Powell y A. Emami-Naeini, <em>Feedback Control of Dynamic Systems</em>, 8.ª ed., Pearson, 2019, cap. 6. D. McFarlane y K. Glover, «A loop shaping design procedure using \(H_\infty\) synthesis», <em>IEEE Trans. Autom. Control</em> 37, 759 (1992). S. Skogestad e I. Postlethwaite, <em>Multivariable Feedback Control</em>, 2.ª ed., Wiley, 2005, cap. 2.</p></div>
+</section>
+</template>

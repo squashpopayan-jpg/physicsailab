@@ -1,0 +1,71 @@
+<template class="chapter-src" data-id="digital" data-num="22" data-title="Diseño de controladores digitales" data-part="Parte VII · Control digital" data-short="Emulación de compensadores continuos por Euler, Tustin e invarianza, criterio de estabilidad de Jury y triángulo de estabilidad, PID digital, diseño directo en el plano z con control de tiempo mínimo (deadbeat), elección del periodo de muestreo y retardo de cómputo">
+<p class="lead">Hay dos maneras de diseñar un controlador digital. La más antigua y la más usada es <em>emular</em>: diseñar un compensador continuo con las herramientas de los capítulos anteriores y convertirlo en una ecuación en diferencias. La otra es el <em>diseño directo</em>: convertir la planta en su equivalente discreto y diseñar en el plano \(z\). La primera aprovecha toda la intuición continua pero es una aproximación que empeora con el periodo de muestreo; la segunda es exacta en los instantes de muestreo y abre posibilidades que no existen en continuo, como el control de tiempo mínimo.</p>
+
+<section>
+<h2>Emulación de un compensador continuo</h2>
+<p>Un compensador \(C(s)\) se convierte en \(C(z)\) sustituyendo \(s\) por una aproximación de la derivada, o equivalentemente de \(\ln z/T\):</p>
+<div class="tablewrap"><table>
+<tr><th>Método</th><th class="c">Sustitución</th><th>Propiedades</th></tr>
+<tr><td>Euler adelante</td><td class="c">\(s=\dfrac{z-1}{T}\)</td><td>fácil, pero puede convertir polos estables en inestables: el círculo unidad corresponde en \(s\) a un disco de radio \(1/T\) centrado en \(-1/T\), y un polo estable fuera de él (con \(|s|T\) grande) cae fuera del círculo: solo con \(T\) muy pequeño</td></tr>
+<tr><td>Euler atrás</td><td class="c">\(s=\dfrac{z-1}{Tz}\)</td><td>siempre estable (imagen del semiplano izquierdo es un disco de radio ½ dentro del círculo unidad), pero añade amortiguamiento artificial: el compensador es más «lento»</td></tr>
+<tr><td>Tustin (bilineal)</td><td class="c">\(s=\dfrac2T\dfrac{z-1}{z+1}\)</td><td>aplica el semiplano izquierdo <em>exactamente</em> en el círculo unidad: conserva la estabilidad; deforma la frecuencia: \(\omega_a=\dfrac2T\tan\dfrac{\omega T}2\) (se corrige con <em>prewarping</em> en la frecuencia crítica)</td></tr>
+<tr><td>Invariancia al escalón</td><td class="c">\((1-z^{-1})\mathcal Z\{C(s)/s\}\)</td><td>la salida coincide con la del compensador continuo para entradas escalón; conserva ganancia estática</td></tr>
+<tr><td>Polo–cero (<em>matched</em>)</td><td class="c">\(z_i=e^{s_iT}\)</td><td>ubica polos y ceros por \(e^{sT}\); se ajusta la ganancia estática</td></tr>
+</table></div>
+<p>Todos aproximan bien por debajo de \(\omega\ll\pi/T\) y empeoran cerca del límite. El criterio cualitativo es el del capítulo anterior: la emulación suma al lazo un retraso de unos \(T/2\) (por el retenedor), de modo que la pérdida de margen de fase es \(\omega_cT/2\) radianes; se debe diseñar el compensador continuo con un margen de fase mayor que el necesario (\(5^\circ\) a \(15^\circ\) de holgura) o se emplea una frecuencia de muestreo suficientemente alta.</p>
+<div class="box ex"><h4>Emular un compensador de adelanto</h4>
+<p>El servo \(P=1/(s(s+1))\) con el adelanto del capítulo 11, \(C=20\dfrac{1+s/2.96}{1+s/15.1}\) (22.9 % de sobreimpulso, cruce en 6.7 rad/s). ¿Cómo afectan el método y el periodo de muestreo?</p>
+<details><summary>Solución</summary><p>Con \(T=0.005\) s (\(\omega_cT/2=1.9^\circ\)) todos los métodos dan 23–24 %. Con \(T=0.02\) s: Euler adelante 23.8 %, atrás 29.3 %, Tustin 26.5 %, invariante 24.9 %. Con \(T=0.05\) s: 25.0 %, 41.2 %, 33.7 %, 32.9 %. Con \(T=0.1\) s: 25.7 %, 64.7 %, 50.7 %, 68.2 %. Con \(T=0.2\) s: Euler adelante, Euler atrás e invariante son <em>inestables</em> (radio del polo 2.87, 1.04 y 1.36); solo Tustin conserva la estabilidad, con un sobreimpulso de 99 %. La pérdida de margen de fase a \(T=0.1\) s es \(\omega_cT/2=0.33\) rad \(=19^\circ\), más que la holgura de 5°: el diseño continuo no sobrevive.</p></details>
+</div>
+<div class="sim" data-sim="emulacion" data-title="Emular un compensador de adelanto: método de discretización y periodo de muestreo"></div>
+<div class="sim-guide"><ul>
+<li>Con Tustin y \(T=0.05\): 33.7 % (frente a 22.9 % del continuo): un tercio más de sobreimpulso por el retardo del muestreo. Con \(T=0.005\), 23.7 %: casi coincide. La señal de control (puntos rojos) es una escalera que cambia a cada muestra.</li>
+<li>Pase a «Euler adelante» y suba \(T\) a 0.2: el lazo es inestable; el polo discreto sale del círculo unidad, aunque el continuo sea estable. Con «Euler atrás» el diseño es siempre estable en el compensador pero el lazo pierde amortiguamiento más rápido que con Tustin.</li>
+<li>El compensador discreto de Tustin con \(T=0.05\) es \(C(z)=\dfrac{290.3z-250.3}{3.649z-1.649}\), es decir (dividiendo entre el coeficiente de \(z\) del denominador) ganancia a alta frecuencia \(290.3/3.649=79.6\) frente a 102 del continuo: el muestreo recorta la ganancia de alta frecuencia.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Estabilidad en el plano z: el criterio de Jury</h2>
+<p>Un lazo discreto es estable si todas las raíces de su polinomio característico están dentro del círculo unidad. El análogo del criterio de Routh es el <span class="term">criterio de Jury</span>: una tabla de coeficientes con condiciones sobre sus elementos (\(P(1)>0\), \((-1)^nP(-1)>0\), \(|a_0|<a_n\) y desigualdades de las filas siguientes). Para un polinomio de segundo orden \(z^2+a_1z+a_0\) las tres condiciones son \(1+a_1+a_0>0\), \(1-a_1+a_0>0\) y \(|a_0|<1\): definen el <em>triángulo de estabilidad</em> de vértices \((-2,1)\), \((2,1)\) y \((0,-1)\) en el plano \((a_1,a_0)\).</p>
+<div class="sim" data-sim="jury-triangulo" data-title="Triángulo de estabilidad del criterio de Jury para z² + a₁z + a₀"></div>
+<div class="sim-guide"><ul>
+<li>El punto \((a_1,a_0)=(-1.2,0.5)\) está dentro: \(P(1)=0.3\), \(P(-1)=2.7\), \(|a_0|=0.5<1\); las raíces \(0.6\pm0.37\jw\) tienen módulo 0.707. Arrastre \(a_0\) hacia 1: las raíces se acercan al círculo y en \(a_0=1\) (borde superior) el módulo es exactamente 1.</li>
+<li>Los tres lados del triángulo corresponden a tres maneras de salir del círculo: \(P(1)=0\) (raíz real en \(z=+1\), el borde izquierdo), \(P(-1)=0\) (raíz real en \(-1\), borde derecho) y \(a_0=1\) (par complejo sobre el círculo, borde superior).</li>
+</ul></div>
+</section>
+
+<section>
+<h2>PID digital</h2>
+<p>El PID digital más usado calcula la salida en forma de posición: \(u_k=K_p\bigl[e_k+I_k+D_k\bigr]\), con \(I_k=I_{k-1}+\dfrac{T}{T_i}e_k\) y \(D_k=\dfrac{T_d}{T_d+NT}D_{k-1}-\dfrac{T_dN}{T_d+NT}(y_k-y_{k-1})\), o en forma de velocidad, \(\Delta u_k=u_k-u_{k-1}\), más fácil de proteger frente al windup (no hay integrador explícito: el actuador mismo integra). Reglas de implementación: derivada sobre la medida; filtro de la derivada con \(N\) entre 5 y 20 y \(T_d/N\ge2T\); antiwindup por retrocálculo o recorte (capítulo 12); y <em>conmutación sin saltos</em> entre manual y automático.</p>
+<p>El periodo de muestreo debe cumplir \(T\lesssim T_i/10\), \(T\lesssim T_d/4\) y ser unas 10 a 30 veces más corto que el tiempo de subida deseado. En procesos lentos (temperatura) bastan segundos; en motores, milisegundos; en electrónica de potencia, microsegundos. Además hay un <em>retardo de cómputo</em>: si el algoritmo tarda una fracción \(\tau\) de \(T\) entre leer \(y_k\) y escribir \(u_k\), el lazo suma un retardo adicional \(\tau T\) que hay que incluir (y que se puede reducir leyendo y escribiendo con el mismo reloj o prediciendo el estado un paso).</p>
+</section>
+
+<section>
+<h2>Diseño directo y control de tiempo mínimo</h2>
+<p>En el plano \(z\) se pueden hacer cosas que no existen en continuo. Un sistema de orden \(n\) con realimentación de estados puede tener <em>todos</em> sus polos en \(z=0\): \(A_d-B_dK\) nilpotente, de modo que el estado llega a cero en \(n\) muestras exactamente. Es el control de <span class="term">tiempo mínimo</span> o <em>deadbeat</em> (de «muerto de golpe»), que se calcula con la fórmula de Ackermann (capítulo 17) con polos en 0. Para el doble integrador con retenedor, \(K=[1/T^2,\ 1.5/T]\).</p>
+<div class="box warn"><h4>El precio del deadbeat</h4><p>Llegar a cero en 2 muestras exige una acción de control enorme, \(|u|=1/T^2\) por unidad de condición inicial: con \(T=0.25\) s, \(u=-16\) y \(+16\); con \(T=0.1\) s, \(\pm100\). La señal es un par de pulsos de signo opuesto (acelerar y frenar en dos muestras) y el comportamiento <em>entre muestras</em> puede oscilar fuertemente (<em>ringing</em>). Como un LQR discreto con \(R\to0\), suele saturar el actuador y exige un modelo muy exacto. Se usa poco como tal, pero define el límite de lo que el muestreo permite.</p></div>
+<div class="sim" data-sim="deadbeat" data-title="Control de tiempo mínimo de un doble integrador, frente a LQR discreto"></div>
+<div class="sim-guide"><ul>
+<li>Con \(T=0.25\) s y deadbeat: \(K=[16,\ 6]\), \(u[0]=-16\), \(u[1]=+16\), y el estado llega a cero en 2 muestras (0.5 s). Con \(T=0.5\): \(K=[4,\ 3]\), \(u=\mp4\). Con \(T=0.1\): \(K=[100,\ 15]\), \(u=\mp100\). El esfuerzo crece como \(1/T^2\).</li>
+<li>Con LQR discreto (\(Q=\operatorname{diag}(1,0)\), \(R=1\)): \(K=[0.84,\ 1.30]\) para \(T=0.25\) y \(u[0]=-0.84\); el estado necesita unos 6.5 s (26 muestras) para bajar al 1 %: unas 13 veces más lento, con 19 veces menos fuerza. El LQR elige un compromiso; el deadbeat, el extremo.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>¿Es estable \(z^2-1.5z+0.9\)? ¿Y \(z^2+0.5z-1.2\)?
+<details><summary>Respuesta</summary><p>Primero: \(|a_0|=0.9<1\); \(P(1)=0.4>0\); \(P(-1)=3.4>0\): estable (raíces \(0.75\pm0.58\jw\), módulo 0.949). Segundo: \(|a_0|=1.2>1\): inestable.</p></details></li>
+<li><span class="lvl">Básico</span>Con Tustin y \(T=0.1\) s, ¿qué frecuencia analógica \(\omega_a\) corresponde a la digital \(\omega=10\) rad/s?
+<details><summary>Respuesta</summary><p>\(\omega_a=(2/T)\tan(\omega T/2)=20\tan(0.5)=10.93\) rad/s: la compresión de frecuencia es del 9 % a esa frecuencia.</p></details></li>
+<li><span class="lvl">Intermedio</span>Discretice \(C(s)=K_p(1+1/(T_is))\) (PI) con Euler atrás y \(T=0.1\) s, \(K_p=2\), \(T_i=1\) s.
+<details><summary>Respuesta</summary><p>\(1/s\to Tz/(z-1)\): \(C(z)=2\Bigl(1+\dfrac{0.1}{1}\dfrac{z}{z-1}\Bigr)=2\dfrac{1.1z-1}{z-1}\). Ecuación en diferencias: \(u_k=u_{k-1}+2.2e_k-2e_{k-1}\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Para el doble integrador con \(T=0.2\) s, halle \(K\) de deadbeat y la fuerza inicial para \(x_1(0)=1\), \(x_2(0)=0\).
+<details><summary>Respuesta</summary><p>\(K=[1/T^2,\ 1.5/T]=[25,\ 7.5]\); \(u[0]=-25\), \(u[1]=+25\).</p></details></li>
+<li><span class="lvl">Avanzado</span>Demuestre que Tustin aplica el semiplano izquierdo al interior del círculo unidad.
+<details><summary>Respuesta</summary><p>De \(s=\tfrac2T\tfrac{z-1}{z+1}\): \(z=\dfrac{1+sT/2}{1-sT/2}\). Para \(s=\sigma+\jw\), \(|z|^2=\dfrac{(1+\sigma T/2)^2+(\omega T/2)^2}{(1-\sigma T/2)^2+(\omega T/2)^2}<1\iff\sigma<0\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>E. I. Jury, <em>Theory and Application of the z-Transform Method</em>, Wiley, 1964. G. F. Franklin, J. D. Powell y M. L. Workman, <em>Digital Control of Dynamic Systems</em>, 3.ª ed., Addison-Wesley, 1998. K. J. Åström y B. Wittenmark, <em>Computer-Controlled Systems</em>, 3.ª ed., Prentice Hall, 1997, cap. 8. K. J. Åström y T. Hägglund, <em>Advanced PID Control</em>, ISA, 2006, cap. 9. K. Ogata, <em>Discrete-Time Control Systems</em>, 2.ª ed., Prentice Hall, 1995. A. Tustin, «A method of analysing the behaviour of linear systems in terms of time series», <em>J. IEE</em> 94, 130 (1947).</p></div>
+</section>
+</template>

@@ -1,0 +1,80 @@
+<template class="chapter-src" data-id="lqr" data-num="19" data-title="Control óptimo cuadrático (LQR)" data-part="Parte VI · Espacio de estados" data-short="Regulador lineal cuadrático: criterio de costo con pesos Q y R, ecuación algebraica de Riccati, ganancia óptima, elección de los pesos con la regla de Bryson, márgenes de estabilidad garantizados (desigualdad de Kalman), comparación con la ubicación de polos y control óptimo del péndulo invertido">
+<p class="lead">La ubicación de polos obliga a decidir <em>dónde</em> ponerlos, sin decir cuál es la mejor elección. El control óptimo cuadrático parte de otra pregunta: ¿cuánto vale tener el error pequeño y cuánto cuesta el esfuerzo de control? Se expresa en un único número, un costo, y se halla la ley \(u=-K\vb x\) que lo minimiza. El resultado es una ganancia óptima que se calcula resolviendo una ecuación, y que viene con un bono extraordinario: <em>garantías de robustez</em>. Kalman la resolvió en 1960 y es hoy el método de diseño más usado para sistemas multivariables.</p>
+
+<section>
+<h2>El problema</h2>
+<p>Dado \(\dot{\vb x}=A\vb x+B\vb u\) con estado inicial \(\vb x_0\), se busca \(\vb u(t)\) que minimice</p>
+<div class="eq key" data-name="Costo cuadrático">\[J=\int_0^\infty\bigl(\vb x^{\mathsf T}Q\,\vb x+\vb u^{\mathsf T}R\,\vb u\bigr)\dd t,\qquad Q=Q^{\mathsf T}\succeq0,\ \ R=R^{\mathsf T}\succ0.\]</div>
+<p>\(Q\) penaliza la desviación del estado (qué tan importante es mantener cada variable pequeña) y \(R\), el esfuerzo de control (cuánto cuesta cada unidad de actuador). La solución, que se deduce de la ecuación de Hamilton–Jacobi–Bellman con un valor \(V(\vb x)=\vb x^{\mathsf T}P\vb x\), es una realimentación de estados lineal \(\vb u=-K\vb x\) con</p>
+<div class="eq key" data-name="LQR y ecuación de Riccati">\[K=R^{-1}B^{\mathsf T}P,\qquad A^{\mathsf T}P+PA-PBR^{-1}B^{\mathsf T}P+Q=0\ \ (\text{ARE}),\qquad J_{\min}=\vb x_0^{\mathsf T}P\,\vb x_0.\]</div>
+<p>Si \((A,B)\) es estabilizable y \((Q^{1/2},A)\) detectable, la ecuación tiene una única solución \(P\succeq0\) que estabiliza el lazo: \(A-BK\) es Hurwitz. Por eso LQR es un método de diseño <em>automático</em>: siempre da un lazo estable, algo que la ubicación de polos no garantiza si se eligen mal los polos. Un ejemplo escalar muestra la estructura: \(\dot x=ax+bu\), \(Q=q\), \(R=r\): \(P=\dfrac{r}{b^2}\Bigl(a+\sqrt{a^2+b^2q/r}\Bigr)\), \(K=bP/r\) y el polo del lazo cerrado es \(-\sqrt{a^2+b^2q/r}\), siempre negativo. Con \(a=1\) (inestable), \(b=q=r=1\): \(K=1+\sqrt2=2.414\) y el polo pasa de \(+1\) a \(-1.414\): LQR <em>refleja</em> el polo inestable respecto del eje imaginario y mantiene el estable (con un poco más de rapidez según el peso).</p>
+<div class="box ex"><h4>El doble integrador</h4>
+<p>\(\ddot x=u\), \(Q=\operatorname{diag}(1,0)\) (solo se penaliza la posición), \(R=\rho\). Halle \(K\), los polos y \(J_{\min}\).</p>
+<details><summary>Solución</summary><p>La ecuación de Riccati da \(P=\begin{bmatrix}\sqrt2\rho^{1/4}&\rho^{1/2}\\\rho^{1/2}&\sqrt2\rho^{3/4}\end{bmatrix}\) y \(K=R^{-1}B^{\mathsf T}P=[\,\rho^{-1/2},\ \sqrt2\rho^{-1/4}]\). La ecuación característica es \(s^2+\sqrt2\rho^{-1/4}s+\rho^{-1/2}\): \(\omega_n=\rho^{-1/4}\), \(\zeta=0.707\) para <em>cualquier</em> \(\rho\) (polos de Butterworth). Para \(\rho=1\): \(K=[1,\ 1.414]\) y polos \(-0.707\pm0.707\jw\); para \(\rho=0.01\): \(K=[10,\ 4.47]\), polos \(-2.24\pm2.24\jw\). El costo para \(\vb x_0=(1,0)\) es \(\sqrt2\rho^{1/4}\): 0.447 con \(\rho=0.01\), 1.414 con \(\rho=1\), 4.47 con \(\rho=100\).</p></details>
+</div>
+</section>
+
+<section>
+<h2>Elegir los pesos</h2>
+<p>El compromiso entre rapidez y esfuerzo queda en la razón entre \(Q\) y \(R\): el diseño con \(Q\) fija y \(R\) variando recorre una familia de controladores, desde el «control barato» (\(R\to0\): poles muy rápidos, grandes fuerzas) hasta el «control caro» (\(R\to\infty\): solo lo imprescindible para estabilizar). En el límite caro, los polos del lazo cerrado tienden a la <em>imagen especular</em> de los inestables del lazo abierto y a los estables, sin tocarlos; en el barato, a los ceros estables de la planta (respecto de \(Q\)) y a un patrón de Butterworth de radio creciente para los demás (<em>lugar de las raíces simétrico</em>).</p>
+<p>Una regla práctica es la de Bryson: \(Q_{ii}=1/x_{i,\max}^2\), \(R_{jj}=1/u_{j,\max}^2\), con los máximos admisibles de cada variable. Se ajusta luego por simulación: subir un peso de \(Q\) acorta el transitorio de esa variable a costa de más fuerza; subir \(R\) suaviza el control y enlentece el lazo.</p>
+<div class="sim" data-sim="lqr-rho" data-title="LQR de un doble integrador: el peso ρ del control y el camino de los polos"></div>
+<div class="sim-guide"><ul>
+<li>Con \(\rho=1\): \(K=[1,\ 1.414]\), polos \(-0.707\pm0.707\jw\), \(J=1.414\); el control inicial es \(-1\) y el asentamiento 6.0 s. Con \(\rho=0.01\) los polos pasan a \(-2.24\pm2.24\jw\) (\(\times3.16\)): el asentamiento cae por el mismo factor (1.9 s) y el esfuerzo inicial sube de 1 a 10 (\(\times10\), es \(\rho^{-1/2}\)). Con \(\rho=100\): polos \(-0.22\pm0.22\jw\), asentamiento de 18.8 s y esfuerzo inicial de 0.1.</li>
+<li>El costo total se reparte entre el error (\(\int x_1^2\)) y el control (\(\rho\int u^2\)): en este sistema siempre en proporción 3 a 1 (1.06 y 0.35 con \(\rho=1\); 0.337 y 0.113 con \(\rho=0.01\)), cualquiera sea \(\rho\). Lo que cambia con \(\rho\) es la escala del costo total (\(\sqrt2\rho^{1/4}\)) y la rapidez. Los polos se mueven sobre la recta de 45° (traza de trazos) para todo \(\rho\).</li>
+<li>La respuesta de \(x_2\) (la velocidad) no se penaliza en \(Q\) pero resulta suave: el LQR la ajusta lo necesario para minimizar el error de posición.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Robustez garantizada</h2>
+<p>Una propiedad llamativa, descubierta por Kalman (1964): para un LQR con una entrada, la <em>diferencia de retorno</em> \(1+L(s)\), con \(L(s)=K(sI-A)^{-1}B\) (el lazo abierto cortado en la entrada de la planta), satisface</p>
+<div class="eq key" data-name="Igualdad de Kalman y desigualdad de retorno">\[\bigl|1+L(\jw)\bigr|^2=1+\frac{1}{R}\bigl|\,Q^{1/2}(\jw I-A)^{-1}B\,\bigr|^2\ \ \ge1\quad\text{para todo }\omega.\]</div>
+<p>Es decir: la curva de Nyquist de \(L\) nunca entra en el círculo de radio 1 centrado en \(-1\). Eso implica unos <b>márgenes garantizados</b>: el margen de fase es de al menos \(60^\circ\) y el de ganancia es \((1/2,\ \infty)\): la ganancia del lazo puede <em>aumentarse</em> sin límite y <em>reducirse</em> hasta la mitad sin perder la estabilidad. Son los márgenes más generosos que un diseño puede prometer, y no hay otra técnica que los asegure de antemano. En cambio, un controlador de ubicación de polos no tiene esa garantía: depende de los polos escogidos.</p>
+<div class="sim" data-sim="lqr-margenes" data-title="Péndulo invertido: Nyquist y márgenes de LQR frente a ubicación de polos"></div>
+<div class="sim-guide"><ul>
+<li>LQR con \(Q=\operatorname{diag}(10,1,100,1)\), \(R=0.1\): \(\min|1+L|=1.000\) (la curva toca el círculo exterior pero no entra), margen de fase 65.9°, la ganancia se puede reducir a ×0.30 (−10.4 dB; el mínimo garantizado es ×0.5) y aumentar sin límite. Cambie \(Q\) y \(R\) por cualquier valor: la distancia mínima nunca baja de 1, y el margen de fase nunca de 60°.</li>
+<li>La misma planta con ubicación de polos (Butterworth): con \(\omega_0=5\), \(\min|1+L|=0.67\) (\(M_s=1.49\)), margen de fase 50.7°, reducción máxima de ganancia ×0.58. Con \(\omega_0=3\): 0.38 (\(M_s=2.6\)) y 37°; con \(\omega_0=8\): 0.87 y 56°. Esos diseños son estables pero menos robustos que el LQR.</li>
+<li>Con \(R=0.01\): margen de fase 74° y se puede reducir la ganancia a ×0.15. Un LQR más «barato» también es más robusto en términos de margen, aunque exige mucha más fuerza.</li>
+</ul></div>
+<div class="box warn"><h4>Las garantías valen para el lazo \(K(sI-A)^{-1}B\)</h4><p>Se cumplen si se mide el estado completo y la ley es exactamente \(u=-K\vb x\). Si se usa un observador (capítulo 18), el lazo es otro, \(C_c(s)P(s)\), y las garantías desaparecen: Doyle (1978) mostró que las combinaciones LQG pueden tener márgenes arbitrariamente pequeños (capítulo 20). Hay que verificarlos de nuevo para el lazo completo.</p></div>
+</section>
+
+<section>
+<h2>LQR del péndulo invertido</h2>
+<p>Con \(Q=\operatorname{diag}(10,1,100,1)\) (el ángulo pesa más que la posición, que a su vez pesa más que las velocidades) y \(R=0.1\), el LQR del péndulo sobre un carro da \(K=[-10,\ -11.8,\ -73.5,\ -14.8]\), polos \(-7.68\pm3.33\jw\) y \(-1.33\pm1.02\jw\), asentamiento de unos 3 s y un pico de fuerza de 12.8 N para una inclinación inicial de 10°. Aplicado al modelo <em>no lineal</em>:</p>
+<div class="sim" data-sim="lqr-pendulo" data-title="Péndulo invertido con LQR en el modelo no lineal"></div>
+<div class="sim-guide"><ul>
+<li>Con \(R=0.01\) (control barato): polos \(-21.1\), \(-10\) y \(-1.37\pm1.03\jw\), pico de 30.9 N: más fuerza, un asentamiento de 2.7 s. Con \(R=1\): pico de solo 7.2 N, pero asentamiento de 3.9 s.</li>
+<li>Subir \(q_x\) a 100 acelera el regreso del carro al centro (asentamiento 2.1 s) a costa de fuerza (pico de 18.4 N); bajarlo a 1 lo deja más suelto (4.7 s, 10.7 N). Subir \(q_\theta\) a 1000 aumenta la rapidez del ángulo (polos \(-11.2\pm8.8\jw\)) y la fuerza (23.5 N).</li>
+<li>Con \(\theta_0=25^\circ\): pico de 32 N, y con \(\theta_0=40^\circ\), 51 N: más fuerza que la mayoría de los actuadores. Con 30 N de límite el de 25° aún se estabiliza; con 40° hace falta que el actuador dé la fuerza. El LQR, diseñado en el modelo lineal, tolera ángulos mayores que el de ubicación de polos del capítulo 17 (que cae con 40°).</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Variantes</h2>
+<ul>
+<li><b>LQR discreto</b>: el mismo problema con \(\vb x_{k+1}=A_d\vb x_k+B_d u_k\), con la ecuación de Riccati discreta y \(K=(R+B_d^{\mathsf T}PB_d)^{-1}B_d^{\mathsf T}PA_d\) (capítulo 22).</li>
+<li><b>LQR con acción integral</b> (LQI): aumenta el estado con \(\int(r-y)\dd t\) y pesa ese estado extra: error cero ante perturbaciones constantes.</li>
+<li><b>Horizonte finito</b>: la ecuación de Riccati diferencial \(-\dot P=A^{\mathsf T}P+PA-PBR^{-1}B^{\mathsf T}P+Q\) con \(P(T)=P_f\) da una ganancia variable en el tiempo; es la base del control predictivo (capítulo 26).</li>
+<li><b>Regulación y seguimiento óptimos</b>: \(J\) con \((y-r)^{\mathsf T}Q_y(y-r)\) y un término de anticipación para la referencia.</li>
+</ul>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Para \(\dot x=x+u\) con \(Q=R=1\), halle \(K\) y el polo del lazo cerrado.
+<details><summary>Respuesta</summary><p>\(P=1+\sqrt2=2.414\), \(K=P=2.414\), polo \(1-2.414=-1.414=-\sqrt2\).</p></details></li>
+<li><span class="lvl">Básico</span>Para el doble integrador con \(Q=\operatorname{diag}(1,0)\) y \(\rho=0.01\), ¿cuánto vale la frecuencia natural del lazo cerrado y el valor de \(K\)?
+<details><summary>Respuesta</summary><p>\(\omega_n=\rho^{-1/4}=3.16\) rad/s; \(K=[10,\ 4.47]\); polos \(-2.24\pm2.24\jw\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Con la regla de Bryson, escoja \(Q\) y \(R\) para el péndulo: posición máxima 0.1 m, ángulo máximo 5°, fuerza máxima 20 N (velocidades sin penalizar).
+<details><summary>Respuesta</summary><p>\(Q_{xx}=1/0.1^2=100\); \(Q_{\theta\theta}=1/(5\pi/180)^2=1/0.00762=131\); \(R=1/20^2=0.0025\). Un punto de partida; hay que simularlo y ajustar.</p></details></li>
+<li><span class="lvl">Intermedio</span>El LQR de una planta de una entrada tiene \(u=-K\vb x\). ¿Sigue siendo estable con \(u=-1.5K\vb x\)? ¿Y con \(u=-0.4K\vb x\)?
+<details><summary>Respuesta</summary><p>El margen de ganancia garantizado es \((1/2,\infty)\): con \(1.5K\), sí. Con \(0.4K\) no hay garantía (por debajo de 1/2); en el péndulo del texto sí es estable (límite en ×0.30) pero no se debe confiar en ello.</p></details></li>
+<li><span class="lvl">Avanzado</span>Deduzca la ley \(K=R^{-1}B^{\mathsf T}P\) y la ecuación de Riccati con \(V=\vb x^{\mathsf T}P\vb x\).
+<details><summary>Respuesta</summary><p>Hamilton–Jacobi–Bellman: \(0=\min_u\bigl[\vb x^{\mathsf T}Q\vb x+\vb u^{\mathsf T}R\vb u+2\vb x^{\mathsf T}P(A\vb x+B\vb u)\bigr]\). Derivando respecto de \(\vb u\): \(2R\vb u+2B^{\mathsf T}P\vb x=0\Rightarrow\vb u=-R^{-1}B^{\mathsf T}P\vb x\). Sustituyendo: \(\vb x^{\mathsf T}\bigl[Q+A^{\mathsf T}P+PA-PBR^{-1}B^{\mathsf T}P\bigr]\vb x=0\) para todo \(\vb x\), que es la ARE.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>R. E. Kalman, «Contributions to the theory of optimal control», <em>Bol. Soc. Mat. Mexicana</em> 5, 102 (1960); «When is a linear control system optimal?», <em>J. Basic Eng.</em> 86, 51 (1964). M. Athans y P. L. Falb, <em>Optimal Control</em>, McGraw-Hill, 1966. B. D. O. Anderson y J. B. Moore, <em>Optimal Control: Linear Quadratic Methods</em>, Prentice Hall, 1990. A. E. Bryson y Y.-C. Ho, <em>Applied Optimal Control</em>, Hemisphere, 1975. H. Kwakernaak y R. Sivan, <em>Linear Optimal Control Systems</em>, Wiley, 1972. D. P. Bertsekas, <em>Dynamic Programming and Optimal Control</em>, 4.ª ed., Athena, 2017.</p></div>
+</section>
+</template>

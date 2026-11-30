@@ -1,0 +1,6 @@
+const EM=require('../../src/core/35-nl.js');const {ct,ss,poly,pid}=EM;const PI=Math.PI;
+function ultFO(K,T,L){let lo=1e-3,hi=50;for(let i=0;i<200;i++){const w=Math.sqrt(lo*hi);if(Math.atan(w*T)+w*L<PI)lo=w;else hi=w;}const w=Math.sqrt(lo*hi);return {wu:w,Ku:Math.sqrt(1+(w*T)**2)/K,Pu:2*PI/w};}
+const K=2,T=5,L=3;const u=ultFO(K,T,L);const zn=pid.znStep({K,L,T}),zu=pid.znUlt(u),cc=pid.cohenCoon({K,L,T}),im=pid.imc({K,L,T},L),sm=pid.simc({K,L,T},L);
+function ev(par){const C=pid.tf(par.Kp,par.Ti===undefined?Infinity:par.Ti,par.Td||0,10);const Lp=ct.series(C,ct.series(ct.tf([K],[T,1]),ct.pade(L,6)));const m=ct.margins(Lp,[1e-3,1e3]);const T_=ct.feedback(Lp);const st=ct.poles(T_).every(q=>q[0]<-1e-9);const Ms=ct.peak(w=>{const l=ct.fr(Lp,w);return 1/Math.hypot(1+l[0],l[1]);},1e-3,1e3).v;const r=pid.simulate({G:ct.tf([K],[T,1]),delay:L,h:0.01,T:120,r:()=>1,ctrl:{Kp:par.Kp,Ti:par.Ti===undefined?Infinity:par.Ti,Td:par.Td||0,N:10,aw:'none'}});const si=ct.stepInfo(r.t,r.y,1);return {stable:st,pm:+m.pm.toFixed(1),gm:+m.gmdb.toFixed(1),Ms:+Ms.toFixed(2),Mp:+si.overshoot.toFixed(0)};}
+console.log('Ku',u);
+for (const [n,p] of [['ZNc PI',zn.PI],['ZNc PID',zn.PID],['ZNu PI',zu.PI],['ZNu PID',zu.PID],['CC PI',cc.PI],['CC PID',cc.PID],['IMC PI',im.PI],['IMC PID',im.PID],['SIMC PI',sm.PI]]) console.log(n,JSON.stringify(p),JSON.stringify(ev(p)));

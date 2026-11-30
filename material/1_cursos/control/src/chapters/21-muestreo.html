@@ -1,0 +1,76 @@
+<template class="chapter-src" data-id="muestreo" data-num="21" data-title="Muestreo, retenedores y transformada z" data-part="Parte VII · Control digital" data-short="Muestreo de señales continuas, teorema de Shannon y aliasing, retenedor de orden cero, transformada z y ecuaciones en diferencias, mapeo entre el plano s y el plano z, función de transferencia de pulso, efecto del periodo de muestreo sobre un lazo cerrado">
+<p class="lead">Casi todos los controladores de hoy son programas: un microprocesador mide la salida cada cierto tiempo, calcula y actualiza la señal de control, que se mantiene constante hasta la siguiente muestra. El mundo de la planta es continuo y el del controlador, discreto. Entender cómo se conectan los dos, qué se pierde al muestrear y cómo se calcula en ese nuevo mundo (la transformada z, el plano z, las ecuaciones en diferencias) es lo que separa un controlador digital que funciona de uno que, con el mismo algoritmo, oscila.</p>
+
+<section>
+<h2>Muestreo y retención</h2>
+<p>Un lazo digital incluye un <span class="term">convertidor A/D</span> que toma muestras \(y[k]=y(kT)\) con periodo \(T\) (frecuencia de muestreo \(f_s=1/T\)), un algoritmo \(u[k]=f(y[k],y[k-1],\dots)\) y un <span class="term">convertidor D/A con retenedor de orden cero</span> (ZOH, <em>zero-order hold</em>) que mantiene \(u(t)=u[k]\) en \(kT\le t<(k+1)T\). El retenedor equivale a un retardo promedio de \(T/2\) (su transferencia es \((1-e^{-sT})/s\approx Te^{-sT/2}\)): una fase de \(-\omega T/2\) que el diseño debe incluir.</p>
+<p>El <span class="term">teorema de Shannon–Nyquist</span> dice que una señal con contenido hasta \(f_{max}\) se puede reconstruir exactamente de sus muestras si \(f_s>2f_{max}\). Si no, las componentes de frecuencia más alta se «doblan» y aparecen como frecuencias bajas, el <span class="term">aliasing</span>: una sinusoide de frecuencia \(f\) muestreada a \(f_s\) es indistinguible de una de frecuencia \(f-nf_s\), con \(n\) escogido para que caiga en \([-f_s/2,f_s/2]\). Es irreversible: no se puede deshacer después de muestrear. La defensa es un <em>filtro antialiasing</em> analógico antes del convertidor, que elimine lo que supera \(f_s/2\).</p>
+<div class="sim" data-sim="aliasing" data-title="Aliasing: una señal muestreada demasiado lento aparenta otra frecuencia"></div>
+<div class="sim-guide"><ul>
+<li>Con \(f=9\) Hz y \(f_s=10\) Hz: la señal real (azul) tiene 9 ciclos por segundo, pero las muestras se ajustan perfectamente a una sinusoide de 1 Hz con la fase invertida (trazos rojos): <em>alias</em> de \(-1\) Hz. En el espectro, la línea verdadera (azul) y sus imágenes (\(f\pm nf_s\), rojas) son indistinguibles después del muestreo; la de Nyquist está en 5 Hz.</li>
+<li>Con \(f=7\) Hz y \(f_s=10\) Hz: alias de \(-3\) Hz; con \(f=11\) Hz: 1 Hz; con \(f=3\) Hz (bajo Nyquist), sin alias. Una señal a 60 Hz muestreada a 50 Hz parece de 10 Hz: es la razón de ver «ruido de red» en datos de baja velocidad.</li>
+<li>Una rueda que parece girar al revés en una película es el mismo fenómeno (24 cuadros por segundo): el movimiento que supera la mitad de la frecuencia de muestreo se interpreta como el opuesto.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>La transformada z</h2>
+<p>Para una secuencia \(x[k]\), \(k\ge0\), la <span class="term">transformada z</span> es el análogo discreto de la de Laplace:</p>
+<div class="eq key" data-name="Transformada z">\[X(z)=\sum_{k=0}^\infty x[k]\,z^{-k},\qquad z=e^{sT}.\]</div>
+<div class="tablewrap"><table>
+<tr><th>Secuencia \(x[k]\)</th><th class="c">\(X(z)\)</th><th>Propiedad</th><th class="c">Efecto</th></tr>
+<tr><td>impulso \(\delta[k]\)</td><td class="c">\(1\)</td><td>retardo de una muestra</td><td class="c">\(z^{-1}X(z)\)</td></tr>
+<tr><td>escalón \(1\)</td><td class="c">\(\dfrac{z}{z-1}\)</td><td>adelanto de una muestra</td><td class="c">\(zX(z)-zx[0]\)</td></tr>
+<tr><td>rampa \(kT\)</td><td class="c">\(\dfrac{Tz}{(z-1)^2}\)</td><td>valor final</td><td class="c">\(\lim_{z\to1}(z-1)X(z)\)</td></tr>
+<tr><td>\(e^{-akT}\)</td><td class="c">\(\dfrac{z}{z-e^{-aT}}\)</td><td>valor inicial</td><td class="c">\(x[0]=\lim_{z\to\infty}X(z)\)</td></tr>
+<tr><td>\(a^k\)</td><td class="c">\(\dfrac{z}{z-a}\)</td><td>convolución</td><td class="c">\(X(z)H(z)\)</td></tr>
+</table></div>
+<p>Un controlador digital es una <span class="term">ecuación en diferencias</span>, \(u[k]=\sum_ib_ie[k-i]-\sum_{j\ge1}a_ju[k-j]\), cuya función de transferencia es \(C(z)=\dfrac{b_0+b_1z^{-1}+\dots}{1+a_1z^{-1}+\dots}\). Para obtener la transferencia de pulso de la planta vista desde el computador se incluye el retenedor:</p>
+<div class="eq key" data-name="Equivalente con retenedor de orden cero">\[G(z)=\bigl(1-z^{-1}\bigr)\,\mathcal Z\Bigl\{\frac{G(s)}{s}\Bigr\}.\]</div>
+<p>Es <em>exacta</em> en los instantes de muestreo para entradas constantes por tramos. Para \(G=1/(s+1)\): \(G(z)=\dfrac{1-e^{-T}}{z-e^{-T}}\). Con \(T=0.1\): \(0.0952/(z-0.9048)\); con \(T=0.5\): \(0.3935/(z-0.6065)\); con \(T=1\): \(0.632/(z-0.368)\). El polo \(e^{-T}\) es la imagen del polo \(-1\) y se acerca al origen cuando \(T\) crece; la ganancia estática (\(z=1\)) vale 1 siempre.</p>
+</section>
+
+<section>
+<h2>El plano z y la respuesta</h2>
+<p>La relación \(z=e^{sT}\) transforma el plano \(s\) en el plano \(z\): el semiplano izquierdo cae dentro del <b>círculo unidad</b>, el eje imaginario sobre el círculo y el semiplano derecho fuera. El lazo es estable si y solo si todos los polos están <em>dentro</em> del círculo unidad. Un polo \(z=re^{j\theta}\) corresponde a \(s=\dfrac{\ln r}{T}\pm\dfrac{j\theta}{T}\): decae como \(r^k\) y oscila con \(\theta\) rad por muestra (periodo \(2\pi/\theta\) muestras). La posición dice todo:</p>
+<ul>
+<li><b>Real positivo</b> (\(0<z<1\)): decaimiento monótono tipo \(e^{-t/\tau}\), \(\tau=-T/\ln z\). Más cerca del origen, más rápido: \(z=0\) es la respuesta en una muestra (deadbeat).</li>
+<li><b>Real negativo</b> (\(-1<z<0\)): la respuesta cambia de signo en cada muestra, \((-|z|)^k\): una oscilación a la frecuencia de Nyquist, <em>sin análogo continuo</em>; es una oscilación «de cuerda» de la señal de control que conviene evitar.</li>
+<li><b>Complejo</b>: oscilación amortiguada; las curvas de \(\zeta\) y \(\omega_n\) constantes son espirales logarítmicas del plano \(z\); la frecuencia está limitada a \(\pi/T\).</li>
+</ul>
+<div class="sim" data-sim="plano-z" data-title="La posición de un polo en el plano z y su respuesta en muestras"></div>
+<div class="sim-guide"><ul>
+<li>Con \(|z|=0.9\) y \(\angle z=0.5\) rad (\(T=0.1\) s): \(s=-1.05\pm5.0\jw\), \(\zeta=0.21\); la respuesta oscila con un periodo de 12.6 muestras y decae lentamente (\(0.9^k\)). Con \(|z|=0.8\) y ángulo 0: \(s=-2.23\), \(\tau=0.45\) s, una exponencial sin oscilar.</li>
+<li>Ángulo de \(\pi\) con \(|z|=0.8\): el polo está en el eje real negativo, la salida alterna de signo cada muestra (\(s=-2.23\pm31.4\jw\), la frecuencia de Nyquist \(\pi/T\)) y \(\zeta=0.07\), aunque la señal decaiga: es la respuesta del «tintineo».</li>
+<li>Con \(|z|=1.0\): oscilación sostenida (marginal); con \(|z|=1.05\): crece como \(1.05^k\), inestable. El borde de estabilidad es el círculo unidad, no el eje imaginario.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Cuánto cuesta muestrear: un lazo de ejemplo</h2>
+<p>Cerrar un lazo con un controlador digital equivale a añadir al lazo continuo un retardo promedio de \(T/2\) más un efecto de alias. El margen de fase disminuye en \(\omega_cT/2\) radianes (\(28.6^\circ\cdot\omega_cT\)) y el lazo se vuelve inestable para periodos grandes aunque el continuo sea estable con cualquier ganancia. Regla práctica: muestrear al menos entre 10 y 30 veces más rápido que el ancho de banda del lazo cerrado.</p>
+<div class="sim" data-sim="zoh-lazo" data-title="Un lazo con control proporcional muestreado: la pérdida de margen con T"></div>
+<div class="sim-guide"><ul>
+<li>Planta \(K/(s(s+1))\) con \(K=2\): en continuo, el lazo es estable para cualquier \(K\) y tiene 30.5 % de sobreimpulso. Muestreado: con \(T=0.05\) s, 32.6 %; con \(T=0.2\) s, 39.6 %; con \(T=0.5\) s, 55.6 %; con \(T=1\) s, 72.9 %. Cada décima de segundo de periodo resta amortiguamiento.</li>
+<li>El periodo máximo para estabilidad depende de la ganancia: \(K=1\), 3.93 s; \(K=2\), 1.26 s; \(K=5\), 0.44 s. Al subir \(K\) el cruce se mueve a mayor frecuencia y el retardo \(T/2\) pesa más. Con \(K=5\) y \(T=0.5\), el lazo muestreado es inestable (radio del polo mayor que 1) aunque el continuo sea estable.</li>
+<li>La escalera azul es la salida en los instantes de muestreo mantenida (<em>hold</em>); la curva de trazos, el lazo continuo ideal. Dos cosas importan: los polos del sistema discreto (radio \(<1\)) y que entre muestras el sistema evoluciona sin que el controlador lo sepa (<em>comportamiento intermuestra</em>).</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Una señal de 7 Hz se muestrea a 10 Hz. ¿Qué frecuencia aparente tiene?
+<details><summary>Respuesta</summary><p>\(7-10=-3\) Hz: aparenta una de 3 Hz con la fase invertida.</p></details></li>
+<li><span class="lvl">Básico</span>Halle el equivalente con retenedor de orden cero de \(G(s)=1/(s+2)\) con \(T=0.1\) s.
+<details><summary>Respuesta</summary><p>\(G(z)=\dfrac{1-e^{-0.2}}{2}\dfrac{1}{z-e^{-0.2}}=\dfrac{0.0906}{z-0.8187}\). La ganancia estática \(0.0906/(1-0.8187)=0.5=G(0)\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Con \(T=0.1\) s, ¿en qué punto del plano \(z\) está el polo \(s=-2\pm3\jw\)?
+<details><summary>Respuesta</summary><p>\(z=e^{-0.2}e^{\pm j0.3}=0.8187(0.9553\pm0.2955\jw)=0.782\pm0.242\jw\); \(|z|=0.8187\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Un lazo continuo tiene \(\omega_c=4\) rad/s. ¿Cuánto margen de fase se pierde por el retenedor si \(T=0.05\) s? ¿Y si \(T=0.25\) s?
+<details><summary>Respuesta</summary><p>\(\omega_cT/2\) rad: con \(T=0.05\): \(0.1\) rad \(=5.7^\circ\); con \(T=0.25\): \(0.5\) rad \(=28.6^\circ\), una pérdida inaceptable si el margen era de 45°.</p></details></li>
+<li><span class="lvl">Avanzado</span>Demuestre que \(\mathcal Z\{a^k\}=z/(z-a)\) y deduzca la transformada del escalón y de \(e^{-akT}\).
+<details><summary>Respuesta</summary><p>\(\sum_{k\ge0}a^kz^{-k}=\sum(a/z)^k=1/(1-a/z)=z/(z-a)\) si \(|z|>|a|\). Con \(a=1\): \(z/(z-1)\) (escalón). Con \(a=e^{-aT}\) (\(x[k]=e^{-akT}=(e^{-aT})^k\)): \(z/(z-e^{-aT})\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>C. E. Shannon, «Communication in the presence of noise», <em>Proc. IRE</em> 37, 10 (1949). H. Nyquist, «Certain topics in telegraph transmission theory», <em>Trans. AIEE</em> 47, 617 (1928). E. I. Jury, <em>Sampled-Data Control Systems</em>, Wiley, 1958. G. F. Franklin, J. D. Powell y M. L. Workman, <em>Digital Control of Dynamic Systems</em>, 3.ª ed., Addison-Wesley, 1998. K. J. Åström y B. Wittenmark, <em>Computer-Controlled Systems</em>, 3.ª ed., Prentice Hall, 1997. K. Ogata, <em>Discrete-Time Control Systems</em>, 2.ª ed., Prentice Hall, 1995. C. L. Phillips y H. T. Nagle, <em>Digital Control System Analysis and Design</em>, 4.ª ed., Pearson, 2014.</p></div>
+</section>
+</template>

@@ -1,0 +1,79 @@
+<template class="chapter-src" data-id="mpc" data-num="26" data-title="Control predictivo (MPC)" data-part="Parte VIII · Robustez y no linealidad" data-short="Horizonte deslizante, problema de optimización cuadrático con restricciones (QP), forma condensada, relación con el LQR, costo terminal y estabilidad, efecto del horizonte y de la saturación, límites de recuperación de un sistema inestable">
+<p class="lead">El LQR del capítulo 19 es óptimo, pero no sabe que la señal de control tiene un tope: cuando la ley \(u=-Kx\) pide más de lo que el actuador da, la ley se «recorta» y se pierde la optimalidad (a veces, la estabilidad). El <b>control predictivo basado en modelo</b> (<em>model predictive control</em>, MPC) resuelve esto de frente: en cada instante de muestreo, con el modelo y el estado medido, <em>optimiza</em> la trayectoria de control futura <em>sujeta a las restricciones</em>, aplica solo el primer paso y vuelve a optimizar en el instante siguiente. Es la técnica dominante en la industria de procesos desde los años ochenta (refinerías, petroquímica) y hoy está en vehículos autónomos, drones y robots. Su precio: resolver un problema de optimización cada \(T_s\).</p>
+
+<section>
+<h2>La idea del horizonte deslizante</h2>
+<p>Sea el modelo discreto \(x_{k+1}=Ax_k+Bu_k\). En el instante \(k\) con estado \(x_k\) se resuelve el problema de optimización sobre un <span class="term">horizonte</span> de \(N\) pasos:</p>
+<div class="eq key" data-name="Problema de MPC">\[\min_{u_0,\dots,u_{N-1}}\ \ \sum_{i=0}^{N-1}\Bigl(x_i^{\mathsf T}Qx_i+u_i^{\mathsf T}Ru_i\Bigr)+x_N^{\mathsf T}Px_N\qquad\text{sujeto a}\ \ x_{i+1}=Ax_i+Bu_i,\ \ x_0=x_k,\ \ u_{\min}\le u_i\le u_{\max}.\]</div>
+<p>De la secuencia óptima \(u_0^\ast,u_1^\ast,\dots,u_{N-1}^\ast\) <em>solo se aplica</em> \(u_0^\ast\). Al instante siguiente se mide el nuevo estado y se repite todo, con el horizonte «corrido» un paso. Eso es lo que lo vuelve una <em>realimentación</em>: aunque cada plan es de lazo abierto, el estado medido corrige el siguiente. Los ingredientes son tres: el modelo (para predecir), la función de costo (para decidir) y las restricciones (que el LQR no puede incorporar); el \(P\) del costo final se explica abajo.</p>
+</section>
+
+<section>
+<h2>La forma condensada: un problema cuadrático</h2>
+<p>Con las predicciones apiladas, \(X=S_xx_k+S_uU\), donde \(U=(u_0,\dots,u_{N-1})\), \(S_x\) apila las potencias \(A,A^2,\dots,A^N\) y \(S_u\) es la matriz triangular por bloques con los productos \(A^{j}B\), el costo es una función cuadrática de \(U\) y las restricciones de entrada son cotas simples:</p>
+<div class="eq key" data-name="MPC como programa cuadrático (QP)">\[\min_U\ \tfrac12U^{\mathsf T}HU+f^{\mathsf T}U\quad\text{con}\quad H=2\bigl(S_u^{\mathsf T}\bar QS_u+\bar R\bigr),\ \ f=2S_u^{\mathsf T}\bar QS_x\,x_k,\qquad U_{\min}\le U\le U_{\max},\]</div>
+<p>con \(\bar Q=\mathrm{diag}(Q,\dots,Q,P)\) y \(\bar R=\mathrm{diag}(R,\dots,R)\). \(H\) es definida positiva y constante (solo \(f\) cambia con el estado), así que el problema es convexo y tiene una única solución. <b>Sin restricciones activas</b>, la solución es \(U^\ast=-H^{-1}Gx_k\) (con \(f=Gx_k\)): una ley <em>lineal</em>, la primera fila de la cual es una ganancia constante. <b>Con restricciones</b> es un QP que se resuelve en cada paso; el hecho de que \(H\) no cambie permite hacerlo eficientemente (métodos de conjunto activo, de punto interior, o gradiente proyectado acelerado, que es el que usan las simulaciones de este capítulo).</p>
+
+<div class="box note"><h4>MPC y LQR: el mismo controlador cuando no hay límites</h4><p>Si el costo final es la solución \(P\) de la ecuación de Riccati algebraica del LQR discreto, el costo restante del horizonte infinito está <em>exactamente</em> representado por \(x_N^{\mathsf T}Px_N\), y el MPC sin restricciones activas es el LQR, <em>para cualquier horizonte \(N\ge1\)</em> (principio de optimalidad de Bellman). Por ejemplo, con \(x^+=x+u\), \(Q=R=1\), la Riccati da \(P=1.618\) y \(K=P/(1+P)=0.618\); con \(N=1\), minimizar \(x^2+u^2+P(x+u)^2\) da \(u=-Px/(1+P)=-0.618\,x\), la misma ganancia. Y con restricciones, \(N=1\) es exactamente el LQR <em>recortado</em>; los horizontes largos son los que mejoran sobre él. Con ese \(P\) además se garantiza la estabilidad (el costo óptimo es una función de Lyapunov, capítulo 25); sin un costo final adecuado, un horizonte corto puede ser inestable.</p></div>
+</section>
+
+<section>
+<h2>El horizonte y las restricciones</h2>
+<p>Un integrador doble (un carrito sin fricción, muestreado cada \(T_s=0.2\) s) con \(Q=\mathrm{diag}(1,0.1)\), \(R=0.1\) y una orden de fuerza acotada \(|u|\le u_{\max}\), debe llevar la posición de 5 a 0. El LQR pide \(u=-K x\) con \(K=[2.41,\ 2.33]\), y con \(x_1=5\) exigiría \(u=-12\): el actuador se satura. El LQR recortado «frena tarde» y rebasa el cero; el MPC, que <em>sabe</em> que la señal tiene tope y que ve \(N\) pasos adelante, empieza a frenar antes.</p>
+<div class="sim" data-sim="mpc-horizonte" data-title="MPC frente a LQR recortado: el efecto del horizonte y del límite del actuador"></div>
+<div class="sim-guide"><ul>
+<li>Valores iniciales (\(N=8\), \(u_{\max}=0.5\), \(x_0=5\)): costo de 322.8 con MPC y 370.1 con el LQR recortado (+14.7 %). El LQR recortado rebasa hasta \(-1.89\) y tarda 13.4 s en asentarse (\(|x|<0.05\)); el MPC rebasa \(-0.78\) y se asienta en 9.6 s.</li>
+<li>Efecto del horizonte (\(u_{\max}=0.5\)): \(N=1\): 370.1 (idéntico al LQR recortado, como dice el recuadro); \(N=3\): 349.2; \(N=5\): 340.2; \(N=8\): 322.8; \(N=10\): 320.5. Mejora mucho al principio y luego se aplana: más allá de unos 2 s de horizonte (\(N\approx10\)) no se gana casi nada, pero el costo de cálculo sigue creciendo.</li>
+<li>Efecto del límite: con \(u_{\max}=1\) la ventaja del MPC cae a 3.4 % (232.5 frente a 240.5); con 0.3 sube a 25 % (431.6 frente a 539.4). Con \(u_{\max}=3\) el costo es 152.3 en ambos. Cuanto más estrecho el actuador, más vale predecir. Con \(x_0=8\) y \(u_{\max}=0.5\): 1073.1 frente a 1320.0 (+23 %).</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Cada plan se rehace con el estado medido</h2>
+<p>La figura siguiente muestra el plan de MPC en el instante \(k\) que usted elige: la curva punteada es lo que el controlador <em>predice</em> que hará si aplica las \(N\) acciones planeadas; solo la primera se ejecuta. En el \(k\) siguiente, el plan se reemplaza por otro, calculado con el estado real. Si el modelo es exacto, el plan nuevo es el resto del anterior (principio de optimalidad); si no lo es, el nuevo plan <em>corrige</em> el error: es la realimentación.</p>
+<div class="sim" data-sim="mpc-prediccion" data-title="El horizonte deslizante: en cada instante se optimiza un plan y se aplica solo su primer paso"></div>
+<div class="sim-guide"><ul>
+<li>Con \(N=6\), \(u_{\max}=1\), \(k=6\) (modelo exacto): el estado es \((4.28,\,-1.20)\), \(u_0=-1\); el plan prevé la posición 2.12 al final del horizonte, con las 6 acciones saturadas en \(-1\) (frena a fondo). En \(k=20\): \(x=(-0.22,\,-0.67)\), \(u_0=+1\) y el plan prevé \(-0.33\), con 4 de 6 acciones saturadas.</li>
+<li>Con «masa +40 %» (la planta acelera menos de lo que cree el modelo, \(B_{\text{real}}=B/1.4\)) el error de predicción de la velocidad en un paso es \(\pm0.057\) con \(|u|=1\). El MPC no lo sabe, pero mide el estado y re-optimiza: el sistema se estabiliza, solo que con un rebase de \(-1.03\) (en vez de \(-0.44\)) y un asentamiento de 10 s (en vez de 6.8 s). Para eliminar el error <em>permanente</em> de un modelo equivocado o de una perturbación constante hay que añadir un modelo de la perturbación (o un integrador en el costo): el «MPC sin desvío» (<em>offset-free</em>) de la práctica industrial.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Lo que ningún controlador puede hacer</h2>
+<p>Con la señal acotada no siempre se puede recuperar todo estado. Sea el sistema inestable \(x^+=ax+u\) con \(a>1\) y \(|u|\le1\). Si \(x>0\), lo mejor es aplicar \(u=-1\); el estado baja solo si \(ax-1<x\), es decir, \(x<\dfrac1{a-1}\). Más allá, el polo inestable gana: \(ax-1>x\) y el estado crece aunque se ponga lo máximo. La <span class="term">región recuperable</span> es \(|x|\le1/(a-1)\); fuera de ella ningún controlador (ni MPC ni otro) puede hacer nada. Cerca del borde, la reserva es mínima, y por eso un actuador saturable debe dimensionarse con margen frente a la inestabilidad de la planta (los polos inestables son costosos; capítulo 23).</p>
+<div class="sim" data-sim="mpc-region" data-title="Estado recuperable con señal acotada: el límite 1/(a − 1)"></div>
+<div class="sim-guide"><ul>
+<li>Con \(a=1.2\) el límite es 5.00. Con \(x_0=4.5\) el MPC regula a cero; con \(x_0=4.9\), también (la señal se mantiene saturada en \(-1\) varios pasos), y con \(x_0=5.2\) el estado diverge a pesar de que el MPC pone la señal al máximo desde el primer paso.</li>
+<li>A mayor \(a\), más estrecha la región: con \(a=1.5\) el límite baja a 2.0; con \(a=1.05\) sube a 20.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>En la práctica</h2>
+<ul>
+<li><b>Sintonía.</b> \(Q\) y \(R\) se eligen como en el LQR (capítulo 19). El horizonte debe cubrir el tiempo de respuesta de la planta: como regla, \(NT_s\) cercano al tiempo de asentamiento en lazo cerrado. Un horizonte muy largo no mejora más y encarece el cálculo.</li>
+<li><b>Tiempo de cálculo.</b> El QP debe resolverse en menos de un periodo de muestreo \(T_s\). El costo sube rápidamente con \(N\) (en las simulaciones de esta página, de un horizonte de 10 a uno de 20 pasos el tiempo se multiplica por más de diez). Para sistemas rápidos (drones, motores) se usa el <em>MPC explícito</em>, que precalcula la solución como función lineal a trozos del estado.</li>
+<li><b>Restricciones sobre el estado.</b> Son posibles (por ejemplo, una temperatura máxima) y son la mayor ventaja del MPC frente al LQR, pero pueden volver el problema <em>infactible</em>; por eso se «ablandan» con variables de holgura penalizadas (restricciones blandas).</li>
+<li><b>Sistemas no lineales.</b> Se linealiza en cada paso (MPC adaptativo) o se resuelve el problema no lineal completo (NMPC), que es más caro.</li>
+<li><b>Modelo.</b> La calidad del modelo determina la del control; la identificación (capítulo 13) y el observador (capítulo 18) son parte del MPC en la práctica.</li>
+</ul>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Para un sistema con \(n=2\) estados y \(m=1\) entrada y un horizonte \(N=10\), dé las dimensiones de \(S_x\), \(S_u\) y \(H\).
+<details><summary>Respuesta</summary><p>\(S_x\) apila \(N\) bloques de \(n\times n\): \(20\times2\). \(S_u\): \(Nn\times Nm=20\times10\). \(H=2(S_u^{\mathsf T}\bar QS_u+\bar R)\): \(Nm\times Nm=10\times10\).</p></details></li>
+<li><span class="lvl">Básico</span>¿Cuántas variables de decisión y cuántas desigualdades tiene el QP con \(N=8\), una entrada y \(|u|\le u_{\max}\)?
+<details><summary>Respuesta</summary><p>8 variables (\(u_0,\dots,u_7\)) y 16 desigualdades simples (\(u_i\le u_{\max}\) y \(-u_i\le u_{\max}\) para cada \(i\)).</p></details></li>
+<li><span class="lvl">Intermedio</span>Demuestre que con \(N=1\) y sin límites de señal el MPC con \(x^+=x+u\), \(Q=R=1\) y \(P\) de la Riccati coincide con el LQR.
+<details><summary>Respuesta</summary><p>Riccati: \(P=1+P-\dfrac{P^2}{1+P}\Rightarrow P^2-P-1=0\Rightarrow P=1.618\); \(K=\dfrac{P}{1+P}=0.618\). MPC con \(N=1\): se minimiza \(x^2+u^2+P(x+u)^2\); derivando, \(2u+2P(x+u)=0\Rightarrow u=-\dfrac{P}{1+P}\,x=-0.618\,x\). Es la misma ley.</p></details></li>
+<li><span class="lvl">Intermedio</span>Para \(x^+=1.2x+u\) con \(|u|\le1\) y \(x_0=4\), ¿cuántos pasos necesita el mejor controlador posible para llevar el estado a cero?
+<details><summary>Respuesta</summary><p>Lo más rápido es \(u=-1\): \(x_k=5-1.2^k\,(5-4)=5-1.2^k\). En \(k=8\): \(x_8=5-4.30=0.700\), que está por debajo de \(1/1.2=0.833\) y puede anularse con \(u=-1.2\cdot0.700=-0.84\) (\(|u|<1\)). Entonces \(x_9=0\): <b>9 pasos</b>. Con \(k=7\), \(x_7=1.42>0.833\): aún no es posible.</p></details></li>
+<li><span class="lvl">Intermedio</span>En el carrito de la simulación (\(u_{\max}=0.5\), \(x_0=5\)): ¿qué ahorro de costo logra \(N=10\) respecto al LQR recortado?
+<details><summary>Respuesta</summary><p>MPC \(N=10\): 320.5; LQR recortado (equivalente a \(N=1\)): 370.1. Ahorro \(=49.6\), es decir, 13.4 % menos costo (equivalentemente, el LQR gasta 15.5 % más).</p></details></li>
+<li><span class="lvl">Avanzado</span>¿Por qué un MPC con horizonte finito y sin costo final adecuado puede ser inestable, aunque cada plan sea óptimo?
+<details><summary>Respuesta</summary><p>Cada plan minimiza únicamente el costo de \(N\) pasos; lo que ocurre después no entra en la cuenta. No hay garantía de que el costo óptimo disminuya de un instante al siguiente, que es lo que exigiría una función de Lyapunov (capítulo 25): el controlador puede «dejar para después» el esfuerzo que se avecina, y desplazar el horizonte lo aplaza otra vez. Con \(P\) igual a la solución de la Riccati (o con la restricción \(x_N=0\)) el costo óptimo \(J_N^\ast(x)\) cumple \(J_N^\ast(x^+)\le J_N^\ast(x)-x^{\mathsf T}Qx\) y es una función de Lyapunov: de ahí la estabilidad.</p></details></li>
+</ol>
+</section>
+</template>

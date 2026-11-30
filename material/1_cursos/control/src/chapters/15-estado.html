@@ -1,0 +1,73 @@
+<template class="chapter-src" data-id="estado" data-num="15" data-title="Modelos en espacio de estados" data-part="Parte VI · Espacio de estados" data-short="Variables de estado, ecuaciones de estado y de salida, modelos físicos en forma matricial, solución con la exponencial de matriz, modos y valores propios, retratos de fase, relación con la función de transferencia, no unicidad y formas canónicas, modos normales de un sistema de dos masas">
+<p class="lead">La función de transferencia relaciona la entrada con la salida y no dice nada sobre lo que hay dentro. El modelo en espacio de estados abre la caja: describe cómo evolucionan las <em>variables internas</em> del sistema, las que guardan su memoria (posiciones y velocidades, corrientes y tensiones, temperaturas). Con ese modelo se trata del mismo modo un sistema con una entrada y una salida o con veinte, con condiciones iniciales no nulas, y se diseñan controladores (realimentación de estados, observadores, LQR) que la función de transferencia no ofrece. Es el lenguaje de la teoría moderna del control, nacida con Kalman en 1960.</p>
+
+<section>
+<h2>Variables de estado</h2>
+<p>El <span class="term">estado</span> de un sistema en un instante es la información mínima que, junto con la entrada futura, determina todo su comportamiento futuro. Para un sistema lineal e invariante de orden \(n\) con \(m\) entradas y \(p\) salidas:</p>
+<div class="eq key" data-name="Ecuaciones de estado">\[\dot{\vb x}=A\vb x+B\vb u,\qquad \vb y=C\vb x+D\vb u,\qquad \vb x\in\mathbb R^n,\ \vb u\in\mathbb R^m,\ \vb y\in\mathbb R^p,\]</div>
+<p>con matrices \(A\) (\(n\times n\), la dinámica), \(B\) (\(n\times m\), cómo entra la entrada), \(C\) (\(p\times n\), qué se mide) y \(D\) (\(p\times m\), la transmisión directa, casi siempre nula). Los estados suelen ser variables ligadas al almacenamiento de energía: en el oscilador masa–resorte–amortiguador, \(\vb x=(x,\dot x)\); en un circuito RLC, la tensión del condensador y la corriente de la bobina; en un tanque, el nivel.</p>
+<div class="box ex"><h4>Dos modelos físicos en forma matricial</h4>
+<p>(a) Masa–resorte–amortiguador \(m\ddot x+c\dot x+kx=F\) con \(m=2\), \(c=4\), \(k=8\). (b) Motor de c.c. con \(L\dfrac{\dd i}{\dd t}=-Ri-K\omega+V\), \(J\dfrac{\dd\omega}{\dd t}=Ki-b\omega\), con \(R=1\), \(L=0.02\), \(K=0.05\), \(J=0.01\), \(b=0.1\).</p>
+<details><summary>Solución</summary><p>(a) Con \(\vb x=(x,v)\): \(\dot x=v\), \(\dot v=-(k/m)x-(c/m)v+F/m\): \(A=\begin{bmatrix}0&1\\-4&-2\end{bmatrix}\), \(B=\begin{bmatrix}0\\0.5\end{bmatrix}\), \(C=[1\ 0]\). Los valores propios son las raíces de \(s^2+2s+4\): \(-1\pm1.73\jw\). (b) Con \(\vb x=(i,\omega)\): \(A=\begin{bmatrix}-R/L&-K/L\\K/J&-b/J\end{bmatrix}=\begin{bmatrix}-50&-2.5\\5&-10\end{bmatrix}\), \(B=\begin{bmatrix}1/L\\0\end{bmatrix}=\begin{bmatrix}50\\0\end{bmatrix}\), \(C=[0\ 1]\). Traza \(-60\), determinante \(512.5\): valores propios \(-10.3\) y \(-49.7\), los polos del capítulo 2.</p></details>
+</div>
+</section>
+
+<section>
+<h2>Solución: la exponencial de matriz y los modos</h2>
+<p>La solución de la ecuación de estado se escribe con la <span class="term">exponencial de matriz</span> \(e^{At}=I+At+A^2t^2/2!+\dots\):</p>
+<div class="eq key" data-name="Solución de la ecuación de estado">\[\vb x(t)=e^{At}\vb x(0)+\int_0^te^{A(t-\tau)}B\,\vb u(\tau)\dd\tau.\]</div>
+<p>El primer término es la respuesta libre (la que viene de las condiciones iniciales), el segundo la forzada. Si \(A\) es diagonalizable, \(A=V\Lambda V^{-1}\) con valores propios \(\lambda_i\) y vectores propios \(\vb v_i\), entonces \(e^{At}=\sum_ie^{\lambda_it}\vb v_i\vb w_i^{\mathsf T}\) (con \(\vb w_i^{\mathsf T}\) las filas de \(V^{-1}\)): el movimiento libre es la suma de <span class="term">modos</span> \(e^{\lambda_it}\vb v_i\), cada uno con su exponente y su dirección en el espacio de estados. Los valores propios de \(A\) son los polos del sistema; el sistema es asintóticamente estable si y solo si todos tienen parte real negativa (capítulo 5). Un modo con vector propio \(\vb v_i\) sigue la recta definida por \(\vb v_i\) si la condición inicial está sobre ella: esas rectas son los <em>ejes de los modos</em> en el retrato de fase.</p>
+<div class="sim" data-sim="estado-fase" data-title="Retrato de fase de un sistema de segundo orden y plano traza–determinante"></div>
+<div class="sim-guide"><ul>
+<li>Con traza \(-1.2\) y determinante 4: valores propios \(-0.6\pm1.91\jw\), <em>foco estable</em>: las trayectorias espiralan hacia el origen. El punto rojo del diagrama de la derecha está arriba de la parábola \(\tau^2=4\Delta\) (complejos) y a la izquierda (parte real negativa).</li>
+<li>Con determinante negativo (por ejemplo \(-2\)) el origen es un <em>punto silla</em>: dos rectas (los vectores propios, de trazos) separan las trayectorias que se acercan de las que se alejan: un sistema inestable aunque tenga una dirección estable. Con determinante positivo y traza positiva, un foco o nodo inestable.</li>
+<li>Con traza cero y determinante positivo, un <em>centro</em>: órbitas cerradas (oscilación sin amortiguar). Con traza \(-5\) y determinante 4: nodo estable con vectores propios reales (1, −1) y (1, −4).</li>
+</ul></div>
+</section>
+
+<section>
+<h2>De la ecuación de estado a la función de transferencia</h2>
+<p>Con condiciones iniciales nulas, la transformada de Laplace da \(\vb Y(s)=\bigl[C(sI-A)^{-1}B+D\bigr]\vb U(s)\), es decir</p>
+<div class="eq key" data-name="Función de transferencia desde el espacio de estados">\[G(s)=C(sI-A)^{-1}B+D=\frac{C\,\operatorname{adj}(sI-A)\,B}{\det(sI-A)}+D.\]</div>
+<p>Los polos de \(G\) son valores propios de \(A\) (son todos, salvo que haya cancelaciones, caso del capítulo 16). La conversión inversa no es única: un mismo \(G(s)\) corresponde a infinitos modelos de estado. Si \(\tilde{\vb x}=T\vb x\) con \(T\) invertible, se obtiene \(\tilde A=TAT^{-1}\), \(\tilde B=TB\), \(\tilde C=CT^{-1}\), con la misma \(G\), los mismos valores propios y la misma respuesta de salida; solo cambian los estados. Hay formas con propiedades útiles:</p>
+<ul>
+<li><b>Canónica controlable</b> (con los coeficientes de \(D(s)\) en la primera fila de \(A\)): la usan el diseño de ubicación de polos y la fórmula de Ackermann.</li>
+<li><b>Canónica observable</b>, su dual (la transpuesta): se usa para diseñar observadores.</li>
+<li><b>Modal</b> (\(A\) diagonal si los polos son distintos): desacopla los modos, y hace evidente qué modos excita la entrada y cuáles ve la salida.</li>
+</ul>
+<div class="sim" data-sim="formas-estado" data-title="La misma función de transferencia, cuatro representaciones de estado"></div>
+<div class="sim-guide"><ul>
+<li>\(G=2/((s+1)(s+2)(s+3))\). En la forma canónica controlable, \(A=\begin{bmatrix}-6&-11&-6\\1&0&0\\0&1&0\end{bmatrix}\), \(B=(1,0,0)^{\mathsf T}\), \(C=[0\ 0\ 2]\). En la modal, \(A=\operatorname{diag}(-1,-2,-3)\), \(B=(1,1,1)^{\mathsf T}\) y \(C=[1\ {-2}\ 1]\) (los residuos de \(G\) en los tres polos).</li>
+<li>Cambie de forma: los estados \(x_i\) (trazos) son diferentes en cada una, pero la salida \(y\) (línea gruesa) es idéntica; y la función de transferencia que se recupera con \(C(sI-A)^{-1}B\) siempre es \(2/(s^3+6s^2+11s+6)\) con ganancia estática \(1/3\).</li>
+<li>Los valores propios son \(-1,-2,-3\) en todas: las propiedades invariantes (polos, ganancia, respuesta) no dependen de la representación; las que dependen (valor de cada estado) son un artefacto de la elección.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Modos normales: dos masas acopladas</h2>
+<p>Dos masas iguales unidas entre sí y a dos paredes por tres resortes iguales dan un modelo de cuarto orden, \(\vb x=(x_1,\dot x_1,x_2,\dot x_2)\). Sus valores propios son dos pares imaginarios \(\pm\jw_1\), \(\pm\jw_2\) con \(\omega_1=\sqrt{k/m}\) (las dos masas se mueven en fase, el resorte central no trabaja) y \(\omega_2=\sqrt{3k/m}\) (en oposición). Son los <span class="term">modos normales</span>: cualquier movimiento es combinación de ellos.</p>
+<div class="sim" data-sim="dos-masas" data-title="Dos masas acopladas: modos normales y transferencia de energía"></div>
+<div class="sim-guide"><ul>
+<li>Con \(k=4\) N/m, \(m=1\) kg: \(\omega_1=2\) y \(\omega_2=3.46\) rad/s. Parta del «modo en fase»: las dos masas oscilan a 2 rad/s, sin que cambie la forma; del «modo en oposición»: a 3.46 rad/s. Cada modo, excitado solo, evoluciona como un oscilador de un grado de libertad.</li>
+<li>Con solo la masa 1 desplazada, la condición inicial es la suma de los dos modos: la energía pasa de una masa a la otra con un periodo de batido de \(2\pi/(\omega_2-\omega_1)=4.29\) s (la masa 1 se detiene del todo a los 2.15 s, mientras la 2 oscila con amplitud plena).</li>
+<li>Con amortiguamiento \(c=0.05\), los valores propios pasan a \(-0.025\pm2.00\jw\) y \(-0.025\pm3.46\jw\): la parte real, \(-c/2m\), es la misma para los dos modos.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Escriba en espacio de estados \(\ddot y+3\dot y+2y=u\), con \(x_1=y\), \(x_2=\dot y\), y halle los valores propios.
+<details><summary>Respuesta</summary><p>\(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\), \(C=[1\ 0]\). \(\det(sI-A)=s^2+3s+2\): valores propios \(-1\) y \(-2\), con vectores propios \((1,-1)\) y \((1,-2)\).</p></details></li>
+<li><span class="lvl">Básico</span>Calcule \(G(s)=C(sI-A)^{-1}B\) para las matrices del problema anterior.
+<details><summary>Respuesta</summary><p>\((sI-A)^{-1}=\dfrac1{s^2+3s+2}\begin{bmatrix}s+3&1\\-2&s\end{bmatrix}\). \(C(sI-A)^{-1}B=\dfrac{1}{s^2+3s+2}\). La forma canónica recupera \(G\) exactamente.</p></details></li>
+<li><span class="lvl">Intermedio</span>Halle \(e^{At}\) para \(A=\begin{bmatrix}-1&0\\0&-2\end{bmatrix}\) y para \(A=\begin{bmatrix}0&1\\0&0\end{bmatrix}\).
+<details><summary>Respuesta</summary><p>Diagonal: \(e^{At}=\operatorname{diag}(e^{-t},e^{-2t})\). Nilpotente (\(A^2=0\)): \(e^{At}=I+At=\begin{bmatrix}1&t\\0&1\end{bmatrix}\): el doble integrador crece linealmente, no oscila.</p></details></li>
+<li><span class="lvl">Intermedio</span>Clasifique el origen para \(A=\begin{bmatrix}1&2\\3&-1\end{bmatrix}\).
+<details><summary>Respuesta</summary><p>Traza 0, determinante \(-1-6=-7<0\): <em>punto silla</em> (valores propios \(\pm\sqrt7=\pm2.65\)). Inestable.</p></details></li>
+<li><span class="lvl">Avanzado</span>Demuestre que \(\tilde G(s)=\tilde C(sI-\tilde A)^{-1}\tilde B+\tilde D\) no cambia bajo \(\tilde{\vb x}=T\vb x\).
+<details><summary>Respuesta</summary><p>\(\tilde C(sI-\tilde A)^{-1}\tilde B=CT^{-1}(sI-TAT^{-1})^{-1}TB=CT^{-1}\bigl[T(sI-A)T^{-1}\bigr]^{-1}TB=CT^{-1}T(sI-A)^{-1}T^{-1}TB=C(sI-A)^{-1}B\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>R. E. Kalman, «Mathematical description of linear dynamical systems», <em>J. SIAM Control</em> 1, 152 (1963). L. A. Zadeh y C. A. Desoer, <em>Linear System Theory</em>, McGraw-Hill, 1963. C.-T. Chen, <em>Linear System Theory and Design</em>, 4.ª ed., Oxford, 2013, caps. 2–4. K. Ogata, <em>Ingeniería de control moderna</em>, 5.ª ed., Pearson, 2010, cap. 9. K. J. Åström y R. M. Murray, <em>Feedback Systems</em>, 2.ª ed., Princeton, 2021, cap. 5. W. L. Brogan, <em>Modern Control Theory</em>, 3.ª ed., Prentice Hall, 1991.</p></div>
+</section>
+</template>

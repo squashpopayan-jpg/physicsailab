@@ -1,0 +1,102 @@
+<template class="chapter-src" data-id="modelado" data-num="2" data-title="Modelado de sistemas dinámicos" data-part="Parte I · Fundamentos" data-short="Modelos físicos de sistemas mecánicos, eléctricos, electromecánicos, térmicos e hidráulicos, analogías, motor de corriente continua, tanque con orificio, levitador magnético y linealización alrededor de un punto de equilibrio">
+<p class="lead">No se puede controlar lo que no se entiende. Antes de elegir un controlador hay que tener un modelo: unas ecuaciones que digan cómo responde el sistema a una entrada. El modelo no tiene que ser perfecto; tiene que ser lo bastante simple para analizarlo y lo bastante fiel para predecir lo que importa. Este capítulo deduce los modelos de los sistemas que acompañan todo el curso (masa–resorte, motor de corriente continua, tanque, levitador magnético) y explica cuándo y cómo se linealizan.</p>
+
+<section>
+<h2>Qué es un modelo y de dónde sale</h2>
+<p>Hay dos caminos para obtener un modelo. El <span class="term">modelado por primeros principios</span> escribe las leyes de la física (balance de fuerzas, de energía, de masa, de carga) y llega a ecuaciones diferenciales cuyos parámetros tienen significado físico: una masa, una resistencia, un área. La <span class="term">identificación experimental</span> excita el sistema real y ajusta un modelo a los datos, sin importar qué hay dentro (capítulo 13). En la práctica se combinan: la física da la estructura y el experimento fija los parámetros.</p>
+<p>Todo modelo es una aproximación. Interesa que sea una buena aproximación <em>para el rango de uso</em>: la dinámica del vehículo de 0 a 120 km/h no es la misma que a 300 km/h, y una pieza de acero cuya rigidez se desprecia a 1 Hz puede resonar a 1 kHz. Las propiedades que conviene identificar de entrada son:</p>
+<ul>
+<li><b>Lineal o no lineal.</b> Un sistema es lineal si cumple el principio de superposición. Casi todo sistema real es no lineal (fricción, saturación, \(\sqrt{h}\), \(\operatorname{sen}\theta\)), pero alrededor de un punto de operación se comporta como lineal, y casi toda la teoría de este curso es lineal.</li>
+<li><b>Invariante o variable en el tiempo.</b> Los coeficientes no cambian con \(t\) (un cohete que quema combustible no lo es).</li>
+<li><b>De parámetros concentrados o distribuidos.</b> Un modelo de parámetros concentrados da ecuaciones diferenciales ordinarias; uno de parámetros distribuidos (una viga, un cable) da ecuaciones en derivadas parciales, que en control se truncan a unos pocos modos.</li>
+<li><b>Orden.</b> Es el número de variables de estado (de acumuladores de energía) independientes.</li>
+</ul>
+</section>
+
+<section>
+<h2>Sistemas mecánicos y eléctricos: el oscilador universal</h2>
+<p>Una masa \(m\) unida a una pared por un resorte \(k\) y un amortiguador viscoso \(c\), empujada por una fuerza \(F\), cumple la segunda ley de Newton:</p>
+<div class="eq key" data-name="Oscilador masa–resorte–amortiguador">\[m\ddot x+c\dot x+kx=F(t)\quad\Longrightarrow\quad\frac{X(s)}{F(s)}=\frac{1}{ms^2+cs+k}=\frac{1/m}{s^2+2\zeta\omega_ns+\omega_n^2}\]</div>
+<p>con la frecuencia natural \(\omega_n=\sqrt{k/m}\) y la razón de amortiguamiento \(\zeta=c/(2\sqrt{km})\). La ecuación no es solo de la mecánica: un circuito RLC en serie con tensión \(v\) y carga \(q\) cumple \(L\ddot q+R\dot q+q/C=v\), la misma ecuación con \(m\leftrightarrow L\), \(c\leftrightarrow R\), \(k\leftrightarrow1/C\) y fuerza \(\leftrightarrow\) tensión. Esa <span class="term">analogía</span> permite estudiar un sistema con las herramientas de otro, y es el motivo por el cual la teoría de control es la misma para un amortiguador y para un filtro.</p>
+<div class="tablewrap"><table>
+<tr><th>Mecánico (traslación)</th><th class="c">Mecánico (rotación)</th><th class="c">Eléctrico (analogía fuerza–tensión)</th><th class="c">Relación constitutiva</th></tr>
+<tr><td>fuerza \(F\)</td><td class="c">par \(\tau\)</td><td class="c">tensión \(v\)</td><td class="c">—</td></tr>
+<tr><td>velocidad \(\dot x\)</td><td class="c">velocidad angular \(\omega\)</td><td class="c">corriente \(i\)</td><td class="c">—</td></tr>
+<tr><td>masa \(m\)</td><td class="c">inercia \(J\)</td><td class="c">inductancia \(L\)</td><td class="c">\(F=m\dot v\), \(\tau=J\dot\omega\), \(v=L\,\dd i/\dd t\)</td></tr>
+<tr><td>amortiguador \(c\)</td><td class="c">fricción viscosa \(b\)</td><td class="c">resistencia \(R\)</td><td class="c">\(F=c\,\dot x\), \(\tau=b\,\omega\), \(v=Ri\)</td></tr>
+<tr><td>resorte \(k\)</td><td class="c">resorte torsional \(k_t\)</td><td class="c">capacitancia inversa \(1/C\)</td><td class="c">\(F=kx\), \(v=q/C\)</td></tr>
+</table></div>
+<div class="sim" data-sim="msd" data-title="Masa–resorte–amortiguador sometida a un escalón de fuerza, y su análogo RLC"></div>
+<div class="sim-guide"><ul>
+<li>Con \(m=1\), \(c=0.4\), \(k=4\): \(\omega_n=2\) rad/s, \(\zeta=0.1\); el sobreimpulso es de 72.9 % y la oscilación tarda unos 20 s en extinguirse. El circuito equivalente es \(L=1\) H, \(R=0.4\) Ω, \(C=0.25\) F.</li>
+<li>Suba \(c\) hasta que \(\zeta\ge1\): la oscilación desaparece. En el amortiguamiento crítico \(c=2\sqrt{km}\) la respuesta es la más rápida sin sobreimpulso.</li>
+<li>La respuesta tiene un valor final \(F/k\): cuanto más rígido el resorte, menos se desplaza. Eso es la ganancia estática de la planta, \(1/k\).</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Motor de corriente continua</h2>
+<p>El motor de imán permanente es el actuador de casi toda máquina pequeña. Su modelo tiene una parte eléctrica y una mecánica acopladas. En el circuito de armadura (resistencia \(R\), inductancia \(L\)), la rotación induce una fuerza contraelectromotriz \(K\omega\); en el eje, la corriente produce un par \(Ki\) que acelera la inercia \(J\) contra la fricción viscosa \(b\) y el par de carga \(T_L\):</p>
+<div class="eq key" data-name="Motor de c.c. de imán permanente">\[L\frac{\dd i}{\dd t}+Ri=V-K\omega,\qquad J\frac{\dd\omega}{\dd t}+b\omega=Ki-T_L\quad\Longrightarrow\quad\frac{\Omega(s)}{V(s)}=\frac{K}{(Js+b)(Ls+R)+K^2}\]</div>
+<p>Con la constante del par \(K_t\) y la de la contraelectromotriz \(K_e\) iguales en unidades del SI (\(K\) en N·m/A = V·s/rad) la dinámica queda en un solo parámetro \(K\). Para \(L\) pequeña (\(L/R\ll J/b\)) la parte eléctrica se vuelve instantánea y queda un sistema de primer orden con ganancia \(K/(bR+K^2)\) y constante de tiempo \(\tau_m=RJ/(bR+K^2)\). La posición del eje es la integral de la velocidad: \(\Theta/V=\dfrac{\Omega/V}{s}\), que tiene un integrador y por eso no se estabiliza sola.</p>
+<div class="sim" data-sim="motor" data-title="Motor de c.c.: escalón de 12 V y par de carga"></div>
+<div class="sim-guide"><ul>
+<li>Con \(K=0.05\), \(J=0.01\), \(L=0.02\) (y \(R=1\) Ω, \(b=0.1\)): los polos son \(-10.3\) y \(-49.7\) s⁻¹; el polo lento domina y da \(\tau\approx0.1\) s, que coincide con \(RJ/(bR+K^2)=0.0976\) s. La velocidad final con 12 V es 5.85 rad/s (56 rpm) y el pico de corriente al arranque, cerca de 12 A (la corriente de bloqueo \(V/R\)).</li>
+<li>El par de carga de 0.05 N·m baja la velocidad 0.49 rad/s (8.3 %) <em>sin que nadie lo corrija</em>: esa caída es la que un lazo de velocidad debe compensar (capítulo 6).</li>
+<li>Suba \(L\) a 0.5 H: la parte eléctrica ya no es despreciable, los polos se juntan (−2.06 y −9.94) y la respuesta se vuelve claramente de segundo orden. Suba \(J\) a 0.05 y el polo lento queda en −2.05 s⁻¹, \(\tau\approx0.5\) s: una inercia mayor hace al sistema más lento.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Sistemas térmicos e hidráulicos: modelos no lineales</h2>
+<p>El balance de energía de un cuarto da un sistema de primer orden: \(C\,\dot T=P-(T-T_a)/R\), con capacidad térmica \(C\), resistencia térmica \(R\) y potencia \(P\) (el modelo del termostato del capítulo 1). El nivel en un tanque tiene la misma estructura, pero con una no linealidad: la ley de Torricelli dice que el caudal por un orificio de área \(a\) es \(a\sqrt{2gh}\), de modo que</p>
+<div class="eq key" data-name="Tanque con orificio">\[A\,\dot h=q_{in}-a\sqrt{2gh}\]</div>
+<p>donde \(A\) es el área del tanque. Es una ecuación no lineal: el vaciado es más rápido cuanto más alto está el nivel. En el equilibrio, \(\bar q=a\sqrt{2g\bar h}\), y si el sistema se mueve poco alrededor de \((\bar h,\bar q)\), se puede aproximar la raíz por su tangente (la derivada de \(\sqrt{h}\) es \(1/(2\sqrt h)\)). Se obtiene un primer orden de ganancia \(K=2\sqrt{\bar h}/(a\sqrt{2g})\) y constante de tiempo \(\tau=AK\), que dependen del punto de operación.</p>
+<div class="sim" data-sim="tanque" data-title="Tanque con orificio: modelo no lineal frente a modelo linealizado"></div>
+<div class="sim-guide"><ul>
+<li>Con \(A=0.5\) m² y \(a=0.01\) m², \(\bar h=0.5\) m: \(\bar q=0.0313\) m³/s, \(K=31.9\) s/m² y \(\tau=16.0\) s. Con \(\bar h=1\) m, el sistema es más lento (\(\tau=22.6\) s).</li>
+<li>Un escalón de +30 % del caudal lleva el nivel real a \(\bar h(1.3)^2=0.845\) m, mientras el modelo lineal predice 0.80 m: un error de 13 % del cambio. Un escalón de −30 % da 0.245 frente a 0.20 m (−17.6 %); uno de +100 %, 2.0 frente a 1.5 m (33 %). Note que el error relativo depende del tamaño relativo del escalón, no del nivel de operación.</li>
+<li>La linealización es válida para variaciones pequeñas; si el controlador hace que el nivel se mueva poco (que es lo que hace un buen lazo cerrado), el modelo lineal sirve para diseñar y el no lineal para verificar.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Linealización</h2>
+<p>Sea \(\dot x=f(x,u)\) con un punto de equilibrio \((\bar x,\bar u)\), es decir, \(f(\bar x,\bar u)=0\). Para desviaciones pequeñas \(\delta x=x-\bar x\), \(\delta u=u-\bar u\), el desarrollo en serie de Taylor a primer orden da</p>
+<div class="eq key" data-name="Linealización">\[\dot{\delta x}\approx A\,\delta x+B\,\delta u,\qquad A=\frac{\partial f}{\partial x}\Big|_{\bar x,\bar u},\quad B=\frac{\partial f}{\partial u}\Big|_{\bar x,\bar u}.\]</div>
+<p>La estabilidad del equilibrio se juzga por los valores propios de \(A\): si todos tienen parte real negativa, el equilibrio es localmente estable; si alguno tiene parte real positiva, es inestable (el teorema de linealización de Lyapunov, capítulo 25). Para el péndulo simple \(\ddot\theta=-(g/l)\operatorname{sen}\theta\), alrededor de \(\theta=0\) se aproxima \(\operatorname{sen}\theta\approx\theta\) y queda el oscilador armónico de periodo \(2\pi\sqrt{l/g}\); alrededor de \(\theta=\pi\) (invertido) queda \(\ddot\delta=+(g/l)\,\delta\), con un polo real positivo.</p>
+<div class="sim" data-sim="pendulo-lin" data-title="Péndulo: ¿hasta dónde sirve sen θ ≈ θ?"></div>
+<div class="sim-guide"><ul>
+<li>A 10° el modelo lineal erra el periodo en 0.19 %; a 40°, en 3.0 %; a 60°, en 6.8 % (el periodo real es 7.3 % mayor); a 90°, en 15 %. El error del seno es mucho mayor que el del periodo: 8.6 % a 40°, 21 % a 60°.</li>
+<li>Con \(l=1\) m, \(T_0=2\pi\sqrt{l/g}=2.006\) s; con \(\theta_0=60^\circ\), el periodo exacto es \(T=\dfrac{4}{\omega_0}K(\operatorname{sen}^2(\theta_0/2))=2.153\) s, calculado con la integral elíptica completa.</li>
+<li>La regla práctica: la linealización es buena mientras \(\theta\) quede por debajo de unos 20–30°. Un péndulo invertido controlado cuyo ángulo se mantiene en grados, no en decenas de grados, es el caso ideal.</li>
+</ul></div>
+<div class="box ex"><h4>El levitador magnético</h4>
+<p>Una esfera de acero de \(m=0.05\) kg se mantiene suspendida bajo un electroimán a una distancia \(y\) con una corriente \(i\). La fuerza magnética es \(F=k(i/y)^2\) con \(k=2.4\times10^{-4}\) N·m²/A²; la ecuación de movimiento es \(m\ddot y=mg-k\,i^2/y^2\) (con \(y\) medida hacia abajo). Linealice alrededor de \(\bar y=20\) mm y analice la estabilidad.</p>
+<details><summary>Solución</summary><p>Equilibrio: \(mg=k\bar i^2/\bar y^2\Rightarrow\bar i=\bar y\sqrt{mg/k}=0.02\sqrt{0.05\times9.81/2.4\times10^{-4}}=0.904\) A. Derivadas: \(\partial\ddot y/\partial y=2k\bar i^2/(m\bar y^3)=2g/\bar y=981\) s⁻² y \(\partial\ddot y/\partial i=-2k\bar i/(m\bar y^2)=-21.7\) m/(s²A). La ecuación linealizada es \(\delta\ddot y=981\,\delta y-21.7\,\delta i\) y la transferencia \(Y/I=-21.7/(s^2-981)\), con polos \(s=\pm31.3\) s⁻¹. Uno es positivo: <b>el equilibrio es inestable</b>, con una constante de tiempo de 32 ms. Sin realimentación una esfera desviada 0.3 mm tarda unos 200 ms en irse del rango útil.</p></details>
+</div>
+<div class="sim" data-sim="maglev" data-title="Levitador magnético: un equilibrio inestable que el lazo abierto no puede sostener"></div>
+<div class="sim-guide"><ul>
+<li>El polo inestable vale \(\sqrt{2g/\bar y}\): cuanto menor el entrehierro, más rápido diverge (44.3 s⁻¹ a 10 mm: constante de tiempo de 23 ms). Un controlador de levitación necesita un ancho de banda de decenas de hercios.</li>
+<li>Con \(\Delta y=+0.3\) mm el entrehierro llega a 60 mm (el triple) en unos 206 ms; con −0.3 mm la esfera choca contra el imán en 136 ms. Un buen modelo lineal es el comienzo: la divergencia inicial sigue \(\cosh(pt)\), pero cuando la esfera se aleja, la no linealidad \(1/y^2\) cambia la dinámica.</li>
+<li>Este sistema, y el péndulo invertido del capítulo 17, son la prueba clásica de un controlador: un equilibrio que solo la realimentación puede sostener.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Un circuito RLC serie tiene \(L=0.5\) H, \(R=2\) Ω y \(C=0.5\) F. Halle \(\omega_n\) y \(\zeta\) y diga cómo es la respuesta al escalón.
+<details><summary>Respuesta</summary><p>\(\omega_n=1/\sqrt{LC}=2\) rad/s; \(\zeta=\dfrac R2\sqrt{C/L}=1\). Es críticamente amortiguado: la respuesta más rápida sin sobreimpulso.</p></details></li>
+<li><span class="lvl">Básico</span>Un motor con \(K=0.05\) V·s/rad, \(R=1\) Ω, \(b=0.1\) N·m·s y despreciando \(L\), ¿qué velocidad alcanza con 12 V en vacío? ¿Cuánto vale la constante de tiempo si \(J=0.01\) kg·m²?
+<details><summary>Respuesta</summary><p>\(\omega=KV/(bR+K^2)=0.05\times12/0.1025=5.85\) rad/s (55.9 rpm). \(\tau=RJ/(bR+K^2)=0.01/0.1025=0.0976\) s.</p></details></li>
+<li><span class="lvl">Intermedio</span>Para el tanque del texto, ¿cuánto valen \(K\) y \(\tau\) con \(\bar h=1\) m? ¿Por qué un tanque más lleno es más lento?
+<details><summary>Respuesta</summary><p>\(K=2\sqrt{1}/(0.01\times4.429)=45.2\) s/m²; \(\tau=AK=0.5\times45.2=22.6\) s. A mayor nivel, el caudal de salida aumenta menos que proporcionalmente (la derivada \(a\sqrt{2g}/(2\sqrt{h})\) disminuye), así que el tanque «responde» más despacio al desbalance de caudal.</p></details></li>
+<li><span class="lvl">Intermedio</span>El modelo logístico \(\dot x=x(1-x)+u\) con \(u=0\) tiene equilibrios en \(x=0\) y \(x=1\). Linealice y clasifique.
+<details><summary>Respuesta</summary><p>\(A=\partial f/\partial x=1-2x\). En \(x=0\): \(A=+1\), inestable (crece como \(e^{t}\)). En \(x=1\): \(A=-1\), estable (decae como \(e^{-t}\)). La derivada con respecto a \(u\) vale \(B=1\) en ambos.</p></details></li>
+<li><span class="lvl">Avanzado</span>Demuestre que el polo inestable del levitador magnético linealizado vale \(\sqrt{2g/\bar y}\) independientemente de \(m\) y \(k\).
+<details><summary>Respuesta</summary><p>En el equilibrio \(k\bar i^2=mg\bar y^2\). La derivada \(\partial\ddot y/\partial y=2k\bar i^2/(m\bar y^3)=2mg\bar y^2/(m\bar y^3)=2g/\bar y\), de modo que \(s^2=2g/\bar y\). La dependencia de \(m\) y \(k\) queda absorbida por el valor de equilibrio de la corriente.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>K. Ogata, <em>Ingeniería de control moderna</em>, 5.ª ed., Pearson, 2010, caps. 3 y 4. K. J. Åström y R. M. Murray, <em>Feedback Systems</em>, 2.ª ed., Princeton, 2021, cap. 3. G. F. Franklin, J. D. Powell y A. Emami-Naeini, <em>Feedback Control of Dynamic Systems</em>, 8.ª ed., Pearson, 2019, cap. 2. R. C. Dorf y R. H. Bishop, <em>Modern Control Systems</em>, 14.ª ed., Pearson, 2022. H. K. Khalil, <em>Nonlinear Systems</em>, 3.ª ed., Prentice Hall, 2002, cap. 4.</p></div>
+</section>
+</template>

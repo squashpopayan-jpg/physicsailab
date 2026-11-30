@@ -1,0 +1,183 @@
+<template class="chapter-src" data-id="termopares" data-num="15" data-title="Termopares" data-part="Parte IV · Generadores" data-short="Seebeck, Peltier y Thomson; leyes de los circuitos, tablas NIST ITS-90 y compensación de la unión de referencia">
+<p class="lead">Dos metales distintos y una diferencia de temperatura bastan para generar una tensión. Es el sensor de temperatura más extendido en la industria y el que más se malinterpreta.</p>
+<section>
+<h2>Efectos termoeléctricos</h2>
+<p><b>Seebeck</b>: en un conductor con gradiente de temperatura aparece un campo \(\vb E=S(T)\,\grad T\), con \(S\) propio del material (convenio de signo según el texto). <b>Peltier</b>: al pasar corriente por una unión se absorbe o libera calor \(\Pi I\). <b>Thomson</b>: en un conductor con corriente y gradiente hay calor \(\mu_T I\,\mathrm dT\). Las relaciones de Kelvin los ligan: \(\Pi=ST\), \(\mu_T=T\,\mathrm dS/\mathrm dT\).</p>
+<div class="eq key" data-name="Fuerza electromotriz del par A–B">\[E=\int_{T_{ref}}^{T_{med}}\left[S_A(T)-S_B(T)\right]\mathrm dT.\]</div>
+<div class="box warn"><p>La tensión <b>no se genera en la unión</b>: se genera a lo largo de los conductores donde hay gradiente. La unión solo los conecta. Por eso importa la homogeneidad del alambre en la zona del gradiente.</p></div>
+</section>
+<section>
+<h2>Leyes de los circuitos termoeléctricos</h2>
+<ul>
+<li><b>Material homogéneo</b>: en un solo metal homogéneo no hay fem neta, sea cual sea la distribución de temperatura.</li>
+<li><b>Metales intermedios</b>: insertar un tercer metal no cambia \(E\) si sus dos extremos están a la misma temperatura (permite soldar y conectar el voltímetro).</li>
+<li><b>Temperaturas intermedias</b>: \(E(T_1,T_3)=E(T_1,T_2)+E(T_2,T_3)\). Es la que permite compensar la unión de referencia.</li>
+</ul>
+</section>
+<section>
+<h2>Tipos y tablas</h2>
+<div class="tablewrap"><table>
+<tr><th>Tipo</th><th>Materiales (+ / −)</th><th>Uso orientativo</th></tr>
+<tr><td>K</td><td>Cromel / Alumel</td><td>Propósito general, atmósferas oxidantes</td></tr>
+<tr><td>J</td><td>Hierro / Constantán</td><td>Atmósferas reductoras; el hierro se oxida</td></tr>
+<tr><td>T</td><td>Cobre / Constantán</td><td>Bajas temperaturas, humedad</td></tr>
+<tr><td>E, N, S, R, B</td><td>varios</td><td>Mayor sensibilidad (E), estabilidad (N), alta temperatura (S, R, B)</td></tr>
+</table></div>
+<p>La referencia internacional (IEC 60584-1, basada en NIST ITS-90) define \(E(t_{90})\) como polinomios con la unión de referencia a 0 °C, con un término exponencial adicional en el tipo K sobre 0 °C:</p>
+<div class="eq">\[E=\sum_i c_it^i+a_0\,e^{a_1(t-a_2)^2}.\]</div>
+<div class="sim" data-sim="tc-tabla" data-title="Curvas E(t) y coeficiente Seebeck de los tipos J, K y T (NIST ITS-90)"></div>
+</section>
+<section>
+<h2>Compensación de la unión de referencia</h2>
+<p>El voltímetro mide \(V=E(t_m)-E(t_r)\), donde \(t_r\) es la temperatura de los bornes. Se mide \(t_r\) con otro sensor (NTC, semiconductor), se calcula \(E(t_r)\) y se suma:</p>
+<div class="eq key" data-name="Compensación por software">\[t_m=E^{-1}\!\left(V+E(t_r)\right).\]</div>
+<p>Sumar <em>temperaturas</em> (\(t_m\approx E^{-1}(V)+t_r\)) es un atajo erróneo: \(E\) no es lineal.</p>
+<div class="box ex"><h4>Tipo T con los bornes a 25 °C</h4>
+<p>Se mide \(V=12{,}000\un{mV}\) con los bornes a 25 °C.</p>
+<details><summary>Solución</summary><p>\(E(25)=0{,}992\un{mV}\). Total 12,992 mV \(\Rightarrow t_m\approx267{,}4\,{}^\circ\mathrm C\). El atajo de sumar temperaturas daría \(E^{-1}(12{,}000)+25=274{,}8\,{}^\circ\mathrm C\): 7 °C de error, porque \(S\) a 250 °C es bastante mayor que a temperatura ambiente.</p></details></div>
+<div class="sim" data-sim="tc-comp" data-title="Compensación correcta, sin compensar y el atajo de sumar temperaturas"></div>
+</section>
+<section>
+<h2>Instalación</h2>
+<p>Use <b>cable de extensión o compensación</b> del mismo tipo hasta donde se mida \(t_r\); invertir la polaridad en un empalme introduce un error del doble de la diferencia de temperatura. Las señales son de microvoltios: filtrado, rechazo de modo común y uniones isotérmicas. Con el tiempo, la oxidación y la contaminación en la zona de gradiente desvían la calibración.</p>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Sensibilidad típica de un tipo K cerca de 25 °C.
+<details><summary>Respuesta</summary><p>≈ 41 µV/K.</p></details></li>
+<li><span class="lvl">Intermedio</span>Tipo K: unión a 500 °C, bornes a 20 °C. Lectura del voltímetro.
+<details><summary>Respuesta</summary><p>\(20{,}644-0{,}798=19{,}846\un{mV}\).</p></details></li>
+<li><span class="lvl">Avanzado</span>¿Qué error de temperatura produce una resolución de 1 µV en un tipo T a 100 °C (S ≈ 47 µV/K)?
+<details><summary>Respuesta</summary><p>≈ 0,021 K.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>NIST Monograph 175 y base ITS-90 (SRD 60). IEC 60584-1. Kinzie, <em>Thermocouple Temperature Measurement</em> (1973). D. D. Pollock, <em>Thermocouples: Theory and Properties</em>.</p></div>
+</section>
+</template>
+
+<template class="chapter-src" data-id="piezo" data-num="16" data-title="Piezoeléctricos" data-part="Parte IV · Generadores" data-short="Ecuaciones constitutivas, materiales, amplificadores de tensión y de carga, y la imposibilidad de medir continua">
+<p class="lead">En un cristal sin centro de simetría, deformar desplaza carga. Responde a fuerzas rápidas con enorme rigidez, pero no puede sostener una lectura estática.</p>
+<section>
+<h2>Ecuaciones constitutivas</h2>
+<div class="eq key" data-name="Forma en deformación–carga (IEEE 176)">\[S=s^E\,T+d^{\,t}E,\qquad D=d\,T+\varepsilon^T E,\]</div>
+<p>con \(T\) esfuerzo, \(S\) deformación, \(E\) campo y \(D\) desplazamiento eléctrico. La segunda es el efecto directo (sensor); la primera, el inverso (actuador): <b>el mismo coeficiente \(d\)</b>, por reciprocidad. Para compresión según el eje polar, la carga es \(q=d_{33}F\), independiente de las dimensiones.</p>
+<div class="tablewrap"><table>
+<tr><th>Material</th><th class="c">d (pC/N)</th><th class="c">εr</th><th>Rasgo</th></tr>
+<tr><td>Cuarzo (d₁₁)</td><td class="c">2,3</td><td class="c">4,5</td><td>Estable, sin envejecimiento apreciable</td></tr>
+<tr><td>PZT-5A (d₃₃)</td><td class="c">374</td><td class="c">1700</td><td>Muy sensible; histéresis y envejecimiento</td></tr>
+<tr><td>PVDF (d₃₃)</td><td class="c">−33</td><td class="c">12</td><td>Película flexible, también piroeléctrica</td></tr>
+</table></div>
+<p>Los valores de cerámicas y polímeros dependen del fabricante y la polarización; son orientativos.</p>
+</section>
+<section>
+<h2>Por qué no mide continua</h2>
+<p>El sensor es un generador de carga en paralelo con su capacidad \(C\) y una resistencia de fuga \(R\) (más la de la entrada). La carga se fuga con \(\tau=RC\):</p>
+<div class="eq key" data-name="Modo tensión: pasa-altos">\[H(\jw)=\frac{V}{F}=\frac{d}{C}\,\frac{\jw RC}{1+\jw RC}.\]</div>
+<p>Con cable, \(C=C_s+C_c\): la sensibilidad depende de la longitud del cable.</p>
+<div class="sim" data-sim="pz-escalon" data-title="Un escalón de fuerza: la lectura se desvanece"></div>
+</section>
+<section>
+<h2>Amplificador de carga</h2>
+<p>Un operacional con condensador de realimentación \(C_f\) mantiene a cero la tensión en el sensor (tierra virtual): toda la carga va a \(C_f\).</p>
+<div class="eq key" data-name="Amplificador de carga">\[V_o=-\frac{q}{C_f}\,\frac{\jw R_fC_f}{1+\jw R_fC_f}.\]</div>
+<p>La sensibilidad ya no depende de \(C_s\) ni del cable. \(R_f\) fija el corte inferior \(f_L=1/(2\pi R_fC_f)\) y evita que las corrientes de polarización saturen la salida.</p>
+<div class="sim" data-sim="pz-bode" data-title="Banda útil: del corte eléctrico a la resonancia mecánica"></div>
+<div class="sim-guide"><ul>
+<li>El límite inferior lo pone la electrónica; el superior, la resonancia mecánica (muy alta y poco amortiguada).</li>
+<li>En modo tensión, alargue el cable: baja la sensibilidad. En modo carga, no.</li>
+</ul></div>
+</section>
+<section>
+<h2>Piroelectricidad y otros efectos</h2>
+<p>Los materiales polares generan también carga al cambiar de temperatura (base de los detectores PIR de movimiento). En un sensor de fuerza es una perturbación. La electrónica integrada (IEPE) entrega la señal en baja impedancia por el mismo par que alimenta.</p>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Carga en un disco de PZT-5A sometido a 10 N.
+<details><summary>Respuesta</summary><p>3,74 nC.</p></details></li>
+<li><span class="lvl">Intermedio</span>Con \(C=1\un{nF}\), tensión máxima y \(f_L\) para una entrada de 10 MΩ.
+<details><summary>Respuesta</summary><p>3,74 V; \(f_L=15{,}9\un{Hz}\).</p></details></li>
+<li><span class="lvl">Avanzado</span>Amplificador de carga con \(C_f=10\un{nF}\), \(R_f=1\un{G\Omega}\). Sensibilidad para cuarzo y corte inferior.
+<details><summary>Respuesta</summary><p>0,23 mV/N; 0,0159 Hz.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>Gautschi, <em>Piezoelectric Sensorics</em> (Springer, 2002). ANSI/IEEE 176-1987. J. y P. Curie (1880).</p></div>
+</section>
+</template>
+
+<template class="chapter-src" data-id="electrodinamicos" data-num="17" data-title="Electrodinámicos: velocidad por inducción" data-part="Parte IV · Generadores" data-short="Ley de Faraday, imán que atraviesa una bobina, geófonos y tacogeneradores">
+<p class="lead">La ley de Faraday da sensores que no necesitan alimentación: la señal es proporcional a la rapidez con que cambia el flujo, es decir, a la velocidad.</p>
+<section>
+<h2>Faraday</h2>
+<div class="eq key" data-name="Fem inducida">\[\mathcal E=-N\frac{\mathrm d\Phi}{\mathrm dt}=-N\frac{\mathrm d\Phi}{\mathrm dz}\,v.\]</div>
+<p>Hay dos factores: la <em>geometría</em> (\(\mathrm d\Phi/\mathrm dz\)) y la velocidad. Un sensor de velocidad lineal es aquel en que la geometría es constante en el recorrido útil.</p>
+</section>
+<section>
+<h2>Un imán que atraviesa una bobina</h2>
+<p>Para un dipolo de momento \(m\) sobre el eje de una espira de radio \(a\), el flujo a distancia \(z\) es \(\Phi=\mu_0ma^2/[2(a^2+z^2)^{3/2}]\), y por tanto</p>
+<div class="eq">\[\mathcal E=\frac{3N\mu_0ma^2}{2}\,\frac{z\,v}{(a^2+z^2)^{5/2}}.\]</div>
+<p>Dos pulsos de signo opuesto; si el imán acelera (caída libre), el segundo es más alto y más estrecho, pero su <b>área</b> es la misma que la del primero.</p>
+<div class="sim" data-sim="ed-iman" data-title="Imán en caída libre a través de una bobina"></div>
+</section>
+<section>
+<h2>Geófono</h2>
+<p>Una bobina suspendida de un resorte dentro de un imán solidario al suelo. La salida es \(G\,\dot z\), con \(z\) el movimiento relativo. Respecto de la velocidad del suelo,</p>
+<div class="eq key" data-name="Geófono: pasa-altos de segundo orden">\[\frac{e}{v_{\text{suelo}}}=G\,\frac{(\jw)^2}{(\jw)^2+2\zeta\omega_n\jw+\omega_n^2}.\]</div>
+<p>Por encima de \(f_n\) la masa se queda quieta en el espacio inercial y la salida sigue a la velocidad. Por debajo cae 12 dB por octava. El amortiguamiento se ajusta con una resistencia en paralelo (frenado electromagnético, capítulo 5).</p>
+<div class="sim" data-sim="ed-geofono" data-title="Respuesta del geófono y efecto del amortiguamiento"></div>
+</section>
+<section>
+<h2>Tacogeneradores y rueda dentada</h2>
+<p>El <b>tacogenerador</b> de continua entrega \(V=K\Omega\) con signo según el sentido, con rizado del colector. El captador de <b>reluctancia variable</b> frente a una rueda dentada da pulsos cuya frecuencia es \(z\Omega/2\pi\), pero su amplitud cae con la velocidad: no sirve cerca del reposo (ahí se usan sensores Hall).</p>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Rueda de 60 dientes a 1500 rpm. Frecuencia.
+<details><summary>Respuesta</summary><p>1500 Hz.</p></details></li>
+<li><span class="lvl">Intermedio</span>Tacogenerador de 7 V por 1000 rpm: salida a 2300 rpm.
+<details><summary>Respuesta</summary><p>16,1 V.</p></details></li>
+<li><span class="lvl">Avanzado</span>¿Por qué las áreas de los dos pulsos del imán son iguales aunque la velocidad cambie?
+<details><summary>Respuesta</summary><p>\(\int\mathcal E\,\mathrm dt=-N\,\Delta\Phi\): depende solo de los flujos inicial y final.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>Havskov y Alguacil, <em>Instrumentation in Earthquake Seismology</em> (Springer). Amrani y Paradis, Phys. Teach. sobre el imán que cae.</p></div>
+</section>
+</template>
+
+<template class="chapter-src" data-id="hall" data-num="18" data-title="Efecto Hall y sensores magnéticos" data-part="Parte IV · Generadores" data-short="Tensión Hall, magnetorresistencia anisótropa y gigante, sensores de ángulo y de corriente">
+<p class="lead">Un campo magnético desvía los portadores en movimiento. De esa desviación salen sensores de campo, posición, corriente y ángulo, sin contacto.</p>
+<section>
+<h2>Efecto Hall</h2>
+<p>En el estado estacionario la fuerza magnética \(qvB\) se equilibra con la del campo eléctrico transversal. Con \(I=nqvwt\):</p>
+<div class="eq key" data-name="Tensión Hall">\[V_H=\frac{IB}{nqt}.\]</div>
+<p>Conviene \(n\) pequeña y espesor \(t\) fino: por eso son semiconductores y no metales. El elemento Hall necesita polarización (en rigor, es un modulador respecto de \(I\) y se comporta como generador respecto de \(B\)). Los errores principales son el <b>offset</b> (asimetría de contactos y tensiones mecánicas) y la deriva térmica; los circuitos integrados lo cancelan rotando electrónicamente los contactos (<em>spinning current</em>).</p>
+<div class="box ex"><h4>Sensibilidad</h4><p>Lámina de GaAs, \(n=10^{22}\un{m^{-3}}\), \(t=1\;\mu\mathrm m\), \(I=1\un{mA}\), \(B=0{,}1\un T\).</p>
+<details><summary>Solución</summary><p>\(V_H=10^{-3}\times0{,}1/(10^{22}\times1{,}602\times10^{-19}\times10^{-6})=62{,}4\un{mV}\).</p></details></div>
+<div class="sim" data-sim="h-hall" data-title="Portadores desviados: semiconductor frente a metal"></div>
+</section>
+<section>
+<h2>Magnetorresistencia</h2>
+<p><b>AMR</b> (ferromagnéticos): \(R(\theta)=R_\perp+\Delta R\cos^2\theta\), con \(\theta\) entre corriente y magnetización; cambios de pocos por ciento. <b>GMR</b> y <b>TMR</b> (multicapas y uniones túnel): la resistencia depende del ángulo relativo entre dos capas magnéticas, \(R=R_P+\tfrac{\Delta R}{2}(1-\cos\theta)\), con cambios mucho mayores. Fert y Grünberg recibieron el Nobel de 2007 por la GMR.</p>
+</section>
+<section>
+<h2>Sensor de ángulo con seno y coseno</h2>
+<p>Un imán diametral sobre dos elementos en cuadratura da \(\sen\theta\) y \(\cos\theta\); el ángulo es \(\operatorname{atan2}\). Los errores tienen firma propia: un <b>offset</b> produce un error de un ciclo por vuelta; un desajuste de ganancia o de cuadratura, de dos ciclos.</p>
+<div class="sim" data-sim="h-angulo" data-title="Error angular según offset, ganancia y cuadratura"></div>
+</section>
+<section>
+<h2>Medida de corriente</h2>
+<p>Un Hall en el entrehierro de un núcleo que abraza el conductor mide corriente continua y alterna aislando galvánicamente. En lazo cerrado, un bobinado compensa el flujo y la corriente de compensación es la lectura: mejor linealidad y banda. Para alterna pura bastan el transformador de corriente y la bobina de Rogowski.</p>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>¿Qué signo de portador se deduce de la polaridad Hall?
+<details><summary>Respuesta</summary><p>El signo de \(V_H\) distingue electrones de huecos para una corriente y un campo dados.</p></details></li>
+<li><span class="lvl">Intermedio</span>Offset de 1 % de la amplitud en el seno: error angular máximo.
+<details><summary>Respuesta</summary><p>≈ \(0{,}01\un{rad}=0{,}57^\circ\).</p></details></li>
+<li><span class="lvl">Avanzado</span>Bobina de Rogowski: ¿qué hace falta para obtener la corriente?
+<details><summary>Respuesta</summary><p>Su fem es \(\propto\mathrm dI/\mathrm dt\): hay que integrar.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>E. H. Hall, Am. J. Math. 2 (1879) 287. Popović, <em>Hall Effect Devices</em>. Baibich et al., Phys. Rev. Lett. 61 (1988) 2472.</p></div>
+</section>
+</template>

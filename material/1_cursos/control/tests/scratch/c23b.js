@@ -1,0 +1,7 @@
+const EM=require('../../src/core/35-nl.js');const {ct,ss,la,poly}=EM;
+function areas(L){const S=ct.sens(L);const N=400000,wlo=1e-5,whi=1e6;let pos=0,neg=0,prev=null;for(let k=0;k<=N;k++){const w=wlo*Math.pow(whi/wlo,k/N),v=Math.log(ct.mag(S,w));if(prev){const a=0.5*(v+prev.v)*(w-prev.w);if(a>0)pos+=a;else neg+=a;}prev={w,v};}
+ const Ms=ct.peak(w=>ct.mag(S,w),1e-3,1e3).v;return {pos:+pos.toFixed(4),neg:+neg.toFixed(4),net:+(pos+neg).toFixed(4),Ms:+Ms.toFixed(3),piP:Math.PI};}
+for (const K of [2,3,5,10,30]) {const L=ct.tf([K],poly.mul([1,-1],[0.1,1]));const stable=ct.poles(ct.comp(L)).every(p=>p[0]<0);console.log('unstable P=1/(s-1)(0.1s+1) K',K,'stable',stable,JSON.stringify(areas(L)));}
+for (const z of [2]){for (const K of [0.2,0.5,1,1.5,1.8,1.95]){const L=ct.tf([-K/z,K],[1,1]);const T=ct.comp(L);const cl=ct.poles(T);const S=ct.sens(L);const Ms=ct.peak(w=>ct.mag(S,w),1e-3,1e3).v;const bw=ct.bandwidth(T,[1e-3,1e3]);const st=ss.stepTF(T,30,3001);console.log('z',z,'K',K,'K/z',(K/z).toFixed(2),'pole',cl.map(p=>+p[0].toFixed(2)),'Ms',Ms.toFixed(2),'bw',bw.toFixed(3),'undershoot',(Math.min(...st.y)).toFixed(3),'dc',ct.dcgain(T).toFixed(3));}}
+// delay limit: L=K e^{-s theta}/(s+1): critical K for theta 0.2
+for (const th of [0.1,0.2,0.5,1]){let Kc=NaN;for(let K=0.1;K<200;K*=1.01){const m=ct.margins(ct.tf([K],[1,1],th),[1e-3,1e3]);if(m.pm<=0||m.gm<=1){Kc=K;break;}}console.log('delay',th,'Kcrit',Kc.toFixed(2),'wpc approx',Math.PI/th*0.7);}

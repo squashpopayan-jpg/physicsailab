@@ -1,0 +1,62 @@
+<template class="chapter-src" data-id="kalman" data-num="20" data-title="Filtro de Kalman y LQG" data-part="Parte VI · Espacio de estados" data-short="Estimación óptima del estado con ruido de proceso y de medida, filtro de Kalman discreto y continuo, ganancia en régimen, ajuste de las covarianzas, seguimiento de un objeto, control LQG (LQR más Kalman), el contraejemplo de Doyle y la recuperación de la transferencia del lazo">
+<p class="lead">Un observador se diseña por polos y no dice nada sobre el ruido. El <span class="term">filtro de Kalman</span>, propuesto por Rudolf Kalman en 1960 (y por Kalman y Bucy en 1961 en tiempo continuo), es el observador que minimiza el <em>error cuadrático medio</em> de estimación cuando el sistema recibe perturbaciones aleatorias y los sensores miden con ruido. Fue el algoritmo que guió el módulo lunar del Apolo y hoy está en cada teléfono, en la navegación de cada avión y en la fusión de sensores de todo vehículo autónomo.</p>
+
+<section>
+<h2>Estimación óptima</h2>
+<p>Se modela el sistema con ruido blanco gaussiano de proceso \(w\) (lo que no sabemos de la dinámica: una aceleración aleatoria, una perturbación) y de medida \(v\) (el error del sensor):</p>
+<div class="eq key" data-name="Modelo estocástico">\[\dot{\vb x}=A\vb x+B\vb u+G\vb w,\quad \vb y=C\vb x+\vb v,\qquad \mathbb E[\vb w\vb w^{\mathsf T}]=Q_w,\ \ \mathbb E[\vb v\vb v^{\mathsf T}]=R_v.\]</div>
+<p>El filtro de Kalman tiene la estructura del observador de Luenberger (capítulo 18), \(\dot{\hat{\vb x}}=A\hat{\vb x}+B\vb u+L(\vb y-C\hat{\vb x})\), pero la ganancia \(L\) se calcula para minimizar \(\mathbb E\|\vb x-\hat{\vb x}\|^2\):</p>
+<div class="eq key" data-name="Filtro de Kalman en régimen">\[L=P\,C^{\mathsf T}R_v^{-1},\qquad A P+P A^{\mathsf T}-P C^{\mathsf T}R_v^{-1}C P+G Q_wG^{\mathsf T}=0,\]</div>
+<p>donde \(P\) es la covarianza del error de estimación. La ecuación de Riccati es la <em>dual</em> de la del LQR (capítulo 19): el filtro de Kalman es el LQR del sistema transpuesto, con \(GQ_wG^{\mathsf T}\) en el papel de \(Q\) y \(R_v\) en el de \(R\). En tiempo discreto, con \(\vb x_{k+1}=A\vb x_k+\vb w_k\), el filtro alterna dos pasos: <b>predicción</b> (\(\hat{\vb x}^-=A\hat{\vb x}\), \(P^-=APA^{\mathsf T}+Q\)) y <b>actualización</b> con la medida \(y\): \(K=P^-C^{\mathsf T}(CP^-C^{\mathsf T}+R)^{-1}\), \(\hat{\vb x}=\hat{\vb x}^-+K(y-C\hat{\vb x}^-)\), \(P=(I-KC)P^-\). El término \(y-C\hat{\vb x}^-\) es la <em>innovación</em>: la parte de la medida que el modelo no esperaba. La ganancia \(K\) es el «cuánto se cree» a la medida frente al modelo: grande si el sensor es bueno (\(R\) pequeña) o el modelo malo (\(Q\) grande).</p>
+<div class="box ex"><h4>Seguir un móvil con medidas ruidosas</h4>
+<p>Un objeto se mueve con velocidad casi constante y aceleración aleatoria de desviación \(\sigma_a=0.5\) m/s². Se mide su posición cada 0.1 s con un error de 1.5 m. Diseñe el filtro (estado \((x,\dot x)\)).</p>
+<details><summary>Solución</summary><p>\(A=\begin{bmatrix}1&0.1\\0&1\end{bmatrix}\), \(C=[1\ 0]\), \(Q=\sigma_a^2\begin{bmatrix}h^4/4&h^3/2\\h^3/2&h^2\end{bmatrix}\) con \(h=0.1\), \(R=1.5^2\). La ganancia en régimen resulta \(K=[0.0784,\ 0.0320]^{\mathsf T}\): cada medida mueve la posición estimada solo el 7.8 % del error de innovación y la velocidad, \(0.032\) m/s por metro de error. El error eficaz de posición baja de 1.44 m (la medida) a 0.44 m, y la velocidad, que no se mide, se estima con error de 0.25 m/s. Con \(\sigma_a=2\): \(K=[0.151,\ 0.123]\) (se confía más en la medida): 0.57 m. Con \(\sigma_a=0.1\): \(K=[0.036,\ 0.0065]\): 0.32 m (se confía casi del todo en el modelo).</p></details>
+</div>
+<div class="sim" data-sim="kalman-seguimiento" data-title="Filtro de Kalman siguiendo un objeto con medidas ruidosas"></div>
+<div class="sim-guide"><ul>
+<li>Con \(\sigma_a=0.5\), \(\sigma_m=1.5\), sin maniobra y \(f=1\): el filtro (rojo) sigue a la verdad (verde) con un error eficaz de 0.44 m frente a 1.44 m de la medida cruda, y la banda de \(\pm2\sigma\) de abajo contiene el error el 95 % del tiempo: el filtro conoce su propia incertidumbre.</li>
+<li>Active la <b>maniobra</b> (una aceleración que el modelo no incluía): el error del filtro óptimo sube a 1.09 m (se retrasa al recorrer la velocidad nueva) y el error se sale de la banda de 2σ durante la maniobra. Es la lección práctica: la optimalidad es relativa al modelo; una maniobra no modelada rompe la hipótesis de ruido blanco.</li>
+<li>El factor \(f\) (la \(Q\) que el filtro <em>cree</em> dividida entre la verdadera) lo corrige: con \(f=100\) el filtro, desconfiado del modelo, sigue la maniobra con 0.60 m de error (frente a 1.09 con \(f=1\)), pero a costa de un filtro más ruidoso en el resto: sin maniobra pasa de 0.44 a 0.60 m. Con \(f=0.01\) (muy seguro del modelo) el error con maniobra llega a 5.7 m. Ajustar \(Q\) por encima del valor «real» es lo usual cuando hay dinámica no modelada.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Control LQG</h2>
+<p>El controlador <b>LQG</b> (lineal–cuadrático–gaussiano) combina el LQR (capítulo 19) con el filtro de Kalman: \(u=-K\hat{\vb x}\), con \(K\) del LQR y \(\hat{\vb x}\) del Kalman. Por el <em>principio de separación estocástico</em>, es óptimo para el problema de minimizar el costo cuadrático esperado con ruido gaussiano: los dos diseños son independientes, igual que en el caso determinista. Se obtiene un compensador dinámico de orden \(n\) de funciones de transferencia \(C_c(s)=K(sI-A+BK+LC)^{-1}L\), sistemático para plantas multivariables.</p>
+<p>Pero la optimalidad no implica robustez. En 1978 John Doyle publicó un artículo de una sola página y un título provocador, «Guaranteed margins for LQG regulators», con el resumen: <em>no hay ninguno</em>. La planta es \(\dot{\vb x}=\begin{bmatrix}1&1\\0&1\end{bmatrix}\vb x+\begin{bmatrix}0\\1\end{bmatrix}(u+w)\), \(y=[1\ 0]\vb x+v\), con \(Q=q\begin{bmatrix}1&1\\1&1\end{bmatrix}\), \(R=1\), ruido de proceso \(\sigma\begin{bmatrix}1&1\\1&1\end{bmatrix}\) y ruido de medida unitario: para \(q\) y \(\sigma\) grandes, el LQR y el filtro de Kalman son excelentes por separado y, combinados, el lazo tolera apenas un pequeño error de ganancia.</p>
+<div class="sim" data-sim="lqg-doyle" data-title="El contraejemplo de Doyle: LQR con márgenes garantizados, LQG sin ellos"></div>
+<div class="sim-guide"><ul>
+<li>Con \(q=\sigma=1\): el LQR tolera una ganancia entre 0.47 y \(\infty\) (la garantía es de 0.5 a \(\infty\)), pero el LQG solo tolera un factor entre 0.921 y 1.056: una variación de la ganancia de la planta de <em>+6 %</em> lo desestabiliza. Con \(q=\sigma=10\): de 0.915 a 1.030 (3 %). Con \(q=\sigma=100\): de 0.939 a 1.0065. Con \(q=\sigma=10^3\): de 0.973 a 1.0005: un aumento de 0.05 % de la ganancia lleva el lazo a la inestabilidad, aunque el LQR del mismo diseño aguante un aumento infinito.</li>
+<li>La distancia mínima de la curva de Nyquist de LQG al punto \(-1\) cae con \(q=\sigma\): 0.053, 0.029, 0.0067, 0.0009 y 0.0001 para \(10^0,\dots,10^4\) (\(M_s\) de 19 a \(10^4\)): la curva pasa pegada al punto crítico. Con \(q=10^4\) y \(\sigma=1\): 0.0023. El LQG es «óptimo» y está al borde de la inestabilidad.</li>
+<li>Es una trampa de la modularidad: cada pieza es óptima, pero el diseño por piezas pierde las propiedades que cada una tenía por separado. La integridad del lazo completo hay que verificarla siempre.</li>
+</ul></div>
+<p>Hay una salida, la <b>recuperación de la transferencia del lazo</b> (<em>loop transfer recovery</em>, LTR) de Doyle y Stein (1979): se diseña el filtro suponiendo ruido de proceso añadido <em>justo en la entrada de la planta</em>, \(Q_w=\sigma BB^{\mathsf T}\), y se aumenta \(\sigma\to\infty\): la ganancia del filtro crece hasta que el lazo LQG se acerca asintóticamente al del LQR, con sus márgenes. Con el selector «por la entrada» de la simulación, \(q=10\) fijo y \(\sigma=1,\ 10^2,\ 10^4,\ 10^6,\ 10^8\): la mínima distancia a \(-1\) sube de 0.06 a 0.21, 0.52, 0.79 y 0.92, y el factor de ganancia estable pasa de (0.90, 1.06) a (0.72, 1.26), (0.51, 2.1), (0.41, 4.7) y (0.37, \(\infty\)). El precio es un filtro de ancho de banda altísimo, con toda la amplificación del ruido de medida; y solo funciona con plantas de fase mínima. (En el canal del contraejemplo de Doyle, el ruido no entra por \(B\) y la recuperación no ocurre.) Por eso el diseño moderno de robustez (capítulo 23) pasa al diseño directo del lazo con normas \(H_\infty\) en lugar de confiar en la separación.</p>
+</section>
+
+<section>
+<h2>Cuándo usar Kalman</h2>
+<ul>
+<li><b>Fusión de sensores</b>: combinar un giroscopio (rápido, con deriva) con un acelerómetro (lento, ruidoso) para estimar la orientación; un GPS (lento) con una unidad inercial (rápida).</li>
+<li><b>Estimación de parámetros</b>: aumentar el estado con un parámetro desconocido (\(\dot\theta=0\)) y estimarlo.</li>
+<li><b>No lineal</b>: el filtro de Kalman extendido (EKF) linealiza en torno a la estimación; el «unscented» (UKF) propaga puntos sigma; el filtro de partículas, el caso más general.</li>
+<li><b>Diagnóstico</b>: la innovación debe ser blanca y de varianza \(CP^-C^{\mathsf T}+R\); si no lo es, el modelo o las covarianzas están mal.</li>
+</ul>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Un filtro escalar con \(x_{k+1}=x_k+w_k\), \(y_k=x_k+v_k\), \(Q=0.01\), \(R=1\): ¿cuánto vale la ganancia en régimen?
+<details><summary>Respuesta</summary><p>En régimen, \(P^-=P+Q\), \(K=P^-/(P^-+R)\), \(P=(1-K)P^-\). Eliminando: \(P^{-2}-QP^--QR=0\Rightarrow P^-=\dfrac{Q+\sqrt{Q^2+4QR}}{2}=0.2051\); \(K=0.2051/1.2051=0.170\). El filtro es un promedio móvil exponencial con 17 % de peso a la medida nueva.</p></details></li>
+<li><span class="lvl">Básico</span>Si \(R\) crece (sensor peor) con \(Q\) fijo, ¿qué pasa con la ganancia de Kalman y con el ancho de banda del filtro?
+<details><summary>Respuesta</summary><p>La ganancia baja: se cree menos a la medida y más al modelo. El ancho de banda del filtro disminuye (más suavizado, más retraso). Es el mismo compromiso del observador: velocidad frente a ruido.</p></details></li>
+<li><span class="lvl">Intermedio</span>Para el móvil del texto, ¿qué ganancia \(K_{pos}\) resulta si se duplica el ruido de medida a 3 m (con \(\sigma_a=0.5\))?
+<details><summary>Respuesta</summary><p>De la tabla de \(\mathrm{dlqe}\): \(K=[0.056,\ 0.016]\) para \(\sigma_m=3\) (frente a 0.0784 con 1.5). Se pesa menos la medida.</p></details></li>
+<li><span class="lvl">Intermedio</span>En el ejemplo de Doyle con \(q=\sigma=100\) el LQG tolera un factor de ganancia entre 0.939 y 1.0065. ¿Cuántos decibelios de margen de ganancia hacia arriba hay?
+<details><summary>Respuesta</summary><p>\(20\log_{10}1.0065=0.056\) dB: un margen casi nulo aunque tanto el LQR como el filtro de Kalman sean óptimos por separado.</p></details></li>
+<li><span class="lvl">Avanzado</span>Demuestre que el filtro de Kalman en régimen es el dual del LQR: relacione \(P\), \(L\) con las ecuaciones de Riccati del capítulo 19.
+<details><summary>Respuesta</summary><p>La ARE del filtro, \(AP+PA^{\mathsf T}-PC^{\mathsf T}R_v^{-1}CP+GQ_wG^{\mathsf T}=0\), es la del LQR con \((A,B,Q,R)\to(A^{\mathsf T},C^{\mathsf T},GQ_wG^{\mathsf T},R_v)\), con \(P\) por \(P\) y \(L^{\mathsf T}=R_v^{-1}CP\) por \(K\). Por eso \(\operatorname{eig}(A-LC)=\operatorname{eig}(A^{\mathsf T}-C^{\mathsf T}L^{\mathsf T})\) con la misma estabilidad garantizada.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>R. E. Kalman, «A new approach to linear filtering and prediction problems», <em>J. Basic Eng.</em> 82, 35 (1960). R. E. Kalman y R. S. Bucy, «New results in linear filtering and prediction theory», <em>J. Basic Eng.</em> 83, 95 (1961). J. C. Doyle, «Guaranteed margins for LQG regulators», <em>IEEE Trans. Autom. Control</em> 23, 756 (1978). J. C. Doyle y G. Stein, «Robustness with observers», <em>IEEE Trans. Autom. Control</em> 24, 607 (1979). B. D. O. Anderson y J. B. Moore, <em>Optimal Filtering</em>, Prentice Hall, 1979. D. Simon, <em>Optimal State Estimation</em>, Wiley, 2006. M. S. Grewal y A. P. Andrews, <em>Kalman Filtering: Theory and Practice with MATLAB</em>, 4.ª ed., Wiley, 2014.</p></div>
+</section>
+</template>

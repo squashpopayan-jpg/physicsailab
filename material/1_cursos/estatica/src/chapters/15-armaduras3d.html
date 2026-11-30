@@ -1,0 +1,45 @@
+<template class="chapter-src" data-id="armaduras3d" data-num="15" data-title="Armaduras espaciales y método matricial" data-part="Parte IV · Estructuras" data-short="Trípodes y torres, conteo m + r = 3j, armado del sistema lineal, método de rigidez para estructuras hiperestáticas y desplazamientos">
+<p class="lead">Una torre de transmisión es una armadura en tres dimensiones. A mano se vuelve interminable; como sistema lineal, es el mismo cálculo de siempre repetido. Esta es la puerta de entrada al análisis por computador.</p>
+
+<section>
+<h2>Armaduras en el espacio</h2>
+<p>El elemento rígido básico es el tetraedro. Cada nodo da tres ecuaciones, así que la condición de isostaticidad es</p>
+<div class="eq key" data-name="Conteo espacial">\[m+r=3j.\]</div>
+<div class="box ex"><h4>Un trípode</h4>
+<p>Vértice en \((0,0,3)\) m, pies a 2 m del eje espaciados \(120^\circ\), carga vertical de 12 kN.</p>
+<details><summary>Solución</summary><p>Cada pata mide \(\sqrt{13}=3.606\un m\) y forma con la vertical \(\cos\theta=3/3.606\). Tres componentes verticales iguales: \(3F\cos\theta=12\Rightarrow F=4.81\un{kN}\) en compresión.</p></details>
+</div>
+<div class="sim" data-sim="a3-torre" data-title="Torre espacial de cuatro patas bajo carga lateral"></div>
+<div class="sim-guide"><ul>
+<li>Sin carga lateral, las patas comparten el peso. Con viento, unas pasan a compresión mayor y otras pueden quedar en tracción: las zapatas deben resistir arrancamiento.</li>
+<li>Gire la dirección del viento: la distribución cambia aunque el módulo no.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>El sistema lineal de los nodos</h2>
+<p>Cada barra \(k\) entre los nodos \(i\) y \(j\), con unitario \(\uv u_k\) de \(i\) a \(j\), contribuye \(+N_k\uv u_k\) a las ecuaciones del nodo \(i\) y \(-N_k\uv u_k\) a las del nodo \(j\). Con las reacciones queda \(A\,\vb x=-\vb P\), de tamaño \(3j\times(m+r)\). Si la matriz es cuadrada y de rango completo, hay solución única.</p>
+</section>
+
+<section>
+<h2>Método de rigidez: cuando hay más barras que ecuaciones</h2>
+<p>Si \(m+r&gt;3j\) la estática no basta. Se añaden la ley de Hooke \(N=\dfrac{EA}{L}\,\uv u\cdot(\vb d_j-\vb d_i)\) y la compatibilidad de desplazamientos. Ensamblando:</p>
+<div class="eq">\[\underbrace{\textstyle\sum_k \frac{E_kA_k}{L_k}\,\vb b_k\vb b_k^{\mathsf T}}_{K}\,\vb d=\vb P,\]</div>
+<p>con las condiciones de apoyo. Es el método de los desplazamientos, el fundamento del análisis por elementos finitos. La biblioteca del curso lo usa para comprobar el método de los nodos y para estructuras hiperestáticas; contra una implementación independiente en NumPy coincide hasta el redondeo.</p>
+<div class="sim" data-sim="a3-hiper" data-title="Dos diagonales: la rigidez decide cuánto lleva cada una"></div>
+<div class="sim-guide"><ul>
+<li>Con diagonales iguales se reparten el cortante: una en tracción y la otra en compresión.</li>
+<li>Rigidice una diagonal: se lleva más carga. <em>En una estructura hiperestática las fuerzas siguen a la rigidez.</em></li>
+<li>Haga muy flexible la comprimida (como un cable flojo): la otra toma casi todo.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Un tetraedro tiene 6 barras y 4 nodos. ¿Cuántas reacciones necesita para ser isostático?
+<details><summary>Respuesta</summary><p>\(r=3(4)-6=6\), dispuestas de modo que impidan los seis movimientos de cuerpo rígido.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>Beer y Johnston, <em>Statics</em>, sec. 6.1 (armaduras espaciales). A. Kassimali, <em>Matrix Analysis of Structures</em>, Cengage. W. McGuire, R. H. Gallagher y R. D. Ziemian, <em>Matrix Structural Analysis</em>, 2.ª ed., Wiley (edición de acceso libre del autor).</p></div>
+</section>
+</template>

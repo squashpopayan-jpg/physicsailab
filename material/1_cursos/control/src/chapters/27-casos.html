@@ -1,0 +1,106 @@
+<template class="chapter-src" data-id="casos" data-num="27" data-title="Casos de estudio y procedimiento de diseño" data-part="Parte IX · Integración" data-short="Procedimiento de diseño de un lazo de control en diez pasos, levitador magnético (modelo no lineal, linealización, LQR, saturación de la corriente y región recuperable), servo de posición con cuatro controladores (P, PD, PID, PID con peso de referencia) y su robustez, tabla de decisión de métodos, errores frecuentes">
+<p class="lead">Se han visto las herramientas una por una. En la práctica, nadie pregunta «¿cómo se hace un lugar de las raíces?»: preguntan «necesito que esto llegue a esa posición en dos segundos sin pasarse, aunque cargue más peso». Este capítulo cierra el curso con ese recorrido: un procedimiento de diseño de principio a fin, dos casos que lo ponen a prueba (uno <em>inestable y no lineal</em>, otro de <em>comparar controladores</em> sobre la misma planta) y una tabla para decidir qué método corresponde a cada problema.</p>
+
+<section>
+<h2>Un procedimiento de diseño</h2>
+<ol>
+<li><b>Especificar con números.</b> Tiempo de asentamiento, rebase máximo, error en régimen (¿a qué entrada: escalón, rampa, perturbación constante?), rango de operación, magnitud de las perturbaciones y límite de la señal de control. «Que funcione bien» no es una especificación.</li>
+<li><b>Modelar.</b> A partir de la física (capítulo 2) o de un experimento (identificación, capítulo 13). Anotar el rango de validez y los parámetros inciertos.</li>
+<li><b>Analizar la planta antes de diseñar.</b> Polos inestables, ceros en el semiplano derecho y retardos fijan lo que se puede conseguir con cualquier controlador (capítulo 23): el ancho de banda queda acotado por arriba (retardo, ceros) y por abajo (polos inestables).</li>
+<li><b>Elegir la estructura.</b> PID, compensador por adelanto, realimentación de estado con observador, MPC, cascada, anticipación… (tabla al final).</li>
+<li><b>Diseñar con un método de los vistos</b> (lugar de las raíces, Bode, sintonía por reglas, LQR) sobre el modelo lineal.</li>
+<li><b>Simular el lazo con lo que el modelo lineal no tiene:</b> saturación, ruido de medida, retardo, cuantización y la no linealidad completa.</li>
+<li><b>Verificar la robustez:</b> márgenes de ganancia y de fase, \(M_s\le2\) como regla, variaciones de \(\pm\)(30–50) % en los parámetros, retardo adicional.</li>
+<li><b>Implementar:</b> discretizar (capítulo 22), añadir el filtro de la derivada y el antiwindup (capítulo 12), poner topes razonables a la señal.</li>
+<li><b>Probar en la planta</b> con una excitación pequeña primero, y subir poco a poco.</li>
+<li><b>Documentar</b> los valores y las condiciones de validez: el siguiente que toque el lazo (o usted mismo en un año) lo agradecerá.</li>
+</ol>
+</section>
+
+<section>
+<h2>Caso A: un levitador magnético</h2>
+<p>Una bola de acero de \(m=0.05\) kg flota bajo un electroimán que ejerce una fuerza \(k(i/y)^2\), con \(k=2.4\times10^{-4}\) N·m²/A², \(i\) la corriente y \(y\) el entrehierro. La ecuación es \(m\ddot y=mg-k\,(i/y)^2\): atraer más (más corriente o menos entrehierro) sube la bola; es <em>inestable</em> y <em>no lineal</em>. El equilibrio a \(y_0=10\) mm pide \(i_0=y_0\sqrt{mg/k}=0.452\) A. Con \(\delta x=(y-y_0,\ \dot y)\) y \(\delta i=i-i_0\):</p>
+<div class="eq key" data-name="Levitador linealizado en 10 mm">\[\dot{\delta x}=\begin{bmatrix}0&1\\ 2g/y_0&0\end{bmatrix}\delta x+\begin{bmatrix}0\\ -2g/i_0\end{bmatrix}\delta i=\begin{bmatrix}0&1\\1962&0\end{bmatrix}\delta x+\begin{bmatrix}0\\-43.4\end{bmatrix}\delta i,\qquad \lambda=\pm\sqrt{2g/y_0}=\pm44.3\ \mathrm{s^{-1}}.\]</div>
+<p>Un polo en \(+44.3\) s\(^{-1}\) es una constante de tiempo de crecimiento de 22.6 ms: el lazo tiene que ser mucho más rápido que eso, incluido el retardo del sensor, el cálculo y el amplificador (capítulo 23). Se diseña un LQR (capítulo 19) con \(Q=\mathrm{diag}(q,1)\), \(R=1\) y la ley \(\delta i=-K\,\delta x\). El peso \(q\) es la perilla de «agresividad».</p>
+<p>La simulación aplica la ley al modelo <em>no lineal</em> completo, con una corriente que no puede ser negativa ni superar el máximo de la fuente. Permite ver lo que el modelo lineal no sabe: hasta dónde llega la región en que el diseño funciona.</p>
+<div class="sim" data-sim="maglev-lqr" data-title="Levitador magnético: LQR sobre la planta no lineal con la corriente acotada"></div>
+<div class="sim-guide"><ul>
+<li>Con \(q=10^4\): \(K=[-155.0,\ -2.85]\) y polos \(-61.9\pm30.5\mathrm j\) (\(\zeta=0.90\), \(\omega_n=69\) rad/s). Con una perturbación de +5 mm y 0.8 A: el lazo no lineal recupera en 75 ms, pero el modelo lineal pide 1.23 A, así que la corriente real queda saturada en 0.8 A. Con una fuente de 1.3 A no se satura y asienta en 61 ms.</li>
+<li><b>La región recuperable la fija el actuador, no el diseño.</b> Para sostener la bola a un entrehierro \(y\) se necesita \(i=y\sqrt{mg/k}=45.2\,y\) (A con \(y\) en m); con 0.8 A el máximo es 17.7 mm, es decir, una perturbación de \(+7.7\) mm. A \(+7.5\) mm el lazo todavía recupera (asienta en 151 ms); a \(+8\) mm la bola cae. Con 0.5 A el máximo es 11.06 mm: \(+2\) mm ya la hace caer. Es el mismo límite del capítulo 26 (la región de un sistema inestable con señal acotada).</li>
+<li>Subir la agresividad no amplía la región: con \(q=10^6\) (polos \(-152\pm142\mathrm j\)) el modelo lineal pediría 5.7 A y con \(q=10^7\), 16.5 A, pero con 0.8 A la región no cambia (con \(q=10^6\) y \(q=10^7\) la bola también se recupera a +7.5 mm y cae a +8 mm), y un lazo así de rápido amplifica el ruido del sensor. Con \(q=10^3\) los polos son reales (\(-67.4\) y \(-35.5\)) y el lazo no oscila; asienta en 128 ms (+3 mm).</li>
+<li>Perturbaciones negativas (la bola más cerca del imán): con \(-5\) mm y \(-8\) mm el lazo recupera sin saturar (corriente pico 0.47 A); el riesgo ahí es otro (que la bola toque el imán: por debajo de 0.2 mm la simulación la declara pegada).</li>
+</ul></div>
+<div class="box note"><h4>Lo que enseña el caso</h4><p>(1) La linealización es válida en un entorno: <em>fuera de él</em> hay que simular el sistema no lineal. (2) Un actuador limitado manda sobre el diseño: ninguna ley de control lo supera (por eso se dimensiona con margen). (3) En un sistema inestable, la rapidez del lazo está acotada por abajo por el polo y por arriba por el retardo y el ruido: el rango útil es estrecho.</p></div>
+</section>
+
+<section>
+<h2>Caso B: un servo de posición y cuatro controladores</h2>
+<p>Un motor de c.c. de imanes permanentes con carga: \(J=0.01\) kg·m², \(b=0.1\) N·m·s, \(K=0.01\), \(R=1\ \Omega\), \(L=0.5\) H, con la tensión como entrada y el ángulo como salida. Su función de transferencia es \(G(s)=\dfrac{0.01}{s(0.005s^2+0.06s+0.1001)}\approx\dfrac{2}{s(s+2)(s+10)}\): un integrador y dos polos reales en \(-2\) y \(-10\). Es de tipo 1; el motor es lento (una tensión de 12 V da unos 1.2 rad/s). Cuatro controladores:</p>
+<ul>
+<li><b>P</b> (\(K_p=20\)).</li>
+<li><b>PD</b> o <em>adelanto</em>: \(K_p=20\), \(T_d=0.475\) s, \(N=19\); su cero en \(-2\) cancela el polo lento de la planta.</li>
+<li><b>PID</b> con \(K_p=40\), \(T_i=2.5\) s, \(T_d=0.4\) s, derivada sobre la medida y antiwindup.</li>
+<li><b>PID con peso de referencia</b> \(b=0.5\) (dos grados de libertad, capítulo 12): el mismo PID, pero con la acción proporcional aplicada solo a la mitad de la referencia.</li>
+</ul>
+<p>La prueba: un escalón de posición y, a los 11 s, una carga constante (+1 V a la entrada). La tensión está saturada y el antiwindup activo.</p>
+<div class="sim" data-sim="servo-comparacion" data-title="El mismo servo con cuatro controladores: escalón, carga y errores de modelo"></div>
+<div class="sim-guide"><ul>
+<li><b>Valores iniciales</b> (0.1 rad, 12 V): P: rebase 25.6 %, asentamiento 4.4 s. PD: sin rebase, 2.63 s. PID con \(b=1\): 18.8 % y 6.38 s. PID con \(b=0.5\): sin rebase, 4.97 s. El rebase del PID viene del cero que introduce el integrador respecto a la referencia: con \(b=0.5\) desaparece sin cambiar nada del rechazo a la carga.</li>
+<li><b>La carga</b> separa a los dos grupos: P y PD (sin integral) dejan un error permanente de \(d/K_p=1/20=0.05\) rad (a pesar de que la planta es tipo 1: el integrador está <em>después</em> de donde entra la perturbación). El PID desvía 0.0215 rad y vuelve exactamente al valor pedido.</li>
+<li><b>Robustez</b>: con la ganancia real <em>el triple</em> de la modelada, el rebase del P sube a 64.9 % y su asentamiento a 9.0 s; el del PID baja a 12.4 % y el del PD sigue en 0. Con el retardo de 0.1 s: P 37.6 %, PD 0 %, PID 21.2 %, PID con \(b=0.5\) sin rebase. El PD es el menos sensible porque el cero que añade compensa la fase que pierde el retardo; el P, con un margen de fase de solo 43°, es el más frágil.</li>
+<li><b>Saturación</b>: con un escalón de 1 rad y 3 V, la tensión queda en el tope casi todo el arranque y el rebase se reduce (6.5 % el P, 0 % el PD, \(-0.1\) % el PID), a cambio de un asentamiento más lento (5.4 s, 4.6 s, 6.2 s). Con el antiwindup quitado (capítulo 12) el mismo PID rebasa 63.8 % en vez de \(-0.1\) %: la integral se acumula mientras la tensión está en el tope.</li>
+</ul></div>
+<div class="box warn"><h4>Cuidado con «el mejor controlador»</h4><p>La tabla de resultados no declara un ganador: el PD es rápido y robusto pero no rechaza la carga; el PID la rechaza pero es más lento; el P es el más simple y el más frágil. La pregunta correcta es qué especificación pesa más (rapidez, rechazo de perturbaciones, robustez), y se vuelve a la especificación del paso 1.</p></div>
+</section>
+
+<section>
+<h2>Cómo elegir el método</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situación</th><th>Herramienta</th><th>Capítulos</th></tr></thead>
+<tbody>
+<tr><td>Un solo lazo, proceso lento con retardo (térmico, químico)</td><td>PI/PID con sintonía IMC o SIMC; predictor de Smith si \(\theta/\tau\) es grande</td><td>12, 13, 14</td></tr>
+<tr><td>Perturbación que se puede medir</td><td>Anticipación (<em>feedforward</em>) sumada al lazo</td><td>14</td></tr>
+<tr><td>Un lazo interno rápido y uno externo lento</td><td>Control en cascada</td><td>14</td></tr>
+<tr><td>Servo con planta conocida, especificaciones de tiempo</td><td>Lugar de las raíces, adelanto/atraso, PID</td><td>7, 8, 11, 12</td></tr>
+<tr><td>Varios estados medibles o estimables; varias entradas</td><td>LQR con observador (LQG)</td><td>17–20</td></tr>
+<tr><td>Muestreo lento o computador digital</td><td>Diseño directo discreto o emulación con Tustin</td><td>21, 22</td></tr>
+<tr><td>Entradas o estados con límites que importan</td><td>MPC</td><td>26</td></tr>
+<tr><td>Interacción entre lazos (MIMO)</td><td>RGA, desacoplamiento, MPC</td><td>24, 26</td></tr>
+<tr><td>Planta inestable, ceros en el semiplano derecho, retardos</td><td>Revisar primero los límites fundamentales</td><td>23</td></tr>
+<tr><td>No linealidad fuerte</td><td>Linealizar, programar ganancias, función descriptiva, simulación</td><td>25</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2>Errores frecuentes</h2>
+<ul>
+<li>Diseñar sin considerar la saturación: un lazo que «funciona» en el modelo lineal y se bloquea con la señal real (caso A).</li>
+<li>Olvidar el antiwindup en un controlador con integral (capítulo 12).</li>
+<li>Suponer que un modelo exacto es una garantía: verificar con \(\pm50\) % en la ganancia y con un retardo adicional (caso B).</li>
+<li>Derivar la señal medida sin filtro: el ruido se amplifica con \(N\) (capítulo 12).</li>
+<li>Comprobar el diseño solo con un escalón de referencia y no con la perturbación que de verdad llega a la planta.</li>
+<li>Pedir un ancho de banda mayor que el que permiten el retardo y los ceros de fase no mínima (capítulo 23).</li>
+<li>Discretizar sin revisar la pérdida de fase del muestreo, \(\omega_cT/2\) rad: una regla práctica es \(\omega_cT\le0.2\) (unos 6° perdidos) (capítulo 21).</li>
+</ul>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Para el levitador con \(y_0=15\) mm calcule la corriente de equilibrio y el polo inestable.
+<details><summary>Respuesta</summary><p>\(i_0=y_0\sqrt{mg/k}=0.015\times45.21=0.678\) A. Polo: \(\sqrt{2g/y_0}=\sqrt{1308}=36.2\ \mathrm{s^{-1}}\): menos inestable (más lento) que a 10 mm (44.3 s\(^{-1}\)).</p></details></li>
+<li><span class="lvl">Básico</span>¿Cuál es el máximo entrehierro que el electroimán puede sostener con 0.8 A?
+<details><summary>Respuesta</summary><p>Se pide \(i=45.21\,y\le0.8\) A, luego \(y\le17.7\) mm, es decir, \(+7.7\) mm sobre el punto de operación de 10 mm. Más allá, la bola cae para cualquier controlador.</p></details></li>
+<li><span class="lvl">Intermedio</span>Con \(q=10^4\), los polos del lazo cerrado del levitador son \(-61.9\pm30.5\mathrm j\). Halle \(\zeta\) y \(\omega_n\).
+<details><summary>Respuesta</summary><p>\(\omega_n=\sqrt{61.9^2+30.5^2}=69.0\) rad/s; \(\zeta=61.9/69.0=0.897\). Rebase esperado del modelo lineal: \(e^{-\pi\zeta/\sqrt{1-\zeta^2}}\approx0.2\) % (casi nulo), y \(t_s\approx4/(\zeta\omega_n)=65\) ms, consistente con los 61–75 ms de la simulación.</p></details></li>
+<li><span class="lvl">Intermedio</span>En el servo con P (\(K_p=20\)) y una carga de +1 V a la entrada, ¿cuál es el error permanente? ¿Y con \(K_p=40\)?
+<details><summary>Respuesta</summary><p>Un integrador en la planta no basta: la perturbación entra <em>después</em> del controlador, y en régimen el integrador necesita una entrada nula: \(K_p\,e_{ss}=-d\), de donde \(|e_{ss}|=d/K_p\). Con 20: 0.05 rad (la simulación lo confirma); con 40: 0.025 rad. Solo la acción integral del controlador lo lleva a cero.</p></details></li>
+<li><span class="lvl">Intermedio</span>Compare el PID con \(b=1\) y con \(b=0.5\) en el servo: ¿qué cambia y qué no?
+<details><summary>Respuesta</summary><p>Cambia la respuesta a la <em>referencia</em>: el rebase pasa de 18.8 % a 0 y el asentamiento de 6.38 s a 4.97 s, porque con \(b<1\) el cero del lazo cerrado se aleja. No cambia el rechazo de la carga (desviación de 0.0215 rad en ambos), porque la perturbación entra por un camino que no depende de \(b\). Es un grado de libertad «gratuito» (capítulo 12).</p></details></li>
+<li><span class="lvl">Avanzado</span>Para el levitador, ¿por qué conviene un sensor de posición con un retardo muy inferior a 22 ms?
+<details><summary>Respuesta</summary><p>El polo inestable \(p=44.3\) s\(^{-1}\) hace crecer la perturbación como \(e^{pt}\) (constante de tiempo 22.6 ms). Un retardo \(\theta\) en el lazo introduce un desfase \(\omega\theta\) y, para estabilizar, el ancho de banda debe superar a \(p\) con margen de fase suficiente: eso exige \(p\theta\ll1\) (capítulo 23). Cuando \(\theta\) se acerca a \(1/p=22\) ms ningún controlador lo estabiliza con un margen decente; en la práctica se muestrea a 1 kHz o más (\(\theta\approx1\) ms).</p></details></li>
+<li><span class="lvl">Avanzado</span>Un horno de secado tiene un retardo de 40 s y una constante de tiempo de 60 s, y se mide una temperatura de entrada que cambia de forma notable. ¿Qué estructura propondría?
+<details><summary>Respuesta</summary><p>\(\theta/\tau=0.67\): un PI sintonizado con SIMC o IMC es el punto de partida; si el retardo pesara más (\(\theta/\tau>1\)) convendría el predictor de Smith (capítulo 14). La temperatura de entrada medible es una perturbación que se puede anticipar: se suma una acción de anticipación (capítulo 14) al PI, con la integral cubriendo los errores restantes. Un MPC solo se justificaría si hubiera restricciones o varias variables acopladas.</p></details></li>
+</ol>
+</section>
+</template>

@@ -1,0 +1,72 @@
+<template class="chapter-src" data-id="ctrl-obs" data-num="16" data-title="Controlabilidad y observabilidad" data-part="Parte VI · Espacio de estados" data-short="Conceptos de controlabilidad y observabilidad, pruebas de rango de Kalman y de Popov–Belevitch–Hautus, gramianos, control de mínima energía, modos ocultos y cancelaciones polo–cero, realizaciones mínimas y la elección de sensores en un péndulo invertido">
+<p class="lead">Antes de diseñar una realimentación de estados hay que saber si es posible: si la entrada puede llevar el sistema a cualquier estado (<em>controlabilidad</em>) y si la salida contiene información suficiente para reconstruir el estado (<em>observabilidad</em>). Son los dos conceptos que Kalman introdujo en 1960 y que separan el control moderno del clásico. Responden preguntas prácticas: ¿puedo estabilizar este sistema con este actuador? ¿Basta este sensor para saber en qué estado está? Y cuentan una historia que la función de transferencia esconde: los modos que no se ven o no se mueven.</p>
+
+<section>
+<h2>Controlabilidad</h2>
+<p>El sistema \(\dot{\vb x}=A\vb x+B\vb u\) es <span class="term">controlable</span> si para cualquier estado inicial \(\vb x_0\) y cualquier estado final \(\vb x_f\) existe una entrada \(\vb u(t)\) que lleva el sistema de uno a otro en un tiempo finito. La prueba de Kalman es de rango:</p>
+<div class="eq key" data-name="Matriz de controlabilidad">\[\mathcal C=\bigl[\,B\ \ AB\ \ A^2B\ \cdots\ A^{n-1}B\,\bigr],\qquad\text{controlable}\iff\operatorname{rango}\mathcal C=n.\]</div>
+<p>Las columnas de \(\mathcal C\) son las direcciones a las que la entrada puede empujar el estado directamente (\(B\)), con un paso de dinámica (\(AB\)), con dos (\(A^2B\)), etc. La <span class="term">prueba PBH</span> (Popov–Belevitch–Hautus) mira modo por modo: el valor propio \(\lambda\) es controlable si y solo si \(\operatorname{rango}[\lambda I-A\ \ B]=n\); equivale a que ningún vector propio izquierdo de \(A\) sea ortogonal a \(B\): un modo que la entrada «no toca» es incontrolable. En un sistema diagonalizado, un modo es incontrolable si la fila correspondiente de \(B\) es nula.</p>
+<p>El <span class="term">gramiano de controlabilidad</span> \(W_c(T)=\int_0^Te^{At}BB^{\mathsf T}e^{A^{\mathsf T}t}\dd t\) mide <em>cuánto</em>: es definido positivo si y solo si el sistema es controlable, y la entrada de mínima energía que lleva el origen a \(\vb x_f\) en el tiempo \(T\) es \(\vb u^*(t)=B^{\mathsf T}e^{A^{\mathsf T}(T-t)}W_c(T)^{-1}\vb x_f\), con energía \(\int_0^T\|\vb u^*\|^2\dd t=\vb x_f^{\mathsf T}W_c(T)^{-1}\vb x_f\). Una dirección con gramiano pequeño es «cara» de alcanzar: el sistema es controlable en teoría, pero sin sentido práctico.</p>
+<div class="box ex"><h4>Mover un doble integrador</h4>
+<p>\(\ddot x=u\): ¿cuánta energía mínima cuesta llevarlo de reposo en 0 a reposo en 1 en un tiempo \(T\)?</p>
+<details><summary>Solución</summary><p>\(A=\begin{bmatrix}0&1\\0&0\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\), \(\mathcal C=\begin{bmatrix}0&1\\1&0\end{bmatrix}\) de rango 2: controlable. \(W_c(T)=\begin{bmatrix}T^3/3&T^2/2\\T^2/2&T\end{bmatrix}\). Para \(\vb x_f=(1,0)\): \(E=\vb x_f^{\mathsf T}W_c^{-1}\vb x_f=12/T^3\) y \(u^*(t)=6(T-2t)/T^3\). \(T=2\) s: \(E=1.5\); \(T=1\): 12; \(T=0.5\): 96. La energía crece como \(T^{-3}\): reducir el tiempo a la mitad cuesta ocho veces más.</p></details>
+</div>
+<div class="sim" data-sim="min-energia" data-title="Control de mínima energía: el costo de llegar rápido o a una dirección débil"></div>
+<div class="sim-guide"><ul>
+<li>Doble integrador con \(T=2\) s y \(x_f=1\): \(E=1.50\), igual que \(12/T^3\); la entrada es una recta que baja de 1.5 a −1.5 (acelera y frena). El estado alcanzado en \(t=T\) coincide con el pedido.</li>
+<li>Reduzca \(T\) a 1 s: \(E=12\); a 0.5 s: \(E=96\). Con \(T=4\): \(E=0.19\). Subir el tiempo abarata el movimiento.</li>
+<li>Con «dos modos, el 2.º casi no controlable» (\(B=(1,0.05)^{\mathsf T}\)), llevar ambos estados a 1 exige un esfuerzo enormemente mayor que el del modo 1 solo: el número de condición del gramiano delata la dirección costosa. Es controlable según Kalman, pero casi no en la práctica.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Observabilidad</h2>
+<p>El sistema es <span class="term">observable</span> si el estado inicial se puede determinar a partir de la historia de la salida y la entrada. La prueba es dual a la anterior:</p>
+<div class="eq key" data-name="Matriz de observabilidad">\[\mathcal O=\begin{bmatrix}C\\CA\\CA^2\\\vdots\\CA^{n-1}\end{bmatrix},\qquad\text{observable}\iff\operatorname{rango}\mathcal O=n.\]</div>
+<p>Cada fila añade lo que se ve de las derivadas de la salida: \(y=C\vb x\), \(\dot y=CA\vb x+\dots\). El <em>principio de dualidad</em> de Kalman: \((A,B)\) es controlable si y solo si \((A^{\mathsf T},B^{\mathsf T})\) es observable; todo lo dicho sobre una sirve para la otra, y el diseño de un observador (capítulo 18) es el dual del de la realimentación de estados (capítulo 17). El gramiano de observabilidad \(W_o=\int_0^\infty e^{A^{\mathsf T}t}C^{\mathsf T}Ce^{At}\dd t\) mide la energía que cada estado inicial deja en la salida: un modo con poco gramiano casi no se ve.</p>
+</section>
+
+<section>
+<h2>Modos ocultos en la función de transferencia</h2>
+<p>Si el sistema no es controlable o no es observable, la función de transferencia \(C(sI-A)^{-1}B\) tiene <em>menos polos que estados</em>: los modos incontrolables u inobservables <em>se cancelan</em> en \(G(s)\). Por eso la función de transferencia no ve todo: hay modos que viven en el interior sin aparecer entre la entrada y la salida. Un modo inestable oculto es peligroso porque crece sin que la salida lo muestre hasta que es tarde (capítulo 5). La <em>descomposición de Kalman</em> separa el espacio de estados en cuatro subespacios (controlable y observable, controlable y no observable, no controlable y observable, ni uno ni otro); la función de transferencia solo ve el primero. Una <span class="term">realización mínima</span> es la que es controlable y observable: su orden \(n\) es el grado del denominador de \(G(s)\).</p>
+<div class="sim" data-sim="ctrb-modos" data-title="Un modo que no se mueve con la entrada o no se ve en la salida"></div>
+<div class="sim-guide"><ul>
+<li>Con \(b_2=0.5\) y \(c_2=1\): los valores singulares de \([B\ AB]\) son 2.07 y 0.48 (controlable); los de \([C;CA]\), 3.41 y 0.59 (observable). \(G(s)=1/(s+1)+0.5/(s+3)\) tiene los dos modos.</li>
+<li>Ponga \(b_2=0\): la matriz de controlabilidad tiene rango 1: <em>x₂ no puede moverse con la entrada</em> (la curva \(x_2\) del primer gráfico queda en cero); \(G=1/(s+1)\) tiene un solo polo aunque haya dos estados. Con \(c_2=0\) (y \(b_2\) distinto de cero): el modo es controlable pero <em>inobservable</em>: \(x_2\) evoluciona (gráfico de la derecha, trazos) y la salida no lo muestra.</li>
+<li>Con \(b_2=0.1\): controlable, pero el menor valor singular baja a 0.14 y el gramiano a 0.0004: un modo «casi oculto». La respuesta no cambia perceptiblemente al escalón, pero llevar \(x_2\) a un valor dado exige mucha entrada.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Elegir sensores: el péndulo invertido</h2>
+<p>La observabilidad responde a una pregunta de ingeniería real: ¿qué hay que medir? Para el péndulo invertido sobre un carro (linealizado en la posición vertical, con \(\vb x=(x,\dot x,\theta,\dot\theta)\)), la controlabilidad con la fuerza sobre el carro es completa (\(\operatorname{rango}\mathcal C=4\), valores singulares 50.3, 44.5, 0.86, 0.80). Para la observabilidad:</p>
+<div class="tablewrap"><table>
+<tr><th>Sensores</th><th class="c">\(x\)</th><th class="c">\(\dot x\)</th><th class="c">\(\theta\)</th><th class="c">\(\dot\theta\)</th><th class="c">\(x,\theta\)</th><th class="c">\(x,\dot x\)</th><th class="c">\(\dot x,\dot\theta\)</th><th class="c">los cuatro</th></tr>
+<tr><td>Rango de \(\mathcal O\)</td><td class="c">4</td><td class="c">3</td><td class="c">3</td><td class="c">3</td><td class="c">4</td><td class="c">4</td><td class="c">3</td><td class="c">4</td></tr>
+</table></div>
+<p>Lo sorprendente: medir solo la posición del carro \(x\) es suficiente: la dinámica acopla el ángulo con las aceleraciones del carro y, a través de ellas, el ángulo se infiere. En cambio, medir solo \(\theta\), \(\dot x\) o \(\dot\theta\) <em>no basta</em>: la dinámica no depende de la posición absoluta del carro, de modo que una traslación del carro no deja huella en esas variables. Esa es la razón de un sensor de posición (un encoder de rueda o de banda) en cualquier péndulo invertido práctico.</p>
+<div class="sim" data-sim="pendulo-sensores" data-title="Péndulo invertido: ¿qué sensores permiten reconstruir el estado?"></div>
+<div class="sim-guide"><ul>
+<li>Con solo \(x\): rango 4, valores singulares 2.06, 1.87, 1.00, 0.998 (número de condición 2.1: <em>bien</em> condicionado). Con \(x\) y \(\theta\): rango 4, condición 24.</li>
+<li>Con solo \(\theta\): rango 3, y el cuarto valor singular es cero: el estado que no se ve es la posición del carro. Los valores singulares muy diferentes (23.8, 23.4, 0.0085) muestran además que una de las direcciones observables es casi invisible.</li>
+<li>Con \(\dot x\) y \(\dot\theta\) (sensores de velocidad): rango 3. Un buen diseño de sensores combina variables de las dos «mitades» del sistema (carro y péndulo) y evita las que dejan una traslación inobservable.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>¿Es controlable \(A=\begin{bmatrix}0&1\\-2&-3\end{bmatrix}\), \(B=\begin{bmatrix}0\\1\end{bmatrix}\)?
+<details><summary>Respuesta</summary><p>\(AB=(1,-3)^{\mathsf T}\); \(\mathcal C=\begin{bmatrix}0&1\\1&-3\end{bmatrix}\), determinante \(-1\neq0\): rango 2, controlable.</p></details></li>
+<li><span class="lvl">Básico</span>\(A=\operatorname{diag}(-1,-2)\), \(B=(1,0)^{\mathsf T}\): ¿es controlable? ¿Qué modo falla?
+<details><summary>Respuesta</summary><p>\(\mathcal C=\begin{bmatrix}1&-1\\0&0\end{bmatrix}\), rango 1: no controlable. Falla el modo \(-2\): la entrada no lo toca (fila nula de \(B\)). \(G=1/(s+1)\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Masa–resorte \(A=\begin{bmatrix}0&1\\-4&-2\end{bmatrix}\): ¿es observable si solo se mide la velocidad, \(C=[0\ 1]\)?
+<details><summary>Respuesta</summary><p>\(\mathcal O=\begin{bmatrix}0&1\\-4&-2\end{bmatrix}\), determinante 4: rango 2, observable (la posición se infiere de cómo cambia la velocidad). Si se midiera una variable sin dinámica asociada (por ejemplo \(C=[0\ 0]\)) no lo sería.</p></details></li>
+<li><span class="lvl">Intermedio</span>Con la prueba PBH, ¿es controlable el modo \(\lambda=-2\) de \(A=\operatorname{diag}(-1,-2)\), \(B=(1,0)^{\mathsf T}\)?
+<details><summary>Respuesta</summary><p>\([\lambda I-A\ \ B]=\begin{bmatrix}-1&0&1\\0&0&0\end{bmatrix}\), rango 1 \(<2\): el modo \(-2\) no es controlable. El modo \(-1\): \([\,0\ \ 0\ \ 1;\,0\ \ 1\ \ 0\,]\) rango 2: controlable.</p></details></li>
+<li><span class="lvl">Avanzado</span>Demuestre que el gramiano \(W_c(T)\) del doble integrador es \(\begin{bmatrix}T^3/3&T^2/2\\T^2/2&T\end{bmatrix}\) y obtenga \(E=12/T^3\).
+<details><summary>Respuesta</summary><p>\(e^{At}B=(t,1)^{\mathsf T}\), así que \(W_c=\int_0^T\begin{bmatrix}t^2&t\\t&1\end{bmatrix}\dd t\), como se indicó. \(\det W_c=T^4/3-T^4/4=T^4/12\); \(W_c^{-1}=\dfrac{12}{T^4}\begin{bmatrix}T&-T^2/2\\-T^2/2&T^3/3\end{bmatrix}\). Con \(\vb x_f=(1,0)\): \(E=\dfrac{12}{T^4}T=12/T^3\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>R. E. Kalman, «On the general theory of control systems», <em>Proc. 1st IFAC Congress</em>, Moscú, 1960. R. E. Kalman, Y. C. Ho y K. S. Narendra, «Controllability of linear dynamical systems», <em>Contrib. Diff. Eq.</em> 1, 189 (1963). M. L. J. Hautus, «Controllability and observability conditions of linear autonomous systems», <em>Indag. Math.</em> 31, 443 (1969). C.-T. Chen, <em>Linear System Theory and Design</em>, 4.ª ed., Oxford, 2013, cap. 6. K. Ogata, <em>Ingeniería de control moderna</em>, 5.ª ed., Pearson, 2010, cap. 9. B. C. Moore, «Principal component analysis in linear systems», <em>IEEE Trans. Autom. Control</em> 26, 17 (1981).</p></div>
+</section>
+</template>

@@ -1,0 +1,83 @@
+<template class="chapter-src" data-id="robustez" data-num="23" data-title="Sensibilidad, robustez y límites fundamentales" data-part="Parte VIII · Robustez y no linealidad" data-short="Funciones de sensibilidad S y T, compromisos entre seguimiento, rechazo de perturbaciones y ruido, integral de Bode y efecto cama de agua, límites impuestos por polos inestables, ceros del semiplano derecho y retardos, modelos de incertidumbre, teorema de la pequeña ganancia y estabilidad robusta, normas H infinito">
+<p class="lead">Un controlador se diseña para un modelo y se aplica a una planta real que no coincide con él. La <em>robustez</em> es la capacidad de seguir funcionando cuando el modelo se equivoca. Este capítulo reúne lo aprendido con los márgenes de los capítulos 10 y 11 en una teoría más general: las funciones de sensibilidad dicen qué se gana y qué se pierde con cada elección de ganancia de lazo; los límites fundamentales dicen qué no se puede lograr con <em>ningún</em> controlador; y las normas de sistemas permiten medir la tolerancia a la incertidumbre.</p>
+
+<section>
+<h2>Las funciones de sensibilidad</h2>
+<p>En el lazo estándar con \(L=PC\) hay cuatro funciones que lo describen todo: la sensibilidad \(S=1/(1+L)\) (de la perturbación de salida, y del error), la sensibilidad complementaria \(T=L/(1+L)\) (de la referencia a la salida y del ruido de medida a la salida), \(PS\) (de la perturbación de carga) y \(CS\) (de ruido y referencia al esfuerzo de control). Se cumple \(S+T=1\): no se pueden hacer pequeñas las dos en las mismas frecuencias. Los objetivos se reparten por frecuencia:</p>
+<ul>
+<li><b>Baja frecuencia</b>: referencia y perturbaciones dominan; se quiere \(|S|\ll1\), es decir \(|L|\gg1\).</li>
+<li><b>Alta frecuencia</b>: dominan el ruido y la dinámica no modelada; se quiere \(|T|\ll1\), es decir \(|L|\ll1\).</li>
+<li><b>Frecuencias medias</b> (alrededor del cruce): \(|L|\approx1\) y la distancia a \(-1\) fija los picos \(M_s=\|S\|_\infty\) y \(M_t=\|T\|_\infty\). Valores típicos: \(M_s<2\) y \(M_t<1.25\).</li>
+</ul>
+</section>
+
+<section>
+<h2>Límites fundamentales</h2>
+<p>Hay cosas que ningún controlador puede lograr, impuestas por la planta misma. Son los resultados más importantes de la teoría de la realimentación.</p>
+<h3>La integral de Bode: el efecto «cama de agua»</h3>
+<p>Para una función de lazo \(L\) con grado relativo \(\ge2\), con \(S=1/(1+L)\) estable y con \(P_u\) polos \(p_i\) de \(L\) en el semiplano derecho:</p>
+<div class="eq key" data-name="Integral de Bode de la sensibilidad">\[\int_0^\infty\ln\bigl|S(\jw)\bigr|\,\dd\omega=\pi\sum_{i}\operatorname{Re}(p_i).\]</div>
+<p>Con \(L\) estable, el lado derecho es cero: el área donde la sensibilidad mejora (\(\ln|S|<0\)) es <em>exactamente</em> igual a la que empeora (\(\ln|S|>0\)). Es como una cama de agua: se puede aplastar en un sitio, pero el agua sale por otro. Reducir \(|S|\) en una banda (mejor rechazo de perturbaciones) obliga a aumentarla en otra, normalmente alrededor del cruce y más allá. Con polos inestables, la ganancia neta es positiva: hay que pagar \(\pi p\) más de «sensibilidad perdida». Por eso las plantas inestables son más difíciles: cuanto más rápido el polo inestable \(p\), mayor el pico \(M_s\) inevitable.</p>
+<div class="sim" data-sim="cama-agua" data-title="La integral de Bode: lo que se gana en un lado se paga en el otro"></div>
+<div class="sim-guide"><ul>
+<li>Planta estable \(K/(s(s+1)(s+2))\): para \(K=1\) el área negativa (azul) es \(-0.459\) y la positiva (roja) \(+0.459\): neto cero, y \(M_s=1.57\). Con \(K=2\): \(\pm0.789\), \(M_s=2.31\); con \(K=3\): \(\pm1.068\), \(M_s=3.51\); con \(K=4\): \(\pm1.31\), \(M_s=5.88\). Mejorar el rechazo de baja frecuencia (más área azul) cuesta más área roja y un pico mayor.</li>
+<li>Planta inestable \(K/((s-1)(0.1s+1))\) con un polo en \(+1\): el neto es siempre \(\pi=3.1416\), cualquiera sea \(K\): con \(K=2\) toda el área es positiva (3.14, nada se compensa); con \(K=5\): \(+5.66\) y \(-2.52\); con \(K=30\): \(+20.26\) y \(-17.12\), neto 3.14. El pico \(M_s\) sube de 1.22 (\(K=2\)) a 2.24 (\(K=30\)).</li>
+<li>La integral se calcula en frecuencia <em>lineal</em> (por eso el eje es lineal): las áreas que ve son las del teorema.</li>
+</ul></div>
+<h3>Otros límites</h3>
+<ul>
+<li><b>Ceros en el semiplano derecho</b> (\(s=z>0\)): la ganancia del lazo está acotada. Para \(L=K(1-s/z)/(s+1)\), el lazo cerrado es estable solo si \(K<z\), y \(M_s=1/(1-K/z)\): \(K=z/2\) da 2; \(0.75z\), 4; \(0.9z\), 10. El escalón tiene un hundimiento inicial de \(K/(z-K)\). La regla práctica es que el cruce de ganancia debe ser \(\omega_c\lesssim z/2\) para tener un lazo razonable.</li>
+<li><b>Polos inestables</b> (\(s=p>0\)): hace falta un ancho de banda mínimo, \(\omega_c\gtrsim2p\), para estabilizar.</li>
+<li><b>Retardo puro</b> \(\theta\): \(\omega_c\lesssim1/\theta\). Para \(L=Ke^{-\theta s}/(s+1)\), la ganancia crítica es 16.5 con \(\theta=0.1\), 8.5 con 0.2, 3.8 con 0.5 y 2.3 con 1 (capítulo 11).</li>
+<li><b>Polos y ceros juntos</b> en el semiplano derecho empeoran todo: un polo inestable cerca de un cero de fase no mínima hace la planta casi imposible de controlar (\(M_s\ge\bigl|\tfrac{z+p}{z-p}\bigr|\)).</li>
+</ul>
+<div class="sim" data-sim="cero-rhp" data-title="Un cero en el semiplano derecho: la ganancia máxima es z"></div>
+<div class="sim-guide"><ul>
+<li>Con \(z=2\), \(K/z=0.5\): \(M_s=2\), el escalón se hunde hasta \(-1.0\) (el doble del valor final 0.5) antes de subir. Con \(K/z=0.75\): \(M_s=4\), hundimiento \(-3\); con 0.9: \(M_s=10\) y \(-9\); con 0.97: \(M_s=40\). El polo del lazo cerrado \(-(1+K)/(1-K/z)\) corre al infinito cuando \(K\to z\): es la señal del límite.</li>
+<li>Con \(K/z=0.1\): todo es suave (\(M_s=1.11\), hundimiento 0.11): un lazo lento ignora al cero. El gráfico de la izquierda muestra la sensibilidad: el pico de \(|S|\) y de \(|T|\) crece al acercarse a \(\omega=z\).</li>
+<li>Mueva \(z\) a 10 con el mismo \(K/z\): el hundimiento y \(M_s\) son los mismos relativos a \(z\): lo que importa es la razón entre el ancho de banda y el cero.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Incertidumbre y estabilidad robusta</h2>
+<p>El modelo \(P_0\) nunca es exacto. La forma más útil de representar el error es la <span class="term">incertidumbre multiplicativa</span>: la planta real es \(P=P_0(1+W\Delta)\), con \(\Delta\) estable y \(\|\Delta\|_\infty\le1\), y \(|W(\jw)|\) la cota del error relativo en cada frecuencia (pequeña en baja frecuencia, que se conoce bien, y grande por encima de cierta frecuencia, donde la planta es desconocida: retardos, resonancias). El <span class="term">teorema de la pequeña ganancia</span> da la condición:</p>
+<div class="eq key" data-name="Estabilidad robusta">\[\text{el lazo es estable para toda la familia}\iff\bigl\|W\,T\bigr\|_\infty=\sup_\omega|W(\jw)T(\jw)|<1.\]</div>
+<p>Es una condición sobre \(T\): para que sea robusta a incertidumbre grande en alta frecuencia, \(|T|\) debe caer por debajo de \(1/|W|\) justo donde \(W\) crece. Para el <em>desempeño robusto</em> se pide además que \(|W_pS|\) sea pequeña a baja frecuencia con todas las plantas de la familia: \(\bigl\||W_pS|+|WT|\bigr\|_\infty<1\). Para incertidumbre no estructurada es exacta; para familias paramétricas es conservadora (suficiente, no necesaria).</p>
+<div class="box ex"><h4>Una planta con ganancia y retardo inciertos</h4>
+<p>Nominal \(P_0=1/(s+1)^2\) con un PI (\(T_i=2\)). La planta real es \(P=k\,e^{-\theta s}/(s+1)^2\), con \(k\in[0.5,1.5]\) y \(\theta\in[0,0.3]\) s. ¿Hasta qué ganancia \(K_p\) es el lazo robusto?</p>
+<details><summary>Solución</summary><p>El error relativo \(|W(\jw)|=\max_{k,\theta}|ke^{-\jw\theta}-1|\) vale 0.5 en baja frecuencia (la ganancia sola) y crece con \(\omega\) por el retardo, hasta \(1+k_{max}=2.5\) por encima de unos 10 rad/s (cuando el retardo puede dar fase opuesta). Con \(K_p=1\): \(\|WT\|_\infty=0.50\), \(K_p=2\): 0.656, \(K_p=3\): 0.904 (todas \(<1\): estable para toda la familia); \(K_p=4\): 1.148 y, en efecto, un miembro de la familia es inestable; \(K_p=5\): 1.39, tres miembros inestables; \(K_p=8\): 2.10 y ocho. El lazo nominal tiene un margen de fase de 60° con \(K_p=2\) y 43° con \(K_p=4\): <em>el margen nominal no avisa</em> de la fragilidad frente a la incertidumbre.</p></details>
+</div>
+<div class="sim" data-sim="incertidumbre" data-title="Estabilidad robusta: la prueba ‖W·T‖∞ < 1 frente a la familia de plantas"></div>
+<div class="sim-guide"><ul>
+<li>Con \(\pm50\,\%\) de ganancia y retardo de hasta 0.3 s: \(K_p=2\) da \(\|WT\|_\infty=0.656\) (robusto), las 25 respuestas del gráfico inferior son estables; suba a \(K_p=4\): 1.148 y aparece una curva roja inestable; con \(K_p=8\): 2.10 y ocho.</li>
+<li>Con \(K_p=2\) y retardo de hasta 0.6 s: 1.018 y una curva inestable; hasta 0.8 s: 1.27 y tres. Con la incertidumbre de ganancia de \(\pm90\,\%\) y retardo de 0.3 s: \(\|WT\|_\infty=1.006\) (el límite) pero ninguna curva inestable, por conservadurismo: la prueba es suficiente y no necesaria para una familia paramétrica.</li>
+<li>La línea discontinua naranja de arriba es \(1/|W|\): si \(|T|\) (azul) la cruza por encima, falla la robustez. La forma sensata de ganar robustez es <em>bajar el ancho de banda</em> (menor \(K_p\)) o añadir un filtro que haga caer \(|T|\) antes de donde \(W\) crece.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Normas \(H_\infty\) y diseño robusto</h2>
+<p>La norma \(H_\infty\) de una transferencia estable, \(\|G\|_\infty=\sup_\omega\bar\sigma(G(\jw))\), es la ganancia máxima en el peor caso de frecuencia (para sistemas SISO, el pico del módulo). Es la medida natural de la «peor amplificación». Con ella los requisitos de este capítulo se resumen en una sola desigualdad de <em>sensibilidad mixta</em>:</p>
+<div class="eq key" data-name="Sensibilidad mixta">\[\Bigl\|\begin{bmatrix}W_1S\\W_2T\end{bmatrix}\Bigr\|_\infty<1,\]</div>
+<p>donde \(W_1\) (grande a baja frecuencia) exige buen seguimiento y rechazo y \(W_2\) (grande a alta) exige robustez e inmunidad al ruido. Existe un método sistemático para hallar un controlador que cumpla esa desigualdad si es posible, basado en dos ecuaciones de Riccati (Doyle, Glover, Khargonekar y Francis, 1989): la <em>síntesis \(H_\infty\)</em>. El diseño por formación del lazo (capítulo 11) es la versión manual de lo mismo. Cuando la incertidumbre tiene estructura (parámetros o bloques independientes), la herramienta es el valor singular estructurado \(\mu\).</p>
+<div class="box warn"><h4>No olvide lo físico</h4><p>Una cota de la teoría (por ejemplo, \(\omega_c<z/2\) por un cero de fase no mínima) no depende del método: ningún controlador, ni \(H_\infty\), ni LQG, ni MPC la puede evitar. Lo útil es reconocerla desde el principio: dice cuál es la mayor rapidez posible, y que pedir más es perder el tiempo (o la planta).</p></div>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Con \(L=K/(s(s+1)(s+2))\) se mide \(M_s=2.31\). ¿Cuál es la distancia mínima de la curva de Nyquist a \(-1\) y qué margen de fase mínimo garantiza?
+<details><summary>Respuesta</summary><p>\(1/M_s=0.433\). \(\text{PM}\ge2\arcsin(1/(2M_s))=2\arcsin(0.2165)=25.0^\circ\) (el real es 32.6°).</p></details></li>
+<li><span class="lvl">Básico</span>Para \(L=K(1-s/4)/(s+1)\) con control P, ¿cuál es la ganancia máxima y cuánto vale \(M_s\) con \(K=3\)?
+<details><summary>Respuesta</summary><p>\(K<z=4\). Con \(K=3\): \(M_s=1/(1-3/4)=4\); el hundimiento del escalón es \(K/(z-K)=3\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Una planta tiene un polo inestable en \(s=2\) y un retardo de 0.3 s. ¿Qué ancho de banda mínimo y máximo es razonable? ¿Es posible controlarla?
+<details><summary>Respuesta</summary><p>Mínimo \(\omega_c\gtrsim2p=4\) rad/s; máximo \(\omega_c\lesssim1/\theta=3.3\) rad/s: las dos cotas se contradicen. Es muy difícil, quizá imposible con un controlador estándar: \(p\theta=0.6\) está cerca del límite teórico (\(p\theta<1\) necesario, y para márgenes razonables \(p\theta<0.2\)–0.3).</p></details></li>
+<li><span class="lvl">Intermedio</span>El error multiplicativo de una planta está acotado por \(|W|=0.2\) en baja frecuencia y \(|W|=2\) en alta. ¿Qué cota debe cumplir \(|T|\) en cada zona para asegurar la estabilidad robusta?
+<details><summary>Respuesta</summary><p>Se necesita \(|W||T|<1\) en cada frecuencia. En alta frecuencia, \(|T|<1/2=0.5\) (−6 dB); en baja, \(|T|<1/0.2=5\), que no restringe nada (\(|T|\approx1\) allí). Lo que importa es el producto en cada frecuencia, y la exigencia está en la zona de gran incertidumbre.</p></details></li>
+<li><span class="lvl">Avanzado</span>Muestre que con \(P=P_0(1+W\Delta)\) el lazo cerrado es estable si \(\|WT\|_\infty<1\) y que \(1+PC=(1+P_0C)(1+W\Delta T_0)\), con \(T_0=P_0C/(1+P_0C)\).
+<details><summary>Respuesta</summary><p>\(1+PC=1+P_0C+P_0CW\Delta=(1+P_0C)\bigl(1+\tfrac{P_0C}{1+P_0C}W\Delta\bigr)=(1+P_0C)(1+T_0W\Delta)\). Si \(P_0C\) es estable en cerrado, la estabilidad del lazo perturbado equivale a que \(1+T_0W\Delta\) no tenga ceros en el semiplano derecho: por la pequeña ganancia, basta \(\|T_0W\|_\infty\|\Delta\|_\infty<1\), y es necesaria si \(\Delta\) es arbitrario.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>H. W. Bode, <em>Network Analysis and Feedback Amplifier Design</em>, Van Nostrand, 1945, cap. 14. J. C. Doyle, B. A. Francis y A. R. Tannenbaum, <em>Feedback Control Theory</em>, Macmillan, 1992. J. C. Doyle, K. Glover, P. P. Khargonekar y B. A. Francis, «State-space solutions to standard \(H_2\) and \(H_\infty\) control problems», <em>IEEE Trans. Autom. Control</em> 34, 831 (1989). S. Skogestad e I. Postlethwaite, <em>Multivariable Feedback Control</em>, 2.ª ed., Wiley, 2005, caps. 5–6. K. Zhou, J. C. Doyle y K. Glover, <em>Robust and Optimal Control</em>, Prentice Hall, 1996. K. J. Åström y R. M. Murray, <em>Feedback Systems</em>, 2.ª ed., Princeton, 2021, cap. 12. J. S. Freudenberg y D. P. Looze, <em>Frequency Domain Properties of Scalar and Multivariable Feedback Systems</em>, Springer, 1988.</p></div>
+</section>
+</template>

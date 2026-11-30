@@ -1,0 +1,144 @@
+<template class="chapter-src" data-id="fotodetectores" data-num="19" data-title="Fotodetectores" data-part="Parte V · Ópticos y acústicos" data-short="Fotodiodo, responsividad, transimpedancia, ruido y NEP; fotorresistencia, fototransistor y térmicos">
+<p class="lead">La luz entrega su energía en paquetes. Contarlos —directa o indirectamente— permite medir radiación y, a través de ella, casi cualquier cosa sin tocarla.</p>
+<section>
+<h2>Efecto fotoeléctrico interno</h2>
+<p>Un fotón con energía \(h c/\lambda\ge E_g\) crea un par electrón–hueco. Si la fracción \(\eta\) de fotones produce portadores recogidos, la corriente es</p>
+<div class="eq key" data-name="Responsividad">\[I_{ph}=\mathcal R\,P,\qquad\mathcal R=\frac{\eta q\lambda}{hc}\approx\eta\,\frac{\lambda}{1{,}24\;\mu\mathrm m}\ \mathrm{A/W}.\]</div>
+<p>Para silicio (\(E_g\approx1{,}12\un{eV}\)) el corte está cerca de 1,1 µm; InGaAs llega al infrarrojo de las fibras.</p>
+</section>
+<section>
+<h2>El fotodiodo y sus modos</h2>
+<div class="eq">\[I=I_s\left(e^{qV/nk_BT}-1\right)-I_{ph}.\]</div>
+<ul>
+<li><b>Fotovoltaico</b> (\(V=0\)): sin corriente de oscuridad, ideal para medidas lentas y de poca luz.</li>
+<li><b>Fotoconductivo</b> (polarizado en inversa): menor capacidad, más rápido, a costa de corriente de oscuridad.</li>
+<li><b>Circuito abierto</b>: \(V_{oc}=\tfrac{nk_BT}{q}\ln(I_{ph}/I_s+1)\), logarítmica y muy dependiente de \(T\).</li>
+</ul>
+<div class="sim" data-sim="fd-iv" data-title="Curvas I–V del fotodiodo iluminado"></div>
+</section>
+<section>
+<h2>Amplificador de transimpedancia</h2>
+<p>Convierte la corriente en tensión manteniendo el diodo a tensión constante: \(V_o=I_{ph}R_f\). La capacidad \(C_{in}\) obliga a poner \(C_f\) en paralelo con \(R_f\) para que sea estable; con compensación de respuesta máximamente plana, el ancho de banda es aproximadamente</p>
+<div class="eq">\[f_{-3dB}\approx\sqrt{\frac{GBW}{2\pi R_fC_{in}}}.\]</div>
+<p>El ruido en corriente combina el de disparo y el térmico de \(R_f\): \(i_n^2=2q(I_{ph}+I_d)\Delta f+4k_BT\Delta f/R_f\). Aumentar \(R_f\) reduce el ruido equivalente y también el ancho de banda. La <b>potencia equivalente de ruido</b> es \(NEP=i_n/(\mathcal R\sqrt{\Delta f})\).</p>
+<div class="sim" data-sim="fd-tia" data-title="Elegir R_f: ruido, ancho de banda y saturación"></div>
+</section>
+<section>
+<h2>Otros detectores</h2>
+<p>La <b>fotorresistencia</b> (CdS) sigue aproximadamente \(R=R_{10}(E/10\,\mathrm{lx})^{-\gamma}\); es lenta (ms a s) y tiene memoria. El <b>fototransistor</b> amplifica pero es menos lineal y más lento. El <b>APD</b> y el fotomultiplicador tienen ganancia interna. Los <b>detectores térmicos</b> (bolómetro, termopila, piroeléctrico) responden a la potencia absorbida casi con independencia de \(\lambda\); las cámaras térmicas son matrices de microbolómetros.</p>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Responsividad a 850 nm con \(\eta=0{,}8\).
+<details><summary>Respuesta</summary><p>0,548 A/W.</p></details></li>
+<li><span class="lvl">Intermedio</span>1 µW con esa responsividad y \(R_f=1\un{M\Omega}\).
+<details><summary>Respuesta</summary><p>0,548 V.</p></details></li>
+<li><span class="lvl">Avanzado</span>¿A qué corriente iguala el ruido de disparo al térmico de \(R_f\)?
+<details><summary>Respuesta</summary><p>\(2qI=4k_BT/R_f\Rightarrow IR_f=2k_BT/q\approx52\un{mV}\): si la salida supera ~52 mV, domina el disparo.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>Graeme, <em>Photodiode Amplifiers</em> (1996). Saleh y Teich, <em>Fundamentals of Photonics</em>, cap. de detectores.</p></div>
+</section>
+</template>
+
+<template class="chapter-src" data-id="encoders" data-num="20" data-title="Codificadores de posición" data-part="Parte V · Ópticos y acústicos" data-short="Incremental en cuadratura, absoluto en código Gray, resolución e interpolación">
+<p class="lead">Un disco con ranuras y unos fotodiodos convierten giro en pulsos: la posición ya nace digital.</p>
+<section>
+<h2>Incremental en cuadratura</h2>
+<p>Dos canales A y B desfasados un cuarto de periodo. El orden de los flancos da el sentido y contar los cuatro flancos por periodo multiplica la resolución por 4:</p>
+<div class="eq key" data-name="Resolución ×4">\[\Delta\theta=\frac{360^\circ}{4N}.\]</div>
+<p>La secuencia (A,B) es 00 → 01 → 11 → 10 en un sentido y al revés en el otro. Un salto de dos estados es imposible y delata pulsos perdidos o ruido. Un canal índice Z fija la referencia; sin él, la posición se pierde al apagar.</p>
+<div class="sim" data-sim="en-cuad" data-title="Decodificación en cuadratura y errores por muestreo lento"></div>
+<div class="sim-guide"><ul><li>Suba la velocidad con el muestreo fijo: cuando hay menos de una muestra por estado, la cuenta falla e incluso retrocede.</li></ul></div>
+</section>
+<section>
+<h2>Absoluto y código Gray</h2>
+<p>Un codificador absoluto lee en paralelo \(n\) pistas y conoce la posición al encender. En binario natural varios bits cambian a la vez y una lectura desalineada produce errores enormes; en el <b>código Gray</b>, vecinos difieren en un solo bit:</p>
+<div class="eq">\[g=n\oplus(n\gg1).\]</div>
+<div class="sim" data-sim="en-gray" data-title="Disco binario frente a disco Gray"></div>
+</section>
+<section>
+<h2>Interpolación y velocidad</h2>
+<p>Si los canales son senoidales (1 Vpp), se interpola con atan2 y se obtienen miles de cuentas por periodo (los errores de offset y fase del capítulo 18 se aplican aquí). La velocidad se estima contando pulsos en un intervalo (mala a baja velocidad) o cronometrando entre flancos (mala a alta velocidad).</p>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Resolución de 1000 líneas con decodificación ×4.
+<details><summary>Respuesta</summary><p>0,09°.</p></details></li>
+<li><span class="lvl">Intermedio</span>Gray de 13.
+<details><summary>Respuesta</summary><p>13 = 1101; Gray = 1011.</p></details></li>
+<li><span class="lvl">Avanzado</span>1000 líneas a 3000 rpm: frecuencia de cuentas ×4.
+<details><summary>Respuesta</summary><p>\(1000\times4\times50=200\un{kHz}\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>F. Gray, patente US 2632058 (1953). Documentación de fabricantes de encoders (Heidenhain, «Rotary Encoders»).</p></div>
+</section>
+</template>
+
+<template class="chapter-src" data-id="interferometria" data-num="21" data-title="Interferometría y fibra óptica" data-part="Parte V · Ópticos y acústicos" data-short="Michelson, medida de desplazamiento por franjas, rejillas de Bragg y sensores de fibra">
+<p class="lead">La longitud de onda de la luz es una regla finísima. La interferencia permite leerla.</p>
+<section>
+<h2>Michelson</h2>
+<p>Dos haces recorren brazos distintos y se recombinan. Mover un espejo \(d\) cambia el camino óptico \(2d\):</p>
+<div class="eq key" data-name="Franjas">\[I=I_0\left[1+V\cos\left(\frac{4\pi d}{\lambda}+\phi_0\right)\right]\!/2.\]</div>
+<p>Una franja equivale a \(\lambda/2\) (316,4 nm para He–Ne). Con una sola salida no se conoce el sentido; los interferómetros industriales generan dos señales en cuadratura, como un encoder. La exactitud a distancia depende del índice de refracción del aire: temperatura, presión y humedad.</p>
+<div class="sim" data-sim="if-michelson" data-title="Franjas de un Michelson y ambigüedad de sentido"></div>
+</section>
+<section>
+<h2>Sensores de fibra</h2>
+<p>La magnitud modula la intensidad (microcurvaturas), la fase (interferómetros, giróscopo Sagnac), la polarización o la longitud de onda. Una <b>rejilla de Bragg</b> refleja \(\lambda_B=2n_{ef}\Lambda\) y su desplazamiento mide deformación y temperatura:</p>
+<div class="eq">\[\frac{\Delta\lambda_B}{\lambda_B}=(1-p_e)\,\varepsilon+(\alpha+\xi)\,\Delta T,\]</div>
+<p>con \(p_e\approx0{,}22\) en sílice. A 1550 nm: ≈1,2 pm/µε y ≈10 pm/°C (orientativos). Son inmunes a interferencias electromagnéticas y se multiplexan muchas en una fibra.</p>
+<div class="sim" data-sim="if-fbg" data-title="Rejilla de Bragg: separar deformación y temperatura"></div>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>1000 franjas con He–Ne. Desplazamiento.
+<details><summary>Respuesta</summary><p>0,3164 mm.</p></details></li>
+<li><span class="lvl">Intermedio</span>FBG a 1550 nm, 500 µε sin cambio térmico.
+<details><summary>Respuesta</summary><p>\(1550\times0{,}78\times5\times10^{-4}=0{,}605\un{nm}\).</p></details></li>
+<li><span class="lvl">Avanzado</span>¿Cómo se separan \(\varepsilon\) y \(T\)?
+<details><summary>Respuesta</summary><p>Con una segunda rejilla libre de esfuerzo (solo ve temperatura) o dos rejillas con coeficientes distintos y un sistema 2×2.</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>Michelson y Morley (1887). Kersey et al., J. Lightwave Technol. 15 (1997) 1442, revisión de sensores con rejillas.</p></div>
+</section>
+</template>
+
+<template class="chapter-src" data-id="ultrasonido" data-num="22" data-title="Ultrasonido" data-part="Parte V · Ópticos y acústicos" data-short="Tiempo de vuelo, compensación de la velocidad del sonido, resolución, Doppler y arreglos">
+<p class="lead">Un transductor piezoeléctrico emite un pulso y escucha su eco. El tiempo mide distancia; el cambio de frecuencia, velocidad.</p>
+<section>
+<h2>Tiempo de vuelo</h2>
+<div class="eq key" data-name="Pulso–eco">\[d=\frac{c\,t}{2},\qquad c_{\text{aire}}\approx331{,}3\sqrt{1+\frac{t_C}{273{,}15}}\ \mathrm{m/s}.\]</div>
+<p>Cerca de 20 °C, \(c\) cambia unos 0,6 m/s por grado: un 0,18 % de error de distancia por cada grado no compensado. La <b>zona ciega</b> la fija el tiempo que el transductor sigue vibrando tras emitir; la resolución axial, la duración del pulso (\(c\,\tau_p/2\)).</p>
+<div class="sim" data-sim="us-eco" data-title="Pulso y eco: umbral, ruido, temperatura y dos blancos cercanos"></div>
+<div class="sim-guide"><ul>
+<li>El error mezcla dos causas de signo opuesto: aire más caliente que el supuesto (acorta la distancia indicada) y el retardo del umbral, que dispara cuando la envolvente ya creció (la alarga). Ponga 20 °C para ver solo el segundo.</li>
+<li>Suba el umbral o el ruido y vea cuándo se pierde el eco o aparece una detección falsa.</li>
+</ul></div>
+</section>
+<section>
+<h2>Haz, atenuación e impedancia</h2>
+<p>Un pistón de diámetro \(D\) concentra el haz con semiángulo \(\sen\theta=1{,}22\lambda/D\). La atenuación en aire crece mucho con la frecuencia, así que hay un compromiso entre alcance y resolución. En una interfaz, la fracción reflejada de intensidad es \([(Z_2-Z_1)/(Z_2+Z_1)]^2\), con \(Z=\rho c\): entre piezocerámica y aire casi todo se refleja, y por eso se usan capas de adaptación.</p>
+</section>
+<section>
+<h2>Doppler</h2>
+<div class="eq">\[f_d\approx\frac{2vf_0\cos\theta}{c}\qquad(v\ll c).\]</div>
+<p>Se usa en flujo sanguíneo, caudalímetros para líquidos con partículas y radares de velocidad (con microondas). Cerca de \(\theta=90^\circ\) no hay señal.</p>
+<div class="sim" data-sim="us-doppler" data-title="Desplazamiento Doppler y el efecto del ángulo"></div>
+<div class="box ex"><h4>Sangre</h4><p>5 MHz, \(v=0{,}5\un{m/s}\), \(\theta=60^\circ\), \(c=1540\un{m/s}\).</p>
+<details><summary>Solución</summary><p>\(f_d=2\times0{,}5\times5\times10^6\times0{,}5/1540=1{,}62\un{kHz}\): está en la banda audible.</p></details></div>
+</section>
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Eco a 5,83 ms en aire a 20 °C.
+<details><summary>Respuesta</summary><p>1,00 m.</p></details></li>
+<li><span class="lvl">Intermedio</span>Longitud de onda a 40 kHz y 20 °C.
+<details><summary>Respuesta</summary><p>8,6 mm.</p></details></li>
+<li><span class="lvl">Avanzado</span>Pulso de 8 ciclos a 40 kHz: separación mínima de dos blancos.
+<details><summary>Respuesta</summary><p>\(\tau_p=0{,}2\un{ms}\Rightarrow c\tau_p/2\approx34\un{mm}\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>Kinsler, Frey, Coppens y Sanders, <em>Fundamentals of Acoustics</em>. O. Cramer, J. Acoust. Soc. Am. 93 (1993) 2510 (c en aire húmedo).</p></div>
+</section>
+</template>

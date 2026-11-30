@@ -1,0 +1,78 @@
+<template class="chapter-src" data-id="mimo" data-num="24" data-title="Sistemas multivariables" data-part="Parte VIII · Robustez y no linealidad" data-short="Matrices de transferencia, interacción entre lazos, matriz de ganancias relativas (RGA) y emparejamiento de variables, valores singulares y número de condición, control descentralizado y desacoplamiento, columna de destilación Wood–Berry">
+<p class="lead">Casi ningún sistema real tiene una sola entrada y una sola salida. Una columna de destilación tiene el reflujo y el vapor como actuadores y la composición del destilado y del fondo como variables a controlar; un avión tiene alerones, timón y elevador para controlar balanceo, guiñada y cabeceo; un robot, un motor por articulación. En estos sistemas, cada entrada afecta a <em>varias</em> salidas: hay <em>interacción</em>. Se puede controlar cada salida con su propio lazo y esperar lo mejor, o tratar el sistema como un todo. Este capítulo da las herramientas para decidir y las ilustra con la columna de destilación de Wood y Berry (1973), el ejemplo clásico de los textos de control de procesos.</p>
+
+<section>
+<h2>La matriz de transferencia</h2>
+<p>Un sistema con \(p\) entradas y \(m\) salidas tiene una <span class="term">matriz de transferencia</span> \(G(s)\) de \(m\times p\) elementos, \(G_{ij}(s)=Y_i/U_j\) con las demás entradas en cero. Con el espacio de estados, \(G(s)=C(sI-A)^{-1}B+D\). La columna de Wood y Berry (con las variables en minutos) es</p>
+<div class="eq key" data-name="Columna de destilación de Wood–Berry">\[G(s)=\begin{bmatrix}\dfrac{12.8\,e^{-s}}{16.7s+1}&\dfrac{-18.9\,e^{-3s}}{21s+1}\\\dfrac{6.6\,e^{-7s}}{10.9s+1}&\dfrac{-19.4\,e^{-3s}}{14.4s+1}\end{bmatrix}\]</div>
+<p>con entradas el reflujo \(u_1\) y el vapor \(u_2\), y salidas la composición del destilado \(y_1\) y del fondo \(y_2\). Cada entrada afecta a las dos salidas con ganancias del mismo orden: el reflujo sube la composición del destilado (\(+12.8\)) y también la del fondo (\(+6.6\)); el vapor las baja a las dos (\(-18.9\) y \(-19.4\)). Las ganancias cruzadas son tan grandes como las directas.</p>
+<p>Los <em>polos</em> del sistema son los de \(\det(sI-A)\) (la unión de los denominadores de \(G\)); los <em>ceros de transmisión</em> son los valores de \(s\) donde \(G(s)\) pierde rango: ya no basta mirar los ceros de cada elemento. Un sistema con tantas entradas como salidas puede tener un cero de transmisión en el semiplano derecho aunque ningún elemento individual lo tenga, y la restricción es entonces <em>direccional</em> (el cero limita solo ciertas combinaciones de entradas).</p>
+</section>
+
+<section>
+<h2>Interacción y matriz de ganancias relativas</h2>
+<p>Si se cierra el lazo \(y_1\)–\(u_1\), ¿cuánto cambia la ganancia efectiva del lazo \(y_2\)–\(u_2\)? Bristol (1966) propuso medirlo con la <span class="term">matriz de ganancias relativas</span> (RGA), evaluada normalmente en régimen estacionario:</p>
+<div class="eq key" data-name="RGA (matriz de ganancias relativas)">\[\Lambda=G\circ\bigl(G^{-1}\bigr)^{\mathsf T},\qquad\text{para }2\times2:\ \ \lambda_{11}=\frac{g_{11}g_{22}}{g_{11}g_{22}-g_{12}g_{21}},\ \ \lambda_{12}=1-\lambda_{11}.\]</div>
+<p>El elemento \(\lambda_{ij}\) es el cociente entre la ganancia de \(u_j\) a \(y_i\) con los demás lazos <em>abiertos</em> y con ellos <em>cerrados</em> (con control perfecto). Las filas y columnas suman 1. Para emparejar variables:</p>
+<ul>
+<li>\(\lambda\approx1\): sin interacción; el lazo \(y_i\)–\(u_j\) funciona igual con o sin los otros: se puede emparejar.</li>
+<li>\(\lambda>1\) (hasta unos pocos): al cerrar los otros lazos, la ganancia del lazo se divide entre \(\lambda\): interacción moderada; es el caso del Wood–Berry.</li>
+<li>\(\lambda\gg1\): el sistema es casi singular; cualquier error del modelo se amplifica (un mal emparejamiento).</li>
+<li>\(\lambda<0\): <b>no emparejar</b>. Cerrar el otro lazo <em>invierte el signo</em> de la ganancia del lazo: los lazos individuales son estables, pero al cerrar el segundo, el primero se vuelve inestable (o el sistema es inestable en cierto orden de cierre).</li>
+</ul>
+<div class="box ex"><h4>Emparejar variables en la columna de destilación</h4>
+<p>Calcule la RGA con las ganancias estáticas \(G(0)=\begin{bmatrix}12.8&-18.9\\6.6&-19.4\end{bmatrix}\) y decida el emparejamiento.</p>
+<details><summary>Solución</summary><p>\(\det G(0)=12.8(-19.4)-(-18.9)(6.6)=-248.3+124.7=-123.6\). \(\lambda_{11}=\dfrac{12.8\cdot(-19.4)}{-123.6}=2.01\) y \(\lambda_{12}=-1.01\). Los elementos diagonales son \(>1\) y positivos: el emparejamiento \(y_1\)–\(u_1\), \(y_2\)–\(u_2\) es el adecuado (el cruzado tiene \(\lambda=-1.01\), prohibido). Pero la interacción es fuerte: al cerrar el lazo 2, la ganancia efectiva del lazo 1 pasa de 12.8 a \(12.8/2.01=6.37\), la mitad. El número de condición de \(G(0)\) es 7.5 (valores singulares 30.4 y 4.06): hay una dirección de entradas cuatro veces menos «potente» que la otra.</p></details>
+</div>
+<div class="sim" data-sim="rga" data-title="RGA: ¿cuánto interactúan los lazos? Ganancias estáticas de una planta 2 × 2"></div>
+<div class="sim-guide"><ul>
+<li>Con los valores de Wood–Berry (preset): \(\Lambda=\begin{bmatrix}2.01&-1.01\\-1.01&2.01\end{bmatrix}\); número de condición 7.48; determinante \(-123.6\). Es una interacción fuerte pero con emparejamiento correcto.</li>
+<li>«Casi diagonal» (\(g_{12}\), \(g_{21}\) pequeñas): \(\lambda_{11}=1.006\); sin interacción: dos lazos independientes. «Mal emparejado» (\(g_{11}=2\), \(g_{12}=10\), \(g_{21}=9\), \(g_{22}=1\)): \(\lambda_{11}=-0.023\): el emparejamiento diagonal es el equivocado; el cruzado (\(\lambda_{12}=1.023\)) es el que corresponde.</li>
+<li>La RGA <em>no depende de la escala</em> de las entradas o salidas (cambiar unidades no la modifica), a diferencia de los valores singulares, que sí dependen.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Valores singulares y direccionalidad</h2>
+<p>En un sistema multivariable la «ganancia» a una frecuencia depende de la <em>dirección</em> de la entrada. Con la descomposición en valores singulares \(G(\jw)=U\Sigma V^{\mathsf H}\), la ganancia máxima es \(\bar\sigma(G)\) (entrada en la dirección del primer vector singular derecho) y la mínima, \(\underline\sigma(G)\). La razón \(\gamma=\bar\sigma/\underline\sigma\) es el <span class="term">número de condición</span>: un valor grande indica un sistema muy direccional, difícil de controlar por su sensibilidad a errores de modelo. Los lazos se miden con \(\bar\sigma(S)\) y \(\bar\sigma(T)\) en lugar del módulo; el pico \(\|S\|_\infty\) es la medida de robustez multivariable, y el «ancho de banda» es la frecuencia en que \(\bar\sigma(L)\) cruza 1 (\(\underline\sigma(L)\) la fija por debajo).</p>
+<div class="sim" data-sim="sigma-mimo" data-title="Valores singulares de la columna de destilación en función de la frecuencia"></div>
+<div class="sim-guide"><ul>
+<li>A baja frecuencia: \(\bar\sigma=30.4\), \(\underline\sigma=4.06\), número de condición 7.5. Con los retardos, \(\bar\sigma\) cruza 1 en 1.65 rad/min; sin ellos, en 1.90 rad/min.</li>
+<li>El número de condición en \(\omega=0.1\) rad/min es 5.2 con los retardos y 6.7 sin ellos: un retardo no cambia el módulo de cada elemento (\(|e^{-\jw L}|=1\)), pero desfasa los cuatro elementos entre sí y modifica la direccionalidad de la matriz.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Control descentralizado y desacoplamiento</h2>
+<p>La estrategia más simple es el <b>control descentralizado</b>: un PI por pareja \(y_i\)–\(u_i\), diseñado ignorando la interacción. Funciona bien si \(\Lambda\approx I\). Cuando hay interacción, el lazo 2 «ve» una perturbación que es la acción del lazo 1, y viceversa. La alternativa es el <span class="term">desacoplador</span> \(D(s)\): un precompensador tal que \(G(s)D(s)\) sea (casi) diagonal; con él, cada lazo ve una planta independiente. El más simple es el estático, \(D=G(0)^{-1}\) (hace \(GD=I\) en régimen estacionario); el dinámico, \(D(s)=G(s)^{-1}\)\(\cdot\)(diagonal), exige invertir retardos y ceros y casi nunca es realizable.</p>
+<div class="sim" data-sim="wood-berry" data-title="La columna de destilación: dos lazos PI independientes frente a un desacoplador estático"></div>
+<div class="sim-guide"><ul>
+<li><b>Dos lazos independientes</b> con los PI de SIMC (\(K_{c1}=0.652\), \(T_{i1}=8\) min; \(K_{c2}=-0.124\), \(T_{i2}=14.4\) min; observe el signo negativo: la planta del lazo 2 tiene ganancia negativa). Al subir \(r_1\) en \(t=5\) min, \(y_1\) sigue con 16 % de sobreimpulso y asentamiento de 24 min, pero \(y_2\) se desvía hasta 0.85 (casi el valor del escalón: la interacción es enorme). Al subir \(r_2\) en \(t=150\) min, \(y_1\) se desvía a su vez 0.24.</li>
+<li><b>Con el desacoplador estático</b> \(G(0)^{-1}\) y PI de ganancia positiva (\(K_c=0.8\), \(T_i=10\) y 12 min; el desacoplador cambia el signo): \(y_1\) casi sin sobreimpulso (1 %), asentamiento de 30 min y desviación de \(y_2\) de solo 0.22 (cuatro veces menor). El desacoplador «cancela» en régimen la interacción; queda la dinámica, que es la que hace la desviación transitoria.</li>
+<li>Suba el factor de ganancia: con 1.5, el lazo descentralizado ya da 38 % de sobreimpulso en \(y_1\) y 1.04 de desviación en \(y_2\); con 2 es <em>inestable</em>. El desacoplado tolera hasta 3 (17 % de sobreimpulso, desviación de 0.49): la interacción reduce el margen. Pero el desacoplador se apoya en un modelo exacto: con errores en las ganancias, la cancelación se degrada.</li>
+</ul></div>
+<div class="box warn"><h4>Cuidado con las plantas mal condicionadas</h4><p>Un desacoplador necesita \(G^{-1}\): si el número de condición es grande (por ejemplo 100), cualquier error del modelo se amplifica 100 veces y el «desacople» puede empeorar la interacción. En esos casos conviene no desacoplar y usar un control multivariable robusto (\(H_\infty\), \(\mu\)) o restringir el desacoplamiento a las direcciones fuertes.</p></div>
+</section>
+
+<section>
+<h2>Y los métodos del espacio de estados</h2>
+<p>El LQR, el filtro de Kalman, el LQG y la síntesis \(H_\infty\) (capítulos 19, 20 y 23) funcionan <em>tal cual</em> para sistemas multivariables: \(B\) tiene \(p\) columnas, \(K\) es una matriz de \(p\times n\), las ecuaciones de Riccati no cambian. El LQR de una columna de destilación equilibra automáticamente las dos salidas con los pesos de \(Q\) y \(R\). El control predictivo (capítulo 26) maneja además restricciones sobre las entradas y las salidas, el punto fuerte de los grandes procesos industriales. Los lazos PI descentralizados, sin embargo, siguen siendo la base de la mayoría de las plantas por su simplicidad.</p>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Calcule la RGA de \(G(0)=\begin{bmatrix}2&1\\1&2\end{bmatrix}\).
+<details><summary>Respuesta</summary><p>\(\det=3\); \(\lambda_{11}=\dfrac{2\cdot2}{3}=1.333\), \(\lambda_{12}=-0.333\). \(\Lambda=\begin{bmatrix}1.333&-0.333\\-0.333&1.333\end{bmatrix}\): emparejar la diagonal.</p></details></li>
+<li><span class="lvl">Básico</span>En Wood–Berry, ¿cuánto vale la ganancia efectiva del lazo \(y_1\)–\(u_1\) con el lazo 2 cerrado con control perfecto?
+<details><summary>Respuesta</summary><p>\(g_{11}/\lambda_{11}=12.8/2.01=6.37\): la mitad de la ganancia con el lazo 2 abierto.</p></details></li>
+<li><span class="lvl">Intermedio</span>Para \(G(0)=\begin{bmatrix}2&1\\1&2\end{bmatrix}\) halle el desacoplador estático \(D=G(0)^{-1}\) y verifique \(G(0)D=I\).
+<details><summary>Respuesta</summary><p>\(D=\dfrac13\begin{bmatrix}2&-1\\-1&2\end{bmatrix}\); \(GD=\dfrac13\begin{bmatrix}4-1&-2+2\\2-2&-1+4\end{bmatrix}=I\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Calcule los valores singulares y el número de condición de \(G=\begin{bmatrix}1&0\\0&0.05\end{bmatrix}\). ¿Es difícil de controlar?
+<details><summary>Respuesta</summary><p>\(\bar\sigma=1\), \(\underline\sigma=0.05\), \(\gamma=20\): la dirección de \(u_2\) es 20 veces menos eficaz; pedir la misma salida en ambas direcciones exige una entrada 20 veces mayor en \(u_2\). Es moderadamente difícil, y un desacoplador no ayudaría (ya es diagonal).</p></details></li>
+<li><span class="lvl">Avanzado</span>Demuestre que \(\lambda_{11}+\lambda_{12}=1\) para un sistema 2×2.
+<details><summary>Respuesta</summary><p>\(\lambda_{12}=-\dfrac{g_{12}g_{21}}{g_{11}g_{22}-g_{12}g_{21}}\) y \(\lambda_{11}=\dfrac{g_{11}g_{22}}{g_{11}g_{22}-g_{12}g_{21}}\). Suma: \(\dfrac{g_{11}g_{22}-g_{12}g_{21}}{g_{11}g_{22}-g_{12}g_{21}}=1\). En general, \(\sum_j\lambda_{ij}=\sum_i\lambda_{ij}=1\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>E. H. Bristol, «On a new measure of interaction for multivariable process control», <em>IEEE Trans. Autom. Control</em> 11, 133 (1966). R. K. Wood y M. W. Berry, «Terminal composition control of a binary distillation column», <em>Chem. Eng. Sci.</em> 28, 1707 (1973). S. Skogestad e I. Postlethwaite, <em>Multivariable Feedback Control</em>, 2.ª ed., Wiley, 2005, caps. 3, 4 y 10. J. M. Maciejowski, <em>Multivariable Feedback Design</em>, Addison-Wesley, 1989. D. E. Seborg, T. F. Edgar, D. A. Mellichamp y F. J. Doyle, <em>Process Dynamics and Control</em>, 4.ª ed., Wiley, 2016, cap. 18. K. Zhou, J. C. Doyle y K. Glover, <em>Robust and Optimal Control</em>, Prentice Hall, 1996.</p></div>
+</section>
+</template>

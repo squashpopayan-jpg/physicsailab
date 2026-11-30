@@ -3331,6 +3331,25 @@
         }
     };
 
+    // =========================================================================
+    // JUEGO 6: CIRCUITO GOLDBERG 3D (REACCIONES EN CADENA & PLANCK.JS)
+    // =========================================================================
+    const GoldbergGame = {
+        init(container) {
+            container.innerHTML = `
+                <div style="position:relative; width:100%; height:640px; border-radius:14px; overflow:hidden; border:1px solid rgba(255,200,61,0.3); background:#101528; box-shadow:0 12px 36px rgba(0,0,0,0.45);">
+                    <div style="position:absolute; top:12px; right:14px; z-index:10; display:flex; gap:8px;">
+                        <a href="/juegos/goldberg/index.html" target="_blank" class="btn btn-secondary" style="font-size:0.78rem; padding:0.4rem 0.85rem; background:rgba(16,21,40,0.9); border-color:#ffc83d; color:#ffc83d; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:5px; border-radius:8px;">
+                            <span>↗️</span> <strong>Pantalla Completa</strong>
+                        </a>
+                    </div>
+                    <iframe src="/juegos/goldberg/index.html" style="width:100%; height:100%; border:none; display:block;" title="Circuito Goldberg 3D - Reacciones en Cadena" allow="autoplay; fullscreen"></iframe>
+                </div>
+            `;
+        },
+        destroy() {}
+    };
+
     // Public Switcher
     window.switchPhysicsGame = function(gameId) {
         if (currentGame === 'cannon') CannonGame.destroy();
@@ -3338,6 +3357,7 @@
         else if (currentGame === 'circuit') CircuitGame.destroy();
         else if (currentGame === 'snake') QuantumSnakeGame.destroy();
         else if (currentGame === 'pacman') PacCoulombGame.destroy();
+        else if (currentGame === 'goldberg') GoldbergGame.destroy();
 
         currentGame = gameId;
         playSound('click');
@@ -3354,6 +3374,7 @@
         else if (gameId === 'circuit') CircuitGame.init(arena);
         else if (gameId === 'snake') QuantumSnakeGame.init(arena);
         else if (gameId === 'pacman') PacCoulombGame.init(arena);
+        else if (gameId === 'goldberg') GoldbergGame.init(arena);
     };
 
     window.CannonGame = CannonGame;
@@ -3361,6 +3382,7 @@
     window.CircuitGame = CircuitGame;
     window.QuantumSnakeGame = QuantumSnakeGame;
     window.PacCoulombGame = PacCoulombGame;
+    window.GoldbergGame = GoldbergGame;
 
     // Inicialización inteligente y ahorro de CPU: Los bucles a 60fps solo se ejecutan
     // cuando el usuario ingresa visualmente a la sección de juegos.

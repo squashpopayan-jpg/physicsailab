@@ -1,0 +1,83 @@
+<template class="chapter-src" data-id="error" data-num="6" data-title="Error en estado estacionario y tipo de sistema" data-part="Parte II · Análisis en el dominio del tiempo" data-short="Error de seguimiento, tipo de sistema y constantes de error de posición, velocidad y aceleración, rechazo de perturbaciones, efecto del sensor, principio del modelo interno y controladores resonantes">
+<p class="lead">Un sistema estable y rápido todavía puede ser inútil si se queda siempre a 3 % de la referencia, o si cada vez que cambia la carga la salida se corre. La precisión en régimen permanente se mide por el <em>error de estado estacionario</em>, y casi toda su teoría se reduce a una pregunta: ¿cuántos integradores hay en el lazo, y dónde? Este capítulo contesta con tres fórmulas, una tabla y una idea poderosa, el principio del modelo interno.</p>
+
+<section>
+<h2>Error de seguimiento y tipo de sistema</h2>
+<p>En un lazo con realimentación unitaria, el error \(e=r-y\) tiene transformada \(E(s)=R(s)/(1+L(s))=S(s)R(s)\). Si el lazo es estable, el teorema del valor final da el error permanente directamente:</p>
+<div class="eq key" data-name="Error permanente">\[e_{ss}=\lim_{t\to\infty}e(t)=\lim_{s\to0}\frac{s\,R(s)}{1+L(s)}.\]</div>
+<p>Escribiendo \(L(s)=K\,\dfrac{\prod(s+z_i)}{s^{k}\prod(s+p_j)}\), el entero \(k\) (el número de integradores, es decir, de polos en el origen) es el <span class="term">tipo del sistema</span>. Para las tres referencias estándar, escalón de amplitud 1, rampa \(r=t\) y parábola \(r=t^2/2\), se definen las <span class="term">constantes de error</span></p>
+<div class="eq key" data-name="Constantes de error">\[K_p=\lim_{s\to0}L(s),\qquad K_v=\lim_{s\to0}s\,L(s),\qquad K_a=\lim_{s\to0}s^2L(s),\]</div>
+<p>y el error permanente es \(1/(1+K_p)\), \(1/K_v\) y \(1/K_a\) respectivamente:</p>
+<div class="tablewrap"><table>
+<tr><th>Tipo</th><th class="c">Escalón</th><th class="c">Rampa</th><th class="c">Parábola</th></tr>
+<tr><td>0</td><td class="c">\(\dfrac1{1+K_p}\)</td><td class="c">\(\infty\)</td><td class="c">\(\infty\)</td></tr>
+<tr><td>1</td><td class="c">0</td><td class="c">\(\dfrac1{K_v}\)</td><td class="c">\(\infty\)</td></tr>
+<tr><td>2</td><td class="c">0</td><td class="c">0</td><td class="c">\(\dfrac1{K_a}\)</td></tr>
+</table></div>
+<p>Cada integrador añadido sube en uno la complejidad de la referencia que se puede seguir sin error. A cambio, cada integrador resta 90° de fase y cuesta estabilidad: los sistemas de tipo 2 son más difíciles de estabilizar y suelen exigir un cero (un controlador PD o de adelanto). Un tipo 0 tiene siempre un error a un escalón que solo se reduce subiendo la ganancia.</p>
+<div class="box ex"><h4>Tres ejemplos de constantes de error</h4>
+<p>(a) \(L=\dfrac{10}{s(s+2)}\), rampa unitaria. (b) \(L=\dfrac{8}{(s+1)(s+3)}\), escalón unitario; ¿qué ganancia da un error de 1 %? (c) \(L=\dfrac{20(s+3)}{s^2(s+5)}\), parábola \(r=t^2/2\).</p>
+<details><summary>Solución</summary><p>(a) Tipo 1, \(K_v=\lim s\,L=10/2=5\): \(e_{ss}=0.2\). (b) Tipo 0, \(K_p=8/3=2.667\): \(e_{ss}=1/(1+2.667)=0.2727\). Para \(e_{ss}\le1\,\%\) se necesita \(K_p\ge99\); como \(L(0)=K/3\), \(K\ge297\). El lazo cerrado, \(s^2+4s+3+K\), sigue siendo estable, pero con \(K=297\) sería extremadamente oscilatorio (\(\zeta=0.115\)): bajar el error con ganancia pura tiene un límite de diseño. (c) Tipo 2, \(K_a=\lim s^2L=20\cdot3/5=12\): \(e_{ss}=1/12=0.0833\).</p></details>
+</div>
+<div class="sim" data-sim="tipo" data-title="Tipo 0, 1 y 2 frente a escalón, rampa y parábola"></div>
+<div class="sim-guide"><ul>
+<li>Tipo 1 con rampa y \(K=10\): el error se estabiliza en \(1/K_v=0.2\); doble la ganancia y se reduce a 0.1. Con escalón el error de ese mismo sistema tiende a cero.</li>
+<li>Tipo 0 con escalón y \(K=10\): \(K_p=5\), \(e_{ss}=1/6=0.167\). Con rampa, el error crece sin límite: un tipo 0 no puede seguir una rampa.</li>
+<li>Tipo 2 con parábola y \(K=10\): \(K_a=2\), \(e_{ss}=0.5\). Con rampa el error tiende a cero.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Rechazo de perturbaciones</h2>
+<p>La precisión frente a las perturbaciones depende de <em>dónde</em> están los integradores. Con una perturbación \(d\) que entra a la planta, \(Y/D=P/(1+L)\), y para un escalón de \(d\) el error es \(P(0)/(1+L(0))\) en el sistema de tipo 0 y cero si hay un integrador <em>en el controlador</em>, que es lo que cambia \(L(0)\) a infinito sin alterar \(P(0)\). Si el integrador está en la planta (un servo de posición, un tanque), pero no en el controlador, un par de carga constante produce un error permanente: lo que importa es el integrador entre el punto donde se mide el error y el punto donde entra la perturbación.</p>
+<div class="box warn"><h4>Un integrador en la planta no rechaza perturbaciones a su entrada</h4><p>Con \(P=1/s\) (la posición de un motor ideal) y un controlador proporcional, \(Y/D=\dfrac{1/s}{1+K_p/s}=\dfrac1{s+K_p}\): un par de carga constante \(d\) deja un error \(d/K_p\). Para eliminarlo hace falta integrar el error en el controlador (control PI).</p></div>
+<p>En la planta \(P=2/(3s+1)\) que se usa abajo, un escalón de perturbación \(d=-0.5\) en \(t=15\) s da, con control solo proporcional \(K_p=3\), un error adicional permanente de \(0.5\cdot2/(1+6)=0.143\); la salida baja de 0.857 a 0.714. Con acción integral vuelve exactamente a 1.</p>
+<div class="sim" data-sim="perturbacion" data-title="Una perturbación de carga: P, PI y PID"></div>
+<div class="sim-guide"><ul>
+<li>Con \(P\) y \(K_p=3\): error permanente total 0.286 (0.143 de la referencia y 0.143 de la perturbación); subiendo a \(K_p=10\) baja a 0.095, pero nunca se anula. Con \(PI\) (\(K_p=3\), \(T_i=3\) s): desviación máxima 0.117 y la salida regresa a 1 en unos 6.9 s tras la perturbación.</li>
+<li>Con \(PI\) de \(K_p=8\), \(T_i=3\): la desviación máxima cae a 0.052 y la recuperación a 3.6 s. El PID con \(T_d=0.5\) reduce la desviación de 0.117 a 0.105: el término derivativo reacciona a la rapidez del cambio, no a su tamaño.</li>
+<li>La integral elimina el error permanente; la ganancia proporcional limita la desviación máxima. Son efectos distintos, y se necesitan los dos.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>El lazo es tan exacto como su sensor</h2>
+<p>Con una ganancia de lazo alta, la salida sigue a \(r/H\), no a \(r\): la realimentación fuerza que la <em>medida</em> coincida con la referencia, y si el sensor lee mal, la salida lo reproduce. Con \(L=K/(s+1)\) y un sensor de ganancia \(H=1+\delta\), la salida final es \(y=K/(1+KH)\to1/H\). Un sensor con 5 % de error de ganancia deja la salida en 0.952 aunque \(K\to\infty\); con \(K=50\) queda en 0.935, 6.5 % por debajo de la referencia. La realimentación reduce todos los errores <em>de la planta</em>, pero ninguno del sensor: por eso se gasta más en el sensor que en el actuador cuando se necesita precisión.</p>
+<div class="sim" data-sim="sensor" data-title="Un sensor con error de ganancia: la salida lo hereda"></div>
+<div class="sim-guide"><ul>
+<li>Con \(\delta=+5\) %: \(K=10\) da 0.870, \(K=50\), 0.935, \(K=200\), 0.948, siempre debajo de \(1/1.05=0.952\). Con \(\delta=-5\) %, el límite es \(1/0.95=1.053\): la salida se pasa de la referencia.</li>
+<li>Con un sensor perfecto la salida se acerca a 1 al subir \(K\) (0.980 con \(K=50\)); con sensor imperfecto, a \(1/H\).</li>
+</ul></div>
+</section>
+
+<section>
+<h2>El principio del modelo interno</h2>
+<p>Los integradores se necesitan porque las referencias y perturbaciones de la tabla (constantes, rampas, parábolas) son señales cuyo modelo es \(1/s^k\). La generalización, debida a Francis y Wonham (1976), dice: <b>para seguir sin error en régimen permanente una señal, o rechazarla, el lazo debe contener un modelo de la señal</b>. Si la referencia es sinusoidal de frecuencia \(\omega_0\), el controlador necesita un par de polos en \(\pm\jw_0\), un <span class="term">controlador resonante</span>: \(C_r=K_r\,s/(s^2+\omega_0^2)\). Así, \(L(\jw_0)=\infty\), \(S(\jw_0)=0\), y el error a esa frecuencia se anula, igual que un integrador anula el error a frecuencia cero. Es la base del control repetitivo, de los inversores conectados a la red (50 o 60 Hz), de las fuentes de potencia y de los compensadores de vibración.</p>
+<div class="box ex"><h4>Seguir un seno de 2 rad/s</h4>
+<p>La planta \(P=4/((s+1)(s+2))\) con un PI (\(K_p=2\), \(T_i=2\)) tiene sensibilidad \(|S(2\jw)|=0.877\): el error de seguimiento a 2 rad/s es el 88 % de la amplitud. Añada un término resonante a 2 rad/s.</p>
+<details><summary>Solución</summary><p>Con \(C=K_p(1+1/(T_is))+K_rs/(s^2+4)\) la sensibilidad en \(\omega_0=2\) es exactamente cero. El lazo es estable para \(0<K_r\lesssim3.85\); con \(K_r=1.5\) los polos del lazo cerrado son \(-0.92\pm1.97\jw\), \(-0.50\) y \(-0.33\pm2.59\jw\): el error decae como \(e^{-0.33t}\) hasta cero (pasa de 18 % de amplitud en \(t=10\) s a menos de 1 % en \(t=20\) s). Con \(K_r\ge4\) los polos resonantes cruzan al semiplano derecho y el lazo se vuelve inestable.</p></details>
+</div>
+<div class="sim" data-sim="modelo-interno" data-title="Seguir una referencia sinusoidal: PI frente a PI con término resonante"></div>
+<div class="sim-guide"><ul>
+<li>Con el PI solo, el error es del 88 % de la amplitud de \(r\) a \(\omega_0=2\); con el resonante (\(K_r=1.5\)) el error se desvanece tras unos 15 s. En el PI la sensibilidad crece con la frecuencia (0.20 a 0.5 rad/s, 0.35 a 1, 0.88 a 2, 1.48 a 3 rad/s): el seguimiento empeora a frecuencias más altas.</li>
+<li>Cambie \(\omega_0\) de 2 a 2.6: el controlador resonante, sintonizado a 2 rad/s, ya no cancela el error: el modelo interno debe coincidir con la señal. Con \(K_r>3.85\) el lazo es inestable.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Clasifique por tipo \(L_1=\dfrac{5}{(s+1)(s+4)}\), \(L_2=\dfrac{3}{s(s+6)}\) y \(L_3=\dfrac{2(s+1)}{s^2(s+3)}\), y dé la constante de error relevante.
+<details><summary>Respuesta</summary><p>\(L_1\): tipo 0, \(K_p=5/4=1.25\). \(L_2\): tipo 1, \(K_v=3/6=0.5\). \(L_3\): tipo 2, \(K_a=2/3=0.667\).</p></details></li>
+<li><span class="lvl">Básico</span>Para \(L_2\) del problema anterior, ¿cuál es el error a una rampa unitaria? ¿Qué ganancia extra lo reduce a 0.05?
+<details><summary>Respuesta</summary><p>\(e_{ss}=1/K_v=2\). Para 0.05 hace falta \(K_v=20\), es decir, multiplicar la ganancia por 40.</p></details></li>
+<li><span class="lvl">Intermedio</span>Un lazo con \(L=\dfrac{K}{s(s+4)}\) debe seguir una rampa con error \(\le0.02\). ¿Qué \(K\) se necesita y cuál será el sobreimpulso al escalón?
+<details><summary>Respuesta</summary><p>\(K_v=K/4\), \(1/K_v\le0.02\Rightarrow K\ge200\). Lazo cerrado \(s^2+4s+200\): \(\omega_n=14.1\), \(\zeta=2/14.1=0.141\), \(M_p=\exp(-\pi\cdot0.141/0.99)=64\,\%\): cumplir la precisión con ganancia pura destruye el transitorio; hace falta compensación (capítulo 8).</p></details></li>
+<li><span class="lvl">Intermedio</span>Un servo de posición \(P=1/(s(s+2))\) con \(C=K_p=10\) sufre un par de carga constante a la entrada de la planta de 0.4. ¿Cuál es el error permanente? ¿Qué lo elimina?
+<details><summary>Respuesta</summary><p>\(Y/D=P/(1+K_pP)=1/(s^2+2s+10)\), valor final \(0.4/10=0.04\). Se elimina con un controlador PI, que pone un integrador entre el error y el punto de la perturbación.</p></details></li>
+<li><span class="lvl">Avanzado</span>Demuestre que con realimentación unitaria y \(L\) de tipo \(k\), el error permanente a \(r=t^k/k!\) vale \(1/K_k\), con \(K_k=\lim_{s\to0}s^kL(s)\).
+<details><summary>Respuesta</summary><p>\(R=1/s^{k+1}\), \(e_{ss}=\lim_{s\to0}\dfrac{s\cdot s^{-(k+1)}}{1+L}=\lim\dfrac{s^{-k}}{1+L}=\lim\dfrac{1}{s^k+s^kL}\). Como \(L\sim K_k/s^k\), \(s^kL\to K_k\) y \(s^k\to0\): \(e_{ss}=1/K_k\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>B. A. Francis y W. M. Wonham, «The internal model principle of control theory», <em>Automatica</em> 12, 457 (1976). K. Ogata, <em>Ingeniería de control moderna</em>, 5.ª ed., Pearson, 2010, cap. 5. N. S. Nise, <em>Control Systems Engineering</em>, 8.ª ed., Wiley, 2019, cap. 7. G. F. Franklin, J. D. Powell y A. Emami-Naeini, <em>Feedback Control of Dynamic Systems</em>, 8.ª ed., Pearson, 2019, cap. 4. K. J. Åström y R. M. Murray, <em>Feedback Systems</em>, 2.ª ed., Princeton, 2021, cap. 12.</p></div>
+</section>
+</template>

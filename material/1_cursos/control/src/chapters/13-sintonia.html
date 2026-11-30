@@ -1,0 +1,100 @@
+<template class="chapter-src" data-id="sintonia" data-num="13" data-title="Sintonía de PID e identificación" data-part="Parte V · Control PID" data-short="Modelo de primer orden con retardo, identificación a partir de la respuesta al escalón, reglas de Ziegler–Nichols, Cohen–Coon, IMC y SIMC, compromiso entre rapidez y robustez, método del relé de Åström y Hägglund, controlabilidad según la razón retardo/constante de tiempo">
+<p class="lead">Un PID no sirve sin sus tres números, y la mayoría de los lazos industriales se sintonizan en el sitio, con la planta funcionando, sin un modelo físico. Las reglas que lo permiten, de Ziegler y Nichols (1942) a las de Skogestad (2003), parten de un modelo muy simple (un primer orden con retardo) obtenido de un experimento de unos minutos. Este capítulo muestra cómo identificar ese modelo, cómo usar las reglas y, sobre todo, qué cuestan: cada regla elige un punto distinto en el compromiso entre rapidez y robustez.</p>
+
+<section>
+<h2>El modelo de primer orden con retardo</h2>
+<p>Casi cualquier proceso estable y sin oscilación se parece, visto con un escalón en la entrada, a</p>
+<div class="eq key" data-name="Modelo FOPDT">\[G(s)\approx\frac{K\,e^{-Ls}}{Ts+1},\]</div>
+<p>donde \(K\) es la ganancia estática, \(T\) la constante de tiempo y \(L\) el retardo aparente. Los polos rápidos de un sistema de orden superior no se distinguen de un retardo puro: la planta \(2/((2s+1)(0.5s+1)(0.2s+1))\) se aproxima por \(K=2\), \(T=2.14\) s y \(L=0.64\) s. El experimento es un escalón en la entrada con el lazo abierto (<em>curva de reacción</em>): se registra la salida y se ajusta el modelo. Hay tres maneras:</p>
+<ul>
+<li><b>Tangente</b> (Ziegler–Nichols): se traza la tangente en el punto de inflexión; el retardo es su intersección con el eje de tiempo y la constante de tiempo, el tiempo hasta que llega al valor final. Es sensible a la forma de trazarla.</li>
+<li><b>Dos puntos</b> (Smith 1972, Sundaresan–Krishnaswamy): se miden \(t_{28}\) y \(t_{63}\), los instantes en que la salida llega al 28.3 % y al 63.2 % de su valor final, y \(T=1.5(t_{63}-t_{28})\), \(L=t_{63}-T\). Es sencillo y poco sensible al ruido.</li>
+<li><b>Mínimos cuadrados</b>: se escogen \((K,T,L)\) que minimizan el error cuadrático entre el modelo y los datos.</li>
+</ul>
+<div class="sim" data-sim="identificacion" data-title="Identificar un modelo de primer orden con retardo a partir de datos ruidosos"></div>
+<div class="sim-guide"><ul>
+<li>Con datos sin ruido, el ajuste de dos puntos da \(K=2.00\), \(T=2.14\), \(L=0.64\). Con ruido de 0.02: \(K=1.98\), \(T=2.06\), \(L=0.64\). El ajuste por mínimos cuadrados da \(K=2.01\), \(T=2.21\), \(L=0.53\), con un error cuadrático medio de 0.026 (apenas más que el ruido): dos modelos distintos que describen igual de bien los mismos datos.</li>
+<li>Mueva a mano \(T\) y \(L\): hay una «cresta» de combinaciones con error casi igual (más retardo con menos constante de tiempo, y al revés). Los datos de un solo escalón no distinguen entre ellas: la identificación es mal condicionada, y es una razón para preferir reglas de sintonía que no dependan de un valor exacto de \(L\).</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Reglas de sintonía</h2>
+<div class="tablewrap"><table>
+<tr><th>Regla</th><th class="c">PI</th><th class="c">PID</th></tr>
+<tr><td>Ziegler–Nichols, curva de reacción</td><td class="c">\(K_p=0.9\dfrac{T}{KL}\), \(T_i=\dfrac L{0.3}=3.33L\)</td><td class="c">\(K_p=1.2\dfrac T{KL}\), \(T_i=2L\), \(T_d=0.5L\)</td></tr>
+<tr><td>Ziegler–Nichols, ganancia última</td><td class="c">\(K_p=0.45K_u\), \(T_i=P_u/1.2\)</td><td class="c">\(K_p=0.6K_u\), \(T_i=P_u/2\), \(T_d=P_u/8\)</td></tr>
+<tr><td>Cohen–Coon (1953)</td><td class="c">\(K_p=\dfrac{T}{KL}\bigl(0.9+\dfrac{L}{12T}\bigr)\), \(T_i=L\dfrac{30+3L/T}{9+20L/T}\)</td><td class="c">\(K_p=\dfrac{T}{KL}\bigl(\dfrac43+\dfrac L{4T}\bigr)\), \(T_i=L\dfrac{32+6L/T}{13+8L/T}\), \(T_d=\dfrac{4L}{11+2L/T}\)</td></tr>
+<tr><td>IMC / λ (Rivera, Morari, Skogestad 1986)</td><td class="c">\(K_p=\dfrac{T+L/2}{K(\lambda+L/2)}\), \(T_i=T+\dfrac L2\)</td><td class="c">igual, más \(T_d=\dfrac{TL}{2T+L}\)</td></tr>
+<tr><td>SIMC (Skogestad 2003)</td><td class="c">\(K_p=\dfrac{T}{K(\tau_c+L)}\), \(T_i=\min(T,4(\tau_c+L))\)</td><td class="c">—</td></tr>
+</table></div>
+<p>Las reglas de Ziegler–Nichols y Cohen–Coon buscan un buen <em>rechazo de perturbaciones</em> (un decaimiento de un cuarto de la amplitud entre oscilaciones sucesivas): son agresivas para el seguimiento. Las de IMC y SIMC tienen un parámetro de ajuste, \(\lambda\) o \(\tau_c\), que fija la rapidez deseada del lazo cerrado frente a la robustez: \(\tau_c=L\) es el valor recomendado por Skogestad como compromiso; valores menores dan más rapidez pero menos margen, y valores mayores, lo contrario.</p>
+<div class="box ex"><h4>Un FOPDT con K = 2, T = 5 s, L = 1 s: ¿qué regla usar?</h4>
+<p>Compare las cinco reglas aplicadas a este proceso sobre seguimiento de un escalón y rechazo de una perturbación de carga.</p>
+<details><summary>Solución</summary><p>Con \(L/T=0.2\), \(P_u=3.72\) s y \(K_u=4.25\) (por el cruce de fase). Resultados (PI salvo indicación):</p>
+<div class="tablewrap"><table>
+<tr><th>Regla</th><th class="c">\(K_p\)</th><th class="c">\(T_i\) (s)</th><th class="c">\(T_d\) (s)</th><th class="c">\(M_p\)</th><th class="c">\(t_s\) (s)</th><th class="c">PM (°)</th><th class="c">\(M_s\)</th></tr>
+<tr><td>ZN curva, PI</td><td class="c">2.25</td><td class="c">3.33</td><td class="c">—</td><td class="c">55 %</td><td class="c">11.8</td><td class="c">31</td><td class="c">2.95</td></tr>
+<tr><td>ZN curva, PID</td><td class="c">3.00</td><td class="c">2.00</td><td class="c">0.50</td><td class="c">65 %</td><td class="c">9.9</td><td class="c">39</td><td class="c">4.07</td></tr>
+<tr><td>ZN gan. última, PID</td><td class="c">2.55</td><td class="c">1.86</td><td class="c">0.47</td><td class="c">57 %</td><td class="c">9.5</td><td class="c">40</td><td class="c">2.61</td></tr>
+<tr><td>Cohen–Coon, PI</td><td class="c">2.29</td><td class="c">2.35</td><td class="c">—</td><td class="c">75 %</td><td class="c">17.3</td><td class="c">22</td><td class="c">3.76</td></tr>
+<tr><td>IMC (\(\lambda=L\)), PI</td><td class="c">1.83</td><td class="c">5.50</td><td class="c">—</td><td class="c">22 %</td><td class="c">7.5</td><td class="c">50</td><td class="c">2.06</td></tr>
+<tr><td>IMC (\(\lambda=L\)), PID</td><td class="c">1.83</td><td class="c">5.50</td><td class="c">0.45</td><td class="c">3.8 %</td><td class="c">10.2</td><td class="c">69</td><td class="c">1.86</td></tr>
+<tr><td>SIMC (\(\tau_c=L\)), PI</td><td class="c">1.25</td><td class="c">5.00</td><td class="c">—</td><td class="c">4.2 %</td><td class="c">6.1</td><td class="c">61</td><td class="c">1.59</td></tr>
+</table></div>
+<p>Las de Ziegler–Nichols y Cohen–Coon dan 55–85 % de sobreimpulso al escalón y \(M_s\) de 2.6–4.5: poco margen. IMC y SIMC con \(\lambda=\tau_c=L\) bajan el sobreimpulso a 4–22 % y \(M_s\) a 1.6–2.1. A cambio, rechazan la perturbación algo peor (IAE 0.60–0.80 frente a 0.16–0.32) porque son menos agresivas.</p></details>
+</div>
+<div class="sim" data-sim="sintonia" data-title="Cinco reglas de sintonía sobre un modelo de primer orden con retardo"></div>
+<div class="sim-guide"><ul>
+<li>Con \(K=2\), \(T=5\), \(L=1\) y SIMC (PI): \(K_p=1.25\), \(T_i=5\), sobreimpulso 4.2 %, \(t_s=6.1\) s, PM 61°, \(M_s=1.59\). Cambie a ZN curva: el sobreimpulso salta a 55 % y \(M_s\) a 2.95. El efecto sobre la carga es el inverso: la desviación baja de 0.117 a 0.099.</li>
+<li>Suba el retardo a \(L=3\) con \(T=5\) (\(L/T=0.6\)): todas las reglas siguen siendo estables pero se vuelven más conservadoras (ZN curva con PI: \(K_p=0.75\), \(T_i=10\) s, sobreimpulso 9 %, \(M_s=2.1\); SIMC: \(K_p=0.42\)) y el lazo es mucho más lento, porque ahora el retardo fija el límite de la rapidez. Cohen–Coon sigue siendo la más agresiva (52–56 % de sobreimpulso).</li>
+<li>Con IMC y \(\lambda=3L\) la respuesta es muy suave (sobreimpulso nulo, \(M_s=1.3\)) y lenta: la tabla de abajo muestra el compromiso.</li>
+</ul></div>
+<p>El compromiso de la regla IMC para PI en este mismo proceso (con \(T_i=5.5\)):</p>
+<div class="tablewrap"><table>
+<tr><th class="c">\(\lambda\) (en unidades de \(L\))</th><th class="c">0.5</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">5</th></tr>
+<tr><td>\(K_p\)</td><td class="c">2.75</td><td class="c">1.83</td><td class="c">1.10</td><td class="c">0.79</td><td class="c">0.50</td></tr>
+<tr><td>Sobreimpulso al escalón</td><td class="c">58 %</td><td class="c">22 %</td><td class="c">0</td><td class="c">0</td><td class="c">0</td></tr>
+<tr><td>Margen de fase</td><td class="c">28°</td><td class="c">50°</td><td class="c">67°</td><td class="c">75°</td><td class="c">82°</td></tr>
+<tr><td>\(M_s\)</td><td class="c">3.73</td><td class="c">2.06</td><td class="c">1.48</td><td class="c">1.32</td><td class="c">1.19</td></tr>
+<tr><td>IAE ante la carga (por unidad de perturbación)</td><td class="c">0.40</td><td class="c">0.60</td><td class="c">1.00</td><td class="c">1.40</td><td class="c">2.19</td></tr>
+</table></div>
+<p>Un lazo más agresivo rechaza mejor la carga pero es menos robusto; el valor de \(\lambda\) es una decisión de ingeniería, no un resultado matemático. Pedir \(\lambda<L\) (más rápido que el retardo) nunca vale la pena: el retardo fija un límite.</p>
+</section>
+
+<section>
+<h2>Ganancia última y autosintonía con relé</h2>
+<p>El método de la ganancia última de Ziegler–Nichols lleva el lazo, con control proporcional, a la oscilación sostenida: se sube \(K_p\) hasta la ganancia crítica \(K_u\) y se mide el periodo \(P_u\) de la oscilación. Es un experimento peligroso en una planta de proceso (el lazo oscila con amplitud creciente). La alternativa de Åström y Hägglund (1984) es el <span class="term">relé</span>: se sustituye el controlador por un relé de amplitud \(d\) que conmuta con el signo del error. En casi todo proceso con fase suficientemente negativa, el lazo entra en una oscilación <em>limitada</em>, de amplitud \(a\) y periodo \(P_u\), y por el método de la función descriptiva (capítulo 25), la ganancia crítica es</p>
+<div class="eq key" data-name="Ganancia última con relé">\[K_u\approx\frac{4d}{\pi a},\qquad P_u=\text{periodo medido}.\]</div>
+<p>Con \(K_u\) y \(P_u\) se aplican las reglas de Ziegler–Nichols. El experimento es corto, seguro y automático (un solo ciclo basta para obtener el periodo): de ahí que sea la base de la autosintonía de los controladores comerciales. La amplitud del relé se elige para que la salida oscile poco (por ejemplo, 5–10 % del rango).</p>
+<div class="sim" data-sim="rele" data-title="Autosintonía con relé: la amplitud de la oscilación da la ganancia crítica"></div>
+<div class="sim-guide"><ul>
+<li>Proceso \(1/(s+1)^3\) con \(d=1\): \(a=0.164\), \(P_u=3.69\) s, \(K_u=4d/(\pi a)=7.76\); lo exacto (cruce de fase) es 8.00 y 3.63 s: error de −3 %. La amplitud de la oscilación es proporcional a \(d\): con \(d=0.5\) se mide \(a=0.082\) y el mismo \(K_u\).</li>
+<li>El proceso FOPDT \(2e^{-s}/(5s+1)\): \(K_u\) medido 3.50 frente a 4.25 (−18 %), con \(P_u\) casi exacto (3.68 frente a 3.72). La función descriptiva es una aproximación de primer armónico y falla más cuando la planta filtra poco las armónicas (retardo dominante). El \(1/(s(s+1)(s+2))\) con integrador da 5.76 frente a 6.00.</li>
+<li>Con una histéresis de 0.1 (para tolerar ruido), el relé mide en otro punto de la curva de Nyquist (con fase por debajo de −180°): \(K_u\) sale 44 % bajo el exacto en el proceso A. La histéresis se corrige con la función descriptiva del relé con histéresis, o se mantiene pequeña.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>¿Cuándo basta un PID? La razón retardo/constante de tiempo</h2>
+<p>La dificultad de controlar un proceso la mide el cociente \(L/T\) (o la <em>ganancia última normalizada</em> \(K\,K_u\)). Para \(L/T<0.1\) (dominado por la constante de tiempo, casi sin retardo), el lazo puede cerrarse muy rápido y el control PI, e incluso el integral puro, funciona excelente. Para \(0.1<L/T<1\), el PID estándar es el adecuado. Cuando \(L/T>1\) (dominado por el retardo), las ganancias de un PID han de ser tan bajas que el lazo se vuelve lentísimo: hace falta un compensador de tiempo muerto (predictor de Smith, capítulo 14). En el proceso del ejemplo \(L/T=0.2\): un PID es la herramienta correcta.</p>
+<p>Una última advertencia. Las reglas de sintonía dan un <em>punto de partida</em>. Hay que verificar el lazo (sobreimpulso, esfuerzo de control, comportamiento al saturar), hacer pruebas con perturbaciones reales y, si el proceso cambia de punto de operación (no linealidad), dejar varios conjuntos de parámetros (programación de ganancias).</p>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Un proceso tiene \(K=2\), \(T=5\) s y \(L=1\) s. Calcule el PID de Ziegler–Nichols de la curva de reacción.
+<details><summary>Respuesta</summary><p>\(K_p=1.2\cdot5/(2\cdot1)=3\); \(T_i=2L=2\) s; \(T_d=0.5L=0.5\) s.</p></details></li>
+<li><span class="lvl">Básico</span>Una respuesta al escalón alcanza el 28.3 % en 1.8 s y el 63.2 % en 3.5 s del valor final. Halle \(T\) y \(L\).
+<details><summary>Respuesta</summary><p>\(T=1.5(3.5-1.8)=2.55\) s; \(L=3.5-2.55=0.95\) s.</p></details></li>
+<li><span class="lvl">Intermedio</span>Con SIMC y \(\tau_c=2\) s para \(K=2\), \(T=5\), \(L=1\): halle \(K_p\) y \(T_i\).
+<details><summary>Respuesta</summary><p>\(K_p=T/(K(\tau_c+L))=5/(2\cdot3)=0.833\); \(T_i=\min(5,4\cdot3)=5\) s.</p></details></li>
+<li><span class="lvl">Intermedio</span>Un experimento de relé con \(d=0.5\) da una oscilación de amplitud \(a=0.2\) y periodo 4 s. Calcule \(K_u\) y el PI de Ziegler–Nichols.
+<details><summary>Respuesta</summary><p>\(K_u=4\cdot0.5/(\pi\cdot0.2)=3.18\). PI: \(K_p=0.45K_u=1.43\); \(T_i=P_u/1.2=3.33\) s.</p></details></li>
+<li><span class="lvl">Avanzado</span>Con la regla IMC y \(\lambda=2\) s para el mismo proceso (\(K=2\), \(T=5\), \(L=1\)), ¿qué \(K_p\) y \(T_i\) resultan y cómo se compara con la tabla del texto?
+<details><summary>Respuesta</summary><p>\(K_p=(T+L/2)/(K(\lambda+L/2))=5.5/(2\cdot2.5)=1.10\), \(T_i=T+L/2=5.5\) s: es la columna \(\lambda=2L\) de la tabla (sobreimpulso nulo, PM 67°, \(M_s=1.48\)).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>J. G. Ziegler y N. B. Nichols, «Optimum settings for automatic controllers», <em>Trans. ASME</em> 64, 759 (1942). G. H. Cohen y G. A. Coon, <em>Trans. ASME</em> 75, 827 (1953). D. E. Rivera, M. Morari y S. Skogestad, «Internal model control: PID controller design», <em>Ind. Eng. Chem. Process Des. Dev.</em> 25, 252 (1986). K. J. Åström y T. Hägglund, «Automatic tuning of simple regulators with specifications on phase and amplitude margins», <em>Automatica</em> 20, 645 (1984). S. Skogestad, «Simple analytic rules for model reduction and PID controller tuning», <em>J. Process Control</em> 13, 291 (2003). C. L. Smith, <em>Digital Computer Process Control</em>, Intext, 1972. A. O'Dwyer, <em>Handbook of PI and PID Controller Tuning Rules</em>, 3.ª ed., Imperial College Press, 2009.</p></div>
+</section>
+</template>

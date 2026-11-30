@@ -1,0 +1,96 @@
+<template class="chapter-src" data-id="bode" data-num="9" data-title="Respuesta en frecuencia y diagramas de Bode" data-part="Parte IV · Respuesta en frecuencia" data-short="Respuesta de un sistema a una entrada sinusoidal, ganancia y fase, decibelios, diagramas de Bode de los factores elementales y de sistemas compuestos, pico de resonancia y ancho de banda, sistemas de fase mínima y no mínima, retardo puro">
+<p class="lead">Si a un sistema lineal estable se le aplica una sinusoide, a la salida aparece, pasado el transitorio, otra sinusoide de la misma frecuencia con distinta amplitud y desfasada. La razón de amplitudes y el desfase, en función de la frecuencia, constituyen la <em>respuesta en frecuencia</em>, que es la función de transferencia evaluada sobre el eje imaginario. Bode (1945) mostró cómo dibujarla en papel semilogarítmico con unas pocas rectas, y de ese dibujo sale casi todo lo que se necesita saber del lazo: ganancia, ancho de banda, estabilidad y robustez.</p>
+
+<section>
+<h2>La respuesta a una sinusoide</h2>
+<p>Sea \(G(s)\) estable y la entrada \(u(t)=A\operatorname{sen}\omega t\). Con fracciones parciales, la salida es la suma de modos que decaen (el transitorio) y de un término del polo de la entrada, \(s=\pm\jw\), que persiste:</p>
+<div class="eq key" data-name="Respuesta en régimen sinusoidal">\[y_{ss}(t)=A\,|G(\jw)|\,\operatorname{sen}\bigl(\omega t+\angle G(\jw)\bigr).\]</div>
+<p>Es decir: la <b>ganancia</b> \(|G(\jw)|\) escala la amplitud y la <b>fase</b> \(\angle G(\jw)\) desplaza la onda (un retardo \(-\angle G/\omega\) segundos si la fase es negativa). Esta propiedad vale para cualquier sistema lineal invariante estable y es la razón por la cual se puede medir un sistema desconocido con un generador de señales y un osciloscopio.</p>
+<div class="sim" data-sim="senoidal" data-title="Entrada y salida sinusoidales de un segundo orden: ganancia y fase"></div>
+<div class="sim-guide"><ul>
+<li>Con \(\zeta=0.25\) (planta \(1/(s^2+0.5s+1)\)) y \(\omega=0.8\) rad/s: \(|G|=1.858\) (5.4 dB) y \(\angle G=-48.0^\circ\), lo que corresponde a un retraso de 1.05 s. La salida es <em>más grande</em> que la entrada: cerca de la frecuencia natural el sistema amplifica (resonancia).</li>
+<li>Suba la frecuencia a 3 rad/s: la salida es mucho más pequeña (\(|G|=0.123\), −18.2 dB) y casi opuesta (\(-169.4^\circ\)). A baja frecuencia, la salida sigue a la entrada con ganancia 1 y fase 0: es un filtro pasa-bajos.</li>
+<li>Los puntos rojos de la derecha marcan, sobre el diagrama de Bode de la planta, el módulo y la fase de la frecuencia elegida.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>El diagrama de Bode</h2>
+<p>Un <span class="term">diagrama de Bode</span> consta de dos gráficas con la frecuencia \(\omega\) en escala logarítmica: el <em>módulo</em> en decibelios, \(20\log_{10}|G(\jw)|\), y la <em>fase</em> en grados. Los decibelios convierten productos en sumas: \(\times2\) es \(+6.02\) dB, \(\times10\), \(+20\) dB, \(\times\sqrt2\), \(+3.01\) dB, y una década de frecuencia es un intervalo estándar. Como \(G(\jw)\) se factoriza en un producto de términos simples, su diagrama es la suma de los diagramas de los factores:</p>
+<div class="tablewrap"><table>
+<tr><th>Factor</th><th class="c">Módulo (asíntotas)</th><th class="c">Fase</th></tr>
+<tr><td>Constante \(K\)</td><td class="c">\(20\log K\) (plano)</td><td class="c">0° (o −180° si \(K<0\))</td></tr>
+<tr><td>Integrador \(1/s\) (derivador \(s\))</td><td class="c">−20 dB/dec (+20), cruza 0 dB en \(\omega=1\)</td><td class="c">−90° (+90°)</td></tr>
+<tr><td>Polo real \(1/(1+s/\omega_c)\)</td><td class="c">0 dB hasta \(\omega_c\), luego −20 dB/dec</td><td class="c">0° → −90°; −45° en \(\omega_c\)</td></tr>
+<tr><td>Cero real \(1+s/\omega_c\)</td><td class="c">0 dB hasta \(\omega_c\), luego +20 dB/dec</td><td class="c">0° → +90°; +45° en \(\omega_c\)</td></tr>
+<tr><td>Par complejo \(\dfrac{1}{s^2/\omega_n^2+2\zeta s/\omega_n+1}\)</td><td class="c">0 dB hasta \(\omega_n\), luego −40 dB/dec</td><td class="c">0° → −180°; −90° en \(\omega_n\)</td></tr>
+<tr><td>Retardo \(e^{-\theta s}\)</td><td class="c">0 dB siempre</td><td class="c">\(-\omega\theta\) (rad)</td></tr>
+</table></div>
+<p>Las asíntotas son rectas a pendientes múltiplo de 20 dB/dec, con un quiebre en cada frecuencia de corte. La curva real se aparta de ellas poco y de modo previsible: en un polo o cero real simple, 3.01 dB en \(\omega_c\), 0.97 dB (en \(0.5\omega_c\) y \(2\omega_c\)), 0.04 dB a una década; la fase vale \(\mp26.6^\circ\) en \(0.5\omega_c\), \(\mp45^\circ\) en \(\omega_c\), \(\mp63.4^\circ\) en \(2\omega_c\), y \(\mp5.7^\circ\) a una década de distancia. En el par complejo la diferencia depende de \(\zeta\): el módulo real en \(\omega_n\) es \(1/(2\zeta)\), de modo que para \(\zeta=0.2\) la curva sobrepasa en 8 dB la asíntota, un pico de resonancia.</p>
+<div class="sim" data-sim="bode-factores" data-title="Los factores elementales de Bode: curva exacta y asíntotas"></div>
+<div class="sim-guide"><ul>
+<li>Con el polo real en \(\omega_c=1\): a una década antes y después, el módulo es −0.04 dB y −20.04 dB y la fase −5.71° y −84.29°. En el corte, −3.01 dB y −45°: la frecuencia de «−3 dB» es la del corte.</li>
+<li>En el par complejo con \(\zeta=0.2\): pico de 8.1 dB en \(\omega_r=0.96\omega_n\) (el valor exacto \(1/(2\zeta\sqrt{1-\zeta^2})=2.55\)); a \(\zeta=0.707\) el pico desaparece. La fase pasa de 0° a −180° más rápido cuanto menor es \(\zeta\).</li>
+<li>El retardo no modifica el módulo pero su fase cae sin límite: a \(\omega=\pi/\theta\) ya va en −180°. Ningún lazo con retardo importante puede tener un ancho de banda cercano a \(\pi/\theta\).</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Bode de un sistema compuesto</h2>
+<p>Para trazar el Bode de una \(G(s)\) cualquiera se escribe en <em>forma estándar</em>, con cada factor normalizado a 1 a bajas frecuencias: \(G=K\dfrac{\prod(1+s/z_i)}{s^k\prod(1+s/p_j)\prod(s^2/\omega_n^2+2\zeta s/\omega_n+1)}\). La asíntota a baja frecuencia es la del término \(K/s^k\) (pendiente \(-20k\) dB/dec, pasando por \(20\log K\) en \(\omega=1\)); cada polo cambia la pendiente en \(-20\) dB/dec desde su frecuencia, cada cero en \(+20\) y cada par en \(-40\). Al llegar a \(\omega\to\infty\), la pendiente es \(-20(n-m)\) dB/dec y la fase, \(-90^\circ(n-m)\): lo que da el <em>grado relativo</em> de la planta.</p>
+<div class="box ex"><h4>Un sistema con un modo flexible</h4>
+<p>\(G(s)=\dfrac{K(1+s/2)}{s(1+s/5)(s^2/144+0.05s+1)}\) es una planta de posición con un modo flexible en \(\omega_n=12\) rad/s, \(\zeta=0.3\). Con \(K=1\), ¿cuáles son sus márgenes? ¿Qué pasa si se sube \(K\)?</p>
+<details><summary>Solución</summary><p>Con \(K=1\): cruce de ganancia en \(\omega_{gc}=1.13\) rad/s, margen de fase 103.5° (el cero en 2 adelanta la fase) y margen de ganancia 11.1 dB (la fase cruza −180° en \(\omega_{pc}=12.8\) rad/s, justo después del modo flexible). Con \(K=2\): \(\omega_{gc}=3.6\), PM 104°, GM 5.0 dB. Con \(K=3\) el cruce salta a 11.8 rad/s, junto al pico del modo: PM 16°, GM 1.5 dB. Con \(K=5\) el modo flexible cruza 0 dB y el lazo es inestable (GM −2.9 dB). Lección: el pico de resonancia fija un techo a la ganancia que el lazo puede tolerar; hay que bajar la ganancia por debajo de la frecuencia del modo (filtro rechazabanda o ganancia baja).</p></details>
+</div>
+<div class="sim" data-sim="bode-compuesto" data-title="Bode de un sistema con un integrador, un cero, un polo y un par resonante"></div>
+<div class="sim-guide"><ul>
+<li>Con los valores iniciales (\(K=1\)): la curva empieza con pendiente −20 dB/dec, pasa por 0 dB en \(\omega=1.1\) y los quiebres siguientes están en \(z=2\) (+20), \(p=5\) (−20) y \(\omega_n=12\) (−40, con el pico del par); al final la pendiente es −60 dB/dec.</li>
+<li>Suba \(K\) a 3: el cruce se acerca al pico y los márgenes se desploman (PM 16°, GM 1.5 dB); a 5 el margen de ganancia es negativo: inestable. Compruebe que los márgenes se leen directamente en el diagrama, sin resolver ninguna ecuación.</li>
+<li>Con \(\zeta=1\) el pico desaparece y desaparece la restricción: la ganancia puede subir mucho más.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Frecuencia y tiempo: pico de resonancia y ancho de banda</h2>
+<p>En el segundo orden \(T=\omega_n^2/(s^2+2\zeta\omega_ns+\omega_n^2)\), la respuesta en frecuencia del lazo cerrado y la temporal están ligadas. El <span class="term">pico de resonancia</span> \(M_r=\max_\omega|T(\jw)|=\dfrac1{2\zeta\sqrt{1-\zeta^2}}\) (para \(\zeta<0.707\)), ocurre en \(\omega_r=\omega_n\sqrt{1-2\zeta^2}\), y el <span class="term">ancho de banda</span> (frecuencia de −3 dB) vale \(\omega_{BW}=\omega_n\sqrt{1-2\zeta^2+\sqrt{4\zeta^4-4\zeta^2+2}}\). Un \(M_r\) grande predice un sobreimpulso grande; un \(\omega_{BW}\) grande, una respuesta rápida (\(t_r\omega_{BW}\approx2\)–3).</p>
+<div class="tablewrap"><table>
+<tr><th class="c">\(\zeta\)</th><th class="c">0.1</th><th class="c">0.2</th><th class="c">0.3</th><th class="c">0.5</th><th class="c">0.7</th></tr>
+<tr><td>\(M_r\)</td><td class="c">5.03 (14.0 dB)</td><td class="c">2.55 (8.1 dB)</td><td class="c">1.75 (4.9 dB)</td><td class="c">1.15 (1.2 dB)</td><td class="c">1.00 (0 dB)</td></tr>
+<tr><td>\(\omega_r/\omega_n\)</td><td class="c">0.990</td><td class="c">0.959</td><td class="c">0.906</td><td class="c">0.707</td><td class="c">—</td></tr>
+<tr><td>\(\omega_{BW}/\omega_n\)</td><td class="c">1.54</td><td class="c">1.51</td><td class="c">1.45</td><td class="c">1.27</td><td class="c">1.01</td></tr>
+<tr><td>\(M_p\) (%)</td><td class="c">72.9</td><td class="c">52.7</td><td class="c">37.2</td><td class="c">16.3</td><td class="c">4.6</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>Fase mínima y no mínima</h2>
+<p>Un sistema es de <span class="term">fase mínima</span> si no tiene polos ni ceros en el semiplano derecho (ni retardo). Para ellos, módulo y fase no son independientes: la relación de Bode ganancia–fase dice que la fase en \(\omega_0\) está determinada por la pendiente del módulo en toda la frecuencia, ponderada fuertemente cerca de \(\omega_0\); una regla útil es \(\angle G(\jw_0)\approx-90^\circ\times n_0\), donde \(n_0\) es la pendiente local en unidades de 20 dB/dec. Los sistemas de <em>fase no mínima</em> añaden fase negativa sin cambiar el módulo: el factor «pasa-todo» \((1-s/a)/(1+s/a)\) tiene módulo 1 en toda frecuencia y fase \(-2\arctan(\omega/a)\), que vale −90° en \(\omega=a\) y tiende a −180°. Un cero en \(+a\) no se puede «arreglar» con control: queda en la planta y fija un máximo de ancho de banda del lazo, alrededor de \(a/2\) (capítulo 23).</p>
+<div class="sim" data-sim="fase-no-minima" data-title="Mismo módulo, distinta fase: el cero en el semiplano derecho"></div>
+<div class="sim-guide"><ul>
+<li>Con \(a=2\): las curvas de módulo coinciden, pero la de fase no mínima está 90° más abajo en \(\omega=2\) y termina en −270° en lugar de −90°. En el tiempo, la respuesta empieza hundiéndose un 12.5 % antes de subir.</li>
+<li>Con \(a=0.5\) (el cero cerca del origen): hundimiento del 33 %, una planta muy difícil de controlar; con \(a=10\): 2.9 %, casi inofensivo. Cuanto más lejos del origen el cero, más se parece a un sistema de fase mínima.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Medir en lugar de modelar</h2>
+<p>La respuesta en frecuencia se puede <em>medir</em>: se excita la planta con senoides de frecuencia creciente (barrido) o con una señal de banda ancha (ruido blanco, chirrido) y se calcula el cociente de las transformadas de Fourier de salida y entrada. Las asíntotas del Bode medido dan directamente el modelo: los quiebres sitúan polos y ceros, las pendientes dicen su número y el nivel a baja frecuencia da la ganancia estática. Es el método estándar para plantas con dinámica complicada que no se quiere modelar por primeros principios, y es la base de la identificación en frecuencia (capítulo 13).</p>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Para \(G=100/(s+10)\), ¿cuánto vale la ganancia estática en dB y qué módulo tiene en \(\omega=100\) rad/s?
+<details><summary>Respuesta</summary><p>\(G(0)=10\), 20 dB; corte en 10 rad/s. En \(\omega=100\): \(|G|=100/\sqrt{100^2+10^2}=0.995\) (−0.04 dB): casi 0 dB, como indica la asíntota (20 dB − 20 dB = 0 dB).</p></details></li>
+<li><span class="lvl">Básico</span>Un segundo orden con \(\zeta=0.2\) y \(\omega_n=5\) rad/s: calcule \(M_r\), \(\omega_r\) y \(\omega_{BW}\).
+<details><summary>Respuesta</summary><p>\(M_r=2.55\) (8.1 dB), \(\omega_r=0.959\times5=4.80\) rad/s, \(\omega_{BW}=1.51\times5=7.55\) rad/s. El sobreimpulso temporal es de 52.7 %.</p></details></li>
+<li><span class="lvl">Intermedio</span>Un diagrama de Bode medido tiene 40 dB hasta 2 rad/s, pendiente −20 dB/dec hasta 20 rad/s y −40 dB/dec después. Halle \(G(s)\).
+<details><summary>Respuesta</summary><p>\(K=10^{40/20}=100\); polos en 2 y 20 rad/s: \(G=\dfrac{100}{(s/2+1)(s/20+1)}=\dfrac{4000}{(s+2)(s+20)}\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Un retardo \(e^{-0.1s}\) en un lazo: ¿cuál es su fase en \(\omega=10\) rad/s y a qué frecuencia llega a −180°?
+<details><summary>Respuesta</summary><p>\(-\omega\theta=-1\) rad \(=-57.3^\circ\). Llega a −180° cuando \(\omega\theta=\pi\), \(\omega=31.4\) rad/s.</p></details></li>
+<li><span class="lvl">Avanzado</span>Demuestre que el módulo de \(1/(s^2/\omega_n^2+2\zeta s/\omega_n+1)\) en \(\omega=\omega_n\) vale \(1/(2\zeta)\) y que su fase es −90° independientemente de \(\zeta\).
+<details><summary>Respuesta</summary><p>En \(s=\jw_n\): \(s^2/\omega_n^2=-1\), así que el denominador es \(-1+2\zeta\,\mathrm{j}+1=2\zeta\mathrm{j}\). El cociente \(1/(2\zeta\mathrm{j})\) tiene módulo \(1/(2\zeta)\) y fase \(-90^\circ\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>H. W. Bode, <em>Network Analysis and Feedback Amplifier Design</em>, Van Nostrand, 1945. K. Ogata, <em>Ingeniería de control moderna</em>, 5.ª ed., Pearson, 2010, cap. 8. G. F. Franklin, J. D. Powell y A. Emami-Naeini, <em>Feedback Control of Dynamic Systems</em>, 8.ª ed., Pearson, 2019, cap. 6. N. S. Nise, <em>Control Systems Engineering</em>, 8.ª ed., Wiley, 2019, cap. 10. L. Ljung, <em>System Identification: Theory for the User</em>, 2.ª ed., Prentice Hall, 1999, cap. 6. K. J. Åström y R. M. Murray, <em>Feedback Systems</em>, 2.ª ed., Princeton, 2021, cap. 9.</p></div>
+</section>
+</template>

@@ -1,0 +1,81 @@
+<template class="chapter-src" data-id="rlocus" data-num="7" data-title="El lugar de las raíces" data-part="Parte III · Lugar de las raíces" data-short="Método de Evans para trazar las raíces del lazo cerrado en función de la ganancia, condiciones de módulo y ángulo, reglas de construcción (eje real, asíntotas, puntos de ruptura, ángulos de salida, cruce del eje imaginario), cálculo de la ganancia y efecto de añadir polos y ceros">
+<p class="lead">Los polos del lazo cerrado dependen de la ganancia, y se quiere saber cuáles se obtienen al variarla. Resolver la ecuación característica para cada \(K\) es posible con un computador, pero no enseña nada; en 1948 Walter Evans propuso trazar de una vez el recorrido de todas las raíces cuando \(K\) va de 0 a infinito, y mostró que ese dibujo se puede construir a mano con ocho reglas simples a partir de los polos y ceros del lazo abierto. El <span class="term">lugar de las raíces</span> deja ver, de un golpe, qué ganancias estabilizan, qué amortiguamiento se obtiene y qué ocurre al añadir un compensador.</p>
+
+<section>
+<h2>La idea de Evans</h2>
+<p>Con realimentación unitaria y ganancia \(K\), los polos del lazo cerrado son las raíces de \(1+K\,G(s)=0\), donde \(G(s)=N(s)/D(s)\) tiene \(n\) polos y \(m\) ceros. Para \(K=0\) son los polos de \(G\); para \(K\to\infty\), \(m\) raíces van a los ceros y las \(n-m\) restantes se van al infinito. Un punto \(s_0\) pertenece al lugar si, y solo si,</p>
+<div class="eq key" data-name="Condiciones de módulo y ángulo">\[\angle G(s_0)=\pm180^\circ(2k+1)\quad\text{y}\quad K=\frac{1}{|G(s_0)|}=\frac{\prod|s_0-p_j|}{\prod|s_0-z_i|}.\]</div>
+<p>El ángulo decide <em>si</em> el punto está en el lugar y no depende de \(K\); el módulo da <em>la ganancia</em> con la que se llega allí. Geométricamente, el ángulo es la suma de los ángulos de los vectores de cada cero al punto menos los de cada polo; el módulo, el producto de las distancias a los polos dividido por el de las distancias a los ceros.</p>
+</section>
+
+<section>
+<h2>Las reglas de construcción</h2>
+<ol>
+<li><b>Ramas.</b> Hay \(n\) ramas que parten de los polos de \(G\) (\(K=0\)) y terminan en los \(m\) ceros o en el infinito. El lugar es simétrico respecto del eje real.</li>
+<li><b>Eje real.</b> Un punto del eje real está en el lugar si deja a su derecha un número <em>impar</em> de polos y ceros reales.</li>
+<li><b>Asíntotas.</b> Las \(n-m\) ramas que van al infinito lo hacen siguiendo rectas de ángulos \(\dfrac{(2k+1)180^\circ}{n-m}\) que salen del <em>centroide</em> \(\sigma_a=\dfrac{\sum p_j-\sum z_i}{n-m}\).</li>
+<li><b>Puntos de ruptura.</b> Donde dos ramas se juntan sobre el eje real y salen de él (o regresan a él) la ganancia \(K(\sigma)=-D/N\) tiene un máximo (ruptura) o mínimo (ingreso) local: se obtienen de \(N'D-ND'=0\), conservando las raíces reales con \(K>0\).</li>
+<li><b>Ángulos de salida y de llegada.</b> Para un polo complejo \(p_k\): \(\theta_{sal}=180^\circ+\sum\angle(p_k-z_i)-\sum_{j\ne k}\angle(p_k-p_j)\); el ángulo de llegada a un cero es análogo con el signo cambiado.</li>
+<li><b>Cruce del eje imaginario.</b> Se halla con Routh (la ganancia que produce una fila de ceros, capítulo 5) o sustituyendo \(s=\jw\) en la ecuación característica.</li>
+<li><b>Ganancia.</b> En cualquier punto \(s_0\) del lugar, \(K=1/|G(s_0)|\).</li>
+<li><b>Suma de raíces.</b> Si \(n-m\ge2\), la suma de los polos del lazo cerrado es constante, \(-a_{n-1}\): lo que un polo se acerca al eje imaginario otro se aleja del mismo lado en la misma medida; las ramas «se reparten» el movimiento.</li>
+</ol>
+<div class="box ex"><h4>El lugar de 1/(s(s+1)(s+2))</h4>
+<p>Aplique las reglas a \(G=\dfrac1{s(s+1)(s+2)}\): eje real, asíntotas, ruptura y cruce del eje imaginario.</p>
+<details><summary>Solución</summary><p>Hay \(n=3\) polos (\(0,-1,-2\)) y ningún cero. <b>Eje real:</b> \([-1,0]\) (un polo a la derecha: 0) y \((-\infty,-2]\) (tres polos a la derecha). <b>Asíntotas:</b> ángulos \(60^\circ,180^\circ,300^\circ\), centroide \(\sigma_a=(0-1-2)/3=-1\). <b>Ruptura:</b> \(N'D-ND'=-(3s^2+6s+2)=0\Rightarrow s=-1\pm1/\sqrt3\), es decir \(-0.4226\) y \(-1.577\); solo \(-0.4226\) está en el lugar (\([-1,0]\)), con \(K=-D(s)/N=0.3849\). <b>Cruce:</b> Routh de \(s^3+3s^2+2s+K\): fila de ceros en \(K=6\), auxiliar \(3s^2+6\), \(s=\pm\jw\sqrt2\). Con \(K=1.5\): polos \(-2.43\) y \(-0.28\pm0.73\jw\); con \(K=3\), \(-2.67\) y \(-0.16\pm1.05\jw\).</p></details>
+</div>
+<div class="sim" data-sim="rlocus" data-title="Lugar de las raíces de cinco plantas: la ganancia mueve los polos del lazo cerrado"></div>
+<div class="sim-guide"><ul>
+<li><b>A</b> con \(K=1.5\): polos \(-2.43\) y \(-0.28\pm0.73\jw\), sobreimpulso 28 %. Pulse «K para ζ buscado» con \(\zeta=0.5\): \(K=1.04\), polos \(-2.33\), \(-0.33\pm0.58\jw\), sobreimpulso 15.6 %, pero asentamiento de 12.5 s: la ganancia mueve los polos sobre curvas fijas, y no se puede tener rapidez y buen amortiguamiento a la vez con una ganancia sola; para eso se necesita compensación (capítulo 8).</li>
+<li><b>B</b>, con un cero en \(-3\): el centroide es 0 y las asíntotas están en \(\pm90^\circ\): el lugar permanece en el semiplano izquierdo para toda \(K\). El cero «dobla» el lugar hacia la izquierda y estabiliza.</li>
+<li><b>C</b>: un polo en el origen y un par en \(-2\pm\jw\). Hay un ingreso en \(-1.667\) (\(K=1.85\)) y una ruptura en \(-1\) (\(K=2\)); cruza el eje imaginario en \(K=20\), \(\omega=2.236\). El ángulo de salida del polo \(-2+\jw\) es \(-63.4^\circ\): sale <em>hacia abajo</em>, hacia el eje real, no hacia arriba.</li>
+<li><b>D</b>, tres polos reales en \(-1,-2,-3\): cruce en \(K=60\), \(\omega=\sqrt{11}=3.32\). <b>E</b> tiene un cero en el semiplano derecho: un polo va hacia \(+1\) y el lazo se vuelve inestable en \(K=2\) (la raíz cruza por el origen). Con un cero de fase no mínima no hay ganancia alta posible.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Efecto de añadir polos y ceros</h2>
+<p>El lugar de las raíces explica por qué un compensador funciona. Un <b>polo</b> añadido al lazo «empuja» las ramas hacia la derecha: aumenta el número de asíntotas (con tres asíntotas de \(60^\circ\) pasa a cuatro de \(45^\circ\)), las inclina hacia el semiplano derecho y baja la ganancia máxima estable. Un <b>cero</b> las «atrae» hacia la izquierda: reduce las asíntotas (de tres a dos, a \(\pm90^\circ\)) y, según su posición, desplaza el centroide \(\sigma_a=(\sum p-\sum z)/(n-m)\) hacia donde estabiliza. Para \(G=1/(s(s+1)(s+2))\) con la ganancia estática conservada:</p>
+<div class="tablewrap"><table>
+<tr><th class="c">Cero en \(-z\)</th><th class="c">\(z=1\)</th><th class="c">2</th><th class="c">3</th><th class="c">4</th><th class="c">5</th><th class="c">10</th><th class="c">30</th></tr>
+<tr><td>\(K\) crítica</td><td class="c">∞</td><td class="c">∞</td><td class="c">∞</td><td class="c">24</td><td class="c">15</td><td class="c">8.6</td><td class="c">6.7</td></tr>
+<tr><th class="c">Polo en \(-p\)</th><th class="c">\(p=0.5\)</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">10</th><th class="c">30</th><th></th></tr>
+<tr><td>\(K\) crítica</td><td class="c">1.84</td><td class="c">2.25</td><td class="c">2.88</td><td class="c">3.33</td><td class="c">4.69</td><td class="c">5.47</td><td></td></tr>
+</table></div>
+<p>Un cero en \(-z\) con \(z\le3\) deja el centroide en \(\le0\): el lazo es estable para cualquier ganancia. Con \(z\to\infty\) o \(p\to\infty\) se recupera \(K_c=6\) del lazo original. Esta tabla es la razón por la cual el controlador PD (que añade un cero) mejora la estabilidad y la dinámica, y el filtro derivativo, el retardo o un polo sin compensar la empeoran.</p>
+<div class="sim" data-sim="rlocus-efecto" data-title="Añadir un cero o un polo al lazo: cómo cambia el lugar de las raíces"></div>
+<div class="sim-guide"><ul>
+<li>Con un cero en \(-3\) las dos ramas complejas suben casi verticalmente a \(\pm90^\circ\) desde el eje imaginario y no lo cruzan nunca. Muévalo a \(-5\): el centroide pasa a \(+1\) y el lazo se vuelve inestable en \(K=15\), \(\omega=2.24\).</li>
+<li>Con un polo en \(-1\) extra, la ganancia crítica baja de 6 a 2.25; con un polo en \(-0.5\), a 1.84 (con \(\omega\) menor, 0.54 rad/s): un polo lento cerca del origen destruye la estabilidad.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Cómo se usa para diseñar</h2>
+<p>El procedimiento más corto con el lugar de las raíces es:</p>
+<ol>
+<li>Traducir las especificaciones a una región del plano \(s\) (capítulo 4: \(\zeta\), \(\sigma\), \(\omega_n\)).</li>
+<li>Trazar el lugar de la planta con el controlador más sencillo (una ganancia).</li>
+<li>Si el lugar pasa por la región admisible, elegir \(K\) con la condición de módulo.</li>
+<li>Si no pasa, añadir polos y ceros (un compensador) para doblar el lugar hacia la región; eso es el capítulo siguiente.</li>
+</ol>
+<p>Hay además dos extensiones útiles: el lugar con respecto a otros parámetros (por ejemplo, un polo o cero variable) se obtiene reescribiendo la ecuación característica como \(1+\kappa\,\tilde G(s)=0\); y el lugar «complementario» (\(K<0\)), con reglas casi idénticas pero ángulos de \(0^\circ\) en lugar de \(180^\circ\), sirve para realimentación positiva y para plantas de fase no mínima.</p>
+</section>
+
+<section>
+<h2>Problemas propuestos</h2>
+<ol class="problems">
+<li><span class="lvl">Básico</span>Para \(G=\dfrac{1}{(s+1)(s+3)}\): ¿qué segmentos del eje real están en el lugar, cuál es el centroide y dónde es la ruptura?
+<details><summary>Respuesta</summary><p>El segmento \([-3,-1]\). Centroide: \((-1-3)/2=-2\); asíntotas a \(\pm90^\circ\). Ruptura: \(N'D-ND'=-(2s+4)=0\Rightarrow s=-2\), con \(K=-D(-2)=1\). Para \(K>1\) los polos son \(-2\pm j\sqrt{K-1}\): nunca inestable.</p></details></li>
+<li><span class="lvl">Básico</span>En \(G=\dfrac{1}{s(s+4)}\), ¿cuánto vale \(K\) para el polo doble y cuál es el amortiguamiento para \(K=8\)?
+<details><summary>Respuesta</summary><p>Polo doble en \(-2\) con \(K=4\). Para \(K=8\): \(s^2+4s+8\), \(\omega_n=2.83\), \(\zeta=2/2.83=0.707\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Con \(G=\dfrac{K}{s(s+2)(s+6)}\): calcule la ganancia crítica y la frecuencia de cruce.
+<details><summary>Respuesta</summary><p>\(s^3+8s^2+12s+K\): Routh \(s^1\): \((96-K)/8\), así que \(K_c=96\). Auxiliar \(8s^2+96=0\Rightarrow s=\pm\jw\sqrt{12}=\pm3.46\jw\).</p></details></li>
+<li><span class="lvl">Intermedio</span>Para el lazo \(G=\dfrac1{s(s^2+4s+5)}\) del texto, calcule el ángulo de salida desde \(-2+\jw\).
+<details><summary>Respuesta</summary><p>\(\theta=180^\circ-\angle(-2+\jw)-\angle(2\jw)=180-153.43-90=-63.43^\circ\).</p></details></li>
+<li><span class="lvl">Avanzado</span>Demuestre la regla del centroide: para \(n-m\ge2\), la suma de las raíces de \(D+KN=0\) es \(-a_{n-1}\) (independiente de \(K\)), y deduzca \(\sigma_a\).
+<details><summary>Respuesta</summary><p>El coeficiente de \(s^{n-1}\) en \(D+KN\) es \(a_{n-1}\) mientras \(m<n-1\), así que la suma de las raíces, \(-a_{n-1}=\sum p_j\), es constante. Para \(K\to\infty\), \(m\) raíces están en los ceros, que suman \(\sum z_i\), y las \(n-m\) restantes en las asíntotas con un mismo centroide \(\sigma_a\), de modo que \((n-m)\sigma_a+\sum z_i=\sum p_j\).</p></details></li>
+</ol>
+<div class="box note"><h4>Para profundizar</h4><p>W. R. Evans, «Graphical analysis of control systems», <em>Trans. AIEE</em> 67, 547 (1948); «Control system synthesis by root locus method», <em>Trans. AIEE</em> 69, 66 (1950). K. Ogata, <em>Ingeniería de control moderna</em>, 5.ª ed., Pearson, 2010, cap. 6. N. S. Nise, <em>Control Systems Engineering</em>, 8.ª ed., Wiley, 2019, cap. 8. G. F. Franklin, J. D. Powell y A. Emami-Naeini, <em>Feedback Control of Dynamic Systems</em>, 8.ª ed., Pearson, 2019, cap. 5. R. C. Dorf y R. H. Bishop, <em>Modern Control Systems</em>, 14.ª ed., Pearson, 2022, cap. 7.</p></div>
+</section>
+</template>
