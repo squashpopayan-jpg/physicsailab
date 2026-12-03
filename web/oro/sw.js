@@ -1,4 +1,4 @@
-const CACHE_NAME = 'prestamos-oro-shell-v1';
+const CACHE_NAME = 'prestamos-oro-shell-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
