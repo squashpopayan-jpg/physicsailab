@@ -72,7 +72,8 @@ window.PLATFORM_DATA = {
         "transductores": ["TRANSDUCTORES-2026", "OBANDO-TRANS-26", "TRA-9M4Z-26"],
         "control": ["CONTROL-2026", "SISTEMAS-CONTROL-26", "CTR-3L8P-26"],
         "rozamiento": ["ROZAMIENTO-2026", "OBANDO-FRICCION-26", "ROZ-5V2D-26"],
-        "lanzapelotas": ["LANZADORA-2026", "SQUASH-LANZADORA-26", "LAN-8X1C-26"]
+        "lanzapelotas": ["LANZADORA-2026", "SQUASH-LANZADORA-26", "LAN-8X1C-26"],
+        "tesis_guias": ["TESIS-GUIAS-2026"]
     },
 
     // Configuración oficial de Pasarelas de Pago (Wompi PSE, Bancolombia, Nequi y Hotmart)

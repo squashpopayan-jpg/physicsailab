@@ -2514,6 +2514,19 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                         </div>
                     </div>
 
+                    <div class="saved-card" style="border-left:3px solid #10b981;">
+                        <div>
+                            <span class="card-tag" style="background:rgba(16,185,129,0.15); color:#34d399; font-size:0.7rem;">Trabajo de Grado Privado</span>
+                            <h4 style="font-size:1.05rem; margin:0.35rem 0; color:#fff;">🎓 Tesis: Guías, Montajes &amp; Norma</h4>
+                            <p style="font-size:0.8rem; color:var(--text-muted); line-height:1.4; margin-bottom:0.75rem;">
+                                Portal privado con contraseña para tesistas: quizzes normativos (57 preguntas), documentos Word (.docx), preparación de defensa y bibliografía obligatoria.
+                            </p>
+                        </div>
+                        <div style="display:flex; gap:0.5rem; margin-top:auto;">
+                            <a href="/tesis-guias/" target="_blank" class="btn btn-primary" style="flex:1; justify-content:center; background:linear-gradient(135deg, #059669, #10b981); color:#fff; font-weight:700;">Abrir Espacio Tesis 🎓</a>
+                        </div>
+                    </div>
+
                     <div class="saved-card" style="border-left:3px solid #818cf8;">
                         <div>
                             <span class="card-tag" style="background:rgba(129,140,248,0.15); color:#818cf8; font-size:0.7rem;">Control Maestro</span>
@@ -3154,6 +3167,9 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                         </a>
                         <a href="/truetrading/" class="btn btn-secondary" style="font-size:0.82rem; padding:0.45rem 0.85rem; border-color:rgba(245, 158, 11, 0.45); color:#fbbf24; display:inline-flex; align-items:center; gap:0.35rem;" title="Abrir mi monitor privado TrueTrading Gold">
                             📈 TrueTrading
+                        </a>
+                        <a href="/tesis-guias/" target="_blank" class="btn btn-secondary" style="font-size:0.82rem; padding:0.45rem 0.85rem; border-color:rgba(16, 185, 129, 0.45); color:#34d399; display:inline-flex; align-items:center; gap:0.35rem;" title="Abrir espacio privado de Trabajo de Grado: Guías y Montajes">
+                            🎓 Tesis Guías
                         </a>
                         <button class="btn btn-secondary" style="font-size:0.82rem; padding:0.45rem 0.85rem;" onclick="probarComoVisitante()" title="Desactiva el modo admin para probar la web como visitante">
                             👁️ Probar como Visitante

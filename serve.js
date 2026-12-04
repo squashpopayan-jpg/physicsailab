@@ -18,6 +18,7 @@ const MIME_TYPES = {
     '.jpeg': 'image/jpeg',
     '.svg': 'image/svg+xml',
     '.pdf': 'application/pdf',
+    '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     '.mp3': 'audio/mpeg',
     '.m4a': 'audio/mp4',
     '.mp4': 'video/mp4',
