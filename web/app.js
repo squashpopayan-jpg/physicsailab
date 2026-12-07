@@ -4922,8 +4922,8 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         const coupon = window.currentStoreCoupon;
 
         container.innerHTML = courses.map(c => {
-            const originalCOP = c.precioCOP || 115000;
-            const originalUSD = c.precioUSD || 29;
+            const originalCOP = c.precioCOP || 59000;
+            const originalUSD = c.precioUSD || 15;
             const isFreeLab = c.accesoLibre || c.precioCOP === 0 || c.id === 'recorrido' || c.id === 'historia';
             const courseUnlocked = isCourseUnlocked(c.id);
 
@@ -5069,8 +5069,8 @@ window.renderEnrolledCourses = renderEnrolledCourses;
             window.currentCheckoutCoupon = null;
             if (box) box.classList.remove('applied');
             if (tag) tag.style.display = 'none';
-            const originalCOP = course.precioCOP || 115000;
-            const originalUSD = course.precioUSD || 29;
+            const originalCOP = course.precioCOP || 59000;
+            const originalUSD = course.precioUSD || 15;
             const whatsappMsg = encodeURIComponent('Hola profesor Manuel Obando, deseo solicitar la habilitación del cupón «' + code + '» para el curso «' + course.titulo + '» en PhysicsAILab.');
             if (fb) {
                 fb.innerHTML = `
@@ -5099,8 +5099,8 @@ window.renderEnrolledCourses = renderEnrolledCourses;
 
         const coupon = res.coupon;
         const discountPct = coupon.descuentoPorcentaje;
-        const originalCOP = course.precioCOP || 115000;
-        const originalUSD = course.precioUSD || 29;
+        const originalCOP = course.precioCOP || 59000;
+        const originalUSD = course.precioUSD || 15;
 
         const discountCOP = Math.round(originalCOP * (discountPct / 100));
         const finalCOP = originalCOP - discountCOP;
@@ -5185,8 +5185,8 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         const directo = cfg.pagoDirecto || {};
         const hotmart = cfg.hotmart || {};
 
-        const originalCOP = course.precioCOP || 115000;
-        const originalUSD = course.precioUSD || 29;
+        const originalCOP = course.precioCOP || 59000;
+        const originalUSD = course.precioUSD || 15;
         let amountCOPToPay = originalCOP;
         let couponDiscountText = '';
 
@@ -5229,7 +5229,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                         <div class="payment-price-cop">${priceCOPFormatted}</div>
                     </div>
                     <div style="text-align:right;">
-                        <span style="text-decoration:line-through; font-size:0.8rem; color:var(--text-muted); display:block;">${course.valorReal || '$49 USD'}</span>
+                        <span style="text-decoration:line-through; font-size:0.8rem; color:var(--text-muted); display:block;">${course.valorReal || '$29 USD'}</span>
                         <div class="payment-price-usd">${priceUSDFormatted}</div>
                     </div>
                 </div>
@@ -5411,7 +5411,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         const wompi = cfg.wompi || {};
         const isSandbox = wompi.modo !== 'produccion';
         const publicKey = (isSandbox ? wompi.llavePublicaTest : wompi.llavePublicaProd) || '';
-        let amountCOPToPay = course.precioCOP || 115000;
+        let amountCOPToPay = course.precioCOP || 59000;
         let couponDiscountText = '';
         if (window.currentCheckoutCoupon && window.currentCheckoutCoupon.finalCOP) {
             amountCOPToPay = window.currentCheckoutCoupon.finalCOP;
@@ -5421,7 +5421,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         const reference = 'PHYSICSAILAB-' + course.id.toUpperCase() + '-' + Date.now();
         const wompiLink = course.enlaceWompi || wompi.linkPago || 'https://checkout.wompi.co/l/VPOS_b6GD2z';
         const directo = cfg.pagoDirecto || {};
-        const priceCOPFormatted = '$' + (course.precioCOP || 115000).toLocaleString('es-ES') + ' COP';
+        const priceCOPFormatted = '$' + (course.precioCOP || 59000).toLocaleString('es-ES') + ' COP';
 
         // 1. Si está configurada llave pública y el widget oficial está disponible
         if (publicKey && publicKey.startsWith('pub_') && typeof window.WidgetCheckout === 'function') {
