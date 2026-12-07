@@ -1,0 +1,1303 @@
+<title>Laboratorio de Mecánica Avanzada</title><meta name="description" content="Ocho prácticas virtuales: péndulos, torsión, cuerda vibrante, mediciones eléctricas, ley de Ohm, imanes y transformadores, con cuaderno de datos."><meta name="author" content="Mg. Manuel Alejandro Obando · Departamento de Física, Universidad del Cauca"><style>:root{--bg:#eaeff2;--paper:#fff;--ink:#13222d;--sub:#4f6270;--line:#d1dbe1;--metal:#a9b4bc;--brass:#c9a14a;--signal:#b8480f;--accent:#0a6a85}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161c;--paper:#17212a;--ink:#e3ebf1;--sub:#9fb2c0;--line:#2a3946;--metal:#58656f;--brass:#96752c;--signal:#f0915a;--accent:#5cc0dd;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f161c;--paper:#17212a;--ink:#e3ebf1;--sub:#9fb2c0;--line:#2a3946;--metal:#58656f;--brass:#96752c;--signal:#f0915a;--accent:#5cc0dd;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+h1{font-size:clamp(22px,3vw,32px);margin:0 0 12px;line-height:1.15}h2,h3{margin:0 0 8px}h3{font-size:15px}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:18px}.brand small{display:block;font-weight:400;font-size:12px;color:var(--sub)}
+.grow{flex:1;min-width:220px;display:flex;gap:6px;align-items:center}.grow input{flex:1}
+#aviso{margin:0;color:var(--signal);flex-basis:100%}#aviso:empty{display:none}
+#nav{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:8px 16px}
+#nav b{color:var(--sub);font-size:12px;text-transform:uppercase;letter-spacing:1px;margin:0 6px 0 8px}
+#nav a{padding:6px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:14px;border:1px solid var(--line);background:var(--paper)}
+#nav a[aria-current="page"]{background:var(--ink);color:var(--paper)}
+main{max-width:1500px;margin:0 auto;padding:8px 16px 32px}
+.eyebrow{margin:0;color:var(--accent);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:2px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+summary{cursor:pointer;font-weight:700}
+.guia,.cuaderno,.docente,.teoria,.grafica{margin-bottom:14px}
+.autor{margin:-6px 0 12px;color:var(--sub);font-size:14px}
+#teoria{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:24px;margin-top:12px;align-items:start}
+#teoria .texto{max-width:70ch;min-width:0}#teoria h4{margin:16px 0 6px;color:var(--accent);font-size:15px}#teoria p{margin:0 0 8px}
+.eq{font:17px/1.6 "Cambria Math",Cambria,Georgia,serif;background:var(--bg);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:10px 14px;margin:6px 0 10px;overflow-x:auto;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.92em;line-height:1.25;margin:0 3px}.frac>span:first-child{border-bottom:1px solid currentColor;padding:0 4px}.frac>span:last-child{padding:0 4px}
+.rad{display:inline-block;border-top:1px solid currentColor;padding:1px 3px 0}
+figure{margin:0;position:sticky;top:12px}figure svg{width:100%;height:auto;background:var(--bg);border-radius:10px;font:13px system-ui,sans-serif}figcaption{font-size:13px;color:var(--sub);text-align:center;margin-top:6px}
+.grafica select{max-width:100%}.grafica label{display:flex;gap:6px;align-items:center;font-size:13px;min-width:0;max-width:100%}
+#g-lienzo{min-width:0;max-width:820px;aspect-ratio:820/400;margin-top:10px;border:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:12px}.cols ul,.cols ol{margin:0;padding-left:20px}
+.puesto{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;margin-bottom:14px;align-items:start}
+.lienzo{padding:6px;overflow-x:auto}
+canvas{display:block;width:100%;min-width:640px;aspect-ratio:960/540;border-radius:6px}
+.lado{display:flex;flex-direction:column;gap:14px}
+#mandos{display:flex;flex-direction:column;gap:12px}
+.mando{display:flex;flex-direction:column;gap:4px;font-size:13px}.mando input[type=range]{padding:0;border:0;width:100%}
+.mando input[type=number]{flex:1;text-align:center}
+.fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mando .fila{flex-wrap:nowrap}.entre{justify-content:space-between}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:8px 12px;cursor:pointer;font-weight:600}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.small{padding:4px 10px;font-size:13px}
+.small{font-size:13px;color:var(--sub);margin:6px 0}
+#cr-lcd{display:block;font:700 34px/1.3 ui-monospace,Consolas,monospace;text-align:right;background:#1d2b22;color:#a7f0b2;border-radius:6px;padding:4px 10px;margin-bottom:8px}
+#cr-go{flex:1;padding:14px;touch-action:manipulation}
+#vueltas{max-height:130px;overflow:auto;font-family:ui-monospace,Consolas,monospace;font-size:13px;margin:0;padding-left:0;list-style:none}
+.tabla{margin:14px 0}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--line);padding:2px;text-align:center}
+thead th{background:var(--bg);padding:6px}tbody th{padding:4px 8px;font-weight:600;white-space:nowrap}
+td input{width:100%;min-width:70px;border:0;border-radius:0;text-align:center;padding:5px 2px;font-family:ui-monospace,Consolas,monospace}
+.nota{display:block;margin-top:12px}.nota textarea{display:block;width:100%;min-height:70px;resize:vertical}
+footer{text-align:center;color:var(--sub);font-size:13px;padding:18px;border-top:1px solid var(--line)}
+@media (max-width:900px){.puesto{grid-template-columns:minmax(0,1fr)}#teoria{grid-template-columns:minmax(0,1fr)}figure{position:static}}
+@media print{
+  :root,:root[data-theme="dark"]{--bg:#fff;--paper:#fff;--ink:#000;--line:#888;--sub:#333}
+  #nav,.top .btn,.puesto,.docente,.guia,.teoria,.grafica .fila,#borrar{display:none}
+  .panel{border:0;padding:0}td input{min-width:0}.tabla{break-inside:avoid}
+}
+</style><header class="top">
+  <div class="brand">Laboratorio de Mecánica Avanzada<small>Prácticas realizadas por el docente Mg. Manuel Alejandro Obando</small><small>Departamento de Física · Universidad del Cauca</small></div>
+  <label>Banco <select id="n-banco"></select></label>
+  <label class="grow">Integrantes <input id="integrantes" placeholder="Nombres del grupo" autocomplete="off"></label>
+  <button type="button" class="btn primary" id="csv">Descargar datos (CSV)</button>
+  <button type="button" class="btn" id="imprimir">Imprimir práctica</button>
+  <p id="aviso" role="status"></p>
+</header>
+<nav id="nav" aria-label="Prácticas"></nav>
+<main>
+  <p class="eyebrow" id="grupo-tema"></p>
+  <h1 id="titulo"></h1>
+  <p class="autor">Práctica realizada por el docente <b>Mg. Manuel Alejandro Obando</b> · Departamento de Física, Universidad del Cauca</p>
+  <details class="panel teoria">
+    <summary>Teoría: fundamentos, ecuaciones y diagrama</summary>
+    <div id="teoria"></div>
+  </details>
+  <details class="panel guia">
+    <summary>Guía: objetivos, procedimiento y análisis</summary>
+    <div class="cols">
+      <div><h3>Objetivos</h3><ul id="objetivos"></ul></div>
+      <div><h3>Procedimiento</h3><ol id="pasos"></ol></div>
+      <div><h3>Análisis para el informe</h3><ol id="analisis"></ol></div>
+    </div>
+  </details>
+  <div class="puesto">
+    <div class="panel lienzo"><canvas id="banco" role="img"></canvas></div>
+    <div class="lado">
+      <div class="panel" id="mandos"></div>
+      <div class="panel" id="crono">
+        <output id="cr-lcd">0.00 s</output>
+        <div class="fila"><button type="button" class="btn primary" id="cr-go">Iniciar / parar</button><button type="button" class="btn" id="cr-0">Cero</button></div>
+        <p class="small">La barra espaciadora también inicia y detiene.</p>
+        <ol id="vueltas" reversed></ol>
+      </div>
+    </div>
+  </div>
+  <section class="panel cuaderno">
+    <div class="fila entre"><h2>Cuaderno de datos</h2><button type="button" class="btn small" id="borrar">Borrar práctica</button></div>
+    <p class="small">Lea cada valor en los instrumentos del montaje y anótelo aquí. Se guarda en este navegador.</p>
+    <div id="tablas"></div>
+  </section>
+  <section class="panel grafica">
+    <h2>Gráfica de sus datos</h2>
+    <p class="small">Muestra solo los puntos que usted anotó. El ajuste y la interpretación van en su informe.</p>
+    <div class="fila"><label>Tabla <select id="g-tabla"></select></label><label>Eje horizontal <select id="g-x"></select></label><label>Eje vertical <select id="g-y"></select></label></div>
+    <canvas id="g-lienzo" role="img" aria-label="Gráfica de los datos anotados"></canvas>
+  </section>
+  <details class="panel docente">
+    <summary>Para el docente</summary>
+    <form id="doc-form" class="fila"><input type="password" id="clave" placeholder="Clave" aria-label="Clave del docente"><button class="btn">Ver referencia</button></form>
+    <div id="doc-datos"></div>
+  </details>
+</main>
+<footer>Prácticas realizadas por el docente Mg. Manuel Alejandro Obando · Departamento de Física, Universidad del Cauca</footer>
+<script>/* Física de las 8 prácticas. Sin DOM: se prueba con node (test/engine.test.js).
+   Unidades: SI, salvo donde el nombre diga otra cosa (cm, g, mm). */
+const E = (() => {
+  const G_POPAYAN = 9.7765; // lat. 2,44° N, 1740 m
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* Equipo de cada banco (1–24): lo que el estudiante NO conoce y debe medir. */
+  function banco(n) {
+    const r = rng(n * 7919 + 13), u = (c, d) => c * (1 + d * (2 * r() - 1));
+    const res = (nom, tol) => u(nom, tol * 0.8);
+    return {
+      n,
+      // 1 péndulo simple
+      esferas: { pequeña: { D: u(25.4, 0.03), m: u(67, 0.03) }, grande: { D: u(101.6, 0.03), m: u(540, 0.03) } },
+      dl: (r() - 0.5) * 0.004,
+      // 2 péndulo físico
+      barra: { largo: u(100, 0.004), ancho: u(3.8, 0.05), m: u(1180, 0.06), hueco: u(8.0, 0.08) },
+      // 3 torsión
+      torsion: {
+        l: u(52, 0.04), R: u(10, 0.02), m: u(200, 0.01), I0: u(1.6e-3, 0.1), cero: Math.round((r() - 0.5) * 8),
+        mat: {
+          aluminio: { G: u(26.2e9, 0.04), d: u(2.0, 0.03) },
+          hierro: { G: u(78e9, 0.04), d: u(1.6, 0.03) },
+          cobre: { G: u(45e9, 0.04), d: u(1.8, 0.03) },
+        },
+      },
+      // 4 cuerda
+      mu: u(1.6e-3, 0.18), polea: u(0.004, 0.5),
+      // 5 y 6 resistencias
+      R: { R1: res(1000, 0.05), R2: res(2000, 0.05), R3: res(3000, 0.05), Rp: res(100, 0.05), pot: u(5000, 0.06) },
+      dmm: { v: (r() - 0.5) * 0.006, i: (r() - 0.5) * 0.01, o: (r() - 0.5) * 0.008 },
+      // 7 imanes
+      iman: {
+        m: u(24, 0.08), esp: u(10, 0.05), C: u(1, 0.1), arandelas: Array.from({ length: 8 }, () => u(5.2, 0.04)),
+        caraN: r() < 0.5 ? 'A' : 'B', caraN2: r() < 0.5 ? 'A' : 'B', barraN: r() < 0.5 ? 'rojo' : 'azul', azimutN: Math.round(r() * 360),
+      },
+      // 8 transformadores
+      k: u(1, 0.04),
+    };
+  }
+
+  /* ---------- 1. péndulo simple ---------- */
+  const agm = (a, b) => { for (let i = 0; i < 8; i++) [a, b] = [(a + b) / 2, Math.sqrt(a * b)]; return a; };
+  /* l: pivote–centro de la esfera (m), R: radio (m), th0: amplitud (rad) */
+  const periodoSimple = (l, R, th0) => 2 * Math.PI * Math.sqrt((0.4 * R * R + l * l) / (G_POPAYAN * l)) / agm(1, Math.cos(th0 / 2));
+
+  /* ---------- 2. péndulo físico ---------- */
+  /* barra de largo a y ancho b (m), perforada a distancia d del centro de masa (m) */
+  function periodoFisico(a, b, d, th0) {
+    if (Math.abs(d) < 1e-6) return Infinity;
+    const I = (a * a + b * b) / 12 + d * d; // por unidad de masa
+    return 2 * Math.PI * Math.sqrt(I / (G_POPAYAN * Math.abs(d))) / agm(1, Math.cos(th0 / 2));
+  }
+  /* distancia al centro (cm) de cada agujero: + hacia abajo del extremo A */
+  const AGUJEROS = [47.5, 42.5, 37.5, 32.5, 27.5, 22.5, 17.5, 12.5, 7.5, 2.5, 0, -2.5, -7.5, -12.5, -17.5, -22.5, -27.5, -32.5, -37.5, -42.5, -47.5];
+
+  /* ---------- 3. péndulo de torsión ---------- */
+  const constanteK = (G, dmm, lm) => Math.PI * G * Math.pow(dmm / 2000, 4) / (2 * lm);
+  /* dos masas m (kg) a la distancia x (m) del eje; x = null → sin masas */
+  const periodoTorsion = (K, I0, m, x) => 2 * Math.PI * Math.sqrt((I0 + (x == null ? 0 : 2 * m * x * x)) / K);
+
+  /* ---------- 4. cuerda ---------- */
+  const velocidad = (masaG, mu) => Math.sqrt(masaG / 1000 * G_POPAYAN / mu);
+  const fModo = (n, L, masaG, mu) => n * velocidad(masaG, mu) / (2 * L);
+  /* respuesta forzada: y(x) = a·sin(kx)/sin(kL), k complejo (amortiguamiento). x desde la polea. */
+  function onda(x, L, f, v, a) {
+    const k = 2 * Math.PI * f / v, ki = -k / 120;
+    const sin = (re, im) => [Math.sin(re) * Math.cosh(im), Math.cos(re) * Math.sinh(im)];
+    const n = sin(k * x, ki * x), d = sin(k * L, ki * L), q = d[0] * d[0] + d[1] * d[1];
+    const re = a * (n[0] * d[0] + n[1] * d[1]) / q, im = a * (n[1] * d[0] - n[0] * d[1]) / q;
+    return { amp: Math.hypot(re, im), fase: Math.atan2(im, re) };
+  }
+  /* lo que el ojo ve con el estroboscopio: nº de imágenes (1–3) y la frecuencia aparente; null = borroso */
+  function estrobo(f, fs) {
+    for (let q = 1; q <= 3; q++) {
+      const p = Math.round(q * f / fs);
+      if (p < 1) continue;
+      const df = f - p * fs / q;
+      if (Math.abs(df) < 1.2) return { q, df };
+    }
+    return null;
+  }
+
+  /* ---------- 5 y 6. circuitos (análisis nodal) ---------- */
+  /* res: [[nodoA, nodoB, ohm]]; fuentes: [[n+, n-, V]] con 0,05 Ω internos. Nodo 0 = tierra. */
+  function resolver(res, fuentes) {
+    const els = res.map((e) => [e[0], e[1], 1 / e[2], 0]).concat(fuentes.map((f) => [f[0], f[1], 20, f[2] * 20]));
+    const N = Math.max(...els.map((e) => Math.max(e[0], e[1])));
+    const A = Array.from({ length: N }, () => new Array(N + 1).fill(0));
+    for (let i = 0; i < N; i++) A[i][i] = 1e-12; // nodos al aire
+    for (const [a, b, g, I] of els) {
+      if (a) { A[a - 1][a - 1] += g; A[a - 1][N] += I; }
+      if (b) { A[b - 1][b - 1] += g; A[b - 1][N] -= I; }
+      if (a && b) { A[a - 1][b - 1] -= g; A[b - 1][a - 1] -= g; }
+    }
+    for (let c = 0; c < N; c++) {
+      let p = c;
+      for (let f = c + 1; f < N; f++) if (Math.abs(A[f][c]) > Math.abs(A[p][c])) p = f;
+      [A[c], A[p]] = [A[p], A[c]];
+      for (let f = 0; f < N; f++) if (f !== c) {
+        const m = A[f][c] / A[c][c];
+        for (let k = c; k <= N; k++) A[f][k] -= m * A[c][k];
+      }
+    }
+    return [0, ...A.map((row, i) => row[N] / row[i])];
+  }
+  const R_AMP = 6; // ohm, shunt + fusible del amperímetro
+  const R_VOL = 10e6;
+  /* Circuitos de la práctica de mediciones. Cada resistencia entre dos nodos; fuente entre nodo 1 y 0. */
+  const TOPO = {
+    serie: { R1: [1, 2], R2: [2, 3], R3: [3, 0] },
+    paralelo: { R1: [1, 0], R2: [1, 0], R3: [1, 0] },
+    mixto: { R1: [1, 2], R2: [2, 0], R3: [2, 0] },
+  };
+  /* modo: 'V' en paralelo, 'mA' en serie, 'mAp' amperímetro mal puesto en paralelo. punto: 'fuente'|'R1'|'R2'|'R3' */
+  function medirCircuito(topo, R, Vf, modo, punto) {
+    const t = TOPO[topo];
+    const res = Object.keys(t).map((k) => [t[k][0], t[k][1], R[k], k]);
+    let fuente = [1, 0, Vf];
+    const nodos = punto === 'fuente' ? [1, 0] : t[punto];
+    if (modo === 'V') {
+      if (punto) res.push([nodos[0], nodos[1], R_VOL]);
+      const v = resolver(res, [fuente]);
+      return { valor: v[nodos[0]] - v[nodos[1]] };
+    }
+    if (modo === 'mAp') {
+      res.push([nodos[0], nodos[1], R_AMP]);
+      const v = resolver(res, [fuente]);
+      return { valor: (v[nodos[0]] - v[nodos[1]]) / R_AMP * 1000 };
+    }
+    const nuevo = 4; // se abre la rama y se intercala el amperímetro
+    let a, b;
+    if (punto === 'fuente') { fuente = [nuevo, 0, Vf]; a = nuevo; b = 1; }
+    else {
+      const e = res.find((x) => x[3] === punto);
+      a = e[0]; b = nuevo; e[0] = nuevo;
+    }
+    res.push([a, b, R_AMP]);
+    const v = resolver(res, [fuente]);
+    return { valor: (v[a] - v[b]) / R_AMP * 1000 };
+  }
+  /* Ley de Ohm: fuente – S1 – Rp(100 Ω) – amperímetro – potenciómetro (reóstato Rx) */
+  function ohm(Vf, Rp, Rx, cerrado) {
+    if (!cerrado) return { I: 0, VAB: 0 };
+    const I = Vf / (0.05 + Rp + R_AMP + Rx);
+    return { I, VAB: I * Rx };
+  }
+  /* lectura de un multímetro de 6000 cuentas: devuelve texto */
+  function dmm(valor, err, ruido) {
+    const a = Math.abs(valor);
+    if (!isFinite(valor)) return 'OL';
+    const dec = a < 6 ? 3 : a < 60 ? 2 : a < 600 ? 1 : 0;
+    const paso = Math.pow(10, -dec);
+    const x = valor * (1 + err) + ruido * paso;
+    return (Math.abs(x) < paso / 2 ? 0 : x).toFixed(dec);
+  }
+
+  /* ---------- 7. imanes ---------- */
+  /* separación (mm) entre caras para sostener masa (g): F = C/(d+d0)^4 */
+  function separacion(masaG, C) {
+    const d0 = 15, d1 = 25, m1 = 24; // referencia: un imán de 24 g flota a 25 mm
+    return (d1 + d0) * Math.pow(C * m1 / masaG, 0.25) - d0;
+  }
+
+  /* ---------- 8. transformadores ---------- */
+  const BOBINAS = [200, 400, 600, 800, 1200];
+  const NUCLEOS = { aire: 'Aire', recto: 'Hierro recto', u: 'Hierro en U', cerrado: 'Hierro cerrado' };
+  function vSecundario(V1, N1, N2, nucleo, dcm, kb) {
+    const k = { aire: 0.52 * Math.exp(-dcm / 2.2), recto: 0.76 * Math.exp(-dcm / 6), u: 0.82, cerrado: 0.975 }[nucleo] * Math.min(kb, 1.025);
+    const mu = { aire: 1, recto: 5, u: 14, cerrado: 300 }[nucleo];
+    const R1 = 6 * Math.pow(N1 / 400, 2), X1 = 377 * 8e-3 * mu * Math.pow(N1 / 400, 2); // R y X ∝ N²
+    return V1 * (N2 / N1) * k * X1 / Math.hypot(R1, X1);
+  }
+
+  return { G_POPAYAN, rng, banco, periodoSimple, periodoFisico, AGUJEROS, constanteK, periodoTorsion, velocidad, fModo, onda, estrobo, resolver, TOPO, medirCircuito, ohm, dmm, separacion, BOBINAS, NUCLEOS, vSecundario };
+})();
+if (typeof module !== 'undefined') module.exports = E;
+
+/* Las 8 estaciones: mandos, guía y tablas. El dibujo está en escenas.js.
+   El banco virtual nunca escribe el dato en el cuaderno: el estudiante lo lee y lo anota. */
+const ruido = (st, t, per = 0.7) => { const k = Math.floor(t / per); return Math.round((E.rng(st.sem + k)() - 0.5) * 2.4); };
+const azar = (a) => (Math.random() - 0.5) * 2 * a;
+
+/* ángulo de un péndulo amortiguado */
+const angulo = (osc, t) => osc ? osc.th0 * Math.exp(-(t - osc.t0) / osc.tau) * Math.cos(2 * Math.PI * (t - osc.t0) / osc.T) : 0;
+
+const filas = (n) => Array.from({ length: n }, (_, i) => [i + 1]);
+
+const STATIONS = [
+/* ================= 1 ================= */
+{
+  id: 'simple', grupo: 'Mecánica', titulo: 'Péndulo simple', crono: true,
+  objetivos: ['Encontrar la relación entre el periodo y la longitud de un péndulo.', 'Concluir sobre la relación entre el periodo y la amplitud angular.', 'Determinar la gravedad en Popayán.', 'Comprobar el periodo de un péndulo con una esfera de radio R.'],
+  pasos: ['Con la esfera pequeña fije l = 200 cm. Verifique en la lupa la longitud pivote–centro de la esfera.', 'Suelte con amplitud menor de 8° y mida el tiempo de 5 oscilaciones, tres veces.', 'Disminuya l de 10 en 10 cm hasta 100 cm.', 'Repita todo con la esfera grande y mida su diámetro con el calibrador.', 'Extra: con l fija, repita con amplitudes de 5°, 15°, 30° y 45°.'],
+  analisis: ['Linealice T contra l, obtenga g y sus errores absoluto y relativo.', 'Para la esfera grande grafique T²l contra l² y compruebe T²l = 1,6π²R²/g + (4π²/g)·l². Obtenga g y R.', 'Compare la confiabilidad de ambos procedimientos.', 'Compare g con la fórmula internacional: g = 978,0495(1 + 0,005289 sen²θ − 0,0000073 sen²2θ) cm/s², con la latitud de Popayán.'],
+  tablas: [
+    { id: 't1', titulo: 'Tabla 1 · Esfera pequeña', cols: ['l (cm)', 'T1 (s)', 'T2 (s)', 'T3 (s)', 'T̄ (s)', 'T = T̄/n (s)'], filas: Array.from({ length: 11 }, () => []) },
+    { id: 't2', titulo: 'Tabla 2 · Esfera grande (anote R)', cols: ['l (cm)', 'T1 (s)', 'T2 (s)', 'T3 (s)', 'T̄ (s)', 'T = T̄/n (s)'], filas: Array.from({ length: 11 }, () => []) },
+    { id: 'amp', titulo: 'Tabla 3 · Efecto de la amplitud', cols: ['Amplitud (°)', 'l (cm)', 't de n osc. (s)', 'n', 'T (s)'], filas: Array.from({ length: 4 }, () => []) },
+  ],
+  notas: ['Diámetro y radio R de las esferas', 'Conclusiones'],
+  mandos: [
+    { id: 'esfera', label: 'Esfera', type: 'select', options: [['pequeña', 'Pequeña'], ['grande', 'Grande']], reset: 1 },
+    { id: 'l', label: 'Longitud a ajustar (cm)', type: 'range', min: 50, max: 200, step: 1, reset: 1 },
+    { id: 'amp', label: 'Amplitud de salida (°)', type: 'range', min: 2, max: 45, step: 1 },
+    { type: 'button', label: 'Soltar', primary: 1, on: (s, b, t) => { const l = s.l / 100 + b.dl + s.ajuste, R = b.esferas[s.esfera].D / 2000, th = (s.amp + azar(0.3)) * Math.PI / 180; s.osc = { t0: t, th0: th, T: E.periodoSimple(l, R, th) * (1 + azar(0.0004)), tau: s.esfera === 'grande' ? 500 : 280 }; } },
+    { type: 'button', label: 'Detener', on: (s) => { s.osc = null; } },
+  ],
+  init: () => ({ esfera: 'pequeña', l: 200, amp: 6, ajuste: azar(0.0015), osc: null }),
+  cambio: (s) => { s.ajuste = azar(0.0015); s.osc = null; },
+  docente: (b) => [`g = ${E.G_POPAYAN} m/s²`, `Radios: pequeña ${(b.esferas.pequeña.D / 20).toFixed(3)} cm, grande ${(b.esferas.grande.D / 20).toFixed(3)} cm`, `T(l=100 cm, 6°) pequeña = ${E.periodoSimple(1, b.esferas.pequeña.D / 2000, 0.105).toFixed(4)} s`],
+},
+/* ================= 2 ================= */
+{
+  id: 'fisico', grupo: 'Mecánica', titulo: 'Péndulo físico', crono: true,
+  objetivos: ['Estudiar el periodo de un péndulo físico en función de sus dimensiones y su masa, en forma analítica y gráfica.'],
+  pasos: ['Mida largo, ancho y masa de la barra y el diámetro de los orificios.', 'Ubique el centro de masa (mitad de la barra) y calcule I con el teorema de ejes paralelos.', 'Suspenda del primer orificio. Mida 5 veces el tiempo de 10 oscilaciones (amplitud pequeña).', 'Repita para todos los orificios, midiendo en la lupa la distancia L del orificio al centro de masa.', 'Pruebe los orificios del otro lado del centro y el orificio central.'],
+  analisis: ['Grafique T contra L en escala lineal. ¿Qué concluye? ¿Respecto a qué línea son simétricas las curvas?', '¿Cuál es el periodo cuando L = 0? ¿Qué L da el periodo mínimo?', 'Grafique T²L contra L², concluya y determine g.'],
+  tablas: [
+    { id: 't1', titulo: 'Tiempos de 10 oscilaciones', cols: ['Obs.', 'L (cm)', 't1 (s)', 't2 (s)', 't3 (s)', 't4 (s)', 't5 (s)'], filas: filas(10) },
+    { id: 't2', titulo: 'Tabla de la guía', cols: ['Obs.', 'L (cm)', 'L² (cm²)', 'T (s)', 'T²L (s²·cm)'], filas: filas(10) },
+    { id: 'sim', titulo: 'Orificios del otro lado (simetría)', cols: ['Obs.', 'L (cm)', 't de 10 osc. (s)', 'T (s)'], filas: filas(10) },
+  ],
+  notas: ['Largo, ancho, masa de la barra y diámetro de los orificios', 'Cálculo del momento de inercia', 'Conclusiones'],
+  mandos: [
+    { id: 'h', label: 'Orificio de suspensión', type: 'select', options: E.AGUJEROS.map((d, i) => [String(i), d === 0 ? 'Central (11)' : d > 0 ? `A${i + 1}` : `B${21 - i}`]), reset: 1 },
+    { id: 'amp', label: 'Amplitud de salida (°)', type: 'range', min: 2, max: 20, step: 1 },
+    { type: 'button', label: 'Soltar', primary: 1, on: (s, b, t) => { const d = E.AGUJEROS[+s.h] / 100, th = (s.amp + azar(0.3)) * Math.PI / 180; s.osc = d === 0 ? null : { t0: t, th0: th, T: E.periodoFisico(b.barra.largo / 100, b.barra.ancho / 100, d, th) * (1 + azar(0.0006)), tau: 90 + 600 * Math.abs(d) }; s.neutro = d === 0; } },
+    { type: 'button', label: 'Detener', on: (s) => { s.osc = null; s.neutro = false; } },
+  ],
+  init: () => ({ h: '0', amp: 6, osc: null, neutro: false }),
+  cambio: (s) => { s.osc = null; s.neutro = false; },
+  docente: (b) => [`a = ${b.barra.largo.toFixed(2)} cm, b = ${b.barra.ancho.toFixed(2)} cm, M = ${b.barra.m.toFixed(1)} g, g = ${E.G_POPAYAN}`, `Periodo mínimo en L = ${Math.sqrt((b.barra.largo ** 2 + b.barra.ancho ** 2) / 12).toFixed(2)} cm`],
+},
+/* ================= 3 ================= */
+{
+  id: 'torsion', grupo: 'Mecánica', titulo: 'Péndulo de torsión', crono: true,
+  objetivos: ['Reconocer torque, momento de inercia, módulo de elasticidad y fuerza restauradora.', 'Determinar la constante de torsión por el método estático y el dinámico.', 'Determinar el módulo de rigidez.'],
+  pasos: ['Escoja una varilla. Mida su longitud y su diámetro (micrómetro).', 'Estático: anote el cero del transportador, cuelgue 8 pesos distintos del borde del disco y mida el ángulo de cada uno.', 'Dinámico: coloque las dos masas iguales a la distancia a del eje, gire y suelte. Mida 5 veces el tiempo de 5 oscilaciones.', 'Repita con las masas a la distancia b.', 'Repita para los tres materiales.'],
+  analisis: ['Grafique τ contra φ (en radianes); la pendiente es K. Verifique unidades y calcule G = 2lK/(πr⁴).', 'Con I = I₀ + 2ma² e I = I₀ + 2mb², demuestre que K = 8π²m(a² − b²)/(Ta² − Tb²).', 'Calcule K dinámico, compárelo con el estático y estime el error de cada método.'],
+  tablas: ['aluminio', 'hierro', 'cobre'].flatMap((m) => [
+    { id: 'e' + m, titulo: `Tabla estática · ${m}`, cols: ['Masa colgada (g)', 'F (N)', 'φ (°)', 'τ = F·R (N·m)'], filas: Array.from({ length: 8 }, () => []) },
+    { id: 'd' + m, titulo: `Tabla dinámica · ${m} (t de 5 oscilaciones)`, cols: ['Distancia (cm)', 't1 (s)', 't2 (s)', 't3 (s)', 't4 (s)', 't5 (s)', 'T (s)'], filas: [[], []] },
+  ]),
+  notas: ['Longitud, diámetro de cada varilla, radio del disco y masa m', 'K y G de cada material', 'Conclusiones'],
+  mandos: [
+    { id: 'mat', label: 'Varilla', type: 'select', options: [['aluminio', 'Aluminio'], ['hierro', 'Hierro'], ['cobre', 'Cobre']], reset: 1 },
+    { id: 'modo', label: 'Método', type: 'select', options: [['estatico', 'Estático (pesas)'], ['dinamico', 'Dinámico (oscilación)']], reset: 1 },
+    { id: 'peso', label: 'Pesa colgada (g)', type: 'range', min: 0, max: 200, step: 10, si: (s) => s.modo === 'estatico' },
+    { id: 'x', label: 'Distancia de las masas al eje (cm)', type: 'range', min: 4, max: 20, step: 1, si: (s) => s.modo === 'dinamico', reset: 1 },
+    { type: 'button', label: 'Girar y soltar', primary: 1, si: (s) => s.modo === 'dinamico', on: (s, b, t) => { const T = b.torsion, m = T.mat[s.mat], K = E.constanteK(m.G, m.d, T.l / 100); s.osc = { t0: t, th0: 0.7, T: E.periodoTorsion(K, T.I0, T.m / 1000, s.x / 100) * (1 + azar(0.0008)), tau: 180 }; } },
+    { type: 'button', label: 'Detener', si: (s) => s.modo === 'dinamico', on: (s) => { s.osc = null; } },
+  ],
+  init: () => ({ mat: 'aluminio', modo: 'estatico', peso: 0, x: 18, osc: null, phi: 0 }),
+  cambio: (s) => { s.osc = null; },
+  docente: (b) => Object.entries(b.torsion.mat).map(([k, m]) => `${k}: d = ${m.d.toFixed(3)} mm, G = ${(m.G / 1e9).toFixed(1)} GPa, K = ${E.constanteK(m.G, m.d, b.torsion.l / 100).toFixed(4)} N·m/rad`).concat(`l = ${b.torsion.l.toFixed(2)} cm, R = ${b.torsion.R.toFixed(2)} cm, m = ${b.torsion.m.toFixed(1)} g, cero = ${b.torsion.cero}°`),
+},
+/* ================= 4 ================= */
+{
+  id: 'cuerda', grupo: 'Mecánica', titulo: 'Ondas estacionarias en una cuerda',
+  objetivos: ['Observar las ondas mecánicas en una cuerda.', 'Medir frecuencias de oscilación.', 'Obtener ondas estacionarias cambiando tensión, longitud y frecuencia.'],
+  pasos: ['Fije la longitud L y la masa colgante.', 'Varíe la frecuencia del generador hasta que la amplitud sea máxima: modos n = 1 a 5 (o 6).', 'Verifique cada frecuencia con el estroboscopio: apague la luz del salón y busque la mayor frecuencia de destello que deja una sola cuerda quieta.', 'Mida con la regla la posición de dos nodos consecutivos (cursor) para obtener λ.', 'Repita cambiando L (cada 20–30 cm) y la masa colgante (cada 50 g).'],
+  analisis: ['A frecuencia constante, si cambia la tensión, ¿qué pasa con la rapidez? Explique.', 'A tensión constante, si cambia la frecuencia, ¿qué pasa con el número de segmentos?', 'A tensión constante, si cambia la frecuencia, ¿qué pasa con la rapidez?', 'Determine los errores entre las frecuencias del generador, las del estroboscopio y las teóricas fₙ = (n/2L)·√(T/μ).'],
+  tablas: [
+    { id: 't1', titulo: 'Tabla de la guía (anote L y masa)', cols: ['n', 'fₙ generador (Hz)', 'f estroboscopio (Hz)', 'λₙ (m)', 'v = λₙfₙ (m/s)'], filas: filas(6) },
+    { id: 'tl', titulo: 'Variando la longitud (masa fija)', cols: ['L (cm)', 'n', 'fₙ (Hz)', 'λₙ (m)', 'v (m/s)'], filas: Array.from({ length: 10 }, () => []) },
+    { id: 'tt', titulo: 'Variando la tensión (L fija)', cols: ['Masa (g)', 'n', 'fₙ (Hz)', 'λₙ (m)', 'v (m/s)'], filas: Array.from({ length: 10 }, () => []) },
+  ],
+  notas: ['L, masa colgante y densidad lineal (si la mide)', 'Respuestas del análisis'],
+  mandos: [
+    { id: 'f', label: 'Generador: frecuencia (Hz)', type: 'range', min: 5, max: 200, step: 0.1, fino: 1 },
+    { id: 'L', label: 'Longitud vibrador–polea (cm)', type: 'range', min: 60, max: 160, step: 10 },
+    { id: 'masa', label: 'Masa colgante (g)', type: 'range', min: 50, max: 500, step: 10 },
+    { id: 'luz', label: 'Iluminación', type: 'select', options: [['salon', 'Luz del salón'], ['estrobo', 'Solo estroboscopio']] },
+    { id: 'fs', label: 'Estroboscopio: destellos (Hz)', type: 'range', min: 5, max: 200, step: 0.1, fino: 1, si: (s) => s.luz === 'estrobo' },
+    { id: 'cursor', label: 'Cursor sobre la regla (cm desde la polea)', type: 'range', min: 0, max: 160, step: 0.1, fino: 1 },
+  ],
+  init: () => ({ f: 15, L: 120, masa: 200, luz: 'salon', fs: 40, cursor: 0 }),
+  docente: (b) => [`μ = ${(b.mu * 1000).toFixed(3)} g/m`, `f₁ (L=120 cm, 200 g) = ${E.fModo(1, 1.2 + b.polea, 200, b.mu).toFixed(2)} Hz`, `v (200 g) = ${E.velocidad(200, b.mu).toFixed(2)} m/s`],
+},
+/* ================= 5 ================= */
+{
+  id: 'mediciones', grupo: 'Electricidad', titulo: 'Mediciones eléctricas: serie, paralelo y mixto',
+  objetivos: ['Aplicar técnicas adecuadas para medir voltaje, corriente y resistencia.', 'Comprobar las leyes de Kirchhoff.', 'Reconocer fuentes de error.', 'Describir corrientes, tensiones y potencias en circuitos resistivos.'],
+  pasos: ['Lea el código de colores y mida cada resistencia con el óhmetro (fuente apagada, resistencia suelta).', 'Calcule antes los valores teóricos de V, I y P.', 'Serie: fuente a 12 V. Mida V total, I total, y V e I de cada resistencia.', 'Repita en paralelo y en mixto (R1 en serie con R2 ∥ R3).', 'El voltímetro va en paralelo y el amperímetro en serie. Un amperímetro en paralelo quema el fusible.'],
+  analisis: ['Demuestre las leyes de Kirchhoff con los datos de los tres circuitos.', 'Demuestre que la suma de potencias de cada circuito es cero.', 'En el circuito mixto demuestre las reglas del divisor de voltaje y de corriente.', 'Conclusiones.'],
+  tablas: [
+    { id: 't1', titulo: 'Tabla 1 · Resistencias', cols: ['Resistencia', 'Valor teórico (kΩ)', 'Valor experimental (kΩ)', '% error'], filas: [['R1'], ['R2'], ['R3']] },
+    { id: 'tot', titulo: 'Totales', cols: ['Circuito', 'V total (V)', 'I total (mA)'], filas: [['Serie'], ['Paralelo'], ['Mixto']] },
+    ...['Tabla 2 · Serie', 'Tabla 3 · Paralelo', 'Tabla 4 · Mixto'].map((titulo, i) => ({ id: 'c' + i, titulo, cols: ['Resist.', 'V teór. (V)', 'V exp.', '% err', 'I teór. (mA)', 'I exp.', '% err', 'P teór. (mW)', 'P exp.', '% err'], filas: [['R1'], ['R2'], ['R3']] })),
+  ],
+  notas: ['Dibujos de conexión de voltímetro y amperímetro (descríbalos)', 'Conclusiones'],
+  mandos: [
+    { id: 'topo', label: 'Montaje', type: 'select', options: [['serie', 'Serie'], ['paralelo', 'Paralelo'], ['mixto', 'Mixto']] },
+    { id: 'on', label: 'Fuente', type: 'select', options: [['no', 'Apagada'], ['si', 'Encendida']] },
+    { id: 'vf', label: 'Perilla de la fuente (V)', type: 'range', min: 0, max: 15, step: 0.05, fino: 1 },
+    { id: 'modo', label: 'Multímetro', type: 'select', options: [['V', 'Voltímetro (en paralelo)'], ['mA', 'Amperímetro en serie'], ['mAp', 'Amperímetro en paralelo'], ['ohm', 'Óhmetro (resistencia suelta)']] },
+    { id: 'punto', label: 'Puntas en', type: 'select', options: [['fuente', 'Fuente / total'], ['R1', 'R1'], ['R2', 'R2'], ['R3', 'R3']] },
+    { type: 'button', label: 'Cambiar fusible', si: (s) => s.fusible, on: (s) => { s.fusible = false; s.on = 'no'; } },
+  ],
+  init: () => ({ topo: 'serie', on: 'no', vf: 0, modo: 'V', punto: 'fuente', fusible: false }),
+  docente: (b) => ['R1, R2, R3 = ' + ['R1', 'R2', 'R3'].map((k) => b.R[k].toFixed(0)).join(', ') + ' Ω', ...['serie', 'paralelo', 'mixto'].map((tp) => `${tp} a 12 V: I total = ${E.medirCircuito(tp, b.R, 12, 'mA', 'fuente').valor.toFixed(3)} mA`)],
+},
+/* ================= 6 ================= */
+{
+  id: 'ohm', grupo: 'Electricidad', titulo: 'Ley de Ohm',
+  objetivos: ['Verificar la dependencia del voltaje con la corriente y la resistencia en un circuito serie.', 'Comprobar la ley de Ohm.'],
+  pasos: ['Con el potenciómetro desconectado, ajústelo con el óhmetro a R_XY = 1 kΩ.', 'Conéctelo, con S1 abierto y la fuente en mínimo.', 'Cierre S1 y ajuste la fuente hasta que V_AB (voltímetro) sea cada valor de la tabla; mida I y calcule V_AB/I.', 'Deduzca la ecuación, calcule la corriente para los valores de prueba y luego mídala.', 'Abra S1, apague la fuente y repita con 2 kΩ, 3 kΩ y 4 kΩ.'],
+  analisis: ['Para cada tabla grafique V contra I, ajuste una recta e interprete la pendiente.', '¿En qué consiste el comportamiento óhmico de los elementos utilizados?'],
+  tablas: [[1, [2, 4, 6, 8], [5.5, 9.0]], [2, [4, 6, 8, 10], [6, 12]], [3, [6, 8, 10, 12], [7, 13.5]], [4, [8, 10, 12, 14], [8, 14.5]]].flatMap(([R, V, P]) => [
+    { id: 'm' + R, titulo: `Tabla ${R} · R_XY = ${R} kΩ`, cols: ['V_AB (V)', 'I (mA)', 'V_AB / I (kΩ)'], filas: V.map((v) => [v]) },
+    { id: 'p' + R, titulo: `Tabla ${R} · Prueba de la ecuación`, cols: ['V_AB (V)', 'I calculada (mA)', 'I medida (mA)'], filas: P.map((v) => [v]) },
+  ]),
+  notas: ['Ecuación que relaciona V, I y R (V/I = … para cada R)', 'Conclusiones'],
+  mandos: [
+    { id: 'conex', label: 'Potenciómetro', type: 'select', options: [['fuera', 'Desconectado (óhmetro en X–Y)'], ['dentro', 'Conectado entre A y B']] },
+    { id: 'giro', label: 'Eje del potenciómetro (vueltas, %)', type: 'range', min: 0, max: 100, step: 0.1, fino: 1 },
+    { id: 's1', label: 'Interruptor S1', type: 'select', options: [['abierto', 'Abierto'], ['cerrado', 'Cerrado']] },
+    { id: 'vf', label: 'Perilla de la fuente (V)', type: 'range', min: 0, max: 15, step: 0.01, fino: 1 },
+  ],
+  init: () => ({ conex: 'fuera', giro: 50, s1: 'abierto', vf: 0 }),
+  docente: (b) => [`Potenciómetro total = ${b.R.pot.toFixed(0)} Ω, resistencia de protección = ${b.R.Rp.toFixed(1)} Ω`, `Error del voltímetro ${(b.dmm.v * 100).toFixed(2)} %, amperímetro ${(b.dmm.i * 100).toFixed(2)} %`, 'La pendiente de V_AB contra I debe dar R_XY (kΩ si I está en mA).'],
+},
+/* ================= 7 ================= */
+{
+  id: 'imanes', grupo: 'Electricidad', titulo: 'Fuerza magnética: estudio de imanes',
+  objetivos: ['Identificar los polos de un imán.', 'Estudiar cómo interactúan los polos.', 'Medir la fuerza entre dos imanes al variar su separación.'],
+  pasos: ['Con la brújula determine el norte magnético terrestre.', 'Cuelgue el imán de anillo, gírelo y espere: la cara que mira al norte es su polo N. Repita para el segundo anillo.', 'Acerque un anillo caracterizado al colgado por polos opuestos y por polos iguales. Concluya.', 'Identifique los polos del imán de barra. Acerque los imanes a la brújula.', 'En el vástago, mida la masa del imán superior y su separación; agregue una a una las 8 arandelas.'],
+  analisis: ['Calcule la fuerza magnética como el peso de lo que flota en cada separación.', 'Grafique F contra la separación, explique el comportamiento y concluya.'],
+  tablas: [
+    { id: 'polos', titulo: 'Polos e interacción', cols: ['Ensayo', 'Observación'], filas: [['Anillo 1: cara que apunta al N (A o B)'], ['Anillo 2: cara que apunta al N (A o B)'], ['Polos opuestos enfrentados'], ['Polos iguales enfrentados'], ['Imán de barra: color del polo N'], ['Anillo frente a la brújula']] },
+    { id: 't1', titulo: 'Tabla 1 · Fuerza magnética', cols: ['Condición', 'Masa en levitación (g)', 'Separación (cm)', 'Fuerza magnética (N)'], filas: ['Solo imán', ...Array.from({ length: 8 }, (_, i) => `+ arandela ${i + 1}`)].map((x) => [x]) },
+  ],
+  notas: ['Masa del imán y de cada arandela', 'Conclusiones'],
+  mandos: [
+    { id: 'ens', label: 'Ensayo', type: 'select', options: [['colgar', 'Imán colgado del hilo'], ['acercar', 'Acercar un segundo imán'], ['brujula', 'Imán frente a la brújula'], ['fuerza', 'Vástago y arandelas']], reset: 1 },
+    { id: 'iman', label: 'Imán', type: 'select', options: [['1', 'Anillo 1'], ['2', 'Anillo 2'], ['barra', 'Barra']], si: (s) => s.ens === 'colgar' || s.ens === 'brujula', reset: 1 },
+    { id: 'cara', label: 'Cara que acerco (anillo 2)', type: 'select', options: [['A', 'Cara A'], ['B', 'Cara B'], ['no', 'Alejarlo']], si: (s) => s.ens === 'acercar' },
+    { id: 'cara1', label: 'Cara del anillo colgado que queda al frente', type: 'select', options: [['A', 'Cara A'], ['B', 'Cara B']], si: (s) => s.ens === 'acercar' },
+    { id: 'extremo', label: 'Extremo que acerco a la brújula', type: 'select', options: [['A', 'Cara A / extremo rojo'], ['B', 'Cara B / extremo azul']], si: (s) => s.ens === 'brujula' },
+    { id: 'pos', label: 'Posición del imán alrededor de la brújula (°)', type: 'range', min: 0, max: 360, step: 5, si: (s) => s.ens === 'brujula' },
+    { type: 'button', label: 'Dar un giro suave', primary: 1, si: (s) => s.ens === 'colgar', on: (s) => { s.w = 3 + Math.random() * 3; } },
+    { id: 'n', label: 'Arandelas sobre el imán', type: 'range', min: 0, max: 8, step: 1, si: (s) => s.ens === 'fuerza' },
+    { id: 'pesar', label: 'En la balanza', type: 'select', options: [['0', 'Imán superior'], ...Array.from({ length: 8 }, (_, i) => [String(i + 1), `Arandela ${i + 1}`])], si: (s) => s.ens === 'fuerza' },
+    { type: 'button', label: 'Golpecito al vástago', si: (s) => s.ens === 'fuerza', on: (s) => { s.pega = azar(0.15); s.v = 60; } },
+  ],
+  init: () => ({ ens: 'colgar', iman: '1', cara: 'no', cara1: 'A', extremo: 'A', pos: 90, n: 0, pesar: '0', th: 1, w: 0, d: 25, v: 0, pega: 0.8, nAnt: 0, sw: 0 }),
+  cambio: (s) => { s.th = Math.random() * 6; s.w = 2; },
+  docente: (b) => [`Cara N: anillo 1 = ${b.iman.caraN}, anillo 2 = ${b.iman.caraN2}; polo N de la barra = ${b.iman.barraN}`, `Imán ${b.iman.m.toFixed(2)} g; arandelas ${b.iman.arandelas.map((x) => x.toFixed(2)).join(', ')} g`, `Separación ideal: solo imán ${(E.separacion(b.iman.m, b.iman.C) / 10).toFixed(2)} cm; con 8 arandelas ${(E.separacion(b.iman.m + b.iman.arandelas.reduce((a, x) => a + x, 0), b.iman.C) / 10).toFixed(2)} cm (F ∝ (d + 1,5 cm)⁻⁴)`],
+},
+/* ================= 8 ================= */
+{
+  id: 'trafo', grupo: 'Electricidad', titulo: 'Transformadores',
+  objetivos: ['Comprobar las aplicaciones de la ley de Faraday.', 'Identificar las relaciones entre las variables eléctricas de un transformador.', 'Observar sus aplicaciones.'],
+  pasos: ['Variac apagado y en cero. Monte dos bobinas del mismo número de vueltas, con los núcleos alineados.', 'Núcleo de aire: suba hasta ≈9 Vrms en el primario y mida V2 a 0,5; 1; 1,5; 2 y 2,5 cm.', 'Repita con el núcleo recto de hierro.', 'Repita con el núcleo en U y con el núcleo cerrado.', 'Con la mejor configuración, monte cinco pares de bobinas distintas a 9 Vrms (Tabla 2).'],
+  analisis: ['Compare G1 = N2/N1 con G2 = V2/V1 en cada transformador.', '¿Qué utilidad tienen los núcleos ferromagnéticos?', '¿Qué tipos de transformadores manejó?', '¿Cuál es el principio básico de operación?'],
+  tablas: [
+    { id: 't1', titulo: 'Tabla 1 · Bobinas con igual número de vueltas', cols: ['Montaje', 'N1', 'N2', 'N2/N1', 'Distancia (cm)', 'V1 rms (V)', 'V2 rms (V)', 'V2/V1'], filas: [...['Aire', 'Hierro recto'].flatMap((m) => ['0,5', '1', '1,5', '2', '2,5'].map((d) => [m, null, null, null, d])), ['Hierro en U', null, null, null, '—'], ['Hierro cerrado', null, null, null, '—']] },
+    { id: 't2', titulo: 'Tabla 2 · Distinto número de vueltas', cols: ['Combinación', 'N1', 'N2', 'N2/N1', 'V1 rms (V)', 'V2 rms (V)'], filas: filas(5) },
+  ],
+  notas: ['Respuestas del análisis', 'Conclusiones'],
+  mandos: [
+    { id: 'on', label: 'Variac', type: 'select', options: [['no', 'Apagado'], ['si', 'Encendido']] },
+    { id: 'vf', label: 'Perilla del variac (V)', type: 'range', min: 0, max: 12, step: 0.05, fino: 1 },
+    { id: 'N1', label: 'Bobina primaria (vueltas)', type: 'select', options: E.BOBINAS.map((n) => [String(n), String(n)]) },
+    { id: 'N2', label: 'Bobina secundaria (vueltas)', type: 'select', options: E.BOBINAS.map((n) => [String(n), String(n)]) },
+    { id: 'nuc', label: 'Núcleo', type: 'select', options: Object.entries(E.NUCLEOS) },
+    { id: 'd', label: 'Separación entre bobinas (cm)', type: 'range', min: 0.5, max: 2.5, step: 0.5, si: (s) => s.nuc === 'aire' || s.nuc === 'recto' },
+  ],
+  init: () => ({ on: 'no', vf: 0, N1: '400', N2: '400', nuc: 'aire', d: 0.5 }),
+  docente: (b) => [`400/400 a 9 V: aire 0,5 cm = ${E.vSecundario(9, 400, 400, 'aire', 0.5, b.k).toFixed(2)} V; recto 0,5 cm = ${E.vSecundario(9, 400, 400, 'recto', 0.5, b.k).toFixed(2)} V; U = ${E.vSecundario(9, 400, 400, 'u', 0, b.k).toFixed(2)} V; cerrado = ${E.vSecundario(9, 400, 400, 'cerrado', 0, b.k).toFixed(2)} V`, 'La mejor configuración es el núcleo cerrado: V2/V1 ≈ 0,95 · N2/N1.'],
+},
+];
+
+/* Dibujo de los montajes (canvas lógico 960×540). Sin shadowBlur ni filtros: solo gradientes, para que vaya fluido.
+   El fondo (pared y mesa) se dibuja una vez y se reutiliza. */
+const W = 960, H = 540;
+let C = {}; // colores del tema, los carga app.js
+
+/* ---------- primitivas ---------- */
+const SANS = 'system-ui,-apple-system,"Segoe UI",sans-serif', MONO = 'ui-monospace,Consolas,monospace';
+function txt(g, s, x, y, o = {}) {
+  g.font = `${o.w || 500} ${o.s || 14}px ${o.mono ? MONO : SANS}`;
+  g.fillStyle = o.c || C.ink; g.textAlign = o.a || 'left'; g.textBaseline = 'middle'; g.fillText(s, x, y);
+}
+function line(g, x1, y1, x2, y2, c, w = 1) { g.strokeStyle = c || C.ink; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+function box(g, x, y, w, h, fill, stroke, r = 0) {
+  g.beginPath(); if (r && g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h);
+  if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1; g.stroke(); }
+}
+function circ(g, x, y, r, fill, stroke, w = 1.5) { g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = w; g.stroke(); } }
+function ovalo(g, x, y, rx, ry, fill, stroke) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 2 * Math.PI); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1; g.stroke(); } }
+function grad(g, x0, y0, x1, y1, ...cols) { const q = g.createLinearGradient(x0, y0, x1, y1); cols.forEach((c, i) => q.addColorStop(i / (cols.length - 1), c)); return q; }
+function bola(g, x, y, r, claro, medio, oscuro) {
+  const q = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r); q.addColorStop(0, claro); q.addColorStop(0.5, medio); q.addColorStop(1, oscuro);
+  circ(g, x, y, r, q);
+}
+const sombra = (g, x, y, rx, a = 0.18) => ovalo(g, x, y, rx, Math.max(3, rx * 0.12), `rgba(0,0,0,${a})`);
+const ACERO = ['#6d7a85', '#eef3f6', '#8e9ba6', '#55616b'], LATON = ['#8a6420', '#f6df97', '#c69a3c', '#7a5718'], COBRE = ['#7a3d1c', '#f0ab78', '#b86a38', '#6b3416'];
+/* barra cilíndrica: el brillo va a lo ancho */
+function tubo(g, x, y, w, h, tonos = ACERO) {
+  const vertical = h >= w;
+  box(g, x, y, w, h, vertical ? grad(g, x, 0, x + w, 0, ...tonos) : grad(g, 0, y, 0, y + h, ...tonos), null, Math.min(w, h) / 3);
+}
+const mordaza = (g, x, y) => { box(g, x - 13, y - 13, 26, 26, grad(g, x - 13, y - 13, x + 13, y + 13, '#4b5661', '#2a323a'), null, 5); circ(g, x, y, 4.5, '#c6d0d8', '#222'); };
+/* base y varilla de un soporte universal */
+function soporte(g, x, yArriba, yBase) {
+  sombra(g, x, yBase + 14, 80); tubo(g, x - 7, yArriba, 14, yBase - yArriba);
+  box(g, x - 62, yBase, 124, 14, grad(g, 0, yBase, 0, yBase + 14, '#59646e', '#2d343b'), null, 4);
+}
+function cable(g, x0, y0, x1, y1, color, caida = 70) {
+  const path = () => { g.beginPath(); g.moveTo(x0, y0); g.bezierCurveTo(x0, y0 + caida, x1, y1 + caida, x1, y1); g.stroke(); };
+  g.lineCap = 'round'; g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 6; path(); g.strokeStyle = color; g.lineWidth = 3.5; path(); g.lineCap = 'butt';
+  circ(g, x1, y1, 5, '#d9dee3', color, 2.5);
+}
+
+let fondoCache = null;
+function fondo(g, yMesa = 500) {
+  const clave = `${g.canvas.width}|${C.oscuro}|${yMesa}`;
+  if (!fondoCache || fondoCache.clave !== clave) {
+    const c = document.createElement('canvas'); c.width = g.canvas.width; c.height = g.canvas.height; c.clave = clave;
+    const q = c.getContext('2d'), k = c.width / W; q.setTransform(k, 0, 0, k, 0, 0);
+    box(q, 0, 0, W, H, grad(q, 0, 0, 0, H, C.pared1, C.pared2));
+    q.globalAlpha = 0.5; for (let x = 0; x <= W; x += 40) line(q, x, 0, x, yMesa, C.line, 0.5); for (let y = 20; y < yMesa; y += 40) line(q, 0, y, W, y, C.line, 0.5); q.globalAlpha = 1;
+    box(q, 0, yMesa, W, H - yMesa, grad(q, 0, yMesa, 0, H, C.madera1, C.madera2));
+    box(q, 0, yMesa, W, 3, 'rgba(255,255,255,.25)');
+    for (let i = 0; i < 70; i++) { const x = (i * 137) % W, y = yMesa + 6 + (i * 53) % Math.max(1, H - yMesa - 8); line(q, x, y, x + 40 + (i % 5) * 18, y, 'rgba(60,30,0,.18)', 1); }
+    fondoCache = c;
+  }
+  g.drawImage(fondoCache, 0, 0, W, H);
+}
+const tarjeta = (g, x, y, w, h, titulo) => {
+  box(g, x + 3, y + 4, w, h, 'rgba(0,0,0,.10)', null, 8); box(g, x, y, w, h, C.paper, C.line, 8);
+  if (titulo) txt(g, titulo, x + 10, y + 12, { s: 12, c: C.sub, w: 600 });
+};
+const nota = (g, s, x, y, c) => { g.font = `600 13px ${SANS}`; const w = g.measureText(s).width; box(g, x - 8, y - 12, w + 16, 24, C.paper, C.line, 12); txt(g, s, x, y, { s: 13, w: 600, c: c || C.sub }); };
+
+/* ---------- instrumentos de lectura (la geometría de las escalas es la que se lee) ---------- */
+function lupa(g, x, y, w, mm, titulo) {
+  const h = 74, px = w / 40; // 40 mm visibles
+  const ini = Math.floor((mm - 20) / 10) * 10 + ((mm % 10) - 5 > 0 ? 5 : 0);
+  tarjeta(g, x, y, w, h, titulo);
+  txt(g, 'cm', x + w - 10, y + 12, { s: 12, c: C.sub, a: 'right' });
+  g.save(); g.beginPath(); g.rect(x + 2, y + 22, w - 4, h - 24); g.clip();
+  box(g, x, y + 34, w, 40, grad(g, 0, y + 34, 0, y + 74, '#ffe27a', '#f4cf47', '#d9ae2b'));
+  for (let m = Math.max(0, ini - 5); m <= ini + 50; m++) {
+    const xx = x + (m - ini) * px;
+    line(g, xx, y + 34, xx, y + 34 + (m % 10 === 0 ? 18 : m % 5 === 0 ? 13 : 8), '#222', 1);
+    if (m % 10 === 0) txt(g, String(m / 10), xx, y + 62, { s: 13, a: 'center', c: '#222', mono: 1, w: 700 });
+  }
+  const xm = x + (mm - ini) * px;
+  line(g, xm, y + 25, xm, y + 52, '#c1121f', 2);
+  g.fillStyle = '#c1121f'; g.beginPath(); g.moveTo(xm - 5, y + 22); g.lineTo(xm + 5, y + 22); g.lineTo(xm, y + 31); g.fill();
+  box(g, x, y + 34, w, 7, 'rgba(255,255,255,.28)');
+  g.restore();
+}
+function calibrador(g, x, y, w, mm, titulo) {
+  const px = w / 40, ini = Math.max(0, Math.floor(mm) - 8);
+  tarjeta(g, x, y, w, 96, titulo + ' · calibrador (nonio 0,05 mm)');
+  g.save(); g.beginPath(); g.rect(x + 2, y + 22, w - 4, 72); g.clip();
+  box(g, x, y + 24, w, 30, grad(g, 0, y + 24, 0, y + 54, '#e9eef2', '#b9c3cb'));
+  box(g, x, y + 54, w, 40, grad(g, 0, y + 54, 0, y + 94, '#f7f9fb', '#d3dbe2'));
+  line(g, x, y + 54, x + w, y + 54, '#55616b', 1);
+  const X = (m) => x + 12 + (m - ini) * px;
+  for (let m = ini; m < ini + 42; m++) {
+    line(g, X(m), y + 54, X(m), y + 54 - (m % 10 === 0 ? 16 : m % 5 === 0 ? 12 : 8), '#222');
+    if (m % 10 === 0) txt(g, String(m / 10), X(m), y + 31, { s: 12, a: 'center', c: '#222', mono: 1, w: 700 });
+  }
+  const lect = Math.round(mm * 20) / 20;
+  for (let i = 0; i <= 20; i++) { // 20 divisiones = 19 mm
+    const xv = X(lect + i * 0.95);
+    line(g, xv, y + 54, xv, y + 54 + (i % 2 === 0 ? 14 : 8), '#111');
+    if (i % 4 === 0) txt(g, String(i / 2), xv, y + 80, { s: 11, a: 'center', c: '#111', mono: 1 });
+  }
+  g.restore();
+}
+function micrometro(g, x, y, mm, titulo) {
+  const w = 340;
+  tarjeta(g, x, y, w, 110, titulo + ' · micrómetro (0,01 mm)');
+  const v = Math.round(mm * 100) / 100, ejeY = y + 66, x0 = x + 30, px = 32;
+  box(g, x + 12, ejeY - 24, 230, 48, grad(g, 0, ejeY - 24, 0, ejeY + 24, '#aab5be', '#eef2f5', '#9aa6b0'));
+  line(g, x + 12, ejeY, x + 242, ejeY, '#111');
+  const borde = x0 + v * px;
+  for (let m = 0; m <= v + 1e-9; m += 0.5) {
+    const entero = Math.abs(m - Math.round(m)) < 1e-9;
+    line(g, x0 + m * px, ejeY, x0 + m * px, ejeY + (entero ? -14 : 12), '#111');
+    if (entero) txt(g, String(m), x0 + m * px, ejeY - 19, { s: 10, a: 'center', c: '#111' });
+  }
+  box(g, borde, y + 24, x + w - 12 - borde, 80, grad(g, 0, y + 24, 0, y + 104, '#7d8993', '#dde4e9', '#6f7b85'), '#556', 4);
+  const d = (v % 0.5) / 0.01;
+  g.save(); g.beginPath(); g.rect(borde, y + 24, 90, 80); g.clip();
+  for (let k = Math.floor(d) - 7; k <= d + 8; k++) {
+    const yy = ejeY + (k - d) * 7, n = ((k % 50) + 50) % 50;
+    line(g, borde, yy, borde + (n % 5 === 0 ? 20 : 11), yy, '#111');
+    if (n % 5 === 0) txt(g, String(n), borde + 26, yy, { s: 11, c: '#111', mono: 1 });
+  }
+  g.restore();
+}
+function multimetro(g, x, y, titulo, valor, unidad) {
+  box(g, x + 3, y + 5, 190, 86, 'rgba(0,0,0,.18)', null, 12);
+  box(g, x, y, 190, 86, grad(g, 0, y, 0, y + 86, '#f6c65a', '#d99a22'), '#7a5a14', 12);
+  txt(g, titulo, x + 12, y + 13, { s: 12, c: '#2a1c00', w: 700 });
+  box(g, x + 8, y + 23, 174, 56, '#2b3238', null, 7);
+  box(g, x + 12, y + 27, 166, 48, grad(g, 0, y + 27, 0, y + 75, '#cfdcc6', '#b4c6ab'), null, 4);
+  txt(g, valor, x + 140, y + 52, { s: 28, mono: 1, a: 'right', c: '#101c10', w: 700 });
+  txt(g, unidad, x + 172, y + 60, { s: 13, a: 'right', c: '#101c10' });
+}
+function balanza(g, x, y, valor, titulo) {
+  box(g, x + 3, y + 5, 190, 70, 'rgba(0,0,0,.16)', null, 9);
+  box(g, x, y, 190, 70, grad(g, 0, y, 0, y + 70, '#eef2f5', '#b8c2ca'), '#667', 9);
+  box(g, x + 24, y - 6, 142, 6, grad(g, 0, y - 6, 0, y, '#f4f6f8', '#8d99a3'), null, 2);
+  txt(g, titulo, x + 10, y + 13, { s: 12, c: '#222', w: 600 });
+  box(g, x + 12, y + 26, 166, 34, '#17231b', null, 4);
+  txt(g, valor, x + 168, y + 44, { s: 22, mono: 1, a: 'right', c: '#a7f0b2', w: 700 });
+}
+function resistor(g, x, y, vert, nominal) {
+  const COL = ['#111', '#7b3f00', '#d00000', '#f77f00', '#ffd60a', '#2b9348', '#0077b6', '#7b2cbf', '#8d99ae', '#fff'];
+  const d = String(nominal), bandas = [COL[+d[0]], COL[+d[1]], COL[d.length - 2], '#c9a227'];
+  g.save(); g.translate(x, y); if (vert) g.rotate(Math.PI / 2);
+  box(g, -38, -13, 76, 26, '#e3c993', '#7a5a14', 11);
+  bandas.forEach((c, i) => box(g, -27 + i * 13 + (i === 3 ? 8 : 0), -13, 7, 26, c));
+  box(g, -38, -13, 76, 26, grad(g, 0, -13, 0, 13, 'rgba(255,255,255,.15)', 'rgba(255,255,255,.4)', 'rgba(0,0,0,0)', 'rgba(0,0,0,.35)'), null, 11);
+  g.restore();
+}
+/* puntos que recorren un conductor: rapidez proporcional a la corriente (solo ilustrativo) */
+function corriente(g, t, pts, mA) {
+  if (!(mA > 0.05)) return;
+  const tramos = pts.slice(1).map((p, i) => [pts[i], p, Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])]);
+  const total = tramos.reduce((a, q) => a + q[2], 0), vel = 18 + 110 * Math.min(1, mA / 25);
+  for (let d = (t * vel) % 26; d < total; d += 26) {
+    let r = d;
+    for (const [a, bb, L] of tramos) { if (r <= L) { circ(g, a[0] + (bb[0] - a[0]) * r / L, a[1] + (bb[1] - a[1]) * r / L, 3, '#ffd23f', '#8a6500', 1); break; } r -= L; }
+  }
+}
+const alambre = (g, pts) => {
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  const p = () => { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.stroke(); };
+  g.strokeStyle = C.oscuro ? '#6b3a1f' : '#8a4b27'; g.lineWidth = 5; p(); g.strokeStyle = '#d98e58'; g.lineWidth = 2; p(); g.lineCap = 'butt';
+};
+function equipo(g, x, y, w, h, titulo) {
+  sombra(g, x + w / 2, y + h + 4, w * 0.55);
+  box(g, x, y, w, h, grad(g, 0, y, 0, y + h, '#5b6975', '#2f3942'), '#1c242b', 9);
+  txt(g, titulo, x + w / 2, y + 14, { a: 'center', s: 11, c: '#e8eef3', w: 700 });
+}
+function perilla(g, x, y, r, frac) {
+  bola(g, x, y, r, '#f2f5f7', '#9aa5ae', '#3f4a53');
+  const a = (-0.75 + 1.5 * frac) * Math.PI - Math.PI / 2;
+  line(g, x, y, x + (r - 3) * Math.cos(a), y + (r - 3) * Math.sin(a), '#c1121f', 3);
+}
+
+/* ---------- las 8 escenas ---------- */
+const ESCENAS = {
+simple(g, s, b, t) {
+  const e = b.esferas[s.esfera], l = s.l / 100 + b.dl + s.ajuste;
+  const px = 200, py = 40, escala = 215, th = angulo(s.osc, t), R = Math.max(e.D / 2000 * escala, 6);
+  fondo(g, 515);
+  soporte(g, 52, 14, 502); tubo(g, 52, py - 14, px - 40, 12); mordaza(g, 52, py - 8);
+  box(g, px - 9, py - 14, 18, 14, '#39434c', null, 3);
+  // transportador translúcido
+  g.beginPath(); g.moveTo(px, py); g.arc(px, py, 128, Math.PI / 2 - 0.85, Math.PI / 2 + 0.85); g.closePath(); g.fillStyle = 'rgba(120,190,220,.16)'; g.fill(); g.strokeStyle = 'rgba(60,130,170,.6)'; g.lineWidth = 1; g.stroke();
+  for (let a = -45; a <= 45; a += 5) { const r = a * Math.PI / 180, r0 = a % 15 ? 97 : 90; line(g, px + r0 * Math.sin(r), py + r0 * Math.cos(r), px + 104 * Math.sin(r), py + 104 * Math.cos(r), C.sub); if (a % 15 === 0) txt(g, Math.abs(a) + '°', px + 117 * Math.sin(r), py + 117 * Math.cos(r), { s: 11, a: 'center', c: C.sub }); }
+  g.setLineDash([4, 6]); line(g, px, py, px, 500, C.sub, 0.8); g.setLineDash([]);
+  const pos = (a) => [px + l * escala * Math.sin(a), py + l * escala * Math.cos(a)];
+  if (s.osc) for (let i = 5; i > 0; i--) { const [x, y] = pos(angulo(s.osc, t - i * 0.035)); circ(g, x, y, R, `rgba(190,150,60,${0.09 * (6 - i) / 5})`); }
+  const [x, y] = pos(th);
+  sombra(g, x, 512, R * 1.6, 0.22);
+  line(g, px, py, x, y, C.ink, 1.3);
+  if (s.esfera === 'grande') bola(g, x, y, R, '#ffffff', '#9aa8b4', '#34404a'); else bola(g, x, y, R, '#fff3c4', '#d1a540', '#6d4c10');
+  circ(g, px, py, 3.5, '#d9dee3', '#222', 1);
+  lupa(g, 380, 30, 560, l * 1000, 'Cinta métrica: pivote → centro de la esfera');
+  calibrador(g, 380, 130, 560, e.D, 'Diámetro de la esfera ' + s.esfera);
+  balanza(g, 380, 256, e.m.toFixed(1) + ' g', 'Balanza: esfera');
+  nota(g, s.osc ? 'Oscilando: cuente al pasar por el centro y use el cronómetro.' : 'Péndulo en reposo. Pulse «Soltar».', 390, 366);
+},
+fisico(g, s, b, t) {
+  const d = E.AGUJEROS[+s.h], esc = 2.6, a = b.barra.largo * esc, an = b.barra.ancho * esc * 2.3;
+  const px = 220, py = 270;
+  fondo(g, 540);
+  soporte(g, 70, 20, 522); tubo(g, 70, py - 7, px - 70, 14); mordaza(g, 70, py);
+  g.save(); g.translate(px, py); g.rotate(-angulo(s.osc, t) * Math.sign(d || 1) + (s.neutro ? 0.35 : 0));
+  const cy = d * esc; // el agujero A1 queda arriba: el centro de masa está d cm por debajo del pivote
+  box(g, -an / 2 + 5, cy - a / 2 + 7, an, a, 'rgba(0,0,0,.13)', null, 3);
+  box(g, -an / 2, cy - a / 2, an, a, grad(g, -an / 2, 0, an / 2, 0, ...LATON), '#5c420f', 3);
+  E.AGUJEROS.forEach((hh) => { circ(g, 0, cy - hh * esc, 3.4, '#3a2a08'); circ(g, 0, cy - hh * esc + 0.8, 2.4, C.pared2); });
+  line(g, -an / 2 - 8, cy, an / 2 + 8, cy, '#c1121f', 1.5); txt(g, 'CM', an / 2 + 11, cy, { s: 11, w: 700, c: '#c1121f' });
+  bola(g, 0, 0, 6, '#fff', '#9aa8b4', '#2c353d');
+  txt(g, 'A', -an / 2 - 10, cy - a / 2 + 8, { a: 'right', w: 700 }); txt(g, 'B', -an / 2 - 10, cy + a / 2 - 8, { a: 'right', w: 700 });
+  g.restore();
+  lupa(g, 400, 24, 540, Math.abs(d) * 10, 'Cinta: centro de masa → orificio de suspensión (L)');
+  lupa(g, 400, 108, 540, b.barra.largo * 10, 'Cinta: largo de la barra');
+  calibrador(g, 400, 192, 540, b.barra.ancho * 10, 'Ancho de la barra');
+  calibrador(g, 400, 298, 540, b.barra.hueco, 'Diámetro de un orificio');
+  balanza(g, 400, 412, b.barra.m.toFixed(1) + ' g', 'Balanza: barra');
+  nota(g, s.neutro ? 'Suspendida del centro: no oscila, queda donde la deje.' : s.osc ? 'Oscilando.' : 'Pulse «Soltar».', 610, 447);
+},
+torsion(g, s, b, t, dt) {
+  const T = b.torsion, m = T.mat[s.mat], K = E.constanteK(m.G, m.d, T.l / 100);
+  const eq = s.modo === 'estatico' ? s.peso / 1000 * E.G_POPAYAN * (T.R / 100) / K : 0;
+  s.phi += (eq - s.phi) * Math.min(1, dt * 3); // se asienta
+  const ang = s.modo === 'estatico' ? s.phi : angulo(s.osc, t);
+  const tonos = { aluminio: ACERO, hierro: ['#2c3238', '#9aa4ad', '#4d565e', '#1f2429'], cobre: COBRE }[s.mat];
+  fondo(g, 505);
+  soporte(g, 46, 22, 492); tubo(g, 46, 22, 264, 14); mordaza(g, 46, 29);
+  mordaza(g, 175, 33); tubo(g, 172, 44, 6, 208, tonos);
+  // generatriz: se vuelve hélice al torcer
+  g.strokeStyle = C.signal; g.lineWidth = 1.5; g.beginPath();
+  for (let i = 0; i <= 40; i++) { const x = 175 + 2.6 * Math.sin(ang * i / 40 * 3), y = 44 + 208 * i / 40; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+  const cos = Math.cos(ang), sen = Math.sin(ang), medio = s.modo === 'estatico' ? 90 : 128, y = 258;
+  sombra(g, 175, 496, 90);
+  const ex = medio * cos, ez = medio * sen * 0.28; // barra vista algo desde arriba
+  line(g, 175 - ex, y - ez, 175 + ex, y + ez, '#7a5718', 15); line(g, 175 - ex, y - ez - 3, 175 + ex, y + ez - 3, '#e8c66f', 6);
+  if (s.modo === 'dinamico') [-1, 1].forEach((k) => {
+    const x = 175 + k * s.x * 6.2 * cos, yy = y + k * s.x * 6.2 * sen * 0.28;
+    box(g, x - 15, yy - 32, 30, 26, grad(g, x - 15, 0, x + 15, 0, ...ACERO), null, 3); ovalo(g, x, yy - 32, 15, 5, '#dfe6ec', '#55616b');
+  });
+  else {
+    ovalo(g, 175, y, 90, 20, 'rgba(160,180,195,.28)', C.sub);
+    if (s.peso) {
+      circ(g, 296, 262, 11, grad(g, 285, 251, 307, 273, ...ACERO), '#333', 1);
+      line(g, 175 + 90 * cos, y + 90 * sen * 0.22, 296, 251, C.ink, 1); line(g, 307, 262, 307, 340, C.ink, 1);
+      const alto = 14 + s.peso / 5; box(g, 289, 340, 36, alto, grad(g, 289, 0, 325, 0, ...LATON), '#5c420f', 4); txt(g, s.peso + ' g', 307, 352 + alto, { a: 'center', s: 12, w: 700 });
+    }
+  }
+  nota(g, 'Varilla de ' + s.mat, 120, 478);
+  // transportador
+  const cx = 480, cy = 190, R = 150;
+  circ(g, cx + 4, cy + 6, R + 9, 'rgba(0,0,0,.14)');
+  circ(g, cx, cy, R + 9, grad(g, cx - R, cy - R, cx + R, cy + R, '#f4f7f9', '#69757f'));
+  circ(g, cx, cy, R, C.paper, C.ink, 1);
+  for (let a = 0; a < 360; a += 2) {
+    const r = (a - 90) * Math.PI / 180, L = a % 10 === 0 ? 14 : 7;
+    line(g, cx + (R - L) * Math.cos(r), cy + (R - L) * Math.sin(r), cx + R * Math.cos(r), cy + R * Math.sin(r), C.ink);
+    if (a % 30 === 0) txt(g, String(a), cx + (R - 27) * Math.cos(r), cy + (R - 27) * Math.sin(r), { s: 11, a: 'center' });
+  }
+  const p = ang + T.cero * Math.PI / 180 - Math.PI / 2;
+  line(g, cx - 22 * Math.cos(p), cy - 22 * Math.sin(p), cx + (R - 4) * Math.cos(p), cy + (R - 4) * Math.sin(p), C.signal, 2.2);
+  bola(g, cx, cy, 8, '#fff', '#9aa8b4', '#2c353d');
+  nota(g, 'Vista superior: transportador (2° por división)', cx - 135, 364);
+  micrometro(g, 614, 380, m.d, 'Diámetro');
+  lupa(g, 660, 24, 280, T.l * 10, 'Longitud de la varilla');
+  lupa(g, 660, 108, 280, T.R * 10, 'Radio del disco (eje → hilo)');
+  if (s.modo === 'dinamico') lupa(g, 660, 192, 280, s.x * 10 + (b.dl * 500), 'Eje → centro de cada masa');
+  balanza(g, 660, 288, T.m.toFixed(1) + ' g', 'Balanza: cada masa m');
+},
+cuerda(g, s, b, t) {
+  const oscuro = s.luz === 'estrobo', x0 = 60, esc = 5, y = 170, Lm = s.L / 100 + b.polea, v = E.velocidad(s.masa, b.mu);
+  fondo(g, 515);
+  if (oscuro) box(g, 0, 0, W, 304, grad(g, 0, 0, 0, 304, '#05070c', '#131926'));
+  const xv = x0 + s.L * esc, col = oscuro ? '#eaf3ff' : C.ink;
+  box(g, 20, 240, 920, 16, grad(g, 0, 240, 0, 256, '#c99a62', '#7d5530'), null, 3);
+  // polea, hilo y pesas ranuradas
+  tubo(g, x0 - 4, y + 10, 8, 62);
+  line(g, x0 - 11, y + 10, x0 - 11, 266, col, 1.2);
+  circ(g, x0, y + 11, 11, grad(g, x0 - 11, y, x0 + 11, y + 22, ...ACERO), '#333', 1); circ(g, x0, y + 11, 2.5, '#222');
+  const discos = Math.max(1, Math.round(s.masa / 50));
+  for (let i = 0; i < discos; i++) box(g, x0 - 29, 266 + i * 3.4, 36, 3, grad(g, x0 - 29, 0, x0 + 7, 0, ...LATON));
+  txt(g, s.masa + ' g', x0 + 16, 284, { c: oscuro ? '#fff' : C.ink, w: 700 });
+  // vibrador
+  const tiembla = 1.2 * Math.sin(t * 90);
+  equipo(g, xv, y - 4, 44, 44, 'VIB'); box(g, xv - 4, y - 4 + tiembla, 8, 8, C.signal, null, 2); tubo(g, xv + 17, y + 40, 10, 200 - y);
+  const pts = [];
+  for (let i = 0; i <= 240; i++) {
+    const xm = Lm * i / 240, o = E.onda(xm, Lm, s.f, v, 1.5); // 1,5 px de excitación
+    pts.push([x0 + xm / Lm * s.L * esc, Math.min(o.amp, 60), o.fase]);
+  }
+  const camino = (fn) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], y + fn(p)) : g.moveTo(p[0], y + fn(p))); };
+  const trazo = (fn, alfa) => {
+    g.globalAlpha = alfa * 0.25; g.strokeStyle = oscuro ? '#7fb8ff' : '#c98a3a'; g.lineWidth = 6; camino(fn); g.stroke();
+    g.globalAlpha = alfa; g.strokeStyle = col; g.lineWidth = 1.8; camino(fn); g.stroke(); g.globalAlpha = 1;
+  };
+  const st = oscuro ? E.estrobo(s.f, s.fs) : null;
+  const ref = pts.reduce((m, p) => p[1] > m[1] ? p : m)[2] - 0.6; // el destello no cae justo en el cruce por cero
+  if (st) {
+    for (let j = 0; j < st.q; j++) { const ph = 2 * Math.PI * (st.df * t + j / st.q); trazo((p) => p[1] * Math.cos(ph + p[2] - ref), 1); }
+  } else {
+    g.globalAlpha = oscuro ? 0.13 : 0.17; g.fillStyle = oscuro ? '#9cc9ff' : '#b0742c'; camino((p) => -p[1]);
+    for (let i = pts.length - 1; i >= 0; i--) g.lineTo(pts[i][0], y + pts[i][1]);
+    g.fill(); g.globalAlpha = 1;
+    trazo((p) => p[1], 0.65); trazo((p) => -p[1], 0.65);
+  }
+  for (let cm = 0; cm <= s.L; cm += 2) { const x = x0 + cm * esc; line(g, x, 220, x, cm % 10 ? 226 : 232, col); if (cm % 10 === 0) txt(g, String(cm), x, 212, { s: 11, a: 'center', c: col }); }
+  const xc = x0 + Math.min(s.cursor, s.L) * esc;
+  line(g, xc, 70, xc, 236, '#e5383b', 1);
+  box(g, xc - 28, 52, 56, 18, '#e5383b', null, 9); txt(g, 'Cursor', xc, 61, { s: 11, a: 'center', c: '#fff', w: 700 });
+  lupa(g, 60, 320, 460, Math.min(s.cursor, s.L) * 10, 'Posición del cursor (desde la polea)');
+  multimetro(g, 540, 320, 'GENERADOR', s.f.toFixed(1), 'Hz');
+  multimetro(g, 750, 320, 'ESTROBOSCOPIO', oscuro ? s.fs.toFixed(1) : '---', 'Hz');
+  nota(g, `Longitud L = ${s.L} cm · masa colgante ${s.masa} g · cuerda: ${(b.mu * 1.5 * 1000).toFixed(2)} g la muestra de 1,500 m (balanza)`, 68, 448);
+},
+mediciones(g, s, b, t) {
+  const R = b.R, vf = s.on === 'si' ? s.vf : 0;
+  // fusible 400 mA: se evalúa antes de leer
+  if (s.modo === 'mAp' && vf > 0 && !s.fusible && Math.abs(E.medirCircuito(s.topo, R, vf, 'mAp', s.punto).valor) > 400) s.fusible = true;
+  let val = '----', und = s.modo === 'V' ? 'V' : 'mA';
+  const n = ruido(s, t);
+  if (s.modo === 'ohm') {
+    und = 'Ω';
+    val = s.on === 'si' ? 'Err' : s.punto === 'fuente' ? 'OL' : E.dmm(R[s.punto], b.dmm.o, n);
+  } else if (s.fusible && s.modo !== 'V') val = '0.000';
+  else {
+    const m = E.medirCircuito(s.topo, R, vf, s.modo, s.punto);
+    val = E.dmm(m.valor, s.modo === 'V' ? b.dmm.v : b.dmm.i, vf ? n : 0);
+  }
+  fondo(g, 505);
+  box(g, 34, 40, 458, 334, grad(g, 34, 40, 492, 374, C.oscuro ? '#173b2e' : '#2f7d5c', C.oscuro ? '#0f2a21' : '#1f5c43'), '#0d2f22', 12);
+  [[46, 52], [480, 52], [46, 362], [480, 362]].forEach(([x, y]) => bola(g, x, y, 6, '#fff', '#b9c3cb', '#47525b'));
+  const pos = { serie: { R1: [250, 90, 0], R2: [420, 210, 1], R3: [250, 330, 0] }, paralelo: { R1: [220, 210, 1], R2: [330, 210, 1], R3: [440, 210, 1] }, mixto: { R1: [260, 90, 0], R2: [330, 210, 1], R3: [440, 210, 1] } }[s.topo];
+  const I = {}; for (const k of ['R1', 'R2', 'R3']) I[k] = vf ? E.medirCircuito(s.topo, R, vf, 'V', k).valor / R[k] * 1000 : 0;
+  // [recorrido, corriente que lleva]
+  const redes = s.topo === 'serie' ? [[[[100, 180], [100, 90], [420, 90], [420, 330], [100, 330], [100, 240]], I.R1]]
+    : s.topo === 'paralelo' ? [
+      [[[100, 180], [100, 90], [220, 90]], I.R1 + I.R2 + I.R3], [[[220, 90], [330, 90]], I.R2 + I.R3], [[[330, 90], [440, 90], [440, 330], [330, 330]], I.R3],
+      [[[220, 90], [220, 330]], I.R1], [[[330, 90], [330, 330]], I.R2], [[[330, 330], [220, 330]], I.R2 + I.R3], [[[220, 330], [100, 330], [100, 240]], I.R1 + I.R2 + I.R3]]
+    : [[[[100, 180], [100, 90], [330, 90]], I.R1], [[[330, 90], [330, 330]], I.R2], [[[330, 90], [440, 90], [440, 330], [330, 330]], I.R3], [[[330, 330], [100, 330], [100, 240]], I.R1]];
+  redes.forEach(([pts]) => alambre(g, pts));
+  redes.forEach(([pts, mA]) => corriente(g, t, pts, mA));
+  equipo(g, 58, 178, 84, 64, 'FUENTE'); bola(g, 100, 218, 12, s.on === 'si' ? '#d8ffd8' : '#ccc', s.on === 'si' ? '#2ecc71' : '#777', s.on === 'si' ? '#0b6b31' : '#333');
+  txt(g, s.on === 'si' ? 'ON' : 'OFF', 100, 236, { a: 'center', w: 700, s: 10, c: '#fff' });
+  txt(g, '+', 112, 170, { c: '#ff8a80', w: 700, s: 16 }); txt(g, '−', 112, 252, { c: '#fff', w: 700, s: 16 });
+  Object.entries(pos).forEach(([k, [x, y, vert]]) => {
+    resistor(g, x, y, vert, { R1: 1000, R2: 2000, R3: 3000 }[k]);
+    txt(g, k, vert ? x - 27 : x, vert ? y : y - 28, { a: 'center', w: 700, c: '#fff' });
+    if (s.punto === k) { g.setLineDash([5, 4]); g.lineDashOffset = -t * 14; box(g, x - (vert ? 18 : 46), y - (vert ? 46 : 18), vert ? 36 : 92, vert ? 92 : 36, null, '#ffd23f', 6); g.setLineDash([]); g.lineDashOffset = 0; }
+  });
+  // puntas del multímetro sobre el montaje
+  let a, c;
+  if (s.punto === 'fuente') { a = [100, 160]; c = [100, 262]; } else { const [x, y, vert] = pos[s.punto]; a = vert ? [x, y - 46] : [x - 46, y]; c = vert ? [x, y + 46] : [x + 46, y]; }
+  if (s.modo === 'mA') c = s.punto === 'fuente' ? [100, 132] : (a[0] === pos[s.punto][0] ? [a[0], a[1] - 26] : [a[0] - 26, a[1]]);
+  if (s.modo === 'mA') { circ(g, (a[0] + c[0]) / 2, (a[1] + c[1]) / 2, 8, C.oscuro ? '#12332a' : '#276a4e'); } // la rama se abre aquí
+  multimetro(g, 560, 80, { V: 'DCV', mA: 'DCmA (serie)', mAp: 'DCmA (paralelo)', ohm: 'Ω' }[s.modo], val, und);
+  cable(g, 612, 166, a[0], a[1], '#d62828', 10); cable(g, 700, 166, c[0], c[1], '#222', 45);
+  circ(g, 612, 166, 5, '#d62828'); circ(g, 700, 166, 5, '#222');
+  multimetro(g, 760, 80, 'FUENTE (display)', vf.toFixed(1), 'V');
+  if (s.fusible) nota(g, '⚠ Fusible quemado: amperímetro en paralelo. Cámbielo.', 566, 200, C.signal);
+  else if (s.modo === 'ohm' && s.on === 'si') nota(g, '⚠ Nunca mida resistencia con el circuito energizado.', 566, 200, C.signal);
+  nota(g, 'El recuadro punteado indica dónde están las puntas. Los puntos amarillos muestran la corriente.', 42, 400);
+},
+ohm(g, s, b, t) {
+  const Rx = Math.max(0.4, b.R.pot * s.giro / 100), dentro = s.conex === 'dentro', cerrado = s.s1 === 'cerrado';
+  const r = E.ohm(s.vf, b.R.Rp, Rx, dentro && cerrado), n = ruido(s, t);
+  fondo(g, 505);
+  const malla = [[100, 200], [100, 90], [400, 90], [400, 160]], vuelta = [[400, 300], [400, 380], [300, 380]], fin = [[200, 380], [100, 380], [100, 260]];
+  [malla, vuelta, fin].forEach((p) => alambre(g, p));
+  if (r.I) [malla, [[400, 160], [400, 300]], vuelta, [[300, 380], [200, 380]], fin].forEach((p) => corriente(g, t, p, r.I * 1000));
+  // interruptor de cuchilla
+  line(g, 200, 380, cerrado ? 300 : 283, cerrado ? 380 : 336, '#b87333', 7); line(g, 200, 378, cerrado ? 300 : 283, cerrado ? 378 : 334, '#f0c08a', 2);
+  bola(g, 200, 380, 8, '#fff', '#b9c3cb', '#47525b'); bola(g, 300, 380, 8, '#fff', '#b9c3cb', '#47525b'); txt(g, 'S1', 250, 406, { a: 'center', w: 700 });
+  equipo(g, 56, 198, 88, 64, 'FUENTE DC'); txt(g, '0–15 V', 100, 228, { a: 'center', c: '#fff', s: 11 }); perilla(g, 100, 247, 11, s.vf / 15);
+  resistor(g, 220, 90, 0, 100); txt(g, '100 Ω · 1 W', 220, 62, { a: 'center', w: 600 });
+  bola(g, 325, 90, 16, '#fff', '#cdd6dd', '#5a666f'); txt(g, 'mA', 325, 91, { a: 'center', w: 800, s: 12, c: '#16232d' });
+  const px = dentro ? 400 : 500;
+  const cuerpo = (x) => {
+    box(g, x - 18, 160, 36, 140, grad(g, x - 18, 0, x + 18, 0, '#3d464e', '#7c8791', '#2b333a'), '#1d252b', 8);
+    for (let yy = 168; yy < 294; yy += 5) line(g, x - 12, yy, x + 12, yy + 2, 'rgba(240,200,140,.75)', 2);
+    circ(g, x, 160, 5, '#e6c15a', '#333', 1); circ(g, x, 300, 5, '#e6c15a', '#333', 1);
+  };
+  if (dentro) cuerpo(400); else { g.setLineDash([6, 6]); box(g, 384, 160, 32, 140, null, C.sub); g.setLineDash([]); cuerpo(500); txt(g, 'X', 526, 165, { w: 700 }); txt(g, 'Y', 526, 295, { w: 700 }); }
+  txt(g, 'A', 420, 150, { w: 700 }); txt(g, 'B', 420, 283, { w: 700 });
+  const yc = 300 - 140 * s.giro / 100; // cursor
+  line(g, px - 46, yc, px - 20, yc, C.signal, 3); g.fillStyle = C.signal; g.beginPath(); g.moveTo(px - 16, yc); g.lineTo(px - 27, yc - 7); g.lineTo(px - 27, yc + 7); g.fill();
+  perilla(g, px - 62, yc, 15, s.giro / 100);
+  txt(g, 'Pot. 5 kΩ', px - 30, 135, { a: 'center', w: 600 });
+  if (dentro) { cable(g, 580, 205, 400, 160, '#d62828', 20); cable(g, 580, 250, 400, 300, '#222', 40); }
+  else { cable(g, 580, 95, 500, 160, '#d62828', 20); cable(g, 580, 140, 500, 300, '#222', 40); }
+  multimetro(g, 580, 70, 'ÓHMETRO X–Y', dentro ? '----' : E.dmm(Rx / 1000, b.dmm.o, n), 'kΩ');
+  multimetro(g, 580, 180, 'VOLTÍMETRO V_AB', dentro ? E.dmm(r.VAB, b.dmm.v, r.I ? n : 0) : '0.000', 'V');
+  multimetro(g, 580, 290, 'AMPERÍMETRO', E.dmm(r.I * 1000, b.dmm.i, r.I ? n : 0), 'mA');
+  multimetro(g, 760, 180, 'FUENTE (display)', s.vf.toFixed(1), 'V');
+  nota(g, 'Mida R_XY siempre con el potenciómetro desconectado. Use − + para el ajuste fino.', 62, 470);
+},
+imanes(g, s, b, t, dt) {
+  const I = b.iman, norte = I.azimutN * Math.PI / 180;
+  const brujula = (x, y, r, ang) => {
+    circ(g, x + 4, y + 6, r + 10, 'rgba(0,0,0,.15)');
+    circ(g, x, y, r + 10, grad(g, x - r, y - r, x + r, y + r, ...LATON), '#5c420f', 1);
+    circ(g, x, y, r, '#fbf8ee', '#5c420f', 1);
+    for (let a = 0; a < 360; a += 15) { const q = a * Math.PI / 180, L = a % 90 ? 7 : 13; line(g, x + (r - L) * Math.sin(q), y - (r - L) * Math.cos(q), x + r * Math.sin(q), y - r * Math.cos(q), '#555'); }
+    g.save(); g.translate(x, y); g.rotate(ang);
+    for (const [signo, col] of [[-1, '#d62828'], [1, '#6c7a89']]) { g.fillStyle = col; g.beginPath(); g.moveTo(0, signo * (r - 12)); g.lineTo(9, 0); g.lineTo(-9, 0); g.fill(); }
+    g.restore(); bola(g, x, y, 6, '#fff', '#c69a3c', '#5c420f');
+    ovalo(g, x - r * 0.3, y - r * 0.45, r * 0.45, r * 0.22, 'rgba(255,255,255,.35)');
+  };
+  const ferrita = ['#23272d', '#6d747d', '#343a42', '#16191d'];
+  fondo(g, 480);
+  if (s.ens === 'colgar') {
+    const dest = s.iman === '1' ? (I.caraN === 'A' ? norte : norte + Math.PI) : s.iman === '2' ? (I.caraN2 === 'A' ? norte : norte + Math.PI) : (I.barraN === 'rojo' ? norte : norte + Math.PI);
+    s.w += (-4 * Math.sin(s.th - dest) - 0.5 * s.w) * dt; s.th += s.w * dt;
+    brujula(200, 220, 100, norte); nota(g, 'Brújula (aguja roja = norte)', 112, 355);
+    nota(g, 'Imán colgado, visto desde arriba', 502, 70);
+    circ(g, 600, 220, 118, 'rgba(120,140,160,.10)', C.line, 1);
+    g.save(); g.translate(600, 220); g.rotate(s.th);
+    if (s.iman === 'barra') {
+      box(g, -9, -73, 28, 160, 'rgba(0,0,0,.15)', null, 4);
+      box(g, -14, -80, 28, 80, grad(g, -14, 0, 14, 0, '#8d1010', '#ff6b6b', '#a41414'), '#400', 3); box(g, -14, 0, 28, 80, grad(g, -14, 0, 14, 0, '#0b3a9e', '#6f9bff', '#0d3fa8'), '#013', 3);
+    } else {
+      box(g, -45, -13, 90, 26, grad(g, 0, -13, 0, 13, ...ferrita), '#111', 5);
+      txt(g, 'A', 0, -26, { a: 'center', w: 800 }); txt(g, 'B', 0, 28, { a: 'center', w: 800 });
+    }
+    g.restore();
+    bola(g, 600, 220, 5, '#fff', '#b9c3cb', '#47525b');
+    if (s.iman !== 'barra') nota(g, 'Anillo ' + s.iman, 573, 356);
+  } else if (s.ens === 'acercar') {
+    const n1 = I.caraN, n2 = I.caraN2;
+    const fuerza = s.cara === 'no' ? 0 : ((s.cara1 === n1) === (s.cara === n2) ? 1 : -1); // iguales repelen
+    s.sw += (fuerza * 60 - s.sw) * Math.min(1, dt * 2);
+    soporte(g, 130, 10, 466); tubo(g, 130, 10, 200, 12); mordaza(g, 130, 16);
+    const anilloLado = (x) => {
+      box(g, x - 11, 250, 22, 100, grad(g, x - 11, 0, x + 11, 0, ...ferrita), null, 9);
+      ovalo(g, x, 300, 5, 22, C.pared2, '#111');
+    };
+    line(g, 300, 20, 300 - s.sw, 252, C.ink, 1.2); sombra(g, 300 - s.sw, 472, 34);
+    anilloLado(300 - s.sw); txt(g, s.cara1, 322 - s.sw, 300, { w: 800 });
+    nota(g, 'Anillo 1 colgado', 245, 395);
+    if (s.cara !== 'no') {
+      anilloLado(450); txt(g, s.cara, 428, 300, { a: 'right', w: 800 });
+      box(g, 461, 285, 90, 30, grad(g, 0, 285, 0, 315, '#f1c9a5', '#c98f66'), null, 14); // mano
+      nota(g, 'Anillo 2 en la mano (≈10 cm)', 432, 395);
+    }
+  } else if (s.ens === 'brujula') {
+    const q = s.pos * Math.PI / 180, bx = 480, by = 260, r = 170;
+    const esN = s.iman === '1' ? s.extremo === I.caraN : s.iman === '2' ? s.extremo === I.caraN2 : (s.extremo === 'A') === (I.barraN === 'rojo');
+    const sg = esN ? -1 : 1, ex = Math.sin(norte) * 0.3 + sg * Math.sin(q), ey = Math.cos(norte) * 0.3 + sg * Math.cos(q);
+    g.setLineDash([5, 7]); circ(g, bx, by, r, null, C.line, 1.5); g.setLineDash([]);
+    brujula(bx, by, 100, Math.atan2(ex, ey));
+    const ix = bx + r * Math.sin(q), iy = by - r * Math.cos(q);
+    if (s.iman === 'barra') bola(g, ix, iy, 25, s.extremo === 'A' ? '#ffc2c2' : '#c9dbff', s.extremo === 'A' ? '#d62828' : '#2667ff', s.extremo === 'A' ? '#6d0b0b' : '#0a2a7a');
+    else { bola(g, ix, iy, 25, '#aab2bb', '#4a515a', '#15181c'); circ(g, ix, iy, 10, '#e9edf0'); txt(g, s.extremo, ix, iy, { a: 'center', w: 800, c: '#111' }); }
+    nota(g, 'Imán: ' + (s.iman === 'barra' ? 'barra' : 'anillo ' + s.iman), 40, 36);
+  } else {
+    if (s.nAnt !== s.n) { s.nAnt = s.n; s.pega = azar(0.8); s.v = 0; } // fricción con el vástago
+    const masa = I.m + I.arandelas.slice(0, s.n).reduce((a, x) => a + x, 0);
+    const meta = E.separacion(masa, I.C) + s.pega;
+    s.v += (-90 * (s.d - meta) - 7 * s.v) * dt; s.d += s.v * dt;
+    const esc = 6, base = 440, h = I.esp * esc * 0.6, yb = base - h, yt = yb - s.d * esc;
+    sombra(g, 222, 476, 100);
+    box(g, 130, base, 190, 22, grad(g, 0, base, 0, base + 22, '#c99a62', '#6f4a28'), null, 5);
+    tubo(g, 216, 40, 12, base - 40);
+    // cilindro con agujero por donde pasa el vástago
+    const anillo = (cx, y, rx, alto, tonos, borde) => {
+      box(g, cx - rx, y, 2 * rx, alto, grad(g, cx - rx, 0, cx + rx, 0, ...tonos));
+      ovalo(g, cx, y + alto, rx, rx * 0.16, grad(g, cx - rx, 0, cx + rx, 0, ...tonos)); ovalo(g, cx, y, rx, rx * 0.16, tonos[2], borde);
+      ovalo(g, cx, y, 10, 3, '#0d0f12'); tubo(g, 216, y - 9, 12, 9);
+    };
+    anillo(222, yb, 62, h - 8, ferrita, '#777');
+    anillo(222, yt - h, 62, h - 8, ferrita, '#777');
+    for (let i = 0; i < s.n; i++) anillo(222, yt - h - 9 * (i + 1), 47, 5, LATON, '#5c420f');
+    tubo(g, 216, 40, 12, Math.max(0, yt - h - 9 * s.n - 40 - 8));
+    g.setLineDash([3, 4]); line(g, 284, yt, 340, yt, C.signal); line(g, 284, yb, 340, yb, C.signal); g.setLineDash([]);
+    line(g, 332, yt, 332, yb, C.signal, 1.5); txt(g, 'd', 340, (yt + yb) / 2, { w: 800, c: C.signal });
+    lupa(g, 400, 80, 520, s.d, 'Regla: separación entre las caras (cero en la cara del imán inferior)');
+    const p = +s.pesar;
+    balanza(g, 400, 206, (p === 0 ? I.m : I.arandelas[p - 1]).toFixed(2) + ' g', p === 0 ? 'Balanza: imán superior' : `Balanza: arandela ${p}`);
+    nota(g, 'La fricción con el vástago puede trabar el imán: dé un golpecito antes de leer.', 408, 320);
+  }
+},
+trafo(g, s, b, t) {
+  const V1 = s.on === 'si' ? s.vf * 1.013 : 0, fijo = s.nuc === 'u' || s.nuc === 'cerrado';
+  const V2 = E.vSecundario(V1, +s.N1, +s.N2, s.nuc, s.d, b.k), n = V1 ? ruido(s, t) : 0;
+  const sep = fijo ? 110 : s.d * 40, y = 200, x1 = 300, x2 = x1 + 130 + sep;
+  fondo(g, 515);
+  const hierro = (x, yy, w, h) => {
+    box(g, x, yy, w, h, grad(g, x, yy, x + w, yy + h, '#8d949b', '#5b6167', '#747b82'), '#33383d', 2);
+    g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 1; g.beginPath(); // láminas
+    if (w >= h) for (let k = yy + 5; k < yy + h; k += 5) { g.moveTo(x, k); g.lineTo(x + w, k); } else for (let k = x + 5; k < x + w; k += 5) { g.moveTo(k, yy); g.lineTo(k, yy + h); }
+    g.stroke();
+  };
+  if (s.nuc === 'recto') hierro(x1 - 40, y + 45, x2 - x1 + 210, 40);
+  if (s.nuc === 'u' || s.nuc === 'cerrado') { hierro(x1 + 45, y + 45, 40, 170); hierro(x2 + 45, y + 45, 40, 170); hierro(x1 + 45, y + 180, x2 - x1 + 40, 40); }
+  if (s.nuc === 'cerrado') { hierro(x1 + 45, y - 90, 40, 140); hierro(x2 + 45, y - 90, 40, 140); hierro(x1 + 45, y - 90, x2 - x1 + 40, 40); }
+  [[x1, s.N1, 'Primario'], [x2, s.N2, 'Secundario']].forEach(([x, N, nom]) => {
+    box(g, x - 8, y - 6, 12, 142, '#1f262c', null, 3); box(g, x + 126, y - 6, 12, 142, '#1f262c', null, 3); // carrete
+    box(g, x, y, 130, 130, grad(g, 0, y, 0, y + 130, ...COBRE), '#4d250f', 4);
+    g.strokeStyle = 'rgba(60,20,0,.45)'; g.lineWidth = 1; g.beginPath();
+    for (let i = 4; i < 130; i += Math.max(3, 2400 / +N)) { g.moveTo(x + i, y + 1); g.lineTo(x + i, y + 129); }
+    g.stroke();
+    box(g, x + 14, y + 44, 102, 44, C.paper, C.ink, 6); txt(g, nom, x + 65, y + 57, { a: 'center', s: 12 }); txt(g, N + ' vueltas', x + 65, y + 75, { a: 'center', w: 700 });
+  });
+  // flujo magnético (ilustrativo): más líneas llegan al secundario cuanto mejor es el acoplamiento
+  if (V1 > 0.1) {
+    const k = Math.min(1, V2 / V1 * +s.N1 / +s.N2);
+    g.setLineDash([10, 9]); g.lineDashOffset = -t * 45; g.strokeStyle = '#37b6ff'; g.lineWidth = 2.5; g.globalAlpha = Math.min(1, V1 / 9);
+    const camino = (pts, alfa) => { g.globalAlpha = alfa; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
+    const a = Math.min(1, V1 / 9), ya = y + 65, xa = x1 + 65, xb = x2 + 65;
+    if (s.nuc === 'cerrado') camino([[xa, y - 70], [xb, y - 70], [xb, y + 200], [xa, y + 200], [xa, y - 70]], a);
+    else if (s.nuc === 'u') camino([[xa, y + 20], [xa, y + 200], [xb, y + 200], [xb, y + 20]], a);
+    else for (const [alto, f] of [[95, 1], [140, 0.55]]) { // lazos por el aire
+      g.globalAlpha = a * Math.max(0.12, k * f); g.beginPath(); g.moveTo(xa, ya); g.bezierCurveTo(xa, ya - alto, xb, ya - alto, xb, ya); g.bezierCurveTo(xb, ya + alto, xa, ya + alto, xa, ya); g.stroke();
+    }
+    g.setLineDash([]); g.lineDashOffset = 0; g.globalAlpha = 1;
+  }
+  if (!fijo) lupa(g, 350, 440, 300, s.d * 10 + 0.3 * Math.sin(b.n), 'Regla: separación entre bobinas');
+  equipo(g, 30, 408, 170, 100, 'VARIAC 60 Hz'); perilla(g, 78, 466, 27, s.vf / 12);
+  txt(g, s.on === 'si' ? 'ON' : 'OFF', 152, 466, { a: 'center', w: 800, s: 22, c: s.on === 'si' ? '#7dffa0' : '#c9d1d8' });
+  cable(g, 115, 116, x1, y + 20, '#d62828', 40); cable(g, 835, 116, x2 + 130, y + 20, '#d62828', 40); cable(g, 200, 436, x1, y + 110, '#222', 20);
+  multimetro(g, 30, 30, 'V1 (ACV)', E.dmm(V1, b.dmm.v, n), 'V');
+  multimetro(g, 740, 30, 'V2 (ACV)', E.dmm(V2, -b.dmm.v, n), 'V');
+},
+};
+
+/* Teoría de cada práctica (a partir del marco teórico de las guías) y un diagrama SVG por tema. */
+const TEORIA = (() => {
+  const f = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+  const rz = (x) => `√<span class="rad">${x}</span>`;
+  const eq = (x) => `<div class="eq">${x}</div>`;
+  const p = (x) => `<p>${x}</p>`;
+  const h = (x) => `<h4>${x}</h4>`;
+  // SVG: l(inea), v(ector con punta), t(exto)
+  const l = (x1, y1, x2, y2, extra = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${extra}/>`;
+  const v = (x1, y1, x2, y2, c = 'var(--signal)') => {
+    const a = Math.atan2(y2 - y1, x2 - x1), q = (d) => `${(x2 - 9 * Math.cos(a + d)).toFixed(1)},${(y2 - 9 * Math.sin(a + d)).toFixed(1)}`;
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2.5"/><polygon points="${x2},${y2} ${q(0.4)} ${q(-0.4)}" fill="${c}" stroke="none"/>`;
+  };
+  const t = (x, y, s, a = 'start') => `<text x="${x}" y="${y}" text-anchor="${a}" fill="currentColor" stroke="none">${s}</text>`;
+  const svg = (titulo, cuerpo) => `<figure><svg viewBox="0 0 320 240" role="img" aria-label="${titulo}" fill="none" stroke="currentColor" stroke-width="1.5">${cuerpo}</svg><figcaption>${titulo}</figcaption></figure>`;
+  const ac = 'stroke="var(--accent)" stroke-width="2.5"', pt = 'stroke-dasharray="4 4"';
+
+  return {
+    simple: {
+      fig: svg('Fuerzas sobre el péndulo', l(90, 20, 230, 20) + l(160, 20, 160, 210, pt) + l(160, 20, 235, 165) + '<circle cx="235" cy="165" r="14" fill="var(--brass)"/>' + v(235, 165, 235, 225) + v(235, 165, 258, 210, 'var(--accent)') + v(235, 165, 197, 185) + v(235, 165, 208, 112) + t(240, 222, 'mg') + t(262, 205, 'mg cos θ') + t(150, 198, 'mg sen θ', 'end') + t(213, 110, 'tensión') + '<path d="M160 75 A55 55 0 0 0 185 69"/>' + t(170, 92, 'θ') + t(190, 85, 'l')),
+      texto: p('Un péndulo simple es una masa puntual suspendida de un hilo de longitud <i>l</i> y masa despreciable. La componente tangencial del peso, −mg sen θ, lo devuelve al equilibrio:') + eq(`${f('d²θ', 'dt²')} + ${f('g', 'l')} sen θ = 0`) + p('Si la amplitud es pequeña (menor de 8°), sen θ ≈ θ y el movimiento es armónico simple:') + eq(`ω² = ${f('g', 'l')} &nbsp;&nbsp; T = 2π ${rz(f('l', 'g'))}`) + h('Esfera de radio R') + p('La esfera no es un punto: tiene momento de inercia propio. Con <i>l</i> medida hasta su centro,') + eq(`T = 2π ${rz(f('0,4R² + l²', 'g·l'))} &nbsp;⇒&nbsp; T²l = ${f('1,6π²R²', 'g')} + ${f('4π²', 'g')} l²`) + p('Al graficar T²l contra l², la pendiente da g y el intercepto da R.') + h('Amplitudes grandes') + eq(`T ≈ T₀ (1 + ${f('1', '4')} sen²${f('θ₀', '2')} + ${f('9', '64')} sen⁴${f('θ₀', '2')} + …)`) + h('Error') + p('Cronometrar n oscilaciones divide el error de reacción entre n. Para g = 4π²l/T²:') + eq(`${f('Δg', 'g')} = ${f('Δl', 'l')} + 2 ${f('ΔT', 'T')}`),
+    },
+    fisico: {
+      fig: svg('Barra suspendida a una distancia L del centro de masa', '<g transform="rotate(-22 160 40)"><rect x="147" y="25" width="26" height="195" rx="3" fill="var(--brass)" fill-opacity=".45"/><circle cx="160" cy="40" r="5"/><circle cx="160" cy="122" r="4" fill="var(--signal)"/></g>' + l(160, 40, 160, 220, pt) + v(191, 116, 191, 185) + t(197, 185, 'Mg') + t(198, 112, 'CM') + t(152, 32, 'O (eje)', 'end') + t(185, 78, 'L') + '<path d="M160 90 A50 50 0 0 0 179 86"/>' + t(165, 106, 'θ')),
+      texto: p('Un péndulo físico es un cuerpo rígido que oscila alrededor de un eje horizontal que no pasa por su centro de masa. El torque del peso es') + eq('τ = −MgL sen θ = I d²θ/dt²') + p('Para amplitudes pequeñas:') + eq(`ω = ${rz(f('MgL', 'I'))} &nbsp;&nbsp; T = 2π ${rz(f('I', 'MgL'))}`) + h('Ejes paralelos (Steiner)') + p('Para una barra delgada de largo a y ancho b:') + eq(`I = I<sub>CM</sub> + ML² &nbsp;&nbsp; I<sub>CM</sub> = ${f('M(a² + b²)', '12')}`) + p('Si b ≪ a, I<sub>CM</sub> ≈ Ma²/12.') + h('Linealización') + eq(`T²L = ${f('4π²', 'g')} L² + ${f('4π²', 'g')} ${f('a² + b²', '12')}`) + p('T²L contra L² es una recta de pendiente 4π²/g.') + h('Periodo mínimo') + eq(`L<sub>mín</sub> = ${rz(f('I<sub>CM</sub>', 'M'))} (radio de giro)`) + p('Cuando L → 0 el torque desaparece y el periodo tiende a infinito.'),
+    },
+    torsion: {
+      fig: svg('Varilla torcida un ángulo φ', l(110, 20, 210, 20) + '<rect x="150" y="20" width="20" height="150" fill="var(--metal)" fill-opacity=".5"/><path d="M155 20 C155 80 165 120 168 170" ' + ac + '/><ellipse cx="160" cy="175" rx="85" ry="22"/>' + v(245, 175, 245, 130) + v(75, 175, 75, 220) + t(252, 140, 'F') + t(68, 215, '−F', 'end') + l(160, 175, 245, 175, pt) + t(200, 170, 'R') + l(160, 175, 225, 189, ac) + t(214, 207, 'φ') + t(176, 80, 'l, radio r')),
+      texto: p('Al torcer una varilla, sus secciones deslizan unas respecto a otras (cizalladura). Dentro del régimen elástico el torque restaurador es proporcional al ángulo:') + eq(`τ = −Kφ &nbsp;&nbsp; K = ${f('πGr⁴', '2l')}`) + p('G es el módulo de rigidez del material, r el radio de la varilla y l su longitud.') + h('Método estático') + p('Se aplica un torque conocido τ = F·R (F = mg) y se mide φ en radianes. La pendiente de τ contra φ es K.') + h('Método dinámico') + p('El sistema oscila con movimiento armónico angular:') + eq(`I d²φ/dt² = −Kφ &nbsp;⇒&nbsp; T = 2π ${rz(f('I', 'K'))}`) + p('Como el momento de inercia propio I₀ es desconocido, se ponen dos masas m a la distancia a y luego b:') + eq(`K = ${f('8π²m (a² − b²)', 'T<sub>a</sub>² − T<sub>b</sub>²')}`) + p('Al restar los periodos al cuadrado, I₀ se cancela.') + h('Módulo de rigidez') + eq(`G = ${f('2lK', 'πr⁴')}`) + p('Como r aparece a la cuarta potencia, su error pesa cuatro veces: mida el diámetro con cuidado.'),
+    },
+    cuerda: {
+      fig: svg('Modos normales n = 1, 2 y 3', [1, 2, 3].map((n) => { const y = 45 + (n - 1) * 75, pts = (s) => Array.from({ length: 61 }, (_, i) => `${40 + i * 4},${(y + s * 24 * Math.sin(n * Math.PI * i / 60)).toFixed(1)}`).join(' '); return `<polyline points="${pts(1)}" ${ac}/><polyline points="${pts(-1)}" ${pt}/>` + l(40, y - 28, 40, y + 28) + l(280, y - 28, 280, y + 28) + t(34, y + 5, 'n=' + n, 'end') + Array.from({ length: n + 1 }, (_, k) => `<circle cx="${40 + 240 * k / n}" cy="${y}" r="3.5" fill="var(--signal)" stroke="none"/>`).join(''); }).join('')),
+      texto: p('Dos ondas iguales que viajan en sentidos opuestos se superponen y forman una onda estacionaria:') + eq('y(x,t) = 2A sen(kx) cos(ωt)') + p('Cada punto oscila con movimiento armónico y con amplitud 2A sen kx. Los nodos no se mueven; los antinodos tienen amplitud máxima.') + h('Condición de contorno') + p('Con ambos extremos fijos, la longitud debe contener un número entero de medias longitudes de onda:') + eq(`L = n ${f('λ', '2')} &nbsp;&nbsp; λ<sub>n</sub> = ${f('2L', 'n')}`) + h('Velocidad y frecuencias') + eq(`v = ${rz(f('T', 'μ'))} &nbsp;&nbsp; f<sub>n</sub> = ${f('n', '2L')} ${rz(f('T', 'μ'))}`) + p('T = mg es la tensión y μ la masa por unidad de longitud. La rapidez depende del medio, no de la frecuencia.') + h('Estroboscopio') + p('Si destella a la misma frecuencia de la cuerda, esta se ve quieta. Al doble se ven dos imágenes; a la mitad también se ve una sola. Por eso se busca la <b>mayor</b> frecuencia que deja una sola cuerda.'),
+    },
+    mediciones: {
+      fig: svg('Serie, paralelo y conexión de instrumentos',
+        '<path d="M30 30 H70 M130 30 H170 M230 30 H290"/><rect x="70" y="20" width="60" height="20"/><rect x="170" y="20" width="60" height="20"/>' + t(160, 58, 'Serie: misma corriente', 'middle')
+        + '<path d="M30 105 H60 M260 105 H290 M60 85 V125 M260 85 V125 M60 85 H130 M190 85 H260 M60 125 H130 M190 125 H260"/><rect x="130" y="75" width="60" height="20"/><rect x="130" y="115" width="60" height="20"/>' + t(160, 154, 'Paralelo: mismo voltaje', 'middle')
+        + '<path d="M30 185 H70 M102 185 H150 M210 185 H290 M135 185 V218 H168 M192 218 H225 V185"/><rect x="150" y="175" width="60" height="20"/><circle cx="86" cy="185" r="16" ' + ac + '/><circle cx="180" cy="218" r="12" ' + ac + '/>' + t(86, 190, 'A', 'middle') + t(180, 223, 'V', 'middle')),
+      texto: h('Leyes de Kirchhoff') + eq('Nodos: ΣI<sub>entran</sub> = ΣI<sub>salen</sub> &nbsp;&nbsp; Mallas: ΣV = 0') + h('Serie') + eq('R = R₁ + R₂ + R₃ &nbsp;&nbsp; I igual en todas &nbsp;&nbsp; V = ΣV<sub>i</sub>') + eq(`Divisor de voltaje: V<sub>i</sub> = V ${f('R<sub>i</sub>', 'ΣR')}`) + h('Paralelo') + eq(`${f('1', 'R')} = ${f('1', 'R₁')} + ${f('1', 'R₂')} + ${f('1', 'R₃')} &nbsp;&nbsp; V igual en todas &nbsp;&nbsp; I = ΣI<sub>i</sub>`) + eq(`Divisor de corriente (dos ramas): I₂ = I ${f('R₃', 'R₂ + R₃')}`) + h('Potencia') + eq(`P = VI = I²R = ${f('V²', 'R')}`) + p('La potencia entregada por la fuente es igual a la suma de las disipadas.') + h('Instrumentos') + p('El <b>voltímetro</b> va en paralelo y su resistencia ideal es infinita. El <b>amperímetro</b> va en serie y su resistencia ideal es cero; en paralelo es casi un cortocircuito. El <b>óhmetro</b> se usa sin energía y con la resistencia desconectada.') + h('Código de colores') + p('Negro 0, marrón 1, rojo 2, naranja 3, amarillo 4, verde 5, azul 6, violeta 7, gris 8, blanco 9. Dos cifras, multiplicador y tolerancia (dorado 5 %).') + eq(`% error = ${f('|experimental − teórico|', 'teórico')} × 100`),
+    },
+    ohm: {
+      fig: svg('Característica V–I de elementos óhmicos', v(50, 200, 300, 200, 'currentColor') + v(50, 200, 50, 20, 'currentColor') + l(50, 200, 260, 60, ac) + l(50, 200, 190, 35, 'stroke="var(--signal)" stroke-width="2.5"') + t(300, 220, 'I', 'end') + t(40, 28, 'V', 'end') + t(265, 62, 'R menor') + t(192, 32, 'R mayor') + l(130, 147, 200, 147, pt) + l(200, 147, 200, 100, pt) + t(165, 162, 'ΔI', 'middle') + t(206, 128, 'ΔV')),
+      texto: p('En un conductor óhmico, a temperatura constante, la corriente es proporcional al voltaje aplicado:') + eq(`V = IR &nbsp;&nbsp; I = ${f('V', 'R')}`) + p('La resistencia es la pendiente de la gráfica V contra I:') + eq(`R = ${f('ΔV', 'ΔI')}`) + p('Con V en voltios e I en miliamperios, la pendiente queda en kΩ.') + h('El circuito') + p('La resistencia de 100 Ω está en serie con el potenciómetro y limita la corriente:') + eq(`I = ${f('V<sub>fuente</sub>', 'R<sub>p</sub> + R<sub>A</sub> + R<sub>XY</sub>')} &nbsp;&nbsp; V<sub>AB</sub> = I·R<sub>XY</sub>`) + p('Por eso V<sub>AB</sub> es un poco menor que el voltaje de la fuente: se ajusta mirando el voltímetro.') + h('Resistividad') + eq(`R = ρ ${f('ℓ', 'A')}`) + p('El potenciómetro cambia la longitud ℓ de conductor entre X y el cursor.') + h('Comportamiento no óhmico') + p('Diodos, bombillos y termistores no dan una recta: su resistencia depende del voltaje o de la temperatura.'),
+    },
+    imanes: {
+      fig: svg('Campo de un imán y repulsión entre anillos', '<rect x="45" y="45" width="40" height="24" fill="#d62828"/><rect x="85" y="45" width="40" height="24" fill="#2667ff"/>' + t(65, 37, 'N', 'middle') + t(105, 37, 'S', 'middle') + '<path d="M45 52 C-5 10 175 10 125 52 M45 62 C-5 110 175 110 125 62 M47 46 C20 -8 150 -8 123 46"/>' + l(232, 20, 232, 220, 'stroke-width="5"') + '<rect x="190" y="180" width="84" height="22" fill="var(--metal)"/><rect x="190" y="100" width="84" height="22" fill="var(--metal)"/>' + v(256, 111, 256, 55) + v(208, 111, 208, 168, 'var(--accent)') + t(262, 68, 'F mag') + t(202, 160, 'peso', 'end') + l(286, 122, 286, 180) + t(292, 156, 'd')),
+      texto: p('Todo imán tiene polo norte y polo sur; no se pueden aislar. <b>Polos iguales se repelen y opuestos se atraen.</b> El origen del magnetismo son las cargas en movimiento.') + h('Brújula') + p('El polo norte de un imán es el que apunta hacia el norte geográfico de la Tierra (donde está el polo sur magnético terrestre).') + h('Equilibrio en levitación') + p('El imán de arriba queda quieto cuando la fuerza magnética iguala el peso de todo lo que flota:') + eq('F<sub>mag</sub>(d) = (m<sub>imán</sub> + Σm<sub>arandelas</sub>)·g') + p('Exprese las masas en kg para obtener F en newtons. En Popayán, g ≈ 9,78 m/s².') + h('Dependencia con la distancia') + p('La fuerza decae rápidamente al separarse. Para dos dipolos muy alejados:') + eq(`F ∝ ${f('1', 'd⁴')}`) + p('A distancias cortas el tamaño de los imanes importa y se ajusta mejor F = C/(d + d₀)ⁿ. Una gráfica log–log ayuda a estimar n.') + h('Fricción') + p('El rozamiento con el vástago deja el imán en posiciones ligeramente distintas: un golpecito reduce ese error.'),
+    },
+    trafo: {
+      fig: svg('Transformador ideal con núcleo cerrado', '<rect x="70" y="35" width="180" height="170" fill="var(--metal)" fill-opacity=".35"/><rect x="110" y="75" width="100" height="90"/><rect x="90" y="55" width="140" height="130" ' + pt + ' stroke="var(--accent)"/>' + [0, 1, 2, 3, 4, 5].map((i) => `<ellipse cx="90" cy="${88 + i * 13}" rx="24" ry="6" stroke="var(--signal)" stroke-width="2.5"/>`).join('') + [0, 1, 2, 3].map((i) => `<ellipse cx="230" cy="${100 + i * 13}" rx="24" ry="6" stroke="var(--signal)" stroke-width="2.5"/>`).join('') + t(40, 124, 'V₁', 'end') + t(40, 144, 'N₁', 'end') + t(280, 124, 'V₂') + t(280, 144, 'N₂') + t(160, 49, 'flujo Φ', 'middle')),
+      texto: h('Ley de Faraday') + p('Un flujo magnético variable induce una fuerza electromotriz:') + eq(`ε = −N ${f('dΦ', 'dt')}`) + p('El signo (ley de Lenz) indica que la fem se opone al cambio que la produce.') + h('Transformador ideal') + p('Si todo el flujo del primario atraviesa el secundario y no hay pérdidas:') + eq(`${f('V₂', 'V₁')} = ${f('N₂', 'N₁')} &nbsp;&nbsp; ${f('I₂', 'I₁')} = ${f('N₁', 'N₂')} &nbsp;&nbsp; V₁I₁ = V₂I₂`) + p('N₂ > N₁: elevador. N₂ < N₁: reductor.') + h('Transformador real') + p('Solo una fracción k (coeficiente de acoplamiento, 0 a 1) del flujo llega al secundario. Además la resistencia del devanado primario consume parte del voltaje:') + eq(`V₂ ≈ k ${f('N₂', 'N₁')} V₁ ${f('X<sub>L</sub>', rz('R₁² + X<sub>L</sub>²'))}`) + p('Un núcleo ferromagnético aumenta la inductancia y guía el flujo. Cerrado casi no deja flujo disperso; con aire, k cae al separar las bobinas.') + h('Por qué solo en alterna') + p('Con corriente continua constante, dΦ/dt = 0 y no hay voltaje en el secundario.'),
+    },
+  };
+})();
+
+/* Interfaz: estaciones, mandos, cronómetro, cuaderno, exportación y panel docente. */
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const h = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.flat().filter((k) => k != null)); return e; };
+  const CLAVE = 'mecanica-unicauca'; // visible en el código: frena curiosos, no es seguridad
+  const KEY = 'mavanzada-cuaderno-v1';
+  const now = () => performance.now() / 1000;
+  let nb = { banco: 1, grupo: '', datos: {} };
+  try { nb = Object.assign(nb, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* sin almacenamiento */ }
+  const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(nb)); $('#aviso').textContent = ''; } catch (e) { $('#aviso').textContent = 'Este navegador no guarda los datos: descargue el CSV antes de cerrar.'; } };
+
+  let b = E.banco(nb.banco), st, s, ultimo = now();
+  const estados = {};
+  const canvas = $('#banco'), g = canvas.getContext('2d');
+
+  // los colores se leen solo cuando cambia el tema, no en cada cuadro
+  const osc = window.matchMedia('(prefers-color-scheme: dark)');
+  function tema() {
+    const css = getComputedStyle(document.documentElement);
+    for (const k of ['bg', 'paper', 'ink', 'sub', 'line', 'metal', 'brass', 'signal', 'accent']) C[k] = css.getPropertyValue('--' + k).trim();
+    const t = document.documentElement.dataset.theme;
+    C.oscuro = t ? t === 'dark' : osc.matches;
+    Object.assign(C, C.oscuro ? { pared1: '#141d26', pared2: '#1d2a35', madera1: '#4a3524', madera2: '#2a1d13' } : { pared1: '#f7f9fb', pared2: '#dfe7ed', madera1: '#c59664', madera2: '#98704a' });
+    graficar();
+  }
+
+  /* ---------- mandos ---------- */
+  const mostrar = [];
+  function mandos() {
+    const cont = $('#mandos'); cont.textContent = ''; mostrar.length = 0;
+    for (const m of st.mandos) {
+      let nodo;
+      const aplicar = (v) => { s[m.id] = v; if (m.reset && st.cambio) st.cambio(s); };
+      if (m.type === 'button') {
+        nodo = h('button', { type: 'button', className: 'btn' + (m.primary ? ' primary' : ''), textContent: m.label, onclick: () => m.on(s, b, now()) });
+      } else if (m.type === 'select') {
+        const sel = h('select', { onchange: () => aplicar(sel.value) }, m.options.map(([v, t]) => h('option', { value: v, textContent: t })));
+        sel.value = s[m.id];
+        nodo = h('label', { className: 'mando' }, h('span', { textContent: m.label }), sel);
+        mostrar.push(() => { if (sel.value !== String(s[m.id])) sel.value = s[m.id]; });
+      } else {
+        const dec = (String(m.step).split('.')[1] || '').length;
+        const num = h('input', { type: 'number', min: m.min, max: m.max, step: m.step, value: s[m.id], ariaLabel: m.label });
+        const ran = h('input', { type: 'range', min: m.min, max: m.max, step: m.step, value: s[m.id], ariaLabel: m.label });
+        const poner = (v) => { v = Math.min(m.max, Math.max(m.min, +(+v).toFixed(dec))); aplicar(v); ran.value = v; num.value = v; };
+        ran.oninput = () => poner(ran.value);
+        num.onchange = () => poner(num.value);
+        const paso = (k) => h('button', { type: 'button', className: 'btn small', textContent: k > 0 ? '+' : '−', ariaLabel: (k > 0 ? 'Subir ' : 'Bajar ') + m.label, onclick: () => poner(s[m.id] + k * m.step) });
+        nodo = h('div', { className: 'mando' }, h('span', { textContent: m.label }), ran, h('div', { className: 'fila' }, paso(-1), num, paso(1)));
+      }
+      cont.append(nodo);
+      if (m.si) mostrar.push(() => { nodo.hidden = !m.si(s); });
+    }
+  }
+
+  /* ---------- cronómetro ---------- */
+  const cr = { t0: null, acum: 0, n: 0 };
+  const lectura = () => (cr.acum + (cr.t0 == null ? 0 : now() - cr.t0)).toFixed(2) + ' s';
+  function cronoToggle(ev) {
+    const t = ev && ev.timeStamp ? ev.timeStamp / 1000 : now(); // instante real del clic
+    if (cr.t0 == null) cr.t0 = t; else { cr.acum += t - cr.t0; cr.t0 = null; $('#vueltas').prepend(h('li', { textContent: `#${++cr.n}: ${cr.acum.toFixed(2)} s` })); }
+  }
+  function cronoCero() { cr.t0 = null; cr.acum = 0; }
+  $('#cr-go').addEventListener('pointerdown', cronoToggle);
+  $('#cr-go').addEventListener('click', (e) => { if (e.detail === 0) cronoToggle(e); }); // teclado
+  $('#cr-0').onclick = cronoCero;
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && st.crono && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); if (!e.repeat) cronoToggle(e); }
+  });
+
+  /* ---------- cuaderno ---------- */
+  const clave = (id) => `${nb.banco}:${id}`; // cada banco tiene su propio cuaderno
+  const celdas = (id) => (nb.datos[clave(id)] = nb.datos[clave(id)] || {});
+  function cuaderno() {
+    const cont = $('#tablas'); cont.textContent = '';
+    const d = celdas(st.id);
+    const campo = (clave, label, etiqueta = 'input') => {
+      const e = h(etiqueta, { value: d[clave] || '', ariaLabel: label, oninput: () => { d[clave] = e.value; guardar(); graficar(); } });
+      if (etiqueta === 'input') e.inputMode = 'text';
+      return e;
+    };
+    for (const t of st.tablas) {
+      cont.append(h('div', { className: 'tabla' }, h('h3', { textContent: t.titulo }), h('div', { className: 'scroll' }, h('table', {},
+        h('thead', {}, h('tr', {}, t.cols.map((c) => h('th', { textContent: c })))),
+        h('tbody', {}, t.filas.map((f, i) => h('tr', {}, t.cols.map((c, j) => f[j] != null
+          ? h('th', { textContent: f[j] })
+          : h('td', {}, campo(`${t.id}.${i}.${j}`, `${t.titulo}, fila ${i + 1}, ${c}`))))))))));
+    }
+    for (const [i, n] of st.notas.entries()) cont.append(h('label', { className: 'nota' }, h('b', { textContent: n }), campo('nota.' + i, n, 'textarea')));
+  }
+  /* ---------- gráfica de los datos del estudiante (solo puntos) ---------- */
+  const numero = (v) => { const t = String(v ?? '').trim().replace(',', '.'); return t === '' ? NaN : Number(t); };
+  const selT = $('#g-tabla'), selX = $('#g-x'), selY = $('#g-y'), lienzo = $('#g-lienzo');
+  function columnas() {
+    const t = st.tablas.find((x) => x.id === selT.value) || st.tablas[0];
+    for (const [sel, def] of [[selX, 0], [selY, 1]]) { sel.replaceChildren(...t.cols.map((c, i) => h('option', { value: i, textContent: c }))); sel.value = Math.min(def, t.cols.length - 1); }
+    // la primera columna suele ser un rótulo o un contador
+    if (/^(Obs|n$|Resist|Circuito|Condición|Montaje|Combinación|Ensayo)/.test(t.cols[0]) && t.cols.length > 2) { selX.value = 1; selY.value = 2; }
+    graficar();
+  }
+  function puntos() {
+    const t = st.tablas.find((x) => x.id === selT.value) || st.tablas[0], d = nb.datos[clave(st.id)] || {};
+    const val = (i, j) => numero(t.filas[i][j] != null ? t.filas[i][j] : d[`${t.id}.${i}.${j}`]);
+    return { t, pts: t.filas.map((_, i) => [val(i, +selX.value), val(i, +selY.value)]).filter(([x, y]) => isFinite(x) && isFinite(y)) };
+  }
+  function graficar() {
+    if (!st || !selT.options.length) return;
+    const { t, pts } = puntos(), q = lienzo.getContext('2d'), k = Math.min(2, window.devicePixelRatio || 1), w = 820, a = 400;
+    lienzo.width = w * k; lienzo.height = a * k; q.setTransform(k, 0, 0, k, 0, 0);
+    box(q, 0, 0, w, a, C.paper);
+    if (!pts.length) { txt(q, 'Anote datos numéricos en el cuaderno para ver los puntos.', w / 2, a / 2, { a: 'center', c: C.sub }); return; }
+    const eje = (v) => { // marcas redondas
+      let lo = Math.min(...v), hi = Math.max(...v);
+      if (hi - lo < 1e-9) { lo -= Math.abs(lo) * 0.1 || 1; hi += Math.abs(hi) * 0.1 || 1; }
+      const bruto = (hi - lo) / 5, m = 10 ** Math.floor(Math.log10(bruto)), paso = [1, 2, 5, 10].map((x) => x * m).find((x) => x >= bruto);
+      const ini = Math.floor(lo / paso) * paso, n = Math.max(1, Math.ceil((hi - ini) / paso - 1e-9));
+      return { ini, fin: ini + n * paso, marcas: Array.from({ length: n + 1 }, (_, i) => +(ini + i * paso).toPrecision(12)) };
+    };
+    const X = eje(pts.map((p) => p[0])), Y = eje(pts.map((p) => p[1]));
+    const px = (x) => 70 + (x - X.ini) / (X.fin - X.ini) * (w - 100), py = (y) => a - 54 - (y - Y.ini) / (Y.fin - Y.ini) * (a - 80);
+    for (const x of X.marcas) { line(q, px(x), py(Y.ini), px(x), py(Y.fin), C.line); txt(q, String(x), px(x), a - 38, { a: 'center', s: 12, c: C.sub }); }
+    for (const y of Y.marcas) { line(q, px(X.ini), py(y), px(X.fin), py(y), C.line); txt(q, String(y), 62, py(y), { a: 'right', s: 12, c: C.sub }); }
+    line(q, px(X.ini), py(Y.ini), px(X.fin), py(Y.ini), C.ink, 1.5); line(q, px(X.ini), py(Y.ini), px(X.ini), py(Y.fin), C.ink, 1.5);
+    for (const [x, y] of pts) circ(q, px(x), py(y), 5, C.accent, C.paper, 1.5);
+    txt(q, t.cols[+selX.value], w / 2, a - 14, { a: 'center', w: 700 });
+    q.save(); q.translate(16, a / 2 - 14); q.rotate(-Math.PI / 2); txt(q, t.cols[+selY.value], 0, 0, { a: 'center', w: 700 }); q.restore();
+  }
+  selT.onchange = columnas; selX.onchange = graficar; selY.onchange = graficar;
+
+  function csv() {
+    const q = (v) => { v = String(v ?? ''); if (/^[=+@]/.test(v)) v = "'" + v; return /[";\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+    const out = [['Laboratorio de Mecánica Avanzada'], ['Docente', 'Mg. Manuel Alejandro Obando · Departamento de Física, Universidad del Cauca'], ['Grupo', nb.grupo], ['Banco', nb.banco], ['Fecha', new Date().toLocaleString('es-CO')]];
+    for (const e of STATIONS) {
+      const d = nb.datos[clave(e.id)];
+      if (!d || !Object.values(d).some(Boolean)) continue;
+      out.push([], [e.titulo.toUpperCase()]);
+      for (const t of e.tablas) {
+        out.push([], [t.titulo], t.cols);
+        t.filas.forEach((f, i) => out.push(t.cols.map((_, j) => f[j] != null ? f[j] : d[`${t.id}.${i}.${j}`])));
+      }
+      e.notas.forEach((n, i) => out.push([n, d['nota.' + i]]));
+    }
+    return '﻿' + out.map((r) => r.map(q).join(';')).join('\r\n');
+  }
+  async function descargar() {
+    const nombre = `MecAvanzada_banco${nb.banco}.csv`, texto = csv();
+    if (window.claude) { // versión publicada: el enlace de descarga está bloqueado
+      try {
+        const d = await window.claude.use('downloads');
+        if (!d) throw new Error('esta vista no permite descargas');
+        await d.save({ filename: nombre, data: texto });
+      } catch (e) { if (e.code !== 'declined') $('#aviso').textContent = 'No se pudo guardar el archivo: ' + e.message; }
+      return;
+    }
+    const a = h('a', { href: URL.createObjectURL(new Blob([texto], { type: 'text/csv' })), download: nombre });
+    document.body.append(a); a.click(); a.remove();
+  }
+
+  /* ---------- estaciones ---------- */
+  function ir(id) {
+    st = STATIONS.find((x) => x.id === id) || STATIONS[0];
+    s = estados[st.id] = estados[st.id] || Object.assign(st.init(), { sem: Math.floor(Math.random() * 1e6) });
+    cronoCero(); cr.n = 0; $('#vueltas').textContent = '';
+    document.querySelectorAll('#nav a').forEach((a) => a.setAttribute('aria-current', a.hash === '#' + st.id ? 'page' : 'false'));
+    $('#titulo').textContent = `${STATIONS.indexOf(st) + 1}. ${st.titulo}`;
+    $('#grupo-tema').textContent = st.grupo;
+    for (const [sel, lista] of [['#objetivos', st.objetivos], ['#pasos', st.pasos], ['#analisis', st.analisis]]) $(sel).replaceChildren(...lista.map((x) => h('li', { textContent: x })));
+    $('#crono').hidden = !st.crono;
+    canvas.setAttribute('aria-label', 'Montaje virtual: ' + st.titulo);
+    $('#teoria').innerHTML = `<div class="texto">${TEORIA[st.id].texto}</div>${TEORIA[st.id].fig}`; // texto propio, no del usuario
+    selT.replaceChildren(...st.tablas.map((t) => h('option', { value: t.id, textContent: t.titulo })));
+    mandos(); cuaderno(); docente(); columnas();
+  }
+
+  /* ---------- docente ---------- */
+  let abierto = false;
+  function docente() {
+    $('#doc-datos').hidden = !abierto; $('#doc-form').hidden = abierto;
+    if (abierto) $('#doc-datos').replaceChildren(h('p', { textContent: `Valores de referencia · banco ${b.n}` }), h('ul', {}, st.docente(b).map((x) => h('li', { textContent: x }))));
+  }
+  $('#doc-form').onsubmit = (e) => { e.preventDefault(); abierto = $('#clave').value === CLAVE; $('#clave').value = ''; if (!abierto) $('#clave').placeholder = 'Clave incorrecta'; docente(); };
+
+  /* ---------- arranque ---------- */
+  let grupo = '';
+  for (const e of STATIONS) {
+    if (e.grupo !== grupo) { grupo = e.grupo; $('#nav').append(h('b', { textContent: grupo })); }
+    $('#nav').append(h('a', { href: '#' + e.id, textContent: `${STATIONS.indexOf(e) + 1}. ${e.titulo.split(':')[0]}` }));
+  }
+  const selB = $('#n-banco');
+  selB.append(...Array.from({ length: 24 }, (_, i) => h('option', { value: i + 1, textContent: i + 1 })));
+  selB.value = nb.banco;
+  selB.onchange = () => { nb.banco = +selB.value; b = E.banco(nb.banco); for (const k in estados) delete estados[k]; guardar(); ir(st.id); };
+  $('#integrantes').value = nb.grupo;
+  $('#integrantes').oninput = (e) => { nb.grupo = e.target.value; guardar(); };
+  $('#csv').onclick = descargar;
+  $('#imprimir').onclick = () => window.print();
+  $('#imprimir').hidden = !!window.claude; // en la versión publicada no hay impresión
+  let porBorrar = false;
+  $('#borrar').onclick = () => { // confirmación en la propia página
+    const btn = $('#borrar');
+    if (!porBorrar) { porBorrar = true; btn.textContent = 'Pulse otra vez para borrar esta práctica'; setTimeout(() => { porBorrar = false; btn.textContent = 'Borrar práctica'; }, 4000); return; }
+    porBorrar = false; btn.textContent = 'Borrar práctica'; delete nb.datos[clave(st.id)]; guardar(); cuaderno(); graficar();
+  };
+  osc.addEventListener('change', tema);
+  new MutationObserver(tema).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  tema();
+  window.addEventListener('hashchange', () => ir(location.hash.slice(1)));
+  ir(location.hash.slice(1));
+
+  function cuadro() {
+    const t = now(), dt = Math.min(0.05, t - ultimo); ultimo = t;
+    const esc = canvas.clientWidth ? canvas.clientWidth * Math.min(2, window.devicePixelRatio || 1) : W;
+    const w = Math.round(Math.min(1920, Math.max(W, esc))), alto = Math.round(w * H / W);
+    if (canvas.width !== w) { canvas.width = w; canvas.height = alto; }
+    g.setTransform(w / W, 0, 0, w / W, 0, 0);
+    mostrar.forEach((f) => f());
+    ESCENAS[st.id](g, s, b, t, dt);
+    if (st.crono) $('#cr-lcd').textContent = lectura();
+    requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+  window.__lab = { ir, estado: () => s, csv, banco: () => b, estaciones: STATIONS, puntos, coste: () => { const a = performance.now(); for (let i = 0; i < 60; i++) ESCENAS[st.id](g, s, b, a / 1000 + i / 60, 1 / 60); g.getImageData(0, 0, 1, 1); return (performance.now() - a) / 60; } };
+})();
+</script>

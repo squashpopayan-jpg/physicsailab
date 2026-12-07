@@ -28,7 +28,9 @@
         "kids",
         "riel",
         "esp32_display",
-        "calibre"
+        "calibre",
+        "mavanzada",
+        "labfluidos"
     ];
     const DEFAULT_COURSE_KEYS = {
         "mecanica": ["MECANICA-2026", "OBANDO-MEC-26", "MEC-QXN7-26"],
@@ -76,7 +78,9 @@
         "transductores": ["TRANSDUCTORES-2026", "OBANDO-TRANS-26", "TRA-9M4Z-26"],
         "control": ["CONTROL-2026", "SISTEMAS-CONTROL-26", "CTR-3L8P-26"],
         "rozamiento": ["ROZAMIENTO-2026", "OBANDO-FRICCION-26", "ROZ-5V2D-26"],
-        "lanzapelotas": ["LANZADORA-2026", "SQUASH-LANZADORA-26", "LAN-8X1C-26"]
+        "lanzapelotas": ["LANZADORA-2026", "SQUASH-LANZADORA-26", "LAN-8X1C-26"],
+        "mavanzada": ["MAVANZADA-2026", "MECANICA-AVANZADA-26", "OBANDO-MAV-26"],
+        "labfluidos": ["LABFLUIDOS-2026", "FLUIDOS-LAB-26", "OBANDO-LFL-26"]
     };
 
     function getCurrentCourseId() {
@@ -106,9 +110,13 @@
             if (raw === 'control') return 'control';
             if (raw === 'rozamiento') return 'rozamiento';
             if (raw === 'lanzapelotas' || raw === 'lanzadora') return 'lanzapelotas';
+            if (raw === 'mavanzada' || raw === 'mecanica_avanzada') return 'mavanzada';
+            if (raw === 'labfluidos' || raw === 'lab_fluidos') return 'labfluidos';
             return raw;
         }
 
+        if (p.includes('/1_cursos/mavanzada') || p.includes('mecanica_avanzada') || p.includes('mavanzada')) return 'mavanzada';
+        if (p.includes('/1_cursos/labfluidos') || p.includes('laboratorio_fluidos') || p.includes('labfluidos')) return 'labfluidos';
         if (p.includes('/1_cursos/estatica') || p.includes('estatica')) return 'estatica';
         if (p.includes('/1_cursos/transductores') || p.includes('transductores')) return 'transductores';
         if (p.includes('/1_cursos/control') || p.includes('sistemas-control')) return 'control';
@@ -168,6 +176,8 @@
         if (t.includes('faro')) return 'faro';
         if (t.includes('diagnostica')) return 'diagnosticas';
         if (t.includes('óptica') || t.includes('optica')) return 'optica';
+        if (t.includes('mecánica avanzada') || t.includes('mecanica avanzada')) return 'mavanzada';
+        if (t.includes('laboratorio de fluidos')) return 'labfluidos';
         if (t.includes('mecánica') || t.includes('mecanica')) return 'mecanica';
         if (t.includes('riel')) return 'riel';
         if (t.includes('péndulo') || t.includes('pendulo')) return 'pendulo';
@@ -210,7 +220,7 @@
             return localStorage.getItem('physicsailab_admin') === 'true';
         }
         // Cursos 100% liberados y cortesías de bienvenida:
-        if (cId === 'venturi' || cId === 'pendulo' || cId === 'recorrido' || cId === 'historia' || cId === 'kids' || cId === 'riel' || cId === 'pec' || cId === 'calibre') return true;
+        if (cId === 'venturi' || cId === 'pendulo' || cId === 'recorrido' || cId === 'historia' || cId === 'kids' || cId === 'riel' || cId === 'pec' || cId === 'calibre' || cId === 'mavanzada' || cId === 'labfluidos') return true;
         if (LAB_COURSE_IDS.includes(cId)) return true;
 
         try {
