@@ -75,7 +75,8 @@ window.PLATFORM_DATA = {
         "lanzapelotas": ["LANZADORA-2026", "SQUASH-LANZADORA-26", "LAN-8X1C-26"],
         "tesis_guias": ["TESIS-GUIAS-2026"],
         "mavanzada": ["MAVANZADA-2026", "MECANICA-AVANZADA-26", "OBANDO-MAV-26"],
-        "labfluidos": ["LABFLUIDOS-2026", "FLUIDOS-LAB-26", "OBANDO-LFL-26"]
+        "labfluidos": ["LABFLUIDOS-2026", "FLUIDOS-LAB-26", "OBANDO-LFL-26"],
+        "fabrica": ["FABRICA-2026", "SQUASH-FABRICA-26", "OBANDO-FAB-26"]
     },
 
     // Configuración oficial de Pasarelas de Pago (Wompi PSE, Bancolombia, Nequi y Hotmart)
@@ -690,6 +691,36 @@ window.PLATFORM_DATA = {
             descuentoTag: "Actualizado · Atleta y Anatomía 3D",
             enlaceCompra: "https://hotmart.com",
             enlaceWompi: "https://checkout.wompi.co/l/VPOS_b6GD2z"
+        },
+        {
+            id: "fabrica",
+            titulo: "Fábrica de Squash 3D: Bolas, Raquetas, Fibras y Cuerdas (Del Átomo a la Cancha)",
+            nivel: "Deportistas, Entrenadores, Ciencia de Materiales & Divulgación",
+            modulos: "39 Pasos en Simulación 3D (15 Bola + 24 Raqueta y Cuerdas) + Catálogo de 145 Elementos y 507 Tipos",
+            categoria: "Física del Deporte & Ciencia de Materiales",
+            categoriaFiltro: "aplicada",
+            descripcion: "Simulación interactiva 3D de alta rigurosidad elaborada por el Mg. Manuel Alejandro Obando (Universidad del Cauca) que recorre desde los átomos y moléculas hasta el equipamiento profesional de squash terminado. Explica paso a paso cómo se fabrica la bola (caucho de isopreno/butilo, mezcla en molino, extrusión, vulcanización por puentes de azufre, adhesivo de tres capas, segundo moldeo y ensayos WSF de seis botes) y la raqueta con sus cuerdas (poliacrilonitrilo PAN, hornos de oxidación y carbonización en láminas de carbono, preimpregnado con resina epoxi, laminado por ángulos, preforma y vejiga en prensa, perforado de ojales, mango, protector, estructura interna de cuerdas multifilamento/núcleo/trenzado, encordado, control de peso/balance y comparación de tres cabezas). Incluye catálogo interactivo buscable con 145 elementos y 507 tipos y validación física completa (645 pruebas). Acceso 100% libre y abierto.",
+            temas: [
+                "01. Bola (Pasos 1–5): Átomos (C, H, S, Zn, Si, Al), Isopreno, Látex, Receta en Molino y Extrusión",
+                "02. Bola (Pasos 6–11): Moldeo de Medias Bolas, Vulcanización con Azufre, Red Elástica y Cierre",
+                "03. Bola (Pasos 12–15): Pulido, Puntos de Color, Ensayos Oficiales de Rebote y Comparación de 6 Bolas",
+                "04. Raqueta (Pasos 1–6): Átomos, Acrilonitrilo PAN, Oxidación en Hornos y Filamentos de Carbono",
+                "05. Raqueta (Pasos 7–14): Preimpregnado Epoxi, Laminado Multi-Ángulo, Preforma, Prensa y Curado",
+                "06. Raqueta (Pasos 15–19): Acabado, Perforado de Ojales, Pintura, Mango, Empuñadura y Protector",
+                "07. Cuerdas & Encordado (Pasos 20–21): Arquitectura Interna de Cuerdas, Calibre, Tensión y Encordado",
+                "08. Control & Catálogo (Pasos 22–24): Peso, Balance, Tres Formas de Cabeza + Catálogo (145 Elementos, 507 Tipos)"
+            ],
+            destacado: true,
+            tipo: "Curso & Simulador 3D Interactivo",
+            demoPath: "/material/1_cursos/fabrica/dist/index.html",
+            precioEstimado: "Acceso Libre / Abierto (100% Gratis)",
+            precioCOP: 0,
+            precioUSD: 0,
+            accesoLibre: true,
+            esCortesia: true,
+            descuentoTag: "🎁 Curso Liberado · 100% Libre",
+            enlaceCompra: null,
+            enlaceWompi: null
         },
         {
             id: "finanzas",

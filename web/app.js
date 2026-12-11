@@ -112,7 +112,10 @@ const SCIENTIFIC_THESAURUS = {
     'optica': ['luz', 'lente', 'espejo', 'refraccion', 'reflexion', 'laser', 'prisma', 'snell', 'foton'],
     'termo': ['termodinamica', 'carnot', 'entropia', 'gas ideal', 'calor', 'temperatura', 'primera ley', 'fisicoquimica'],
     'termodinamica': ['termo', 'carnot', 'entropia', 'gas ideal', 'calor', 'temperatura', 'fisicoquimica'],
-    'squash': ['deporte', 'biomecanica', 'wsf', 'arbitraje', 'manu', 'raqueta', 'pelota', 'cancha', 'torneo', 'articulaciones', 'faro', 'atleta 3d', 'anatomia 3d'],
+    'squash': ['fabrica', 'deporte', 'biomecanica', 'wsf', 'arbitraje', 'manu', 'raqueta', 'pelota', 'bola', 'cuerda', 'cuerdas', 'encordado', 'cancha', 'torneo', 'articulaciones', 'faro', 'atleta 3d', 'anatomia 3d'],
+    'fabrica': ['squash', 'raqueta', 'raquetas', 'bola', 'bolas', 'pelota', 'cuerda', 'cuerdas', 'encordado', 'fibra de carbono', 'vulcanizacion', 'isopreno', 'epoxi'],
+    'raqueta': ['fabrica', 'squash', 'fibra de carbono', 'cuerdas', 'encordado', 'ojales', 'balance'],
+    'cuerdas': ['fabrica', 'squash', 'raqueta', 'encordado', 'multifilamento', 'tension'],
     'biomecanica': ['squash', 'articulaciones', 'cinematica angular', 'fuerza', 'deporte', 'manu squash', 'atleta 3d', 'anatomia 3d', 'musculos'],
     'arbitraje': ['squash', 'wsf', 'reglamento', 'let', 'stroke', 'no let'],
     'pln': ['nlp', 'procesamiento del lenguaje natural', 'maquinas que leen', 'llm', 'transformers', 'transformer', 'atencion', 'tokenizacion', 'bpe', 'embeddings', 'word2vec', 'bert', 'gpt', 'rag', 'chatbots', 'python', 'ia'],
@@ -3629,6 +3632,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
             const isPendulo = c.id === 'pendulo';
             const isMavanzada = c.id === 'mavanzada';
             const isLabfluidos = c.id === 'labfluidos';
+            const isFabrica = c.id === 'fabrica';
             const isTransformadores = c.id === 'transformadores';
             const isRecorrido = c.id === 'recorrido';
             const isCuantica = c.id === 'cuantica';
@@ -3673,6 +3677,8 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                 openBtnText = 'Abrir Guía ESP32 (Acceso Libre ↗) 🦇';
             } else if (isCalibre) {
                 openBtnText = '📏 Abrir Laboratorio Calibre (Acceso Libre ↗)';
+            } else if (isFabrica) {
+                openBtnText = '🎾 Abrir Fábrica de Squash 3D (Acceso Libre ↗)';
             } else if (isVenturi || isPendulo || isRiel || isMavanzada || isLabfluidos) {
                 openBtnText = '🧪 Abrir Laboratorio Libre (Nueva Ventana ↗)';
             } else if (isTransformadores) {
@@ -3745,7 +3751,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                         </div>
                     </div>
                     <div class="card-actions" style="flex-wrap:wrap; gap:0.4rem;">
-                        ${c.demoPath ? (isPrivado && !adminMode ? `<button type="button" class="btn btn-secondary" onclick="openAdminPanel()" style="flex:1; justify-content:center; border-color:${isOro ? 'rgba(234, 179, 8, 0.4)' : 'rgba(168,85,247,0.4)'}; color:${isOro ? '#facc15' : '#c084fc'};">${openBtnText}</button>` : `<a href="${c.demoPath}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex:1; justify-content:center; ${(c.id === 'venturi' || c.id === 'pendulo' || c.id === 'riel' || c.id === 'calibre' || c.id === 'mavanzada' || c.id === 'labfluidos') ? 'background:linear-gradient(135deg, #059669, #10b981); border:none;' : ''} ${isOro ? 'background:linear-gradient(135deg, #d97706, #eab308); color:#000; font-weight:700; border:none;' : (isPrivado ? "background:linear-gradient(135deg, #a855f7, #6366f1); border:none;" : "")}">${openBtnText}</a>`) : ''}
+                        ${c.demoPath ? (isPrivado && !adminMode ? `<button type="button" class="btn btn-secondary" onclick="openAdminPanel()" style="flex:1; justify-content:center; border-color:${isOro ? 'rgba(234, 179, 8, 0.4)' : 'rgba(168,85,247,0.4)'}; color:${isOro ? '#facc15' : '#c084fc'};">${openBtnText}</button>` : `<a href="${c.demoPath}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex:1; justify-content:center; ${(c.id === 'venturi' || c.id === 'pendulo' || c.id === 'riel' || c.id === 'calibre' || c.id === 'mavanzada' || c.id === 'labfluidos' || c.id === 'fabrica') ? 'background:linear-gradient(135deg, #059669, #10b981); border:none;' : ''} ${isOro ? 'background:linear-gradient(135deg, #d97706, #eab308); color:#000; font-weight:700; border:none;' : (isPrivado ? "background:linear-gradient(135deg, #a855f7, #6366f1); border:none;" : "")}">${openBtnText}</a>`) : ''}
                         ${(isDiagnosticas && adminMode) ? `<a href="/material/1_cursos/diagnosticas/dist/public/panel.html" target="_blank" class="btn btn-secondary" style="border-color:rgba(56,189,248,0.5); color:#38bdf8; display:inline-flex; align-items:center; gap:0.35rem;" title="Abrir panel docente de pruebas">📊 Panel Docente</a>` : ''}
                         ${c.id === 'venturi' ? `<button type="button" class="btn btn-secondary" onclick="openVenturiGroupModal()" style="border-color:rgba(56,189,248,0.5); color:#38bdf8; display:inline-flex; align-items:center; gap:0.35rem;" title="Organizar puestos y asignar bancos para grupos (1 al 24)">👥 Puestos Grupos (1-24)</button>` : ''}
                         ${c.id === 'pendulo' ? `<button type="button" class="btn btn-secondary" onclick="openPenduloGroupModal()" style="border-color:rgba(56,189,248,0.5); color:#38bdf8; display:inline-flex; align-items:center; gap:0.35rem;" title="Organizar puestos y asignar bancos para grupos (1 al 24)">👥 Puestos Grupos (1-24)</button>` : ''}

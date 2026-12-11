@@ -30,7 +30,8 @@
         "esp32_display",
         "calibre",
         "mavanzada",
-        "labfluidos"
+        "labfluidos",
+        "fabrica"
     ];
     const DEFAULT_COURSE_KEYS = {
         "mecanica": ["MECANICA-2026", "OBANDO-MEC-26", "MEC-QXN7-26"],
@@ -80,7 +81,8 @@
         "rozamiento": ["ROZAMIENTO-2026", "OBANDO-FRICCION-26", "ROZ-5V2D-26"],
         "lanzapelotas": ["LANZADORA-2026", "SQUASH-LANZADORA-26", "LAN-8X1C-26"],
         "mavanzada": ["MAVANZADA-2026", "MECANICA-AVANZADA-26", "OBANDO-MAV-26"],
-        "labfluidos": ["LABFLUIDOS-2026", "FLUIDOS-LAB-26", "OBANDO-LFL-26"]
+        "labfluidos": ["LABFLUIDOS-2026", "FLUIDOS-LAB-26", "OBANDO-LFL-26"],
+        "fabrica": ["FABRICA-2026", "SQUASH-FABRICA-26", "OBANDO-FAB-26"]
     };
 
     function getCurrentCourseId() {
@@ -112,9 +114,11 @@
             if (raw === 'lanzapelotas' || raw === 'lanzadora') return 'lanzapelotas';
             if (raw === 'mavanzada' || raw === 'mecanica_avanzada') return 'mavanzada';
             if (raw === 'labfluidos' || raw === 'lab_fluidos') return 'labfluidos';
+            if (raw === 'fabrica' || raw === 'fabrica-squash' || raw === 'fabrica_squash') return 'fabrica';
             return raw;
         }
 
+        if (p.includes('/1_cursos/fabrica') || p.includes('fabrica-squash') || p.includes('fabrica_squash')) return 'fabrica';
         if (p.includes('/1_cursos/mavanzada') || p.includes('mecanica_avanzada') || p.includes('mavanzada')) return 'mavanzada';
         if (p.includes('/1_cursos/labfluidos') || p.includes('laboratorio_fluidos') || p.includes('labfluidos')) return 'labfluidos';
         if (p.includes('/1_cursos/estatica') || p.includes('estatica')) return 'estatica';
@@ -189,6 +193,7 @@
         if (t.includes('cuántica') || t.includes('cuantica')) return 'cuantica';
         if (t.includes('obra eléctrica') || t.includes('obra electrica') || t.includes('instalación residencial') || t.includes('instalacion residencial')) return 'instalacion';
         if (t.includes('retie') || t.includes('cableado')) return 'retie';
+        if (t.includes('fábrica de squash') || t.includes('fabrica de squash')) return 'fabrica';
         if (t.includes('squash')) return 'squash_sim';
         if (t.includes('finanzas') || t.includes('cuentas claras')) return 'finanzas';
         if (t.includes('termodin') || t.includes('termo')) return 'termo';
@@ -220,7 +225,7 @@
             return localStorage.getItem('physicsailab_admin') === 'true';
         }
         // Cursos 100% liberados y cortesías de bienvenida:
-        if (cId === 'venturi' || cId === 'pendulo' || cId === 'recorrido' || cId === 'historia' || cId === 'kids' || cId === 'riel' || cId === 'pec' || cId === 'calibre' || cId === 'mavanzada' || cId === 'labfluidos') return true;
+        if (cId === 'venturi' || cId === 'pendulo' || cId === 'recorrido' || cId === 'historia' || cId === 'kids' || cId === 'riel' || cId === 'pec' || cId === 'calibre' || cId === 'mavanzada' || cId === 'labfluidos' || cId === 'fabrica') return true;
         if (LAB_COURSE_IDS.includes(cId)) return true;
 
         try {
@@ -1415,6 +1420,8 @@
 
         if (curCourse === 'historia') {
             badgeIcon = '🎁'; badgeShort = 'Libre'; badgeTitle = '«Cómo llegamos a saber» · Acceso 100% Libre'; isFreeSpecial = true;
+        } else if (curCourse === 'fabrica') {
+            badgeIcon = '🎾'; badgeShort = 'Libre'; badgeTitle = '«Fábrica de Squash» · Acceso 100% Libre'; isFreeSpecial = true;
         } else if (curCourse === 'pec' || isPec) {
             badgeIcon = '🌱'; badgeShort = 'PEC'; badgeTitle = 'Tejiendo el PEC · Curso Comunitario'; isFreeSpecial = true;
         } else if (LAB_COURSE_IDS.includes(curCourse)) {
@@ -1462,6 +1469,15 @@
             topBar.className = 'pg-top-bar unlocked';
             topBar.innerHTML = `
                 <span>🎁 <strong>«Cómo llegamos a saber»</strong> · Acceso 100% Libre</span>
+                <button type="button" class="pg-btn-minimize" title="Minimizar">✕</button>
+            `;
+            attachMinBtn();
+            return;
+        }
+        if (curCourse === 'fabrica') {
+            topBar.className = 'pg-top-bar unlocked';
+            topBar.innerHTML = `
+                <span>🎾 <strong>Fábrica de Squash 3D</strong> · Acceso 100% Libre</span>
                 <button type="button" class="pg-btn-minimize" title="Minimizar">✕</button>
             `;
             attachMinBtn();
