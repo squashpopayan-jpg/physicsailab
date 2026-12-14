@@ -3141,49 +3141,10 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         if (!bannerContainer) return;
 
         if (adminActive) {
-            bannerContainer.innerHTML = `
-                <div class="student-banner" style="border-color:var(--accent-indigo); background:linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(15, 23, 42, 0.8));">
-                    <div>
-                        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem;">
-                            <span class="unlocked-tag admin-badge">👑 Modo Administrador Activo</span>
-                            <span style="font-size:0.75rem; color:var(--accent-indigo); font-weight:700;">Mg. Manuel Alejandro Obando</span>
-                        </div>
-                        <h4 style="margin:0.25rem 0; color:#fff;">Control Maestro de la Plataforma</h4>
-                        <p style="font-size:0.85rem; color:var(--text-muted); margin:0;">
-                            Tienes acceso libre a todos los 11 cursos, laboratorios y simuladores, junto con el panel de estadísticas y claves.
-                        </p>
-                    </div>
-                    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
-                        <button class="btn btn-primary" style="font-size:0.82rem; padding:0.45rem 0.95rem; background:linear-gradient(135deg, #6366F1, #8B5CF6); border:none;" onclick="openAdminPanel()">
-                            ⚙️ Abrir Panel Docente
-                        </button>
-                        <a href="/material/1_cursos/hBN-MC/index.html" target="_blank" class="btn btn-secondary" style="font-size:0.82rem; padding:0.45rem 0.85rem; border-color:rgba(168, 85, 247, 0.45); color:#c084fc; display:inline-flex; align-items:center; gap:0.35rem;" title="Abrir mi simulador científico privado MC hBN">
-                            🔬 MC hBN
-                        </a>
-                        <a href="/material/1_cursos/oro/dist/index.html" target="_blank" class="btn btn-secondary" style="font-size:0.82rem; padding:0.45rem 0.85rem; border-color:rgba(234, 179, 8, 0.45); color:#facc15; display:inline-flex; align-items:center; gap:0.35rem;" title="Abrir curso privado Oro con Método (XAUUSD)">
-                            🪙 Oro con Método
-                        </a>
-                        <a href="/material/1_cursos/diagnosticas/dist/public/panel.html" target="_blank" class="btn btn-secondary" style="font-size:0.82rem; padding:0.45rem 0.85rem; border-color:rgba(56, 189, 248, 0.45); color:#38bdf8; display:inline-flex; align-items:center; gap:0.35rem;" title="Abrir panel docente de pruebas diagnósticas">
-                            📊 Panel Pruebas
-                        </a>
-                        <a href="/garmin/" class="btn btn-secondary" style="font-size:0.82rem; padding:0.45rem 0.85rem; border-color:rgba(34, 211, 238, 0.45); color:#22d3ee; display:inline-flex; align-items:center; gap:0.35rem;" title="Abrir mi monitor personal Garmin AI Pro">
-                            ⌚ Garmin Pro
-                        </a>
-                        <a href="/truetrading/" class="btn btn-secondary" style="font-size:0.82rem; padding:0.45rem 0.85rem; border-color:rgba(245, 158, 11, 0.45); color:#fbbf24; display:inline-flex; align-items:center; gap:0.35rem;" title="Abrir mi monitor privado TrueTrading Gold">
-                            📈 TrueTrading
-                        </a>
-                        <a href="/tesis-guias/" target="_blank" class="btn btn-secondary" style="font-size:0.82rem; padding:0.45rem 0.85rem; border-color:rgba(16, 185, 129, 0.45); color:#34d399; display:inline-flex; align-items:center; gap:0.35rem;" title="Abrir espacio privado de Trabajo de Grado: Guías y Montajes">
-                            🎓 Tesis Guías
-                        </a>
-                        <button class="btn btn-secondary" style="font-size:0.82rem; padding:0.45rem 0.85rem;" onclick="probarComoVisitante()" title="Desactiva el modo admin para probar la web como visitante">
-                            👁️ Probar como Visitante
-                        </button>
-                        <button class="btn btn-secondary" style="font-size:0.82rem; padding:0.45rem 0.85rem;" onclick="cerrarSesionAdmin()">
-                            Cerrar Sesión 🔒
-                        </button>
-                    </div>
-                </div>
-            `;
+            // Mantener limpia la vista de cursos para todos los usuarios; los accesos privados
+            // (MC hBN, Oro, Panel Pruebas, Garmin Pro, TrueTrading, Tesis Guías) viven solo
+            // dentro del Panel Docente /admin.html o del modal Admin 👑 en la barra superior.
+            bannerContainer.innerHTML = '';
         } else if (unlockedList.length > 0) {
             const unlockedCoursesData = (data.cursos || []).filter(c => unlockedList.includes(c.id));
             const badgesHtml = unlockedCoursesData.map(c => 
