@@ -7337,7 +7337,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                                 </div>
                                 <h5 style="color:#fff; font-size:0.98rem; margin:0 0 0.4rem;">Pruebas Diagnósticas (Colegios/Univ.)</h5>
                                 <p style="font-size:0.78rem; color:var(--text-muted); margin:0 0 0.85rem; line-height:1.4;">
-                                    Control en vivo, emisión de códigos individuales por cohorte, monitoreo de estudiantes y generación de informes psicométricos institucionales.
+                                    14 pruebas × 3 formas A/B/C (42 bancos · 2.100 preguntas para colegios 6.º–11.º y universidad): control en vivo, códigos individuales e informes KR-20.
                                 </p>
                             </div>
                             <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">

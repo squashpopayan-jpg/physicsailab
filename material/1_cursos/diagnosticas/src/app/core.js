@@ -13,17 +13,8 @@
   C.init = function (nombre) {
     if (C.db) return C;
     if (typeof firebase === 'undefined') throw new Error('No se pudo cargar Firebase. Revisa tu conexión a internet.');
-    var defaultFb = {
-      apiKey: 'AIzaSyD98yDnsc9WmkFCCT8y2rlR3_g0ceWNq4Q',
-      authDomain: 'squashpopayan-65e33.firebaseapp.com',
-      databaseURL: 'https://squashpopayan-65e33-default-rtdb.firebaseio.com',
-      projectId: 'squashpopayan-65e33',
-      appId: '1:549301287103:web:physicsailab'
-    };
-    var cfg = (window.CONFIG && window.CONFIG.firebase && window.CONFIG.firebase.databaseURL) ? window.CONFIG.firebase : defaultFb;
-    if (local && (!cfg.databaseURL || cfg.databaseURL.includes('127.0.0.1'))) {
-      cfg = { apiKey: 'demo-key', projectId: 'demo-diagnosticas', databaseURL: 'http://127.0.0.1:9000?ns=demo-diagnosticas-default-rtdb', authDomain: 'localhost' };
-    }
+    var cfg = local ? { apiKey: 'demo-key', projectId: 'demo-diagnosticas', databaseURL: 'http://127.0.0.1:9000?ns=demo-diagnosticas-default-rtdb', authDomain: 'localhost' } : CONFIG.firebase;
+    if (!cfg.databaseURL) throw new Error('El sitio aún no está configurado (falta la base de datos en config.js).');
     var app = nombre ? firebase.initializeApp(cfg, nombre) : firebase.initializeApp(cfg);
     C.auth = firebase.auth(app);
     C.db = firebase.database(app);
@@ -32,68 +23,6 @@
     C.conectado = false;
     C.db.ref('.info/connected').on('value', function (s) { C.conectado = !!s.val(); document.dispatchEvent(new CustomEvent('conexion', { detail: C.conectado })); });
     return C;
-  };
-
-  /* Obtiene o genera una sesión de usuario segura y resiliente.
-     Si Firebase Auth anónimo está habilitado y funciona, lo utiliza.
-     Si Firebase Auth falla (por ejemplo con auth/configuration-not-found o sin conexión),
-     retorna de inmediato un usuario anónimo local persistente sin bloquear al estudiante. */
-  C.obtenerUsuario = function () {
-    return new Promise(function (res) {
-      if (C.auth && C.auth.currentUser) return res(C.auth.currentUser);
-
-      var localUid = null;
-      try { localUid = localStorage.getItem('diag_estudiante_uid'); } catch (e) {}
-      if (!localUid) {
-        localUid = 'anon_' + Date.now().toString(36) + '_' + C.token(6);
-        try { localStorage.setItem('diag_estudiante_uid', localUid); } catch (e) {}
-      }
-
-      var dummyUser = { uid: localUid, isAnonymous: true, isLocalFallback: true };
-      var terminado = false;
-
-      function responder(u) {
-        if (terminado) return;
-        terminado = true;
-        res(u || dummyUser);
-      }
-
-      var timeout = setTimeout(function () {
-        responder(dummyUser);
-      }, 1200);
-
-      try {
-        if (!C.auth) {
-          clearTimeout(timeout);
-          return responder(dummyUser);
-        }
-        var unhook = C.auth.onAuthStateChanged(function (u) {
-          if (u) {
-            clearTimeout(timeout);
-            if (unhook) unhook();
-            try { localStorage.setItem('diag_estudiante_uid', u.uid); } catch (e) {}
-            responder(u);
-          } else {
-            C.auth.signInAnonymously().then(function (cred) {
-              clearTimeout(timeout);
-              if (cred && cred.user) {
-                try { localStorage.setItem('diag_estudiante_uid', cred.user.uid); } catch (e) {}
-                responder(cred.user);
-              } else {
-                responder(dummyUser);
-              }
-            }).catch(function (err) {
-              console.warn('Firebase Auth anónimo no disponible (' + (err.code || err.message) + '), usando sesión autónoma resiliente.');
-              clearTimeout(timeout);
-              responder(dummyUser);
-            });
-          }
-        });
-      } catch (ex) {
-        clearTimeout(timeout);
-        responder(dummyUser);
-      }
-    });
   };
   C.ahora = function () { return Date.now() + C.offset; };
   C.ref = function (p) { return C.db.ref(p); };

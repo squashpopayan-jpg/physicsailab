@@ -16,68 +16,27 @@
     $('#btn-salir').classList.toggle('hidden', !u || u.isAnonymous);
     $('#usuario').textContent = u && !u.isAnonymous ? u.email : '';
     if (!u || u.isAnonymous) return login();
-    if (localStorage.getItem('physicsailab_admin') === 'true' || P.isMasterAdmin) {
-      arrancar();
-      return;
-    }
     CORE.ref('admins/' + u.uid).get().then(function (s) {
-      if (s.val() !== true) { 
-        if (localStorage.getItem('physicsailab_admin') === 'true' || P.isMasterAdmin) {
-          arrancar();
-          return;
-        }
-        app.innerHTML = '<div class="card narrow stack"><h1>Sin permisos</h1><p>Esta cuenta no está registrada como docente administrador.</p><p class="small muted">UID: <span class="codigo">' + esc(u.uid) + '</span> — Si eres el docente administrador, ingresa con tus credenciales autorizadas.</p></div>'; 
-        return; 
-      }
+      if (s.val() !== true) { app.innerHTML = '<div class="card narrow stack"><h1>Sin permisos</h1><p>Esta cuenta no está registrada como docente administrador.</p><p class="small muted">UID: <span class="codigo">' + esc(u.uid) + '</span> — agrégalo en la base de datos en <b>admins/' + esc(u.uid) + ' = true</b> (ver README).</p></div>'; return; }
       arrancar();
-    }).catch(function (e) { 
-      if (localStorage.getItem('physicsailab_admin') === 'true' || P.isMasterAdmin) {
-        arrancar();
-        return;
-      }
-      app.innerHTML = '<div class="notice bad">No se pudo verificar la cuenta: ' + esc(e.message) + '</div>'; 
-    });
+    }).catch(function (e) { app.innerHTML = '<div class="notice bad">No se pudo verificar la cuenta: ' + esc(e.message) + '</div>'; });
   });
   $('#btn-salir').onclick = function () { CORE.auth.signOut(); };
   function login() {
-    var hasAdminSession = localStorage.getItem('physicsailab_admin') === 'true';
     app.innerHTML = '<div class="card narrow stack" style="margin:30px auto"><h1>Ingreso del docente</h1>' +
-      (hasAdminSession ? '<div style="background:rgba(99,102,241,0.12); border:1px solid #6366f1; border-radius:8px; padding:12px; margin-bottom:12px; text-align:center;"><p style="margin:0 0 8px; font-weight:700; color:#4338ca;">👑 Sesión Docente Activa en PhysicsAILab</p><button id="b-direct" class="primary" style="background:#6366f1; width:100%;">Ingresar Directamente al Panel</button></div>' : '') +
-      '<div><label for="em">Correo o Usuario</label><input id="em" type="email" autocomplete="username" value="' + (hasAdminSession ? 'manuelobando@unicauca.edu.co' : '') + '"></div>' +
+      '<div><label for="em">Correo</label><input id="em" type="email" autocomplete="username"></div>' +
       '<div><label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="current-password"></div>' +
       '<div id="lerr" class="notice bad hidden"></div><button id="bl" class="primary">Ingresar</button>' +
       (CORE.local ? '<p class="small muted">Modo local: usa la cuenta creada por <code>npm run semilla</code>.</p>' : '') + '</div>';
-
-    if (hasAdminSession && $('#b-direct')) {
-      $('#b-direct').onclick = function () {
-        P.isMasterAdmin = true;
-        P.user = { email: 'manuelobando@unicauca.edu.co', uid: 'admin_manuel_obando' };
-        $('#usuario').textContent = P.user.email;
-        $('#btn-salir').classList.remove('hidden');
-        arrancar();
-      };
-    }
-
     function go() {
-      var em = $('#em').value.trim();
-      var pw = $('#pw').value.trim();
-      if (pw === 'OBANDO-ADMIN-2026' || hasAdminSession) {
-        P.isMasterAdmin = true;
-        P.user = { email: em || 'manuelobando@unicauca.edu.co', uid: 'admin_manuel_obando' };
-        $('#usuario').textContent = P.user.email;
-        $('#btn-salir').classList.remove('hidden');
-        arrancar();
-        return;
-      }
-      CORE.auth.signInWithEmailAndPassword(em, pw).catch(function (e) {
-        var l = $('#lerr'); 
-        l.textContent = 'Verifica tus credenciales e intenta de nuevo. (' + (e.code || e.message) + ')'; 
-        l.classList.remove('hidden');
+      CORE.auth.signInWithEmailAndPassword($('#em').value.trim(), $('#pw').value).catch(function (e) {
+        var l = $('#lerr'); l.textContent = /wrong-password|invalid-credential|user-not-found|invalid-login/.test(e.code) ? 'Correo o contraseña incorrectos.' : 'No se pudo ingresar (' + e.code + ').'; l.classList.remove('hidden');
       });
     }
     $('#bl').onclick = go;
     $('#pw').onkeydown = function (e) { if (e.key === 'Enter') go(); };
   }
+
   var arrancado = false;
   function arrancar() {
     if (arrancado) { ruta(); return; }
@@ -107,7 +66,7 @@
   function inicio() {
     var ids = Object.keys(P.sesiones).sort(function (a, b) { return (P.sesiones[b].info.creada || 0) - (P.sesiones[a].info.creada || 0); });
     var h = '<div class="row"><h1 style="margin:0">Aplicaciones de pruebas</h1><span class="spacer"></span><button class="primary" id="nueva">+ Nueva aplicación</button></div>';
-    if (!Object.keys(P.catalogo).length) h += '<div class="notice warn" style="margin-top:14px">Aún no hay bancos de pruebas cargados. Ve a <a href="#/bancos">Bancos de pruebas</a> y carga el archivo <code>dist/bancos/fisica-fundamental.json</code>.</div>';
+    if (!Object.keys(P.catalogo).length) h += '<div class="notice warn" style="margin-top:14px">Aún no hay bancos de pruebas cargados. Ve a <a href="#/bancos">Bancos de pruebas</a> y carga los archivos de <code>dist/bancos/</code>.</div>';
     h += '<div class="grid3" style="margin-top:16px">';
     if (!ids.length) h += '<p class="muted">Todavía no hay aplicaciones. Crea la primera con «Nueva aplicación».</p>';
     ids.forEach(function (id) {
@@ -120,8 +79,11 @@
     $('#nueva').onclick = nuevaSesion;
   }
 
+  function idsCatalogo() {
+    return Object.keys(P.catalogo).sort(function (a, b) { return P.catalogo[a].titulo.localeCompare(P.catalogo[b].titulo, 'es', { numeric: true }); });
+  }
   function nuevaSesion() {
-    var ops = Object.keys(P.catalogo).map(function (b) { return '<option value="' + b + '">' + esc(P.catalogo[b].titulo) + ' (v' + esc(P.catalogo[b].version) + ')</option>'; }).join('');
+    var ops = idsCatalogo().map(function (b) { return '<option value="' + b + '">' + esc(P.catalogo[b].titulo) + ' (v' + esc(P.catalogo[b].version) + ')</option>'; }).join('');
     if (!ops) { CORE.toast('Primero carga un banco de pruebas.', 'err'); location.hash = '#/bancos'; return; }
     var m = CORE.modal('<h2>Nueva aplicación</h2><div class="stack">' +
       campo('n-inst', 'Institución', 'text', 'Colegio / Universidad') + campo('n-grupo', 'Grupo o curso', 'text', 'Grado 11A / Física I – grupo 3') +
@@ -163,24 +125,35 @@
   /* ---------- Bancos de pruebas ---------- */
   function bancos() {
     var h = '<h1>Bancos de pruebas</h1><p class="muted">Los bancos contienen las preguntas y la clave. Se cargan desde el archivo compilado (<code>dist/bancos/*.json</code>) y quedan en la base de datos con acceso solo de docente: nunca se publican en el sitio web.</p>' +
-      '<div class="card row"><label for="fb" style="margin:0">Cargar o actualizar banco</label><input id="fb" type="file" accept=".json,application/json"></div><div class="grid3" style="margin-top:16px">';
-    Object.keys(P.catalogo).forEach(function (b) {
+      '<div class="card row"><label for="fb" style="margin:0">Cargar o actualizar bancos (se pueden elegir todos a la vez)</label><input id="fb" type="file" multiple accept=".json,application/json"></div><div class="grid3" style="margin-top:16px">';
+    idsCatalogo().forEach(function (b) {
       var c = P.catalogo[b];
       h += '<div class="card stack"><h3>' + esc(c.titulo) + '</h3><div class="small muted">' + c.n + ' preguntas · ' + c.duracionMin + ' min · versión ' + esc(c.version) + ' · ' + esc(c.publico || '') + '</div>' +
         '<div class="row"><button class="sm" data-prev="' + b + '" data-sol="1">Ver con respuestas</button><button class="sm ghost" data-prev="' + b + '" data-sol="0">Cuadernillo sin respuestas</button></div></div>';
     });
     app.innerHTML = h + '</div><div id="prev"></div>';
     $('#fb').onchange = function () {
-      var f = this.files[0]; if (!f) return;
-      f.text().then(function (t) {
+      var campo = this, fs = [].slice.call(campo.files), mal = [], bien = 0;
+      if (!fs.length) return;
+      campo.disabled = true;
+      fs.reduce(function (antes, f) {
+        return antes.then(function () { return cargarArchivo(f); }).then(function () { bien++; }, function (e) { mal.push(f.name + ': ' + e.message); });
+      }, Promise.resolve()).then(function () {
+        campo.disabled = false; campo.value = '';
+        if (bien) CORE.toast(bien === 1 ? '1 banco cargado.' : bien + ' bancos cargados.');
+        if (mal.length) CORE.toast('No se pudo cargar ' + mal.join(' · '), 'err');
+      });
+    };
+    function cargarArchivo(f) {
+      return f.text().then(function (t) {
         var b = JSON.parse(t);
         if (!b.meta || !b.meta.id || !b.publico || !b.clave || !b.publico.preguntas || !b.publico.preguntas.length) throw new Error('El archivo no es un banco compilado.');
         b.publico.preguntas.forEach(function (q) { if (!b.clave[q.id] || typeof b.clave[q.id].r !== 'number') throw new Error('Falta la clave de ' + q.id); });
         var u = {}; u['bancos/' + b.meta.id] = b; u['catalogo/' + b.meta.id] = b.meta;
         delete P.bancos[b.meta.id];
-        return CORE.ref().update(u).then(function () { CORE.toast('Banco «' + b.meta.titulo + '» cargado (' + b.meta.n + ' preguntas).'); });
-      }).catch(function (e) { CORE.toast('No se pudo cargar: ' + e.message, 'err'); });
-    };
+        return CORE.ref().update(u);
+      });
+    }
     $$('[data-prev]').forEach(function (b) { b.onclick = function () { previsualizar(b.dataset.prev, b.dataset.sol === '1'); }; });
   }
   function previsualizar(id, sol) {

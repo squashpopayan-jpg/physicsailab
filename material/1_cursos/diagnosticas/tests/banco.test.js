@@ -19,9 +19,11 @@ function iguales(f, g, tol, puntos) {
   return (puntos || X1).every(function (x) { var a = f(x), b = g(x); return typeof a === 'boolean' ? a === b : cerca(a, b); });
 }
 
-var dir = path.join(__dirname, '..', 'src', 'bancos');
-fs.readdirSync(dir).filter(function (f) { return /\.js$/.test(f); }).forEach(function (archivo) {
-  var B = require(path.join(dir, archivo)), V = require('./verificaciones/' + B.id), pre = B.id + ' ';
+var CARGAR = require('../src/cargar');
+CARGAR.todos().forEach(function (B) {
+  /* tests/verificaciones/<id>.js es de la forma A; las formas B y C se comprueban contra ella más abajo. */
+  var ver = path.join(__dirname, 'verificaciones', B.id + '.js'), pre = B.id + ' ';
+  var V = fs.existsSync(ver) ? require(ver) : { minFiguras: 0 };
   var esperado = V.esperado || {}, valores = V.valores || {};
 
   t(pre + '50 preguntas con id único', function () {
@@ -123,6 +125,49 @@ fs.readdirSync(dir).filter(function (f) { return /\.js$/.test(f); }).forEach(fun
   t(pre + 'las recomendaciones no revelan respuestas del banco', function () {
     var rec = Object.keys(B.temas).map(function (k) { return B.temas[k].rec; }).join(' ');
     B.preguntas.forEach(function (q) { if (q.ok.length > 3 && !q.num) assert.ok(rec.indexOf(q.ok) < 0, q.id + ': ' + q.ok); });
+  });
+});
+
+/* Valor de una opción como «3/5», «6√2 cm», «4π/3» o «5 y 7» → null si no es un solo número. */
+function valor(o) {
+  var e = String(o).replace(/<[^>]+>/g, '').split('≈')[0].replace(/(\d) (?=\d{3})/g, '$1').replace(/ (cm|m|km|N|J|s|kg|°|°C|rad|Hz)[²³]?(\/s)?[²]?$/, '').trim();
+  if (!/^[−\d,\/√π]+$/.test(e)) return null;
+  e = e.replace(/−/g, '-').replace(/,/g, '.').replace(/(\d)(?=[√π])/g, '$1*').replace(/√(\d+)/g, 'Math.sqrt($1)').replace(/π/g, 'Math.PI');
+  try { return (0, eval)(e); } catch (x) { return null; }
+}
+/* Formas paralelas. Cada plantilla, con los datos de la forma A, debe dar las mismas cuatro opciones que la forma A
+   (cuya respuesta ya se verificó aparte): así queda comprobada la fórmula que usan B y C. */
+CARGAR.cursos().forEach(function (c) {
+  if (!c.defs) return;
+  var F = CARGAR.formas(c), norm = function (s) { return String(s).replace(/<[^>]+>/g, '').replace(/\s/g, ''); };
+  t(c.b.id + ' tiene 3 formas de 50 preguntas', function () { assert.deepStrictEqual([c.defs.length, F.length], [50, 3]); });
+  c.b.preguntas.forEach(function (q, k) {
+    var d = c.defs[k], nombre = F[1].preguntas[k].id;
+    t(nombre + ' las tres formas son preguntas distintas', function () {
+      assert.strictEqual(new Set(F.map(function (b) { return norm(b.preguntas[k].txt + b.preguntas[k].ok) + (b.preguntas[k].fig || ''); })).size, 3);
+    });
+    if (c.colegio || typeof d[0] !== 'function') return;
+    t(nombre + ' la plantilla reproduce la forma A', function () {
+      var r = CARGAR.plantilla(d, d[1]).slice(1, 5), a = [q.ok].concat(q.mal.map(function (m) { return m[0]; }));
+      r.forEach(function (o, i) {
+        if (norm(o) === norm(a[i])) return;
+        assert.ok(q.num && Math.abs(A.valorOpcion(o) - A.valorOpcion(a[i])) <= 0.02 * Math.abs(A.valorOpcion(a[i])) + 0.006, 'opción ' + i + ': ' + o + ' en vez de ' + a[i]);
+      });
+    });
+  });
+  F.forEach(function (b) {
+    b.preguntas.forEach(function (q) {
+      var s = [q.txt, q.ok, q.exp].concat(q.mal.map(function (m) { return m[0]; })).join(' | ');
+      t(q.id + ' sin restos de cálculo en los textos', function () { assert.ok(!/NaN|undefined|Infinity|\d\.\d/.test(s), s); });
+      t(q.id + ' ningún distractor vale lo mismo que la correcta', function () {
+        var v = valor(q.ok);
+        if (v !== null) q.mal.forEach(function (m) { var w = valor(m[0]); assert.ok(w === null || Math.abs(w - v) > 1e-9, m[0] + ' = ' + q.ok); });
+      });
+      if (q.num && b.forma !== 'A') t(q.id + ' distractores lejos de la correcta', function () {
+        var v = A.valorOpcion(q.ok);
+        q.mal.forEach(function (m) { assert.ok(Math.abs(A.valorOpcion(m[0]) - v) > 0.05 * Math.abs(v) + 0.006, m[0] + ' vs ' + q.ok); });
+      });
+    });
   });
 });
 

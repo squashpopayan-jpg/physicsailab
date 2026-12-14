@@ -33,7 +33,7 @@
     <span class="chip acc">Para colegios y universidades</span>
     <h1 style="margin-top:12px">Pruebas diagnósticas que muestran dónde fallan sus estudiantes y qué reforzar primero</h1>
     <p>50 preguntas de selección múltiple con figuras, diseñadas para responder sin calculadora. Cada estudiante recibe su diagnóstico individual y la institución un informe consolidado con estadísticas, ranking y recomendaciones por tema.</p>
-    <div class="row" style="margin-top:18px"><a class="btn primary" href="prueba.html">🎯 Presentar prueba ahora</a><a class="btn" href="#contacto">Solicitar para mi institución</a><a class="btn ghost" href="resultado.html?demo=informe">Ver informe de ejemplo</a><a class="btn ghost" href="resultado.html?demo=boletin">Ver diagnóstico individual</a></div>
+    <div class="row" style="margin-top:18px"><a class="btn primary" href="#contacto">Solicitar una prueba para mi institución</a><a class="btn" href="resultado.html?demo=informe">Ver un informe de ejemplo</a><a class="btn ghost" href="resultado.html?demo=boletin">Ver un diagnóstico individual</a></div>
   </div>
 
   <section class="wrap">
@@ -60,7 +60,11 @@
 
   <section class="wrap">
     <h2>Catálogo de pruebas</h2>
-    <div class="grid3" style="margin-top:12px" id="catalogo"></div>
+    <p class="muted">Cada prueba tiene tres formas (A, B y C) con los mismos temas, niveles y dificultad de diseño, pero preguntas distintas: sirven para dos grupos del mismo grado, para repetir al final del año o para un supletorio.</p>
+    <h3 style="margin-top:18px">Para colegios</h3>
+    <div class="grid3" style="margin-top:12px" id="cat-colegio"></div>
+    <h3 style="margin-top:24px">Para universidades</h3>
+    <div class="grid3" style="margin-top:12px" id="cat-universidad"></div>
   </section>
 
   <section class="wrap">
@@ -99,9 +103,16 @@
 (function () {
   var esc = CORE.esc;
   document.getElementById('marca').textContent = CONFIG.marca;
-  var PRUEBAS = [
-    ['Física fundamental', 'Grado 11 y primer semestre', true, ['Unidades y vectores', 'Cinemática y leyes de Newton', 'Energía y cantidad de movimiento', 'Fluidos, calor y ondas', 'Electricidad y óptica']],
-    ['Matemáticas para la universidad', 'Lo que un bachiller debe saber', true, ['Aritmética, fracciones y potencias', 'Álgebra y ecuaciones', 'Funciones y gráficas', 'Trigonometría y geometría', 'Logaritmos y exponenciales']],
+  var COLEGIO = [
+    ['Matemáticas 6.º', 'Al terminar grado 6.º', true, ['Operaciones, divisibilidad, mcm y mcd', 'Fracciones y decimales', 'Razones y porcentajes', 'Ángulos, figuras, área y volumen', 'Datos y probabilidad']],
+    ['Matemáticas 7.º', 'Al terminar grado 7.º', true, ['Enteros y racionales', 'Potencias y raíces', 'Proporciones y porcentajes', 'Expresiones y ecuaciones', 'Geometría, datos y probabilidad']],
+    ['Matemáticas 8.º', 'Al terminar grado 8.º', true, ['Reales y exponentes', 'Polinomios y productos notables', 'Factorización, ecuaciones e inecuaciones', 'Función lineal', 'Pitágoras, polígonos y datos']],
+    ['Matemáticas 9.º', 'Al terminar grado 9.º', true, ['Radicales y sistemas de ecuaciones', 'Ecuación y función cuadrática', 'Crecimiento exponencial', 'Semejanza, círculo y volumen', 'Conteo, probabilidad y estadística']],
+    ['Matemáticas 10.º', 'Al terminar grado 10.º', true, ['Razones e identidades trigonométricas', 'Leyes de senos y cosenos', 'Rectas y cónicas', 'Funciones y álgebra de apoyo', 'Estadística y probabilidad']],
+    ['Matemáticas para la universidad', 'Grado 11: lo que un bachiller debe saber', true, ['Aritmética, fracciones y potencias', 'Álgebra y ecuaciones', 'Funciones y gráficas', 'Trigonometría y geometría', 'Logaritmos y exponenciales']],
+    ['Física fundamental', 'Grado 11 y primer semestre', true, ['Unidades y vectores', 'Cinemática y leyes de Newton', 'Energía y cantidad de movimiento', 'Fluidos, calor y ondas', 'Electricidad y óptica']]
+  ];
+  var UNIVERSIDAD = [
     ['Mecánica', 'Física I universitaria', true, ['Cinemática en 1D y 2D', 'Dinámica y rozamiento', 'Trabajo, energía y momento', 'Rotación y equilibrio', 'Gravitación']],
     ['Electromagnetismo', 'Física II universitaria', true, ['Campo y potencial eléctrico', 'Ley de Gauss y capacitores', 'Corriente y circuitos', 'Campo magnético', 'Inducción']],
     ['Vibraciones y ondas', 'Física III universitaria', true, ['Movimiento armónico simple', 'Oscilaciones amortiguadas y forzadas', 'Ondas mecánicas', 'Superposición y ondas estacionarias', 'Sonido']],
@@ -110,11 +121,12 @@
     ['Cálculo III', 'Cálculo vectorial', true, ['Vectores y geometría del espacio', 'Funciones de varias variables', 'Derivadas parciales y gradiente', 'Integrales múltiples', 'Campos vectoriales']],
     ['Álgebra lineal', 'Primer o segundo semestre', true, ['Sistemas de ecuaciones', 'Matrices y determinantes', 'Espacios vectoriales', 'Transformaciones lineales', 'Valores y vectores propios']]
   ];
-  document.getElementById('catalogo').innerHTML = PRUEBAS.map(function (p) {
+  function tarjeta(p) {
     return '<div class="card prueba"><div class="row"><h3 style="margin:0">' + esc(p[0]) + '</h3><span class="spacer"></span><span class="chip ' + (p[2] ? 'ok' : '') + '">' + (p[2] ? 'Disponible' : 'En preparación') + '</span></div>' +
-      '<div class="small muted">' + esc(p[1]) + ' · 50 preguntas</div><ul>' + p[3].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
-      '<div style="margin-top:14px;"><a class="btn sm ghost" href="prueba.html" style="width:100%;justify-content:center;">Presentar prueba</a></div></div>';
-  }).join('');
+      '<div class="small muted">' + esc(p[1]) + ' · 3 formas de 50 preguntas</div><ul>' + p[3].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+  }
+  document.getElementById('cat-colegio').innerHTML = COLEGIO.map(tarjeta).join('');
+  document.getElementById('cat-universidad').innerHTML = UNIVERSIDAD.map(tarjeta).join('');
   var cta = '';
   if (CONFIG.contacto) cta += '<a class="btn primary" href="mailto:' + esc(CONFIG.contacto) + '?subject=' + encodeURIComponent('Solicitud de prueba diagnóstica') + '">Escribir a ' + esc(CONFIG.contacto) + '</a>';
   if (CONFIG.whatsapp) cta += '<a class="btn" href="https://wa.me/' + esc(CONFIG.whatsapp) + '">WhatsApp</a>';

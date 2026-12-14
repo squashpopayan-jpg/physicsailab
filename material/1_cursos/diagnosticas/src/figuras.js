@@ -39,7 +39,7 @@
   function arc(cx, cy, rad, a1, a2, c) { // ángulos en grados, sentido antihorario en pantalla (y hacia arriba)
     var p1 = [cx + rad * Math.cos(a1 * Math.PI / 180), cy - rad * Math.sin(a1 * Math.PI / 180)];
     var p2 = [cx + rad * Math.cos(a2 * Math.PI / 180), cy - rad * Math.sin(a2 * Math.PI / 180)];
-    return path('M' + r(p1[0]) + ' ' + r(p1[1]) + ' A' + rad + ' ' + rad + ' 0 0 0 ' + r(p2[0]) + ' ' + r(p2[1]), c || 'lt');
+    return path('M' + r(p1[0]) + ' ' + r(p1[1]) + ' A' + rad + ' ' + rad + ' 0 ' + (a2 - a1 > 180 ? 1 : 0) + ' 0 ' + r(p2[0]) + ' ' + r(p2[1]), c || 'lt');
   }
   F._ = { svg: svg, line: line, text: text, arrow: arrow, rect: rect, circle: circle, path: path, poly: poly, polyline: polyline, arc: arc, ground: ground, esc: esc };
 
@@ -206,17 +206,18 @@
     s += line(220, 34, 220, 180, 'lt') + line(212, 34, 228, 34, 'lt') + text(232, 112, 'h = ' + o.h, 't');
     return svg(340, 195, s, 'Pelota soltada desde una altura ' + o.h);
   };
-  F.montana = function () {
-    var s = '', base = 190, k = 7; // 1 m = 7 px
+  F.montana = function (o) {
+    o = o || {};
+    var hA = o.hA || 20, hC = o.hC || 10, s = '', base = 190, k = 140 / hA;
     function Y(h) { return base - h * k; }
-    var d = 'M20 ' + Y(20) + ' C 70 ' + Y(20) + ', 80 ' + Y(0) + ', 130 ' + Y(0) + ' S 190 ' + Y(10) + ', 220 ' + Y(10) + ' S 280 ' + Y(4) + ', 320 ' + Y(4);
+    var d = 'M20 ' + Y(hA) + ' C 70 ' + Y(hA) + ', 80 ' + Y(0) + ', 130 ' + Y(0) + ' S 190 ' + Y(hC) + ', 220 ' + Y(hC) + ' S 280 ' + Y(0.4 * hC) + ', 320 ' + Y(0.4 * hC);
     s += ground(10, 335, base) + path(d, 'l');
-    s += circle(22, Y(20) - 8, 7, 'b1') + text(30, Y(20) - 14, 'A (reposo)', 'tm');
+    s += circle(22, Y(hA) - 8, 7, 'b1') + text(30, Y(hA) - 14, 'A (reposo)', 'tm');
     s += circle(130, Y(0) - 7, 4, 'dot') + text(130, Y(0) - 14, 'B', 't', 'middle');
-    s += circle(220, Y(10) - 7, 4, 'dot') + text(220, Y(10) - 14, 'C', 't', 'middle');
-    s += line(8, Y(20), 8, base, 'lt') + text(12, Y(8), '20 m', 'tm');
-    s += line(220, Y(10) - 4, 220, base, 'd') + text(226, Y(4), '10 m', 'tm');
-    return svg(340, 205, s, 'Montaña rusa: A a 20 m, B en el suelo y C a 10 m de altura');
+    s += circle(220, Y(hC) - 7, 4, 'dot') + text(220, Y(hC) - 14, 'C', 't', 'middle');
+    s += line(8, Y(hA), 8, base, 'lt') + text(12, Y(0.4 * hA), hA + ' m', 'tm');
+    s += line(220, Y(hC) - 4, 220, base, 'd') + text(226, Y(0.4 * hC), hC + ' m', 'tm');
+    return svg(340, 205, s, 'Montaña rusa: A a ' + hA + ' m, B en el suelo y C a ' + hC + ' m de altura');
   };
   F.resorte = function (o) {
     var s = ground(10, 330, 150) + rect(20, 60, 14, 90, 's1');
@@ -253,13 +254,14 @@
     s += text(150, 62, o.mb, 'tm', 'middle') + text(60, 140, o.mp, 'tm', 'end');
     return svg(340, 180, s, 'Patinadora en reposo que lanza una pelota hacia adelante');
   };
-  F.pulsos = function () {
+  F.pulsos = function (o) {
+    o = o || { a: 'sin bolsa de aire', b: 'con bolsa de aire', u: 'kN', alt: 'Fuerza contra tiempo en un choque con y sin bolsa de aire' };
     return F.grafica({
-      xmax: 10, ymax: 10, xstep: 2, ystep: 2, xlab: 'tiempo (ms)', ylab: 'fuerza (kN)',
+      xmax: 10, ymax: 10, xstep: 2, ystep: 2, xlab: 'tiempo (ms)', ylab: 'fuerza (' + o.u + ')',
       series: [{ pts: [[1, 0], [2, 4], [3, 10], [4, 4], [5, 0]], c: 'fa ln' },
                { pts: [[1, 0], [3, 2], [5, 2.6], [7, 2], [9, 0]], c: 'fb ln' }],
-      etiquetas: [{ x: 6.2, y: 8.6, lab: '← sin bolsa de aire', c: 'ta' }, { x: 7.8, y: 4.2, lab: 'con bolsa de aire', c: 'tb' }],
-      alt: 'Fuerza contra tiempo en un choque con y sin bolsa de aire'
+      etiquetas: [{ x: 6.2, y: 8.6, lab: '← ' + o.a, c: 'ta' }, { x: 7.8, y: 4.2, lab: o.b, c: 'tb' }],
+      alt: o.alt
     });
   };
 
@@ -297,12 +299,13 @@
   };
 
   /* ---------- Calor ---------- */
-  F.dosVasosTemp = function () {
+  F.dosVasosTemp = function (o) {
+    o = o || { m1: '100 g', m2: '500 g', T: '80 °C' };
     var s = path('M40 70 L50 180 L110 180 L120 70', 'l') + poly([[44, 120], [114, 120], [110, 179], [50, 179]], 'w');
     s += path('M170 40 L185 180 L285 180 L300 40', 'l') + poly([[174, 70], [297, 70], [285, 179], [185, 179]], 'w');
-    s += text(80, 150, '100 g', 'tm', 'middle') + text(235, 130, '500 g', 'tm', 'middle');
-    s += text(80, 200, '80 °C', 't', 'middle') + text(235, 200, '80 °C', 't', 'middle');
-    return svg(340, 210, s, 'Dos vasos con agua a 80 grados: uno de 100 g y otro de 500 g');
+    s += text(80, 150, o.m1, 'tm', 'middle') + text(235, 130, o.m2, 'tm', 'middle');
+    s += text(80, 200, o.T, 't', 'middle') + text(235, 200, o.T, 't', 'middle');
+    return svg(340, 210, s, 'Dos vasos con agua a ' + o.T + ': uno de ' + o.m1 + ' y otro de ' + o.m2);
   };
 
   /* ---------- Ondas ---------- */
@@ -386,12 +389,13 @@
     s += text(70, 70, 'rayo incidente', 'ta');
     return svg(340, 190, s, 'Rayo que incide sobre un espejo plano formando ' + o.ang + ' grados con la superficie');
   };
-  F.refraccion = function () {
-    var s = rect(20, 100, 300, 90, 'w') + line(20, 100, 320, 100, 'l');
-    s += text(30, 30, 'aire', 't') + text(30, 180, 'agua', 't');
+  F.refraccion = function (o) { // se sombrea el medio más denso
+    o = o || { arriba: 'aire', abajo: 'agua' };
+    var sube = o.denso === 'arriba', s = rect(20, sube ? 10 : 100, 300, 90, 'w') + line(20, 100, 320, 100, 'l');
+    s += text(30, 30, o.arriba, 't') + text(30, 180, o.abajo, 't');
     s += line(170, 15, 170, 185, 'd') + text(176, 26, 'normal', 'tm');
-    s += arrow(80, 25, 170, 100, 'fa', 11);
-    return svg(340, 195, s, 'Rayo de luz que llega desde el aire a la superficie del agua');
+    s += arrow(sube ? 130 : 80, 25, 170, 100, 'fa', 11);
+    return svg(340, 195, s, 'Rayo de luz que pasa de ' + o.arriba + ' a ' + o.abajo);
   };
   F.espejoPersona = function () {
     var s = rect(260, 30, 10, 150, 'mir') + ground(10, 330, 180);
@@ -400,12 +404,12 @@
     s += text(265, 22, 'espejo plano', 'tm', 'middle');
     return svg(340, 195, s, 'Persona que camina hacia un espejo plano');
   };
-  F.lente = function () {
-    var s = '', cx = 170, y = 110, f = 50;
+  F.lente = function (o) { // o.x: distancia del objeto a la lente, en focales
+    var k0 = o ? o.x : 2, s = '', cx = 170, y = 110, f = 50;
     s += line(10, y, 330, y, 'lt') + '<ellipse class="lens" cx="' + cx + '" cy="' + y + '" rx="10" ry="70"/>';
     [-2, -1, 1, 2].forEach(function (k) { s += circle(cx + k * f, y, 3, 'dot') + text(cx + k * f, y + 18, (Math.abs(k) === 2 ? '2F' : 'F'), 'tm', 'middle'); });
-    s += arrow(cx - 2 * f, y, cx - 2 * f, y - 45, 'fb', 10) + text(cx - 2 * f - 8, y - 50, 'objeto', 'tb', 'end');
-    return svg(340, 200, s, 'Lente convergente con un objeto ubicado en 2F');
+    s += arrow(cx - k0 * f, y, cx - k0 * f, y - 45, 'fb', 10) + text(cx - k0 * f + (k0 > 2 ? 8 : -8), y - 50, 'objeto', 'tb', k0 > 2 ? 'start' : 'end');
+    return svg(340, 200, s, 'Lente convergente con un objeto a ' + String(k0).replace('.', ',') + ' distancias focales');
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = F; else root.FIG = F;

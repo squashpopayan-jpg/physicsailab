@@ -94,14 +94,15 @@ M.balancin = function (o) {
   return svg(340, 180, s, 'Balancín: ' + o.m1 + ' a ' + o.d1 + ' del apoyo y ' + o.m2 + ' al otro lado');
 };
 /* Viga sobre dos apoyos con una carga. */
-M.viga = function () {
-  var s = ground(10, 330, 170) + rect(40, 100, 260, 12, 's1');
+M.viga = function (o) {
+  o = o || { L: 4, W: 200, P: 100 };
+  var xp = 40 + 260 / o.L, s = ground(10, 330, 170) + rect(40, 100, 260, 12, 's1');
   s += poly([[40, 112], [28, 140], [52, 140]], 's1') + poly([[300, 112], [288, 140], [312, 140]], 's1');
-  s += arrow(170, 70, 170, 98, 'fa', 8) + text(176, 76, '200 N (peso de la viga)', 'tm');
-  s += arrow(105, 50, 105, 98, 'fb', 8) + text(105, 44, '100 N', 'tb', 'middle');
-  s += line(40, 152, 300, 152, 'lt') + text(170, 164, '4 m', 'tm', 'middle') + line(40, 124, 105, 124, 'd') + text(72, 136, '1 m', 'tm', 'middle');
+  s += arrow(170, 70, 170, 98, 'fa', 8) + text(176, 76, o.W + ' N (peso de la viga)', 'tm');
+  s += arrow(xp, 50, xp, 98, 'fb', 8) + text(xp, 44, o.P + ' N', 'tb', 'middle');
+  s += line(40, 152, 300, 152, 'lt') + text(170, 164, o.L + ' m', 'tm', 'middle') + line(40, 124, xp, 124, 'd') + text(40 + 130 / o.L, 136, '1 m', 'tm', 'middle');
   s += text(32, 158, 'A', 't') + text(304, 158, 'B', 't');
-  return svg(340, 180, s, 'Viga de 4 m apoyada en A y B, con su peso en el centro y una carga de 100 N a 1 m de A');
+  return svg(340, 180, s, 'Viga de ' + o.L + ' m apoyada en A y B, con su peso en el centro y una carga de ' + o.P + ' N a 1 m de A');
 };
 /* Letrero colgado de dos cables simétricos. */
 M.letrero = function (o) {

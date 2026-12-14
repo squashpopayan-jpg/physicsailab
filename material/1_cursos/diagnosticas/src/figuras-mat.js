@@ -6,6 +6,13 @@ var M = {};
 function r(n) { return Math.round(n * 10) / 10; }
 function fmt(v) { return String(Math.round(v * 1000) / 1000).replace('.', ',').replace('-', '−'); }
 
+/* Matriz para el enunciado: mt([[1, 2], [3, 4]]) → tabla con corchetes (ver estilos .mat). */
+M.mt = function (filas) {
+  return '<table class="mat">' + filas.map(function (f) {
+    return '<tr>' + f.map(function (c) { return '<td>' + String(c).replace(/^-/, '−') + '</td>'; }).join('') + '</tr>';
+  }).join('') + '</table>';
+};
+
 /* ---------- Aritmética ---------- */
 // Rectángulo dividido en filas × columnas con las primeras `sombreadas` celdas (por columnas) sombreadas.
 M.cuadricula = function (o) {
@@ -40,8 +47,18 @@ M.buses = function (o) {
 };
 
 /* ---------- Álgebra ---------- */
-M.cuadradoMenos = function () {
+M.cuadradoMenos = function (tipo) { // 'rect': rectángulo a × b sin un cuadrado c; 'dos': cuadrado a sin dos cuadrados b
   var s = '', x0 = 40, y0 = 20, A = 170, B = 70;
+  if (tipo === 'rect') {
+    s = poly([[40, 20], [260, 20], [260, 100], [200, 100], [200, 160], [40, 160]], 'cel1') + rect(200, 100, 60, 60, 'hueco');
+    s += text(150, 14, 'a', 't', 'middle') + text(30, 95, 'b', 't', 'end') + text(230, 178, 'c', 't', 'middle') + text(270, 135, 'c', 't');
+    return svg(300, 190, s, 'Rectángulo de lados a y b al que se le quita un cuadrado de lado c en una esquina');
+  }
+  if (tipo === 'dos') {
+    s = poly([[90, 20], [210, 20], [210, 140], [160, 140], [160, 190], [40, 190], [40, 70], [90, 70]], 'cel1') + rect(40, 20, 50, 50, 'hueco') + rect(160, 140, 50, 50, 'hueco');
+    s += text(150, 14, 'a', 't', 'middle') + text(222, 85, 'a', 't') + text(65, 14, 'b', 't', 'middle') + text(30, 50, 'b', 't', 'end') + text(185, 208, 'b', 't', 'middle') + text(222, 170, 'b', 't');
+    return svg(260, 220, s, 'Cuadrado de lado a al que se le quitan dos cuadrados de lado b en esquinas opuestas');
+  }
   s += poly([[x0, y0], [x0 + A, y0], [x0 + A, y0 + A - B], [x0 + A - B, y0 + A - B], [x0 + A - B, y0 + A], [x0, y0 + A]], 'cel1');
   s += rect(x0 + A - B, y0 + A - B, B, B, 'hueco');
   s += text(x0 + A / 2, y0 - 6, 'a', 't', 'middle') + text(x0 - 10, y0 + A / 2, 'a', 't', 'end');
@@ -50,7 +67,7 @@ M.cuadradoMenos = function () {
 };
 // Máquinas de funciones: x → [g] → [f]
 M.maquinas = function (o) {
-  var s = text(20, 64, 'x = 3', 't') + arrow(70, 60, 108, 60, 'fa', 8);
+  var s = text(20, 64, 'x = ' + (o.x || 3), 't') + arrow(70, 60, 108, 60, 'fa', 8);
   s += rect(110, 36, 80, 48, 'cel0') + text(150, 58, 'g', 'tb', 'middle') + text(150, 76, o.g, 'tm', 'middle');
   s += arrow(192, 60, 228, 60, 'fa', 8);
   s += rect(230, 36, 80, 48, 'cel0') + text(270, 58, 'f', 'tb', 'middle') + text(270, 76, o.f, 'tm', 'middle');
@@ -131,13 +148,14 @@ M.cartesiano = function (o) {
   return svg(r(W + 10), r(H), s, o.alt || 'Plano cartesiano');
 };
 // Cuatro curvas pequeñas numeradas.
-M.cuatroCurvas = function () {
+M.cuatroCurvas = function (orden) { // orden de recta, parábola, circunferencia y cúbica
   var s = '', fs = [
     function (x) { return 0.6 * x + 0.3; },
     function (x) { return 0.5 * x * x - 1.5; },
     null,
     function (x) { return 0.15 * x * x * x; }
   ];
+  if (orden) fs = orden.map(function (k) { return fs[k]; });
   for (var k = 0; k < 4; k++) {
     var ox = 10 + k * 95, cx = ox + 42, cy = 70, u = 14, t = [];
     s += rect(ox, 14, 84, 112, 'cel0') + line(ox + 6, cy, ox + 78, cy, 'lt') + line(cx, 20, cx, 120, 'lt');
@@ -153,10 +171,11 @@ M.cuatroCurvas = function () {
 /* ---------- Trigonometría ---------- */
 // Triángulo rectángulo: ángulo recto abajo a la derecha, θ abajo a la izquierda.
 M.trianguloRect = function (o) {
-  var A = [40, 180], B = [280, 180], C = [280, 80], s = '';
-  s += poly([A, B, C], 'cel0') + rect(266, 166, 14, 14, 'recto');
-  s += arc(A[0], A[1], 38, 0, 22.6, 'lt') + text(A[0] + 46, A[1] - 6, 'θ', 't');
-  s += text(160, 200, o.ady, 't', 'middle') + text(292, 135, o.op, 't') + text(150, 118, o.hip, 't', 'end');
+  var k = parseFloat(o.op) / parseFloat(o.ady) || 5 / 12, w = Math.min(240, 150 / k), xd = 40 + w;   // a escala si los catetos son números
+  var A = [40, 180], B = [xd, 180], C = [xd, 180 - w * k], s = '';
+  s += poly([A, B, C], 'cel0') + rect(xd - 14, 166, 14, 14, 'recto');
+  s += arc(A[0], A[1], 38, 0, r(Math.atan(k) * 180 / Math.PI), 'lt') + (k > 2 ? text(A[0] + 20, A[1] - 8, 'θ', 't') : text(A[0] + 46, A[1] - 6, 'θ', 't'));
+  s += text(40 + w / 2, 200, o.ady, 't', 'middle') + text(xd + 12, 185 - w * k / 2, o.op, 't') + text(30 + w / 2, 168 - w * k / 2, o.hip, 't', 'end');
   return svg(330, 210, s, 'Triángulo rectángulo con ángulo θ, catetos ' + o.ady + ' y ' + o.op + ' e hipotenusa ' + o.hip);
 };
 M.triangulo3060 = function () {
@@ -181,22 +200,22 @@ M.circuloUnitario = function (o) {
   var cx = 150, cy = 120, R = 90, a = o.ang * Math.PI / 180, s = '';
   s += line(cx - R - 20, cy, cx + R + 20, cy, 'lt') + line(cx, cy - R - 20, cx, cy + R + 20, 'lt') + circle(cx, cy, R, 'curva');
   var px = cx + R * Math.cos(a), py = cy - R * Math.sin(a);
-  s += line(cx, cy, px, py, 'fa ln') + circle(px, py, 4.5, 'pfill') + text(px - 8, py - 10, 'P', 't', 'end');
+  s += line(cx, cy, px, py, 'fa ln') + circle(px, py, 4.5, 'pfill') + text(cx + (R + 15) * Math.cos(a), cy - (R + 15) * Math.sin(a) + 5, 'P', 't', 'middle');
   s += arc(cx, cy, 26, 0, o.ang, 'lt') + text(cx + 18, cy - 30, o.lab || (o.ang + '°'), 'tb');
-  ['I', 'II', 'III', 'IV'].forEach(function (q, k) { s += text(cx + (k === 0 || k === 3 ? 1 : -1) * 42, cy + (k < 2 ? -38 : 50), q, 'tm', 'middle'); });
+  ['I', 'II', 'III', 'IV'].forEach(function (q, k) { s += text(cx + (k === 0 || k === 3 ? 1 : -1) * (k ? 42 : 66), cy + (k < 2 ? -38 : 50), q, 'tm', 'middle'); });
   s += text(cx + R + 6, cy + 16, '1', 'tm') + text(cx + 6, cy - R - 6, '1', 'tm');
   return svg(300, 240, s, 'Circunferencia unitaria con un ángulo de ' + (o.lab || o.ang + ' grados'));
 };
 
 /* ---------- Geometría ---------- */
-M.formaL = function () {
-  var u = 22, x0 = 40, y0 = 20, s = '';
-  // rectángulo de 8 × 6 con un rectángulo de 3 × 4 recortado en la esquina superior derecha
-  s += poly([[x0, y0], [x0 + 5 * u, y0], [x0 + 5 * u, y0 + 4 * u], [x0 + 8 * u, y0 + 4 * u], [x0 + 8 * u, y0 + 6 * u], [x0, y0 + 6 * u]], 'cel1');
-  s += poly([[x0 + 5 * u, y0], [x0 + 8 * u, y0], [x0 + 8 * u, y0 + 4 * u], [x0 + 5 * u, y0 + 4 * u]], 'hueco');
-  s += text(x0 + 4 * u, y0 + 6 * u + 18, '8 cm', 't', 'middle') + text(x0 - 8, y0 + 3 * u + 5, '6 cm', 't', 'end');
-  s += text(x0 + 6.5 * u, y0 - 6, '3 cm', 'tm', 'middle') + text(x0 + 8 * u + 8, y0 + 2 * u + 5, '4 cm', 'tm');
-  return svg(x0 + 8 * u + 60, y0 + 6 * u + 30, s, 'Figura en forma de L: rectángulo de 8 por 6 cm al que le falta un rectángulo de 3 por 4 cm en una esquina');
+M.formaL = function (o) { // rectángulo W × H con un recorte a × b en la esquina superior derecha
+  o = o || { W: 8, H: 6, a: 3, b: 4 };
+  var u = 22, x0 = 40, y0 = 20, s = '', W = o.W, H = o.H, p = W - o.a, b = o.b;
+  s += poly([[x0, y0], [x0 + p * u, y0], [x0 + p * u, y0 + b * u], [x0 + W * u, y0 + b * u], [x0 + W * u, y0 + H * u], [x0, y0 + H * u]], 'cel1');
+  s += poly([[x0 + p * u, y0], [x0 + W * u, y0], [x0 + W * u, y0 + b * u], [x0 + p * u, y0 + b * u]], 'hueco');
+  s += text(x0 + W * u / 2, y0 + H * u + 18, W + ' cm', 't', 'middle') + text(x0 - 8, y0 + H * u / 2 + 5, H + ' cm', 't', 'end');
+  s += text(x0 + (p + o.a / 2) * u, y0 - 6, o.a + ' cm', 'tm', 'middle') + text(x0 + W * u + 8, y0 + b * u / 2 + 5, b + ' cm', 'tm');
+  return svg(x0 + W * u + 60, y0 + H * u + 30, s, 'Figura en forma de L: rectángulo de ' + W + ' por ' + H + ' cm al que le falta un rectángulo de ' + o.a + ' por ' + b + ' cm en una esquina');
 };
 M.circuloDiam = function (o) {
   var cx = 130, cy = 110, R = 80, s = circle(cx, cy, R, 'cel1');
@@ -224,12 +243,13 @@ M.paralelas = function (o) {
   s += text(170, 200, 'L₁ ∥ L₂', 'tm', 'middle');
   return svg(350, 210, s, 'Dos rectas paralelas cortadas por una transversal, con un ángulo de ' + o.ang + ' grados y un ángulo x');
 };
-M.semejantes = function () {
-  var s = '', k = 22;
-  function tri(x0, y0, e, lab) { return poly([[x0, y0], [x0 + 4 * e, y0], [x0, y0 - 3 * e]], 'cel0') + rect(x0, y0 - 12, 12, 12, 'recto'); }
-  s += tri(30, 150, k) + text(30 + 2 * k, 168, '4', 't', 'middle') + text(20, 150 - 1.5 * k, '3', 't', 'end');
-  s += tri(150, 180, 2 * k) + text(150 + 4 * k, 198, 'x', 'tb', 'middle') + text(140, 180 - 3 * k, '6', 't', 'end');
-  return svg(340, 206, s, 'Dos triángulos rectángulos semejantes: catetos 3 y 4, y catetos 6 y x');
+M.semejantes = function (o) { // catetos a (vertical) y b, y el mismo triángulo ampliado k veces
+  o = o || { a: 3, b: 4, k: 2 };
+  var s = '', a = o.a, b = o.b, K = o.k, k = Math.min(176 / (b * K), 150 / (a * K));
+  function tri(x0, y0, e, lab) { return poly([[x0, y0], [x0 + b * e, y0], [x0, y0 - a * e]], 'cel0') + rect(x0, y0 - 12, 12, 12, 'recto'); }
+  s += tri(30, 150, k) + text(30 + b / 2 * k, 168, String(b), 't', 'middle') + text(20, 150 - a / 2 * k, String(a), 't', 'end');
+  s += tri(150, 180, K * k) + text(150 + K * b / 2 * k, 198, 'x', 'tb', 'middle') + text(140, 180 - K * a / 2 * k, String(a * K), 't', 'end');
+  return svg(340, 206, s, 'Dos triángulos rectángulos semejantes: catetos ' + a + ' y ' + b + ', y catetos ' + a * K + ' y x');
 };
 
 /* ---------- Estadística y porcentajes ---------- */
@@ -247,20 +267,22 @@ M.etiqueta = function (o) {
   s += text(135, 88, o.precio, 't', 'middle') + text(135, 126, o.desc, 'tb', 'middle');
   return svg(310, 200, s, 'Etiqueta de precio ' + o.precio + ' con ' + o.desc);
 };
-M.exponencial = function () {
-  return F.grafica({ xmax: 5, ymax: 3500, xstep: 1, ystep: 500, xlab: 'tiempo (h)', ylab: 'bacterias',
-    series: [{ pts: [[0, 100], [1, 200], [2, 400], [3, 800]] }], marcas: [{ x: 0, y: 100, lab: '100', dy: -10 }, { x: 1, y: 200, lab: '200', dy: -10 }, { x: 2, y: 400, lab: '400', dy: -10 }, { x: 3, y: 800, lab: '800', dy: -10 }],
+M.exponencial = function (n) { // n: población inicial
+  n = n || 100;
+  return F.grafica({ xmax: 5, ymax: 35 * n, xstep: 1, ystep: 5 * n, xlab: 'tiempo (h)', ylab: 'bacterias',
+    series: [{ pts: [[0, n], [1, 2 * n], [2, 4 * n], [3, 8 * n]] }], marcas: [0, 1, 2, 3].map(function (t) { return { x: t, y: n * Math.pow(2, t), lab: String(n * Math.pow(2, t)), dy: -10 }; }),
     alt: 'Número de bacterias medido durante las primeras 3 horas' });
 };
 
 /* ---------- Cálculo ---------- */
-M.escalera = function () {
+M.escalera = function (o) {
+  o = o || { L: 5, x: 3, v: '1' };
   var s = rect(250, 20, 16, 170, 'wall') + _.ground(30, 330, 190);
-  s += line(130, 186, 250, 26, 'lw') + text(176, 96, '5 m', 't', 'end');
-  s += arrow(124, 172, 84, 172, 'fb', 8) + text(104, 164, '1 m/s', 'tb', 'middle');
-  s += line(130, 200, 250, 200, 'lt') + text(190, 214, 'x = 3 m', 'tm', 'middle');
+  s += line(130, 186, 250, 26, 'lw') + text(176, 96, o.L + ' m', 't', 'end');
+  s += arrow(124, 172, 84, 172, 'fb', 8) + text(104, 164, o.v + ' m/s', 'tb', 'middle');
+  s += line(130, 200, 250, 200, 'lt') + text(190, 214, 'x = ' + o.x + ' m', 'tm', 'middle');
   s += arrow(278, 40, 278, 80, 'fa', 8) + text(284, 64, '?', 'ta');
-  return svg(330, 220, s, 'Escalera de 5 m apoyada en una pared; su base se aleja a 1 m/s');
+  return svg(330, 220, s, 'Escalera de ' + o.L + ' m apoyada en una pared; su base se aleja a ' + o.v + ' m/s');
 };
 M.esfera = function (o) {
   var s = circle(130, 110, 80, 'cel1') + '<ellipse class="d" cx="130" cy="110" rx="80" ry="20"/>';
@@ -268,11 +290,12 @@ M.esfera = function (o) {
   s += text(230, 60, o.texto, 'tm');
   return svg(330, 210, s, 'Globo esférico de radio r que aumenta');
 };
-M.rectanguloPerimetro = function () {
+M.rectanguloPerimetro = function (p) {
+  p = p || 40;
   var s = rect(60, 40, 200, 110, 'cel1');
-  s += text(160, 168, 'x', 't', 'middle') + text(274, 100, '20 − x', 't');
-  s += text(160, 100, 'perímetro = 40 m', 'tm', 'middle');
-  return svg(340, 180, s, 'Rectángulo de lados x y 20 − x con perímetro 40 m');
+  s += text(160, 168, 'x', 't', 'middle') + text(274, 100, p / 2 + ' − x', 't');
+  s += text(160, 100, 'perímetro = ' + p + ' m', 'tm', 'middle');
+  return svg(340, 180, s, 'Rectángulo de lados x y ' + p / 2 + ' − x con perímetro ' + p + ' m');
 };
 
 /* ---------- Espacio (proyección oblicua) y campos vectoriales ---------- */

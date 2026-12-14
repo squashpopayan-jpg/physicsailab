@@ -33,17 +33,18 @@ M.acoplados = function () {
   return svg(340, 190, s, 'Dos péndulos iguales unidos por un resorte');
 };
 /* Pulso que viaja hacia un extremo fijo. */
-M.pulsoExtremo = function () {
-  var s = line(20, 100, 290, 100, 'l') + rect(290, 50, 16, 100, 'wall') + text(298, 170, 'extremo fijo', 'tm', 'middle');
-  var pts = []; for (var x = 60; x <= 160; x += 2) pts.push([x, 100 - 50 * Math.exp(-Math.pow((x - 110) / 18, 2))]);
+M.pulsoExtremo = function (o) { // o.libre: anillo que sube y baja por un poste; o.abajo: pulso hacia abajo
+  o = o || {};
+  var s = line(20, 100, 290, 100, 'l') + (o.libre ? line(298, 40, 298, 155, 'l') + circle(298, 100, 8, 'b1') : rect(290, 50, 16, 100, 'wall')) + text(298, 170, o.libre ? 'extremo libre' : 'extremo fijo', 'tm', 'middle');
+  var pts = []; for (var x = 60; x <= 160; x += 2) pts.push([x, 100 + (o.abajo ? 50 : -50) * Math.exp(-Math.pow((x - 110) / 18, 2))]);
   s += polyline(pts, 'fa ln') + arrow(150, 40, 210, 40, 'fb', 9) + text(214, 44, 'avanza', 'tb');
-  return svg(340, 180, s, 'Pulso hacia arriba que viaja hacia un extremo fijo de la cuerda');
+  return svg(340, 180, s, 'Pulso hacia ' + (o.abajo ? 'abajo' : 'arriba') + ' que viaja hacia un extremo ' + (o.libre ? 'libre' : 'fijo') + ' de la cuerda');
 };
 /* Unión de una cuerda liviana con una pesada. */
-M.cuerdas = function () {
-  var s = line(20, 100, 170, 100, 'lt') + line(170, 100, 320, 100, 'lw') + circle(170, 100, 4, 'dot');
-  s += text(95, 86, 'cuerda liviana', 'tm', 'middle') + text(245, 86, 'cuerda pesada', 'tm', 'middle');
-  s += arrow(60, 130, 140, 130, 'fb', 9) + text(100, 150, 'la onda pasa a la pesada', 'tb', 'middle');
+M.cuerdas = function (o) { // o.inv: de la pesada a la liviana
+  var v = !!(o && o.inv), s = line(20, 100, 170, 100, v ? 'lw' : 'lt') + line(170, 100, 320, 100, v ? 'lt' : 'lw') + circle(170, 100, 4, 'dot');
+  s += text(95, 86, v ? 'cuerda pesada' : 'cuerda liviana', 'tm', 'middle') + text(245, 86, v ? 'cuerda liviana' : 'cuerda pesada', 'tm', 'middle');
+  s += arrow(60, 130, 140, 130, 'fb', 9) + text(100, 150, v ? 'la onda pasa a la liviana' : 'la onda pasa a la pesada', 'tb', 'middle');
   return svg(340, 165, s, 'Una cuerda liviana unida a una cuerda pesada con la misma tensión');
 };
 /* Dos parlantes en fase y un punto P. */
@@ -56,13 +57,13 @@ M.parlantes = function (o) {
   return svg(340, 195, s, 'Dos parlantes en fase a distancias ' + o.d1 + ' y ' + o.d2 + ' de un punto P');
 };
 /* Dos pulsos iguales y opuestos que se acercan. */
-M.pulsos = function () {
-  var s = line(20, 100, 320, 100, 'lt');
+M.pulsos = function (o) { // o.iguales: los dos hacia arriba
+  var g = o && o.iguales ? -1 : 1, s = line(20, 100, 320, 100, 'lt');
   var p1 = [], p2 = [];
   for (var x = 40; x <= 140; x += 2) p1.push([x, 100 - 40 * Math.exp(-Math.pow((x - 90) / 16, 2))]);
-  for (var x2 = 200; x2 <= 300; x2 += 2) p2.push([x2, 100 + 40 * Math.exp(-Math.pow((x2 - 250) / 16, 2))]);
-  s += polyline(p1, 'fa ln') + polyline(p2, 'fb ln') + arrow(110, 36, 160, 36, 'fa', 9) + arrow(230, 164, 180, 164, 'fb', 9);
-  return svg(340, 185, s, 'Un pulso hacia arriba y otro igual hacia abajo que se acercan por la misma cuerda');
+  for (var x2 = 200; x2 <= 300; x2 += 2) p2.push([x2, 100 + g * 40 * Math.exp(-Math.pow((x2 - 250) / 16, 2))]);
+  s += polyline(p1, 'fa ln') + polyline(p2, 'fb ln') + arrow(110, 36, 160, 36, 'fa', 9) + arrow(230, 100 + 64 * g, 180, 100 + 64 * g, 'fb', 9);
+  return svg(340, 185, s, g < 0 ? 'Dos pulsos iguales hacia arriba que se acercan por la misma cuerda' : 'Un pulso hacia arriba y otro igual hacia abajo que se acercan por la misma cuerda');
 };
 /* Onda estacionaria con n vientres. */
 M.estacionaria = function (o) {
@@ -86,13 +87,14 @@ M.ambulancia = function (o) {
   return svg(340, 175, s, 'Ambulancia que se acerca a un observador en reposo');
 };
 /* Cono de Mach. */
-M.mach = function () {
+M.mach = function (o) {
+  o = o || { v: 'v = 2·v_sonido', ang: 'θ' };
   var s = '', ap = [250, 100], ang = 30 * Math.PI / 180;
   [1, 2, 3, 4].forEach(function (k) { var r = 18 * k, cx = ap[0] - 2 * r; s += circle(cx, 100, r, 'lc'); });   // frente emitido hace más tiempo: más lejos y más grande (radio = mitad de la distancia)
   s += line(ap[0], ap[1], ap[0] - 180, ap[1] - 180 * Math.tan(ang), 'fa ln') + line(ap[0], ap[1], ap[0] - 180, ap[1] + 180 * Math.tan(ang), 'fa ln');
-  s += path('M250 100 L262 96 L262 104 Z', 'dot') + arrow(262, 100, 304, 100, 'fb', 9) + text(270, 70, 'v = 2·v_sonido', 'tb', 'middle');
-  s += arc(ap[0], ap[1], 50, 180 - 30, 180, 'lt') + text(186, 92, 'θ', 't');
-  return svg(340, 200, s, 'Frentes de onda de un avión que vuela al doble de la rapidez del sonido y el cono de Mach');
+  s += path('M250 100 L262 96 L262 104 Z', 'dot') + arrow(262, 100, 304, 100, 'fb', 9) + text(270, 70, o.v, 'tb', 'middle');
+  s += arc(ap[0], ap[1], 50, 180 - 30, 180, 'lt') + text(186, 92, o.ang, 't');
+  return svg(340, 200, s, 'Frentes de onda de un avión supersónico y su cono de Mach');
 };
 
 module.exports = M;

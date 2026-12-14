@@ -9,6 +9,21 @@ Autor académico: Mg. Manuel Alejandro Obando, Departamento de Física, Universi
 
 ## Estado
 
+**14 pruebas × 3 formas (A, B y C) = 42 bancos, 2100 preguntas.** Las tres formas de una prueba tienen la misma matriz:
+la pregunta *k* evalúa el mismo tema, nivel y dificultad, con errores equivalentes en los distractores. Eso es equivalencia
+**de diseño**: la dificultad real se confirma comparando los informes (análisis de ítems) cuando haya grupos que las presenten.
+
+| Colegio (forma A + B + C) | Temas |
+|---|---|
+| Matemáticas 6.º | naturales, divisibilidad, fracciones (2), decimales, razones y porcentajes, patrones, ángulos y figuras, medida, datos |
+| Matemáticas 7.º | enteros, racionales, potencias, proporciones, porcentajes, expresiones, ecuaciones, geometría, medida, datos |
+| Matemáticas 8.º | reales, exponentes, polinomios, productos notables, factorización, ecuaciones, función lineal, Pitágoras, geometría, datos |
+| Matemáticas 9.º | radicales, sistemas, cuadráticas, parábola, crecimiento exponencial, semejanza, círculo, volumen, probabilidad, estadística |
+| Matemáticas 10.º | ángulos, razones, circunferencia unitaria, gráficas, senos y cosenos, rectas, cónicas, funciones, álgebra, estadística |
+
+Las respuestas de estos cinco bancos y de las formas B y C se revisaron releyendo cada enunciado con su respuesta; el cálculo
+independiente por programa (`tests/verificaciones/`) solo cubre la forma A de las nueve pruebas siguientes.
+
 | Prueba | Estado |
 |---|---|
 | Física fundamental | **Lista** — 50 preguntas, 41 con figura, 10 temas, 58 errores conceptuales asociados a distractores |
@@ -49,7 +64,7 @@ Autor académico: Mg. Manuel Alejandro Obando, Departamento de Física, Universi
 npm install
 npm run dev          # compila, arranca emuladores y siembra: http://127.0.0.1:5055
 npm run simular      # (otra terminal) 29 estudiantes simulados contra la aplicación más reciente
-npm test             # bancos (982) + análisis (22) + reglas de seguridad (42)
+npm test             # bancos (8672) + análisis (22) + reglas de seguridad (42)
 ```
 
 Cuenta de docente local: la que crea `tools/semilla.js` (solo existe en el emulador).
@@ -64,7 +79,7 @@ Cuenta de docente local: la que crea `tools/semilla.js` (solo existe en el emula
    (y llena `contacto`, `urlSitio`).
 5. `npx firebase login`, `npx firebase use --add` (elige el proyecto) y `npm run desplegar`
    (sube el sitio y las reglas de seguridad).
-6. Entra a `/panel.html`, ve a *Bancos de pruebas* y carga cada uno de los nueve archivos de `dist/bancos/`.
+6. Entra a `/panel.html`, ve a *Bancos de pruebas* y elige de una vez los 42 archivos de `dist/bancos/`.
 7. Opcional: dominio propio (p. ej. `pruebas.tudominio.com`) en Hosting → Agregar dominio, y un enlace desde tu página actual.
 
 **Capacidad:** el plan gratis de Realtime Database admite **100 conexiones simultáneas**. Para grupos más grandes
@@ -91,10 +106,19 @@ errores conceptuales, y 50 preguntas con `ok`, tres distractores `[texto, idErro
 respuesta (ver el de matemáticas: con `valores`, la prueba exige verificar las 50) y ejecuta `npm test` y `node build.js`.
 `tests/banco.test.js` revisa todos los bancos automáticamente.
 
+**Formas B y C** de un banco de `src/bancos/`: `src/formas/<id>.js`, una entrada por pregunta en el mismo orden que la forma A.
+Cada entrada es `[plantilla, datosA, datosB, datosC]` (reproduce la A y genera las otras dos) o `[preguntaB, preguntaC]` escritas a mano.
+
+**Matemáticas de colegio**: `src/colegio/mat-XX.js` contiene las tres formas en un solo archivo, con los errores de
+`src/colegio-comun.js` y las figuras de `src/figuras-colegio.js`. `src/cargar.js` arma todos los bancos.
+
 ## Estructura
 
 ```
 src/bancos/        bancos fuente (preguntas + clave + errores) — privados
+src/formas/        formas B y C de esos bancos — privadas
+src/colegio/       matemáticas 6.º a 10.º, tres formas cada una — privadas
+src/cargar.js      arma los 42 bancos (formas A, B y C)
 src/figuras.js     figuras SVG de física (tema claro/oscuro)
 src/figuras-mat.js figuras de matemáticas (plano cartesiano, triángulos, geometría, estadística)
 src/app/           sitio: páginas, core.js, analisis.js (calificación y estadística), informe.js

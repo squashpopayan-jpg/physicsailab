@@ -14,9 +14,26 @@ function copyRecursive(src, dest) {
             // Ignorar videos pesados y temporales
             if (/\.(mov|mp4)$/i.test(item)) continue;
             if (item === 'node_modules' || item === '.git') continue;
-            copyRecursive(path.join(src, item), path.join(dest, item));
+            const childSrc = path.join(src, item);
+            const norm = childSrc.replace(/\\/g, '/');
+            // Seguridad Pruebas Diagnósticas: nunca publicar bancos/preguntas/claves privadas en hosting estático
+            if (
+                norm.endsWith('/material/1_cursos/diagnosticas/dist/bancos') ||
+                norm.endsWith('/material/1_cursos/diagnosticas/src/bancos') ||
+                norm.endsWith('/material/1_cursos/diagnosticas/src/formas') ||
+                norm.endsWith('/material/1_cursos/diagnosticas/src/colegio') ||
+                norm.endsWith('/material/1_cursos/diagnosticas/tests') ||
+                norm.endsWith('/material/1_cursos/diagnosticas/tools')
+            ) continue;
+            copyRecursive(childSrc, path.join(dest, item));
         }
     } else {
+        const norm = src.replace(/\\/g, '/');
+        if (
+            norm.endsWith('/material/1_cursos/diagnosticas/database-debug.log') ||
+            norm.endsWith('/material/1_cursos/diagnosticas/src/cargar.js') ||
+            norm.endsWith('/material/1_cursos/diagnosticas/src/colegio-comun.js')
+        ) return;
         fs.copyFileSync(src, dest);
     }
 }
