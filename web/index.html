@@ -237,10 +237,15 @@
             font-size: clamp(0.95rem, 1.5vw, 1.1rem);
         }
 
-        /* Buscador de entrada limpio */
-        .search-form {
+        /* Buscador de entrada limpio con resultados en vivo */
+        .entry-search-wrap {
+            position: relative;
             max-width: 640px;
             margin: 0 auto 1rem;
+            z-index: 60;
+        }
+
+        .search-form {
             display: flex;
             align-items: center;
             gap: 0.5rem;
@@ -250,6 +255,79 @@
             padding: 0.35rem 0.4rem 0.35rem 1rem;
             box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .entry-search-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: #0b1325;
+            border: 1.5px solid rgba(99, 102, 241, 0.65);
+            border-radius: 14px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92);
+            max-height: 410px;
+            overflow-y: auto;
+            padding: 0.6rem;
+            text-align: left;
+            backdrop-filter: blur(14px);
+            z-index: 9999;
+        }
+
+        .entry-search-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.6rem 0.75rem;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--text);
+            border: 1px solid transparent;
+            transition: background 0.14s ease, border-color 0.14s ease;
+        }
+
+        .entry-search-item:hover,
+        .entry-search-item.active {
+            background: rgba(99, 102, 241, 0.16);
+            border-color: rgba(129, 140, 248, 0.45);
+        }
+
+        .entry-search-item-main {
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .entry-search-item-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .entry-search-item-sub {
+            font-size: 0.75rem;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 400px;
+        }
+
+        .entry-search-tag {
+            flex-shrink: 0;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 0.18rem 0.55rem;
+            border-radius: 999px;
         }
 
         .search-form:focus-within {
@@ -639,11 +717,20 @@
                 Todo el contenido organizado por áreas: entra directo a los cursos universitarios, laboratorios virtuales gratuitos, juegos físicos 3D, evaluaciones o divulgación científica.
             </p>
 
-            <form class="search-form" onsubmit="goSearch(event)">
-                <span aria-hidden="true">🔍</span>
-                <input type="search" id="entry-search-input" placeholder="Buscar curso, laboratorio, tema, billar, squash o cómic..." autocomplete="off" aria-label="Buscar contenido en PhysicsAILab">
-                <button type="submit" class="search-submit">Buscar →</button>
-            </form>
+            <div class="entry-search-wrap" id="entry-search-wrap">
+                <form class="search-form" onsubmit="goSearch(event)">
+                    <span aria-hidden="true">🔍</span>
+                    <input type="search" id="entry-search-input"
+                           placeholder="Buscar curso, laboratorio, tema, billar, squash o cómic..."
+                           autocomplete="off"
+                           aria-label="Buscar contenido en PhysicsAILab"
+                           oninput="renderEntrySearch(this.value)"
+                           onfocus="renderEntrySearch(this.value)"
+                           onkeydown="handleEntrySearchKey(event)">
+                    <button type="submit" class="search-submit">Buscar →</button>
+                </form>
+                <div id="entry-search-dropdown" class="entry-search-dropdown" role="listbox" aria-label="Resultados de búsqueda"></div>
+            </div>
 
             <div class="quick-tags">
                 <a href="/juegos/billar/index.html" target="_blank" rel="noopener noreferrer" class="quick-tag">🎱 Billar 3D</a>
@@ -811,17 +898,194 @@
         </footer>
     </main>
 
+    <script src="/data.js"></script>
     <script>
-        function goSearch(e) {
-            e.preventDefault();
-            var inp = document.getElementById('entry-search-input');
-            var q = inp ? inp.value.trim() : '';
-            if (!q) {
-                window.location.href = '/plataforma.html#cursos';
-                return;
+        (function () {
+            var activeIdx = -1;
+            var ALIASES = {
+                diagnosticas: ['colegio', 'colegios', 'universidad', 'matematicas 6', 'matematicas 7', 'matematicas 8', 'matematicas 9', 'matematicas 10', 'calculo', 'algebra', 'pruebas', 'kr20'],
+                billar: ['carambola', 'tres bandas', 'juego', '3d'],
+                goldberg: ['rube', 'juego', '2d', 'maquina'],
+                calibre: ['vernier', 'micrometro', 'metrologia'],
+                squash: ['fabrica', 'raqueta', 'bola', 'cuerda', 'arbitraje', 'wsf', 'biomecanica'],
+                kids: ['ninos', 'infantil', 'familia'],
+                arduino: ['esp32', 'oled', 'murcielago', 'circuitos'],
+                protoboard: ['spice', 'circuitos', 'electronica'],
+                instalacion: ['retie', 'obra electrica', 'ntc 2050'],
+                cuantica: ['moderna', 'schrodinger', 'relatividad', 'einstein'],
+                fluidos: ['venturi', 'bernoulli', 'pendulo', 'mecanica']
+            };
+
+            function norm(s) {
+                return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
             }
-            window.location.href = '/plataforma.html?q=' + encodeURIComponent(q) + '#cursos';
-        }
+
+            function collectItems() {
+                var p = window.PLATFORM_DATA || {};
+                var items = [];
+                (p.cursos || []).forEach(function (c) {
+                    if (c.oculto || c.privado || c.esPrivado) return;
+                    var extra = ALIASES[c.id] ? ALIASES[c.id].join(' ') : '';
+                    items.push({
+                        title: c.titulo,
+                        sub: c.modulos || c.categoria || 'Curso / Laboratorio',
+                        tag: (c.esLaboratorio || c.accesoLibre || c.precioCOP === 0) ? 'Acceso Libre ↗' : 'Curso ↗',
+                        href: c.demoPath || ('/plataforma.html?q=' + encodeURIComponent(c.titulo) + '#cursos'),
+                        external: !!c.demoPath,
+                        hay: norm([c.titulo, c.categoria, c.modulos, c.descripcion, (c.temas || []).join(' '), c.id, extra].join(' ')),
+                        titleNorm: norm(c.titulo)
+                    });
+                });
+                (p.comics || []).forEach(function (cm) {
+                    items.push({
+                        title: cm.titulo,
+                        sub: cm.descripcion || 'Cómic científico PDF',
+                        tag: '🎨 Cómic PDF',
+                        href: cm.pdfPath || '/plataforma.html#comics',
+                        external: !!cm.pdfPath,
+                        hay: norm(['comic', cm.titulo, cm.categoria, cm.descripcion].join(' ')),
+                        titleNorm: norm(cm.titulo)
+                    });
+                });
+                (p.podcasts || []).forEach(function (pd) {
+                    items.push({
+                        title: pd.titulo,
+                        sub: pd.descripcion || 'Podcast en Spotify',
+                        tag: '🎙️ Podcast',
+                        href: pd.audioPath || '/plataforma.html#podcasts',
+                        external: !!pd.audioPath,
+                        hay: norm(['podcast spotify audio', pd.titulo, pd.descripcion].join(' ')),
+                        titleNorm: norm(pd.titulo)
+                    });
+                });
+                [
+                    { title: 'Billar con Física 3D', sub: 'Simulador 3D, 20 lecciones y tres bandas', tag: '🎱 Juego 3D ↗', href: '/juegos/billar/index.html', external: true, kw: 'billar carambola tres bandas juego 3d' },
+                    { title: 'Máquina de Rube Goldberg 2D', sub: 'Construcción libre con física de colisiones', tag: '⚙️ Juego 2D ↗', href: '/juegos/goldberg/index.html', external: true, kw: 'goldberg rube maquina juego 2d' },
+                    { title: 'Zona Arcade de Juegos de Física (5 Juegos)', sub: 'Tiro Parabólico, Gravedad Orbital, Ley de Ohm, Quantum Snake, Pac-Coulomb', tag: '🕹️ Juegos', href: '/plataforma.html#juegos', external: false, kw: 'juegos arcade snake pacman coulomb orbital parabolico ohm' },
+                    { title: 'Gran Trivia de Física (1.000 Preguntas)', sub: 'Desafío interactivo con ranking en vivo', tag: '🎯 Trivia ↗', href: '/trivia.html', external: true, kw: 'trivia fisica preguntas examen' },
+                    { title: 'Trivia de Historia de la Física (500 Preguntas)', sub: 'Personajes, descubrimientos y epistemología', tag: '📜 Historia', href: '/plataforma.html#trivia-historia', external: false, kw: 'trivia historia fisica galileo newton einstein' },
+                    { title: 'Gran Trivia de Squash', sub: 'Reglamento WSF, física del bote y táctica', tag: '🎾 Squash', href: '/plataforma.html#trivia-squash', external: false, kw: 'trivia squash wsf biomecanica' },
+                    { title: 'Evaluaciones & Quizzes con PIN', sub: 'Sala de parciales y evaluaciones en línea', tag: '📝 Quizzes', href: '/plataforma.html#quizzes', external: false, kw: 'quiz quizzes evaluaciones pin parcial' },
+                    { title: 'Galería de Cómics Científicos (56)', sub: 'Cómics estudiantiles ilustrados en PDF gratis', tag: '🎨 Cómics', href: '/plataforma.html#comics', external: false, kw: 'comics comic historieta historietas pdf' },
+                    { title: 'Podcasts Científicos en Spotify (6)', sub: 'Divulgación de física en audio', tag: '🎙️ Podcasts', href: '/plataforma.html#podcasts', external: false, kw: 'podcast podcasts spotify audio' },
+                    { title: 'Datos Curiosos de Física (31)', sub: 'Curiosidades diarias explicadas', tag: '💡 Curiosidades', href: '/plataforma.html#curiosidades', external: false, kw: 'curiosidades curiosos datos' },
+                    { title: 'Artículos de Física & Biomecánica del Squash', sub: 'Cinemática articular y dinámica en pista', tag: '📰 Artículos', href: '/plataforma.html#articulos', external: false, kw: 'articulos biomecanica squash' },
+                    { title: 'Sobre el Docente Mg. Manuel Alejandro Obando', sub: 'Perfil académico Unicauca & UFOP', tag: '👨‍🏫 Docente', href: '/plataforma.html#profesor', external: false, kw: 'profesor docente obando unicauca' }
+                ].forEach(function (m) {
+                    items.push({
+                        title: m.title,
+                        sub: m.sub,
+                        tag: m.tag,
+                        href: m.href,
+                        external: m.external,
+                        hay: norm(m.title + ' ' + m.sub + ' ' + m.kw),
+                        titleNorm: norm(m.title)
+                    });
+                });
+                return items;
+            }
+
+            function findMatches(q) {
+                var qn = norm(q);
+                if (qn.length < 2) return [];
+                var tokens = qn.split(' ').filter(Boolean);
+                var scored = [];
+                collectItems().forEach(function (it) {
+                    var sc = 0;
+                    if (it.titleNorm === qn) sc += 200;
+                    else if (it.titleNorm.indexOf(qn) !== -1) sc += 120;
+                    else if (it.hay.indexOf(qn) !== -1) sc += 60;
+                    var hits = 0;
+                    tokens.forEach(function (t) {
+                        if (it.titleNorm.indexOf(t) !== -1) { sc += 50; hits++; }
+                        else if (it.hay.indexOf(t) !== -1) { sc += 20; hits++; }
+                    });
+                    if (hits === tokens.length && sc > 0) scored.push({ it: it, sc: sc });
+                });
+                scored.sort(function (a, b) { return b.sc - a.sc; });
+                return scored.slice(0, 10).map(function (x) { return x.it; });
+            }
+
+            function esc(s) {
+                return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+
+            window.renderEntrySearch = function (val) {
+                var dd = document.getElementById('entry-search-dropdown');
+                if (!dd) return;
+                activeIdx = -1;
+                var q = (val || '').trim();
+                if (norm(q).length < 2) {
+                    dd.style.display = 'none';
+                    dd.innerHTML = '';
+                    return;
+                }
+                var matches = findMatches(q);
+                if (matches.length === 0) {
+                    dd.innerHTML = '<div style="padding:0.75rem; font-size:0.84rem; color:#94a3b8;">No hubo coincidencia directa para <strong style="color:#fff;">' + esc(q) + '</strong>. Presiona Enter para ver todo el catálogo.</div>';
+                    dd.style.display = 'block';
+                    return;
+                }
+                dd.innerHTML = matches.map(function (it, i) {
+                    return '<a href="' + esc(it.href) + '" ' + (it.external ? 'target="_blank" rel="noopener noreferrer"' : '') + ' class="entry-search-item" data-idx="' + i + '">' +
+                        '<div class="entry-search-item-main"><div>' +
+                        '<div class="entry-search-item-title">' + esc(it.title) + '</div>' +
+                        '<div class="entry-search-item-sub">' + esc(it.sub) + '</div>' +
+                        '</div></div>' +
+                        '<span class="entry-search-tag">' + esc(it.tag) + '</span></a>';
+                }).join('') +
+                '<div style="padding:0.45rem 0.25rem 0.15rem; border-top:1px solid rgba(255,255,255,0.08); margin-top:0.35rem; text-align:center;">' +
+                '<a href="/plataforma.html?q=' + encodeURIComponent(q) + '#cursos" style="font-size:0.78rem; color:#818cf8; font-weight:700; text-decoration:none;">Ver todos los resultados de "' + esc(q) + '" en la plataforma →</a></div>';
+                dd.style.display = 'block';
+            };
+
+            window.handleEntrySearchKey = function (e) {
+                var dd = document.getElementById('entry-search-dropdown');
+                if (!dd || dd.style.display === 'none') return;
+                var rows = dd.querySelectorAll('.entry-search-item');
+                if (!rows.length) return;
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    activeIdx = Math.min(activeIdx + 1, rows.length - 1);
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    activeIdx = Math.max(activeIdx - 1, 0);
+                } else if (e.key === 'Escape') {
+                    dd.style.display = 'none';
+                    activeIdx = -1;
+                    return;
+                } else if (e.key === 'Enter' && activeIdx >= 0 && rows[activeIdx]) {
+                    e.preventDefault();
+                    rows[activeIdx].click();
+                    return;
+                } else {
+                    return;
+                }
+                rows.forEach(function (r, idx) {
+                    r.classList.toggle('active', idx === activeIdx);
+                    if (idx === activeIdx) r.scrollIntoView({ block: 'nearest' });
+                });
+            };
+
+            window.goSearch = function (e) {
+                e.preventDefault();
+                var inp = document.getElementById('entry-search-input');
+                var q = inp ? inp.value.trim() : '';
+                if (!q) {
+                    window.location.href = '/plataforma.html#cursos';
+                    return;
+                }
+                window.location.href = '/plataforma.html?q=' + encodeURIComponent(q) + '#cursos';
+            };
+
+            document.addEventListener('click', function (ev) {
+                var wrap = document.getElementById('entry-search-wrap');
+                var dd = document.getElementById('entry-search-dropdown');
+                if (wrap && dd && !wrap.contains(ev.target)) {
+                    dd.style.display = 'none';
+                }
+            });
+        })();
     </script>
 </body>
 </html>

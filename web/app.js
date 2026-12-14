@@ -129,7 +129,10 @@ const SCIENTIFIC_THESAURUS = {
     'chatbots': ['pln', 'maquinas que leen', 'agentes conversacionales', 'llm', 'rag'],
     'ml': ['machine learning', 'ciencia de datos', 'ia', 'inteligencia artificial', 'pln', 'redes neuronales', 'regresion'],
     'faro': ['pods', 'reaccion', 'tof', 'esp32-s3', 'hardware', 'taller'],
-    'juegos': ['arcade', 'snake', 'quantum snake', 'pacman', 'pac-man', 'pac coulomb', 'parabolico', 'tiro', 'orbit', 'slingshot', 'circuit', 'ohm', 'coulomb', 'ondas', 'tunel', 'desafios'],
+    'diagnosticas': ['colegios', 'universidad', 'matematicas 6', 'matematicas 7', 'matematicas 8', 'matematicas 9', 'matematicas 10', 'calculo', 'algebra lineal', 'kr-20', 'formas a b c', 'evaluacion institucional', 'pruebas'],
+    'colegio': ['diagnosticas', 'matematicas 6', 'matematicas 7', 'matematicas 8', 'matematicas 9', 'matematicas 10', 'kids'],
+    'goldberg': ['juegos', 'maquina de rube goldberg', 'rube', 'energia', 'impulso'],
+    'juegos': ['arcade', 'billar', 'goldberg', 'snake', 'quantum snake', 'pacman', 'pac-man', 'pac coulomb', 'parabolico', 'tiro', 'orbit', 'slingshot', 'circuit', 'ohm', 'coulomb', 'ondas', 'tunel', 'desafios'],
     'snake': ['quantum snake', 'juegos', 'arcade', 'de broglie', 'tunel cuantico', 'ondas', 'fotones', 'paquetes de onda'],
     'pacman': ['pac coulomb', 'juegos', 'arcade', 'coulomb', 'electrostatica', 'cargas', 'iones', 'faraday'],
     'kids': ['ninos', 'infantil', 'familias', 'juegos', 'experimentos', 'mundos', 'aventura', 'primaria'],
@@ -584,37 +587,14 @@ function handleGlobalSearchFocus() {
     dropdown.style.display = 'block';
 }
 
-function handleGlobalSearch(query) {
-    const dropdown = document.getElementById('global-search-results-dropdown');
-    const clearBtn = document.getElementById('global-search-clear-btn');
-    const kbdHint = document.getElementById('global-search-kbd');
-    if (!dropdown) return;
-
-    const qRaw = (query || '').trim();
-    const qClean = normalizeSearchText(qRaw);
-    if (clearBtn) clearBtn.style.display = qRaw ? 'block' : 'none';
-    if (kbdHint) kbdHint.style.display = qRaw ? 'none' : 'block';
-
-    currentHighlightedResultIndex = -1;
-
-    if (qClean.length < 2) {
-        window.handleGlobalSearchFocus();
-        return;
-    }
-
-    const rawTokens = qClean.split(' ').filter(Boolean);
-    const contentTokens = rawTokens.filter(t => !SPANISH_STOP_WORDS.has(t));
-    const tokens = contentTokens.length > 0 ? contentTokens : rawTokens;
-
-    const textSuggestions = generateSearchTextSuggestions(qClean);
-
-    const pData = (typeof data !== 'undefined' && data) ? data : (window.PLATFORM_DATA || {});
+function collectGlobalSearchCandidates() {
+    const pData = (typeof window !== 'undefined' && window.PLATFORM_DATA) ? window.PLATFORM_DATA : {};
     const candidateItems = [];
 
-    // 1. Cursos Oficiales (37 materias)
+    // 1. Cursos Oficiales públicos
     const courses = (pData && pData.cursos) ? pData.cursos : [];
     courses.forEach(c => {
-        if (c.oculto || c.privado) return;
+        if (c.oculto || c.privado || c.esPrivado) return;
         let badgeLabel = 'Curso Oficial';
         let badgeColor = '#38bdf8';
         let badgeBg = 'rgba(56,189,248,0.18)';
@@ -635,11 +615,21 @@ function handleGlobalSearch(query) {
             badgeColor = '#fbbf24';
             badgeBg = 'rgba(251,191,36,0.2)';
             icon = '🗣️';
-        } else if (c.id === 'squash_sim') {
+        } else if (c.id === 'squash_sim' || c.id === 'fabrica') {
             badgeLabel = '🎾 Deporte & Biomecánica 3D';
             badgeColor = '#fbbf24';
             badgeBg = 'rgba(251,191,36,0.2)';
             icon = '🎾';
+        } else if (c.id === 'billar') {
+            badgeLabel = '🎱 Billar 3D (100% Libre)';
+            badgeColor = '#34d399';
+            badgeBg = 'rgba(16,185,129,0.2)';
+            icon = '🎱';
+        } else if (c.id === 'diagnosticas') {
+            badgeLabel = '📊 Servicio Institucional (42 Bancos)';
+            badgeColor = '#38bdf8';
+            badgeBg = 'rgba(56,189,248,0.2)';
+            icon = '📊';
         } else if (c.id === 'riel') {
             badgeLabel = '🧪 Lab 3D Liberado';
             badgeColor = '#34d399';
@@ -665,7 +655,7 @@ function handleGlobalSearch(query) {
             badgeColor = '#38bdf8';
             badgeBg = 'rgba(56,189,248,0.2)';
             icon = '⚡';
-        } else if (c.id === 'venturi' || c.id === 'pendulo' || c.id === 'transformadores') {
+        } else if (c.id === 'venturi' || c.id === 'pendulo' || c.id === 'transformadores' || c.id === 'calibre' || c.id === 'mavanzada' || c.id === 'labfluidos') {
             badgeLabel = '🧪 Lab Liberado';
             badgeColor = '#34d399';
             badgeBg = 'rgba(16,185,129,0.2)';
@@ -720,7 +710,7 @@ function handleGlobalSearch(query) {
         });
     });
 
-    // 3. Podcasts en Spotify (10)
+    // 3. Podcasts en Spotify
     const podcasts = (pData && pData.podcasts) ? pData.podcasts : [];
     podcasts.forEach(p => {
         candidateItems.push({
@@ -743,13 +733,15 @@ function handleGlobalSearch(query) {
         });
     });
 
-    // 4. Módulos & Trivias
+    // 4. Módulos, Juegos y Trivias
     const modules = [
         { title: 'Gran Trivia de Física (1.000 Preguntas)', desc: 'Desafío interactivo de física con 3 vidas, racha de 10 y ranking oficial en vivo.', link: '/trivia.html', isExternal: true, type: '🎯 Trivia Oficial', icon: '🎯', badgeColor: '#f59e0b', badgeBg: 'rgba(245,158,11,0.2)', categoryType: 'trivia' },
         { title: 'Trivia de Historia de la Física (500 Preguntas)', desc: 'Epistemología, científicos históricos, personajes, fechas clave y biografías completas.', link: '#trivia-historia', type: '📜 Historia de la Física', icon: '📜', badgeColor: '#f59e0b', badgeBg: 'rgba(245,158,11,0.2)', categoryType: 'trivia' },
         { title: 'Gran Trivia de Squash', desc: 'Reglamento WSF, física del bote, biomecánica y táctica deportiva universitaria.', link: '#trivia-squash', type: '🎾 Trivia de Squash', icon: '🎾', badgeColor: '#34d399', badgeBg: 'rgba(16,185,129,0.2)', categoryType: 'trivia' },
         { title: 'Evaluaciones & Quizzes Universitarios con PIN', desc: 'Sala de exámenes tipo Quizizz/Wayground con PIN docente y protocolo antifraude.', link: '#quizzes', type: '📝 Quiz con PIN', icon: '📝', badgeColor: '#fb7185', badgeBg: 'rgba(244,63,94,0.2)', categoryType: 'quiz' },
+        { title: 'Máquina de Rube Goldberg 2D', desc: 'Construye máquinas en cadena interactivas con física de colisiones, rampas y resortes.', link: '/juegos/goldberg/index.html', isExternal: true, type: '⚙️ Juego Física 2D', icon: '⚙️', badgeColor: '#38bdf8', badgeBg: 'rgba(56,189,248,0.2)', categoryType: 'juego' },
         { title: 'Zona Arcade de Juegos de Física (5 Juegos)', desc: 'Tiro Parabólico balístico, Gravedad Orbital, Electric Rush Ley de Ohm, Quantum Snake (De Broglie & Efecto Túnel) y Pac-Coulomb (Electrostática).', link: '#juegos', type: '🕹️ Juegos de Física', icon: '🕹️', badgeColor: '#38bdf8', badgeBg: 'rgba(56,189,248,0.2)', categoryType: 'juego' },
+        { title: 'Datos Curiosos Diarios de Física (31)', desc: 'Curiosidades científicas explicadas por el Mg. Manuel Alejandro Obando.', link: '#curiosidades', type: '💡 Curiosidades', icon: '💡', badgeColor: '#fbbf24', badgeBg: 'rgba(251,191,36,0.2)', categoryType: 'curiosidad' },
         { title: 'Física y Biomecánica del Squash', desc: 'Artículos científicos de cinemática articular y dinámica de impacto en pista.', link: '#articulos', type: '📰 Artículos Científicos', icon: '📰', badgeColor: '#fbbf24', badgeBg: 'rgba(251,191,36,0.2)', categoryType: 'articulo' },
         { title: 'Sobre el Docente Mg. Manuel Alejandro Obando', desc: 'Ingeniero Físico (Unicauca), M.Sc. en Física de Materiales (UFOP Brasil) y docente.', link: '#profesor', type: '👤 Perfil Docente', icon: '👤', badgeColor: '#a78bfa', badgeBg: 'rgba(167,139,250,0.2)', categoryType: 'profesor' }
     ];
@@ -774,8 +766,19 @@ function handleGlobalSearch(query) {
         });
     });
 
+    return candidateItems;
+}
+
+function searchPlatformCatalog(query, limit = 16) {
+    const qRaw = (query || '').trim();
+    const qClean = normalizeSearchText(qRaw);
+    if (qClean.length < 2) return [];
+    const rawTokens = qClean.split(' ').filter(Boolean);
+    const contentTokens = rawTokens.filter(t => !SPANISH_STOP_WORDS.has(t));
+    const tokens = contentTokens.length > 0 ? contentTokens : rawTokens;
+
     const scoredResults = [];
-    candidateItems.forEach(item => {
+    collectGlobalSearchCandidates().forEach(item => {
         const res = calculateItemSearchScore(item, qClean, tokens);
         if (res.score > 60 && res.matchedTokensCount > 0) {
             scoredResults.push({
@@ -785,9 +788,30 @@ function handleGlobalSearch(query) {
             });
         }
     });
-
     scoredResults.sort((a, b) => b.score - a.score);
-    const results = scoredResults.slice(0, 16);
+    return scoredResults.slice(0, limit);
+}
+
+function handleGlobalSearch(query) {
+    const dropdown = document.getElementById('global-search-results-dropdown');
+    const clearBtn = document.getElementById('global-search-clear-btn');
+    const kbdHint = document.getElementById('global-search-kbd');
+    if (!dropdown) return;
+
+    const qRaw = (query || '').trim();
+    const qClean = normalizeSearchText(qRaw);
+    if (clearBtn) clearBtn.style.display = qRaw ? 'block' : 'none';
+    if (kbdHint) kbdHint.style.display = qRaw ? 'none' : 'block';
+
+    currentHighlightedResultIndex = -1;
+
+    if (qClean.length < 2) {
+        window.handleGlobalSearchFocus();
+        return;
+    }
+
+    const textSuggestions = generateSearchTextSuggestions(qClean);
+    const results = searchPlatformCatalog(qRaw, 16);
 
     let suggestionsHtml = '';
     if (textSuggestions.length > 0) {
@@ -895,6 +919,7 @@ if (typeof window !== 'undefined') {
     window.setGlobalSearchQuery = setGlobalSearchQuery;
     window.setCoursesSearchQuery = setCoursesSearchQuery;
     window.handleGlobalSearch = handleGlobalSearch;
+    window.searchPlatformCatalog = searchPlatformCatalog;
     window.handleGlobalSearchFocus = handleGlobalSearchFocus;
     window.handleGlobalSearchKeydown = handleGlobalSearchKeydown;
 
@@ -3555,14 +3580,43 @@ window.renderEnrolledCourses = renderEnrolledCourses;
             filtered = filterCoursesBySmartQuery(filtered, currentCourseSearchQuery);
         }
         if (filtered.length === 0) {
+            const globalMatches = (typeof searchPlatformCatalog === 'function')
+                ? searchPlatformCatalog(currentCourseSearchQuery, 8).filter(r => !r.item.isCourse)
+                : [];
+            const crossHtml = globalMatches.length > 0 ? `
+                <div style="margin:1.25rem auto; max-width:720px; text-align:left; background:rgba(30,41,59,0.55); border:1px solid rgba(56,189,248,0.3); border-radius:14px; padding:1rem;">
+                    <div style="font-size:0.82rem; font-weight:800; color:#38bdf8; margin-bottom:0.65rem;">
+                        ✨ Encontramos ${globalMatches.length} coincidencia(s) en Trivias, Juegos, Cómics o Podcasts:
+                    </div>
+                    <div style="display:grid; gap:0.55rem;">
+                        ${globalMatches.map(r => {
+                            const it = r.item;
+                            const actionAttr = (!it.isExternal && it.link && it.link.startsWith('#'))
+                                ? `onclick="window.navigateToSection('${it.link.slice(1)}'); return false;"`
+                                : '';
+                            return `
+                                <a href="${it.link}" ${it.isExternal ? 'target="_blank" rel="noopener noreferrer"' : ''} ${actionAttr}
+                                   style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.65rem 0.85rem; border-radius:10px; background:rgba(15,23,42,0.85); border:1px solid rgba(148,163,184,0.2); color:#fff; text-decoration:none;">
+                                    <div style="min-width:0;">
+                                        <div style="font-weight:700; font-size:0.9rem;">${it.icon || '🚀'} ${escapeHtml(it.title)}</div>
+                                        <div style="font-size:0.76rem; color:#94a3b8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(it.desc)}</div>
+                                    </div>
+                                    <span style="flex-shrink:0; font-size:0.74rem; font-weight:700; color:${it.badgeColor};">${escapeHtml(it.type)} ${it.isExternal ? '↗' : '→'}</span>
+                                </a>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            ` : '';
             coursesGrid.innerHTML = `
-                <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1.5rem; background: rgba(15,23,42,0.6); border: 1px dashed rgba(99,102,241,0.35); border-radius: 16px;">
-                    <div style="font-size: 2.5rem; margin-bottom: 0.6rem;">🔍</div>
-                    <h4 style="color: #fff; font-size: 1.2rem; margin: 0 0 0.5rem;">No se encontraron cursos</h4>
-                    <p style="color: var(--text-muted); font-size: 0.92rem; max-width: 480px; margin: 0 auto 1.25rem;">
-                        No hay materias ni laboratorios que coincidan con "<strong>${escapeHtml(currentCourseSearchQuery)}</strong>".
+                <div style="grid-column: 1 / -1; text-align: center; padding: 2.5rem 1.5rem; background: rgba(15,23,42,0.6); border: 1px dashed rgba(99,102,241,0.35); border-radius: 16px;">
+                    <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🔍</div>
+                    <h4 style="color: #fff; font-size: 1.15rem; margin: 0 0 0.4rem;">${globalMatches.length ? 'Resultados en otras secciones de PhysicsAILab' : 'No se encontraron cursos'}</h4>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 520px; margin: 0 auto;">
+                        ${globalMatches.length ? `No hay un curso llamado "<strong>${escapeHtml(currentCourseSearchQuery)}</strong>", pero sí tenemos estas secciones relacionadas:` : `No hay materias ni laboratorios que coincidan con "<strong>${escapeHtml(currentCourseSearchQuery)}</strong>".`}
                     </p>
-                    <button type="button" class="btn btn-secondary" onclick="clearCoursesSearchInput()" style="margin: 0 auto;">
+                    ${crossHtml}
+                    <button type="button" class="btn btn-secondary" onclick="clearCoursesSearchInput()" style="margin: 0.75rem auto 0;">
                         Mostrar todos los cursos
                     </button>
                 </div>
@@ -10200,10 +10254,10 @@ window.renderEnrolledCourses = renderEnrolledCourses;
 
     window.focusMobileSearch = function() {
         if (typeof window.navigateToSection === 'function') {
-            window.navigateToSection('inicio');
+            window.navigateToSection('cursos');
         }
         setTimeout(() => {
-            const input = document.getElementById('global-content-search');
+            const input = document.getElementById('courses-search-input') || document.getElementById('global-content-search');
             if (input) {
                 input.focus();
                 input.scrollIntoView({ behavior: 'smooth', block: 'center' });
