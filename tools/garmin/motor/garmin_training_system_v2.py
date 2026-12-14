@@ -283,6 +283,23 @@ def _interactive() -> bool:
         return False
 
 
+def _persist_tokens(api: Optional[Garmin], target: Optional[str] = None) -> None:
+    """Guarda en disco los tokens actuales/renovados para evitar que caduquen entre ejecuciones."""
+    if not api:
+        return
+    dest = Path(target) if target else TOKEN_FILE
+    if dest.is_dir():
+        dest = dest / "garmin_tokens.json"
+    try:
+        if hasattr(api, "client") and hasattr(api.client, "dump"):
+            api.client.dump(str(dest))
+            return
+        if hasattr(api, "garth") and hasattr(api.garth, "dump"):
+            api.garth.dump(str(dest))
+    except Exception as e:
+        print(f"  ⚠️  No se pudieron guardar los tokens renovados en {dest}: {e}")
+
+
 def init_api() -> Optional[Garmin]:
     tokenstore = _get_token_dir()
     is_json = tokenstore.startswith("{")
@@ -293,6 +310,7 @@ def init_api() -> Optional[Garmin]:
         try:
             g = Garmin()
             g.login(tokenstore)
+            _persist_tokens(g, None if is_json else tokenstore)
             print("✅ Sesión restaurada")
             return g
         except GarminConnectTooManyRequestsError:
@@ -6800,6 +6818,7 @@ def auto_run(days: int = 30, upload_workout: bool = False, force_upload: bool = 
     try:
         print(f"  🔄 Extrayendo {days} días de datos...")
         raw      = extract_all(api, days)
+        _persist_tokens(api)
         profile  = auto_calibrate(raw)
         print_zones(profile["zones"], profile["fc_max"], profile["fc_reposo"])
         workout  = generate_adaptive_workout(profile, raw)

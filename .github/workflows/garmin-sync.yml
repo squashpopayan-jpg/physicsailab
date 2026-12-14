@@ -38,12 +38,24 @@ jobs:
           pip install -r tools/garmin/requirements.txt
 
       - name: ⌚ Ejecutar motor Garmin AI Pro y subir al Forerunner 970
+        id: run_motor
         env:
-          GARMINTOKENS: ${{ secrets.GARMINTOKENS }}
+          GARMINTOKENS_RAW: ${{ secrets.GARMINTOKENS }}
+          GARMIN_NONINTERACTIVE: '1'
           FORCE_UPLOAD: ${{ inputs.force_upload }}
         run: |
           mkdir -p tools/garmin/datos
-          echo "$GARMINTOKENS" > tools/garmin/datos/garmin_tokens.json
+          python3 - <<'PY'
+          import hashlib, os, pathlib, sys
+          raw = (os.environ.get("GARMINTOKENS_RAW") or "").strip()
+          if not raw:
+              print("❌ El secreto GARMINTOKENS está vacío.")
+              sys.exit(1)
+          dest = pathlib.Path("tools/garmin/datos/garmin_tokens.json")
+          dest.write_text(raw, encoding="utf-8")
+          print("initial_sha256=" + hashlib.sha256(dest.read_bytes()).hexdigest())
+          PY
+          sha256sum tools/garmin/datos/garmin_tokens.json | awk '{print "initial_sha=" $1}' >> "$GITHUB_OUTPUT"
 
           cd tools/garmin
           if [ "$FORCE_UPLOAD" = "true" ]; then
@@ -51,9 +63,35 @@ jobs:
           else
             python motor/garmin_training_system_v2.py --auto
           fi
-          cd ../..
 
-          rm -f tools/garmin/datos/garmin_tokens.json
+      - name: 🔐 Rotar secreto GARMINTOKENS si el token se renovó
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          INITIAL_SHA: ${{ steps.run_motor.outputs.initial_sha }}
+        run: |
+          TOKEN_PATH="tools/garmin/datos/garmin_tokens.json"
+          if [ ! -s "$TOKEN_PATH" ]; then
+            echo "::warning::No se encontró $TOKEN_PATH tras la ejecución."
+            exit 0
+          fi
+
+          NEW_SHA=$(sha256sum "$TOKEN_PATH" | awk '{print $1}')
+          if [ "$NEW_SHA" = "$INITIAL_SHA" ]; then
+            echo "ℹ️ El token OAuth no cambió en esta corrida; no es necesario rotar GARMINTOKENS."
+            exit 0
+          fi
+
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::El token de Garmin se renovó, pero secrets.GH_PAT no está definido para rotar GARMINTOKENS automáticamente."
+            exit 0
+          fi
+
+          if gh secret set GARMINTOKENS --repo "${{ github.repository }}" < "$TOKEN_PATH"; then
+            echo "✅ Secreto GARMINTOKENS actualizado automáticamente con el token renovado."
+          else
+            echo "::warning::No se pudo actualizar secrets.GARMINTOKENS (verifica que GH_PAT tenga permiso 'Secrets: Read and write' en Actions). La sincronización de datos continuará."
+          fi
 
       - name: 🌐 Publicar datos actualizados a PhysicsAILab
         run: |
@@ -71,6 +109,7 @@ jobs:
           else
             git add web/garmin/data/web_export.json public/garmin/data/web_export.json
             git commit -m "datos: sincronización automática Garmin AI Pro [skip ci]"
+            git pull --rebase origin main || true
             if ! git push; then
               if [ -n "${{ secrets.GH_PAT }}" ]; then
                 echo "Intentando git push con GH_PAT..."
@@ -82,3 +121,7 @@ jobs:
             fi
             echo "✅ Datos sincronizados y desplegados a Vercel con éxito."
           fi
+
+      - name: 🧹 Limpiar tokens temporales
+        if: always()
+        run: rm -f tools/garmin/datos/garmin_tokens.json
