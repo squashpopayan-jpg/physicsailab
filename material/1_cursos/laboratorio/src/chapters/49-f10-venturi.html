@@ -1,0 +1,86 @@
+<template class="chapter-src" data-id="f10" data-num="F10" data-title="Tubo de Venturi: velocidad y presión" data-part="Parte V · Prácticas de fluidos" data-kits="esp lego" data-short="El agua se acelera en el estrechamiento de un tubo y su presión baja: tres piezómetros muestran las alturas, la celda de carga mide el caudal y la recta de Δh contra Q² da el coeficiente del medidor">
+<p class="lead">Si un tubo se estrecha, el agua tiene que pasar más rápido por la garganta para que el caudal no cambie. Esa aceleración la produce una diferencia de presión: aguas arriba la presión es mayor que en la garganta. Con tres tubitos transparentes verticales (piezómetros) la presión se ve como la altura de una columna de agua, y con la celda de carga se mide cuánta agua pasa por segundo. Así funcionan los medidores de caudal de los acueductos.</p>
+
+<div class="ficha"><div class="ficha-head"><b>Ficha de la práctica</b><span>F10 · 2 horas</span></div><dl>
+<dt>Objetivo</dt><dd>Comprobar la ecuación de continuidad y la de Bernoulli en un tubo de Venturi, obtener su coeficiente de descarga y medir la pérdida de carga.</dd>
+<dt>Herramientas</dt><dd><span class="kit esp">ESP32</span> con celda de carga y HX711 (caudal) · <span class="kit lego">LEGO</span> (columna de los piezómetros y plataforma del recipiente)</dd>
+<dt>Se mide</dt><dd>Altura del agua en tres piezómetros; masa recogida contra el tiempo</dd>
+<dt>Conceptos</dt><dd>Caudal, continuidad, ecuación de Bernoulli, presión estática, coeficiente de descarga, pérdida de carga</dd>
+<dt>Costo extra</dt><dd>Reducciones de PVC de ¾" a ⅜" (o una jeringa grande cortada), manguera transparente de 4 mm, llave de paso, balde</dd>
+</dl></div>
+
+<section>
+<h2>Fundamento</h2>
+<p>En un tubo de sección \(A_1\) que se estrecha hasta una garganta de sección \(A_2\), el caudal \(Q\) es el mismo en todas las secciones (el agua es prácticamente incompresible):</p>
+<div class="eq">\[Q=A_1v_1=A_2v_2 .\]</div>
+<p>Si el tubo es horizontal y se desprecia la fricción, la ecuación de Bernoulli entre la sección ancha y la garganta da \(p_1-p_2=\tfrac12\rho\,(v_2^2-v_1^2)\). Cada piezómetro marca la presión estática de su sección como la altura de una columna, \(p=\rho g h\) (sobre la atmosférica), así que</p>
+<div class="eq key" data-name="Venturi">\[\Delta h=h_1-h_2=\frac{Q^2}{2g\,C_d^2A_2^2}\left(1-\beta^4\right),\qquad \beta=\frac{D_2}{D_1}.\]</div>
+<p>Sin pérdidas, \(C_d=1\). En un Venturi real, el agua cerca de las paredes va más despacio y hay algo de fricción: \(C_d\) queda entre 0.94 y 0.99. La gráfica de \(\Delta h\) contra \(Q^2\) es una recta por el origen; de su pendiente \(s\) sale</p>
+<div class="eq">\[C_d=\sqrt{\frac{1-\beta^4}{2g\,A_2^2\,s}} .\]</div>
+<p>El tercer piezómetro, aguas abajo de la garganta, muestra que la presión se recupera en el difusor (el cono que se abre), pero no del todo: la diferencia \(h_1-h_3\) es la <span class="term">pérdida de carga</span>, la energía por unidad de peso que se convirtió en calor.</p>
+</section>
+
+<section>
+<h2>Materiales y montaje</h2>
+<div class="tablewrap narrow"><table class="bom">
+<thead><tr><th>Material</th><th>Cantidad</th></tr></thead>
+<tbody>
+<tr><td>Venturi: dos reducciones de PVC de ¾" a ⅜" unidas por un tramo corto de tubo de ⅜" (o un cuerpo de jeringa de 60 mL cortado como cono)</td><td>1</td></tr>
+<tr><td>Tres tes de ⅛" o agujas romas clavadas en el tubo, cada una con un piezómetro de manguera transparente de 4 mm y 60 cm</td><td>3</td></tr>
+<tr><td>Balde con rebose a 50 cm sobre el tubo (nivel constante), manguera de ¾" y llave de paso a la salida</td><td>1</td></tr>
+<tr><td>Celda de carga de 1 kg con HX711 y ESP32; recipiente de 1 L sobre una plataforma LEGO</td><td>1</td></tr>
+<tr><td>Columna LEGO con regla para fijar los piezómetros verticales; calibrador</td><td>1</td></tr>
+</tbody></table></div>
+<p>El tubo debe quedar horizontal: revíselo con el inclinómetro del celular. Los tres piezómetros suben pegados a una columna de ladrillos LEGO, que garantiza que queden verticales y paralelos, con una regla al lado. Antes de medir, abra la llave para purgar las burbujas: una burbuja en un piezómetro falsea su lectura. El chorro de salida cae en el recipiente que está sobre la celda de carga; la ESP32 registra la masa y el caudal es la pendiente de la masa contra el tiempo dividida por la densidad.</p>
+<div class="box tip">El Venturi casero se puede reemplazar por cualquier estrechamiento suave: un embudo invertido o una botella con la boca hacia el flujo. Lo importante es medir bien los dos diámetros internos: \(A_2\) aparece al cuadrado en la ecuación y \(D_2\) a la cuarta potencia.</div>
+</section>
+
+<section>
+<h2>Configuración</h2>
+<p>Use el programa de la balanza del capítulo 7 a 10 lecturas por segundo (<code>get_units(1)</code>) y tare con el recipiente vacío. En cada caudal registre unos 6 s de llenado: la pendiente de la masa contra el tiempo es \(\dot m\) y \(Q=\dot m/\rho\). Con 1 kg de capacidad, el recipiente alcanza para unos 8 s a 100 mL/s; vacíelo entre medidas.</p>
+</section>
+
+<section>
+<h2>Experimento virtual</h2>
+<div class="sim" data-sim="f10-venturi" data-title="Venturi con tres piezómetros y caudal por pesada" data-layout="below"></div>
+<div class="sim-guide"><ul>
+<li>Abra la llave y pulse «Medir»: la celda registra la masa durante 6 s y se leen los tres piezómetros. Repita con ocho aperturas distintas.</li>
+<li>La gráfica de \(\Delta h\) contra \(Q^2\) es una recta por el origen; compare su pendiente con la del Venturi ideal (\(C_d=1\), línea gris).</li>
+<li>Cambie la garganta: con 8 mm la diferencia de alturas crece mucho. ¿Qué pasa con \(h_2\) a caudal alto?</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Procedimiento</h2>
+<ol class="steps">
+<li><b>Mida</b><p>los diámetros internos de la sección ancha y de la garganta con el calibrador.</p></li>
+<li><b>Llene y purgue</b><p>con la llave abierta hasta que no salgan burbujas por los piezómetros.</p></li>
+<li><b>Caudal máximo.</b><p>Con la llave abierta, espere 10 s, lea \(h_1\), \(h_2\) y \(h_3\) (o tome una foto con la regla) y registre la masa durante 6 s.</p></li>
+<li><b>Ocho caudales</b><p>cerrando la llave poco a poco. Repita cada lectura dos veces.</p></li>
+<li><b>Caudal cero:</b><p>con la llave cerrada las tres columnas deben quedar a la misma altura; si no, corrija el cero de cada piezómetro.</p></li>
+</ol>
+</section>
+
+<section>
+<h2>Análisis de los datos</h2>
+<ol>
+<li>Obtenga \(Q\) de cada registro de masa (ajuste lineal) y su incertidumbre.</li>
+<li>Grafique \(\Delta h=h_1-h_2\) contra \(Q^2\) y ajuste una recta por el origen. Calcule \(C_d\) con su incertidumbre: ¿qué medida domina?</li>
+<li>Calcule \(v_1\) y \(v_2\) en el caudal máximo y compruebe la ecuación de continuidad: \(v_2/v_1=(D_1/D_2)^2\).</li>
+<li>Grafique la pérdida \(h_1-h_3\) contra \(Q^2\). ¿Qué fracción de \(\Delta h\) no se recupera?</li>
+</ol>
+</section>
+
+<section>
+<h2>Preguntas, fuentes de error y extensiones</h2>
+<ol class="problems">
+<li><span class="lvl">Problema</span>Un Venturi de 20 mm con garganta de 10 mm lleva 80 mL/s. ¿Qué diferencia de alturas predice Bernoulli? Si se miden 53.5 mm, ¿cuánto vale \(C_d\)?
+<details><summary>Respuesta</summary><p>\(v_2=8\times10^{-5}/7.854\times10^{-5}=1.019\) m/s y \(v_1=v_2/4=0.255\) m/s; \(\Delta h=(1.0375-0.0648)/(2\times9.777)=0.0497\) m = 49.7 mm. Como \(\Delta h\propto1/C_d^2\), \(C_d=\sqrt{49.7/53.5}=0.964\).</p></details></li>
+<li><span class="lvl">Concepto</span>¿Por qué la presión es menor justo donde el agua va más rápido? ¿No debería «empujar» más?
+<details><summary>Respuesta</summary><p>Para que el agua se acelere al entrar en la garganta, la fuerza neta sobre ella debe apuntar hacia adelante: la presión detrás (aguas arriba) tiene que ser mayor que la de adelante. La presión estática no mide el «empuje» del chorro sino la fuerza perpendicular sobre las paredes.</p></details></li>
+<li><span class="lvl">Concepto</span>Si el caudal sigue aumentando, \(h_2\) llega a cero y luego se vuelve negativo. ¿Qué se observa en el piezómetro de la garganta?
+<details><summary>Respuesta</summary><p>La presión en la garganta queda por debajo de la atmosférica: el piezómetro se vacía y empieza a chupar aire, que entra en burbujas al tubo. Ése es el principio de los atomizadores, las trompas de agua y los carburadores.</p></details></li>
+<li><span class="lvl">Extensión</span>Repita con aire: un secador de pelo sopla por el Venturi y dos BMP280 (o un manómetro de agua en U) miden \(p_1-p_2\). Con \(\rho_{\text{aire}}=0.98\) kg/m³ obtenga el caudal de aire del secador y compárelo con F11.</li>
+</ol>
+</section>
+</template>

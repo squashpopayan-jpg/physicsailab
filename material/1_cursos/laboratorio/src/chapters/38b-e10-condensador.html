@@ -1,0 +1,108 @@
+<template class="chapter-src" data-id="e10" data-num="E10" data-title="Un condensador de papel aluminio" data-part="Parte IV · Prácticas de electromagnetismo" data-kits="esp lego" data-short="Dos láminas de papel aluminio separadas por columnas de placas LEGO forman un condensador de decenas de picofaradios; la ESP32 cronometra su carga a través de 10 MΩ y la recta C contra 1/d da la permitividad del vacío y el efecto de borde">
+<p class="lead">La permitividad del vacío, \(\varepsilon_0=8.85\times10^{-12}\) F/m, es la constante que fija cuánta carga cabe en un condensador. Parece imposible medirla en casa: un condensador de cartón y papel aluminio tiene apenas unas decenas de picofaradios, menos que la capacidad de los propios cables. Pero la ESP32 cuenta microsegundos, y una resistencia grande convierte esos picofaradios en tiempos que se miden bien. Las placas LEGO, de 3.2 mm exactos, fijan la separación.</p>
+
+<div class="ficha"><div class="ficha-head"><b>Ficha de la práctica</b><span>E10 · 2 horas</span></div><dl>
+<dt>Objetivo</dt><dd>Medir la capacidad de un condensador de placas paralelas en función de la separación, obtener \(\varepsilon_0\) y medir la capacidad del borde.</dd>
+<dt>Herramientas</dt><dd><span class="kit esp">ESP32</span> (cronómetro de carga con una resistencia de 10 MΩ) · <span class="kit lego">LEGO</span> (columnas de placas 1×1 como separadores, base)</dd>
+<dt>Se mide</dt><dd>Tiempo de carga hasta el umbral de una entrada digital, promediado en 100 ciclos</dd>
+<dt>Conceptos</dt><dd>Capacidad, permitividad, constante de tiempo RC, capacidades parásitas, calibración, efecto de borde</dd>
+<dt>Costo extra</dt><dd>Papel aluminio, dos cuadrados de cartón rígido de 15 cm, resistencia de 10 MΩ, condensador cerámico de 100 pF (NP0)</dd>
+</dl></div>
+
+<section>
+<h2>Fundamento</h2>
+<p>Dos placas conductoras de área \(A\) separadas una distancia \(d\) pequeña comparada con su lado forman un condensador de capacidad</p>
+<div class="eq key" data-name="Placas paralelas">\[C=\frac{\varepsilon_0A}{d} .\]</div>
+<p>La fórmula ignora que el campo se «desborda» por los lados. Para un disco de radio \(a\), Kirchhoff calculó la corrección: \(C=\varepsilon_0\pi a^2/d+\varepsilon_0a\left[\ln(16\pi a/d)-1\right]\). El segundo término, la capacidad del borde, cambia muy poco con \(d\) (sólo con el logaritmo): en una gráfica de \(C\) contra \(1/d\) aparece casi como una ordenada al origen de unos 3 a 4 pF.</p>
+<p>Para medir \(C\), la ESP32 conecta la salida a 3.3 V a través de una resistencia \(R\) y cuenta el tiempo hasta que el voltaje del condensador cruza el umbral \(V_u\) de una entrada digital:</p>
+<div class="eq">\[t=R\,(C+C_p)\,\ln\frac{1}{1-V_u/3.3\ \text{V}} ,\]</div>
+<p>con \(C_p\) la capacidad parásita del pin y los cables (unos 20 pF). Ni \(V_u\) ni \(C_p\) se conocen bien, pero el tiempo es lineal en \(C\): dos calibraciones, sin nada (\(t_0\)) y con un condensador de 100 pF (\(t_{100}\)), bastan:</p>
+<div class="eq">\[C=100\ \text{pF}\times\frac{t-t_0}{t_{100}-t_0} .\]</div>
+</section>
+
+<section>
+<h2>Materiales y montaje</h2>
+<div class="tablewrap narrow"><table class="bom">
+<thead><tr><th>Material</th><th>Cantidad</th></tr></thead>
+<tbody>
+<tr><td>Dos cuadrados de cartón rígido de 15 cm con papel aluminio pegado y bien liso en una cara</td><td>2</td></tr>
+<tr><td>Placas LEGO 1×1 para cuatro columnas en las esquinas (fuera del aluminio)</td><td>24</td></tr>
+<tr><td>Base LEGO de 20×20 o una tabla plana</td><td>1</td></tr>
+<tr><td>Resistencia de 10 MΩ y condensador cerámico NP0 de 100 pF</td><td>1 c/u</td></tr>
+<tr><td>Cables cortos con caimanes, siempre en la misma posición</td><td>2</td></tr>
+</tbody></table></div>
+<div class="sim" data-sim="lego-modelo" data-model="condensador" data-title="Condensador de placas con separadores LEGO"></div>
+<div class="sim" data-sim="conexion" data-cfg="rc" data-title="La ESP32 carga el condensador a través de R = 10 MΩ"></div>
+<p>La placa de abajo va a tierra; la de arriba, al punto entre la resistencia y el GPIO 34. Las columnas van en las esquinas del cartón, fuera del aluminio, para que el plástico no quede entre las láminas. El aluminio debe estar liso: una arruga de 1 mm es un error del 30 % a 3.2 mm de separación. Ponga un libro liviano encima para que el cartón no se arquee.</p>
+</section>
+
+<section>
+<h2>Configuración: el programa</h2>
+<pre class="code" data-lang="cpp" data-file="E10_capacimetro.ino">// E10 · Capacímetro: tiempo de carga a través de 10 MΩ hasta el umbral del GPIO 34
+const int PIN_R = 25, PIN_C = 34;
+const int CICLOS = 100;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_R, OUTPUT);
+  pinMode(PIN_C, INPUT);          // el GPIO 34 no tiene resistencias internas
+  Serial.println("t_us_promedio");
+}
+
+void loop() {
+  uint32_t suma = 0;
+  for (int i = 0; i < CICLOS; i++) {
+    digitalWrite(PIN_R, LOW);
+    delay(10);                    // descarga: más de 5τ
+    uint32_t c0 = ESP.getCycleCount();
+    digitalWrite(PIN_R, HIGH);
+    while (!digitalRead(PIN_C)) {}
+    suma += ESP.getCycleCount() - c0;
+  }
+  Serial.println(suma / (CICLOS * 240.0), 2);   // ciclos de 240 MHz → µs
+}
+</pre>
+<p>Mida primero \(t_0\) con los cables puestos y sin placas, luego \(t_{100}\) con el condensador de 100 pF en los caimanes. No mueva los cables ni acerque las manos durante la medición: el cuerpo agrega picofaradios.</p>
+</section>
+
+<section>
+<h2>Experimento virtual</h2>
+<div class="sim" data-sim="e10-condensador" data-title="Capacímetro de 10 MΩ y placas de papel aluminio" data-layout="below"></div>
+<div class="sim-guide"><ul>
+<li>Calibre: pulse «Medir sin nada» y luego «Medir con 100 pF».</li>
+<li>Conecte las placas, cambie el número de placas de separación y agregue cada medida.</li>
+<li>La pendiente de \(C\) contra \(1/d\) da \(\varepsilon_0A\); la ordenada al origen, la capacidad del borde. Compárela con la fórmula de Kirchhoff.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Procedimiento</h2>
+<ol class="steps">
+<li><b>Calibre</b><p>con cinco lecturas de \(t_0\) y cinco de \(t_{100}\).</p></li>
+<li><b>Seis separaciones</b><p>de 1 a 6 placas (3.2 a 19.2 mm); mida \(d\) con el calibrador en las cuatro esquinas.</p></li>
+<li><b>Repita la calibración</b><p>al final: si \(t_0\) cambió, algo se movió.</p></li>
+</ol>
+</section>
+
+<section>
+<h2>Análisis de los datos</h2>
+<ol>
+<li>Calcule \(C\) con la calibración y grafique \(C\) contra \(1/d\). Ajuste una recta.</li>
+<li>De la pendiente obtenga \(\varepsilon_0=m/A\). El borde lo sube un 2–3 % (su capacidad también crece un poco al acercar las placas); la tolerancia del condensador de 100 pF lo mueve en cualquier sentido, así que su incertidumbre domina.</li>
+<li>Compare la ordenada con \(\varepsilon_0a[\ln(16\pi a/d)-1]\), con \(a=\ell/\sqrt\pi\) el radio de un disco de la misma área.</li>
+</ol>
+</section>
+
+<section>
+<h2>Preguntas, fuentes de error y extensiones</h2>
+<ol class="problems">
+<li><span class="lvl">Problema</span>La ESP32 marca \(t_0=194\) µs sin nada, \(t_{100}=1161\) µs con el condensador de 100 pF y \(534\) µs con dos placas de 15 cm separadas 6.4 mm. ¿Cuánto vale \(C\)? ¿Cuánto predice \(\varepsilon_0A/d\)?
+<details><summary>Respuesta</summary><p>\(C=100\times(534-194)/(1161-194)=35.2\) pF. La fórmula ideal da \(8.854\times10^{-12}\times0.0225/0.0064=31.1\) pF: los 4.1 pF de diferencia son el efecto de borde (Kirchhoff predice 4.1 pF).</p></details></li>
+<li><span class="lvl">Concepto</span>¿Por qué no se mide el condensador con el ADC, como el RC de E2?
+<details><summary>Respuesta</summary><p>Con 10 MΩ y 35 pF, \(\tau=0.35\) ms: el ADC de la ESP32 tarda decenas de microsegundos por lectura y vería apenas unos puntos. Contar ciclos de reloj hasta un umbral da resolución de nanosegundos.</p></details></li>
+<li><span class="lvl">Concepto</span>Si las columnas fueran de un plástico con \(\varepsilon_r=3\) y estuvieran entre las láminas, ¿la capacidad subiría o bajaría? ¿Cuánto, si ocupan el 1 % del área?
+<details><summary>Respuesta</summary><p>Subiría: esa parte del área tiene tres veces la capacidad. El aumento es \((3-1)\times1\,\%=2\,\%\) de la parte ideal.</p></details></li>
+<li><span class="lvl">Extensión</span>Ponga entre las placas una lámina de acrílico o un vidrio de grosor conocido y obtenga su constante dieléctrica con \(C=\varepsilon_0A/(d-b+b/\varepsilon_r)\).</li>
+</ol>
+</section>
+</template>

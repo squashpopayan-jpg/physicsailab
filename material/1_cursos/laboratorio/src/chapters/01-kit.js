@@ -98,9 +98,9 @@
     const cv = sim.canvas({ aspect: 2.6, label: 'Presupuesto por módulo' });
     const mods = [
       ['base', 'Kit base ESP32', 75000, '--c7'],
-      ['mec', 'Mecánica', 55000, '--c1'],
-      ['em', 'Electromagnetismo', 80000, '--c5'],
-      ['flu', 'Fluidos', 80000, '--c3'],
+      ['mec', 'Mecánica', 75000, '--c1'],
+      ['em', 'Electromagnetismo', 130000, '--c5'],
+      ['flu', 'Fluidos', 150000, '--c3'],
       ['lego', 'Lote LEGO', 90000, '--c4']
     ];
     sim.group('Curso');

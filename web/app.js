@@ -113,6 +113,7 @@ const SCIENTIFIC_THESAURUS = {
     'termo': ['termodinamica', 'carnot', 'entropia', 'gas ideal', 'calor', 'temperatura', 'primera ley', 'fisicoquimica'],
     'termodinamica': ['termo', 'carnot', 'entropia', 'gas ideal', 'calor', 'temperatura', 'fisicoquimica'],
     'squash': ['fabrica', 'deporte', 'biomecanica', 'wsf', 'arbitraje', 'manu', 'raqueta', 'pelota', 'bola', 'cuerda', 'cuerdas', 'encordado', 'cancha', 'torneo', 'articulaciones', 'faro', 'atleta 3d', 'anatomia 3d'],
+    'billar': ['carambola', 'tres bandas', 'taco', 'efecto', 'throw', 'mase', 'bandas', 'esquina 5', 'choques', 'simulacion 3d'],
     'fabrica': ['squash', 'raqueta', 'raquetas', 'bola', 'bolas', 'pelota', 'cuerda', 'cuerdas', 'encordado', 'fibra de carbono', 'vulcanizacion', 'isopreno', 'epoxi'],
     'raqueta': ['fabrica', 'squash', 'fibra de carbono', 'cuerdas', 'encordado', 'ojales', 'balance'],
     'cuerdas': ['fabrica', 'squash', 'raqueta', 'encordado', 'multifilamento', 'tension'],
@@ -3633,6 +3634,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
             const isMavanzada = c.id === 'mavanzada';
             const isLabfluidos = c.id === 'labfluidos';
             const isFabrica = c.id === 'fabrica';
+            const isBillar = c.id === 'billar';
             const isTransformadores = c.id === 'transformadores';
             const isRecorrido = c.id === 'recorrido';
             const isCuantica = c.id === 'cuantica';
@@ -3679,6 +3681,8 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                 openBtnText = '📏 Abrir Laboratorio Calibre (Acceso Libre ↗)';
             } else if (isFabrica) {
                 openBtnText = '🎾 Abrir Fábrica de Squash 3D (Acceso Libre ↗)';
+            } else if (isBillar) {
+                openBtnText = '🎱 Abrir Billar con Física 3D (Acceso Libre ↗)';
             } else if (isVenturi || isPendulo || isRiel || isMavanzada || isLabfluidos) {
                 openBtnText = '🧪 Abrir Laboratorio Libre (Nueva Ventana ↗)';
             } else if (isTransformadores) {
@@ -3751,7 +3755,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                         </div>
                     </div>
                     <div class="card-actions" style="flex-wrap:wrap; gap:0.4rem;">
-                        ${c.demoPath ? (isPrivado && !adminMode ? `<button type="button" class="btn btn-secondary" onclick="openAdminPanel()" style="flex:1; justify-content:center; border-color:${isOro ? 'rgba(234, 179, 8, 0.4)' : 'rgba(168,85,247,0.4)'}; color:${isOro ? '#facc15' : '#c084fc'};">${openBtnText}</button>` : `<a href="${c.demoPath}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex:1; justify-content:center; ${(c.id === 'venturi' || c.id === 'pendulo' || c.id === 'riel' || c.id === 'calibre' || c.id === 'mavanzada' || c.id === 'labfluidos' || c.id === 'fabrica') ? 'background:linear-gradient(135deg, #059669, #10b981); border:none;' : ''} ${isOro ? 'background:linear-gradient(135deg, #d97706, #eab308); color:#000; font-weight:700; border:none;' : (isPrivado ? "background:linear-gradient(135deg, #a855f7, #6366f1); border:none;" : "")}">${openBtnText}</a>`) : ''}
+                        ${c.demoPath ? (isPrivado && !adminMode ? `<button type="button" class="btn btn-secondary" onclick="openAdminPanel()" style="flex:1; justify-content:center; border-color:${isOro ? 'rgba(234, 179, 8, 0.4)' : 'rgba(168,85,247,0.4)'}; color:${isOro ? '#facc15' : '#c084fc'};">${openBtnText}</button>` : `<a href="${c.demoPath}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex:1; justify-content:center; ${(c.id === 'venturi' || c.id === 'pendulo' || c.id === 'riel' || c.id === 'calibre' || c.id === 'mavanzada' || c.id === 'labfluidos' || c.id === 'fabrica' || c.id === 'billar') ? 'background:linear-gradient(135deg, #059669, #10b981); border:none;' : ''} ${isOro ? 'background:linear-gradient(135deg, #d97706, #eab308); color:#000; font-weight:700; border:none;' : (isPrivado ? "background:linear-gradient(135deg, #a855f7, #6366f1); border:none;" : "")}">${openBtnText}</a>`) : ''}
                         ${(isDiagnosticas && adminMode) ? `<a href="/material/1_cursos/diagnosticas/dist/public/panel.html" target="_blank" class="btn btn-secondary" style="border-color:rgba(56,189,248,0.5); color:#38bdf8; display:inline-flex; align-items:center; gap:0.35rem;" title="Abrir panel docente de pruebas">📊 Panel Docente</a>` : ''}
                         ${c.id === 'venturi' ? `<button type="button" class="btn btn-secondary" onclick="openVenturiGroupModal()" style="border-color:rgba(56,189,248,0.5); color:#38bdf8; display:inline-flex; align-items:center; gap:0.35rem;" title="Organizar puestos y asignar bancos para grupos (1 al 24)">👥 Puestos Grupos (1-24)</button>` : ''}
                         ${c.id === 'pendulo' ? `<button type="button" class="btn btn-secondary" onclick="openPenduloGroupModal()" style="border-color:rgba(56,189,248,0.5); color:#38bdf8; display:inline-flex; align-items:center; gap:0.35rem;" title="Organizar puestos y asignar bancos para grupos (1 al 24)">👥 Puestos Grupos (1-24)</button>` : ''}
@@ -9879,6 +9883,11 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         if (!sectionId) sectionId = 'inicio';
         sectionId = sectionId.replace(/^#/, '');
 
+        if (sectionId === 'inicio' && pushToHistory && window.location.pathname.toLowerCase().includes('plataforma')) {
+            window.location.href = '/';
+            return;
+        }
+
         if (sectionId === 'cupones' || sectionId === 'tienda') {
             sectionId = 'cursos';
         }
@@ -10011,7 +10020,9 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         if (sectionId === 'juegos') {
             setTimeout(() => {
                 if (typeof window.switchPhysicsGame === 'function') {
-                    window.switchPhysicsGame('cannon');
+                    const reqGame = window.__requestedPhysicsGame || 'cannon';
+                    window.__requestedPhysicsGame = null;
+                    window.switchPhysicsGame(reqGame);
                 }
             }, 90);
         }
@@ -10064,11 +10075,41 @@ window.renderEnrolledCourses = renderEnrolledCourses;
     function initPageRouter() {
         document.body.classList.add('modular-pages');
         injectPageNavigationFooters();
+        const urlParams = new URLSearchParams(window.location.search);
+        const filterParam = urlParams.get('filter');
+        const queryParam = urlParams.get('q');
+        const gameParam = urlParams.get('game');
+        const openParam = urlParams.get('open');
+        if (gameParam) window.__requestedPhysicsGame = gameParam;
+
         const initialHash = window.location.hash.replace(/^#/, '');
         if (initialHash && (ALL_PAGE_SECTIONS.includes(initialHash) || initialHash === 'mis-cursos')) {
             window.navigateToSection(initialHash, false);
+        } else if (window.location.pathname.toLowerCase().includes('plataforma')) {
+            window.navigateToSection(gameParam ? 'juegos' : 'cursos', false);
         } else {
             window.navigateToSection('inicio', false);
+        }
+
+        if (filterParam) {
+            setTimeout(() => {
+                const fbtn = document.querySelector(`.course-filter-btn[data-filter="${filterParam}"]`);
+                if (fbtn) fbtn.click();
+            }, 80);
+        }
+        if (queryParam) {
+            setTimeout(() => {
+                const cinp = document.getElementById('courses-search-input');
+                if (cinp) {
+                    cinp.value = queryParam;
+                    if (typeof handleCoursesSearchInput === 'function') handleCoursesSearchInput(queryParam);
+                }
+            }, 120);
+        }
+        if (openParam === 'profile') {
+            setTimeout(() => {
+                if (typeof window.openStudentProfileModal === 'function') window.openStudentProfileModal('courses');
+            }, 160);
         }
     }
     initPageRouter();

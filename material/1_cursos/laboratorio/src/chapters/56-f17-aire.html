@@ -1,0 +1,83 @@
+<template class="chapter-src" data-id="f17" data-num="F17" data-title="El peso del aire" data-part="Parte V · Prácticas de fluidos" data-kits="esp" data-short="Una botella de gaseosa con válvula de neumático se infla con un inflador, se pesa con la celda de carga y se deja salir el aire a un frasco invertido bajo el agua: masa perdida contra volumen recogido da la densidad del aire de Popayán">
+<p class="lead">El aire pesa: un salón de clase contiene unos 150 kg de aire. Pero pesarlo no es fácil, porque una botella «vacía» ya está llena de aire y el aire de afuera la empuja hacia arriba con la misma fuerza. El truco es meter aire de más con un inflador, pesar la botella, sacar una cantidad medida de aire y volver a pesar. La diferencia de masa dividida por el volumen que ocupó el aire al salir es la densidad del aire, que en Popayán es casi un 20 % menor que a la orilla del mar.</p>
+
+<div class="ficha"><div class="ficha-head"><b>Ficha de la práctica</b><span>F17 · 1.5 horas</span></div><dl>
+<dt>Objetivo</dt><dd>Medir la densidad del aire con una botella presurizada, una celda de carga y un frasco graduado bajo el agua, y compararla con la ecuación de los gases ideales usando la presión y la temperatura del BMP280.</dd>
+<dt>Herramientas</dt><dd><span class="kit esp">ESP32</span> con la celda de carga (masa) y el BMP280 (presión y temperatura del laboratorio)</dd>
+<dt>Se mide</dt><dd>Masa de la botella antes y después de cada descarga; volumen de aire recogido; presión y temperatura ambiente</dd>
+<dt>Conceptos</dt><dd>Densidad, empuje del aire, gas ideal, presión parcial del vapor de agua, altitud</dd>
+<dt>Costo extra</dt><dd>Botella de gaseosa de 2 L, válvula de neumático de bicicleta (de un tubo viejo), inflador de pie, jarra graduada de 2 L, platón</dd>
+</dl></div>
+
+<section>
+<h2>Fundamento</h2>
+<p>La botella tiene volumen fijo, así que el empuje del aire exterior sobre ella no cambia: cualquier cambio en la lectura de la balanza es masa de aire que entró o salió. Si al abrir la válvula sale una masa \(\Delta m\) que, ya a presión atmosférica, ocupa un volumen \(\Delta V\), la densidad del aire es</p>
+<div class="eq key" data-name="Densidad del aire">\[\rho_{\text{aire}}=\frac{\Delta m}{\Delta V}.\]</div>
+<p>Para medir \(\Delta V\), el aire sale por una manguera a una jarra graduada llena de agua e invertida en un platón: el aire desplaza el agua. Dos correcciones pequeñas: dentro de la jarra el aire se satura de vapor de agua, que a 20 °C aporta \(p_v=2.34\) kPa (casi un 3 % de la presión de Popayán) e infla el volumen; y si el nivel del agua en la jarra queda por encima del platón, el gas está un poco por debajo de la presión atmosférica. El volumen del aire seco a la presión del laboratorio es</p>
+<div class="eq">\[\Delta V_{\text{seco}}=\Delta V\,\frac{p-p_v-\rho_wg\,\delta h}{p},\]</div>
+<p>con \(\delta h\) la altura del agua en la jarra sobre el nivel del platón. La ecuación de los gases ideales predice \(\rho=pM/(RT)\), con \(M=0.02897\) kg/mol: 0.977 kg/m³ a 822 hPa y 20 °C, contra 1.204 kg/m³ a nivel del mar.</p>
+</section>
+
+<section>
+<h2>Materiales y montaje</h2>
+<div class="tablewrap narrow"><table class="bom">
+<thead><tr><th>Material</th><th>Cantidad</th></tr></thead>
+<tbody>
+<tr><td>Botella de gaseosa de 2 L (las de bebidas con gas resisten presión), con una válvula de neumático pegada en un agujero de la tapa con silicona o una tuerca</td><td>1</td></tr>
+<tr><td>Inflador de pie con manómetro</td><td>1</td></tr>
+<tr><td>Celda de carga de 1 kg con HX711 y una plataforma donde la botella quede acostada y quieta</td><td>1</td></tr>
+<tr><td>Jarra graduada de 2 L, platón con agua y manguera delgada</td><td>1</td></tr>
+<tr><td>BMP280 para la presión y la temperatura del laboratorio</td><td>1</td></tr>
+</tbody></table></div>
+<div class="sim" data-sim="conexion" data-cfg="hx711" data-title="Celda de carga y HX711"></div>
+<div class="box warn">Nunca pase de 3 bar (unos 45 psi) en el manómetro del inflador: las botellas de gaseosa resisten mucho más, pero una botella rayada, calentada o vieja puede reventar. Use gafas, no caliente la botella y no la infle si está deformada. Para sacar aire, presione la válvula con un destornillador sin apuntar a nadie.</div>
+</section>
+
+<section>
+<h2>Configuración</h2>
+<p>Use el programa de la balanza con <code>get_units(20)</code> (un dato cada 2 s, muy estable) y tare con la botella sin inflar. Después de inflar, espere un par de minutos: la botella se calienta al bombear y las corrientes de convección alrededor de ella mueven la lectura. Lea \(p\) y \(T\) en el BMP280.</p>
+</section>
+
+<section>
+<h2>Experimento virtual</h2>
+<div class="sim" data-sim="f17-aire" data-title="Botella presurizada sobre la celda de carga y frasco invertido" data-layout="below"></div>
+<div class="sim-guide"><ul>
+<li>Infle la botella con 15 bombazos y vea cómo sube la lectura de la balanza: cada bombazo mete unos 0.34 g de aire.</li>
+<li>Elija cuánto aire sacar y pulse «Soltar»: el aire desplaza el agua de la jarra y la balanza baja. La fila se agrega sola.</li>
+<li>La pendiente de \(\Delta m\) contra \(\Delta V\) es la densidad sin corregir; compare con la corregida por el vapor de agua.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Procedimiento</h2>
+<ol class="steps">
+<li><b>Tare</b><p>con la botella sin inflar, acostada en la plataforma.</p></li>
+<li><b>Infle</b><p>hasta 2.5 bar y espere dos minutos. Anote la masa \(m_0\).</p></li>
+<li><b>Llene la jarra</b><p>de agua, inviértala en el platón sin que entre aire y meta la manguera.</p></li>
+<li><b>Descargue</b><p>unos 500 mL. Iguale el nivel del agua de la jarra con el del platón (levantándola) antes de leer el volumen, y vuelva a pesar la botella.</p></li>
+<li><b>Repita</b><p>hasta que la botella quede casi a presión atmosférica: unas seis descargas.</p></li>
+</ol>
+</section>
+
+<section>
+<h2>Análisis de los datos</h2>
+<ol>
+<li>Grafique \(\Delta m\) contra \(\Delta V\) para cada descarga y ajuste una recta por el origen.</li>
+<li>Corrija el volumen por el vapor de agua y por el desnivel, y obtenga la densidad del aire seco.</li>
+<li>Calcule \(\rho=pM/(RT)\) con los datos del BMP280 y compare. ¿Qué densidad tendría el aire a nivel del mar a la misma temperatura?</li>
+</ol>
+</section>
+
+<section>
+<h2>Preguntas, fuentes de error y extensiones</h2>
+<ol class="problems">
+<li><span class="lvl">Problema</span>En cuatro descargas se recogen en total 3.20 L de aire (con los niveles igualados) y la botella pierde 3.05 g. El laboratorio está a 822 hPa y 20 °C. Calcule la densidad sin corregir y corregida, y compárela con la del gas ideal.
+<details><summary>Respuesta</summary><p>Sin corregir, \(3.05/3.20=0.953\) kg/m³. El aire seco ocupa \(3.20\times(822-23.4)/822=3.11\) L, así que \(\rho=0.981\) kg/m³. El gas ideal da \(82\,200\times0.02897/(8.314\times293.15)=0.977\) kg/m³: la diferencia es del 0.4 %.</p></details></li>
+<li><span class="lvl">Concepto</span>¿Por qué no se puede medir la densidad del aire pesando una botella vacía y luego la misma botella «sin aire»?
+<details><summary>Respuesta</summary><p>Habría que hacer vacío en la botella, que se aplastaría, y al cambiar su volumen cambiaría también el empuje del aire exterior. Con la botella rígida y aire de más, el volumen y el empuje no cambian.</p></details></li>
+<li><span class="lvl">Concepto</span>¿Cuánto pesa el aire de un salón de 8 × 6 × 3 m en Popayán?
+<details><summary>Respuesta</summary><p>\(144\text{ m}^3\times0.98\text{ kg/m}^3\approx141\) kg, unos 30 kg menos que el mismo salón a nivel del mar.</p></details></li>
+<li><span class="lvl">Extensión</span>Llene la botella con el CO₂ de una tableta efervescente disuelta en una jeringa, o con el aire exhalado, y mida su densidad. ¿Qué masa molar resulta?</li>
+</ol>
+</section>
+</template>

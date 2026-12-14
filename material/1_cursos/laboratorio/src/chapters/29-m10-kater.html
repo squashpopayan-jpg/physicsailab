@@ -1,0 +1,84 @@
+<template class="chapter-src" data-id="m10" data-num="M10" data-title="Péndulo reversible con una viga Technic" data-part="Parte III · Prácticas de mecánica" data-kits="esp lego" data-short="Una viga Technic de 15 agujeros con un peso en un extremo cuelga de un eje por cualquiera de sus agujeros; la fotocompuerta mide el periodo en cada uno y los dos agujeros con el mismo periodo dan g sin conocer el momento de inercia">
+<p class="lead">Un péndulo físico tiene un problema: su periodo depende del momento de inercia, que es difícil de calcular para un cuerpo real. Henry Kater encontró en 1817 cómo esquivarlo. Si un cuerpo oscila con el mismo periodo colgado de dos puntos distintos a lados opuestos del centro de masa, la distancia entre esos puntos es exactamente el largo del péndulo simple equivalente. Con ese truco se midió \(g\) en todo el mundo durante un siglo. Aquí el péndulo es una viga LEGO con agujeros cada 8 mm: cada agujero es un pivote posible.</p>
+
+<div class="ficha"><div class="ficha-head"><b>Ficha de la práctica</b><span>M10 · 2 horas</span></div><dl>
+<dt>Objetivo</dt><dd>Medir el periodo de un péndulo físico en función de la posición del pivote, encontrar los puntos conjugados y obtener \(g\) con el método de Kater.</dd>
+<dt>Herramientas</dt><dd><span class="kit esp">ESP32</span> con una fotocompuerta · <span class="kit lego">LEGO</span> (viga Technic 1×15, torre con eje horizontal, marco de la fotocompuerta)</dd>
+<dt>Se mide</dt><dd>Periodo de oscilación para cada agujero; posición del centro de masa (equilibrando la viga sobre un borde)</dd>
+<dt>Conceptos</dt><dd>Péndulo físico, momento de inercia, teorema de Steiner, radio de giro, puntos conjugados, centro de oscilación</dd>
+<dt>Costo extra</dt><dd>Un tornillo M3 con dos tuercas (unos 4 g) atornillado en un agujero de la viga</dd>
+</dl></div>
+
+<section>
+<h2>Fundamento</h2>
+<p>Un cuerpo de masa \(M\) que oscila alrededor de un eje a distancia \(d\) de su centro de masa, con radio de giro \(k\) respecto al centro de masa (\(I_{\text{cm}}=Mk^2\)), tiene periodo</p>
+<div class="eq">\[T=2\pi\sqrt{\frac{k^2+d^2}{g\,d}} .\]</div>
+<p>Es el periodo de un péndulo simple de largo \(\ell=d+k^2/d\). Para un mismo \(\ell\) hay dos distancias, \(d_1\) y \(d_2=k^2/d_1\), una a cada lado del centro de masa: los <span class="term">puntos conjugados</span>. La distancia entre ellos es \(d_1+d_2=\ell\), así que</p>
+<div class="eq key" data-name="Péndulo de Kater">\[g=\frac{4\pi^2\,(d_1+d_2)}{T^2},\]</div>
+<p>y basta medir una distancia entre agujeros y un periodo. Como en la viga los agujeros están en posiciones fijas, casi nunca habrá dos con el periodo exactamente igual. La fórmula general de Kater usa dos agujeros con periodos parecidos, \(T_1\) y \(T_2\), a distancias \(h_1\) y \(h_2\) del centro de masa:</p>
+<div class="eq">\[\frac{4\pi^2}{g}=\frac{T_1^2+T_2^2}{2(h_1+h_2)}+\frac{T_1^2-T_2^2}{2(h_1-h_2)} .\]</div>
+<p>El segundo término es pequeño si los periodos se parecen, así que el error al ubicar el centro de masa casi no afecta el resultado. También sirve la linealización de M3: \(T^2d=(4\pi^2/g)\,d^2+4\pi^2k^2/g\).</p>
+</section>
+
+<section>
+<h2>Materiales y montaje</h2>
+<div class="tablewrap narrow"><table class="bom">
+<thead><tr><th>Material</th><th>Cantidad</th></tr></thead>
+<tbody>
+<tr><td>Viga Technic 1×15 (agujeros cada 8.0 mm, unos 3.4 g) con un tornillo M3 y dos tuercas (unos 4 g) en el agujero 12</td><td>1</td></tr>
+<tr><td>Torre de péndulo de M3 con un eje Technic horizontal y dos bujes que impiden que la viga se corra</td><td>1</td></tr>
+<tr><td>Marco de fotocompuerta LEGO en la base, de modo que el extremo libre de la viga corte el haz</td><td>1</td></tr>
+<tr><td>ESP32 con el programa de la fotocompuerta del capítulo 7</td><td>1</td></tr>
+</tbody></table></div>
+<div class="sim" data-sim="lego-modelo" data-model="viga-fisica" data-title="Viga Technic colgada de un eje, con la fotocompuerta abajo"></div>
+<div class="sim" data-sim="conexion" data-cfg="foto" data-title="Conexión del optointerruptor (use la compuerta 1, GPIO 27)"></div>
+<p>Para cambiar de pivote, saque el eje, pase la viga al agujero siguiente y vuelva a poner el eje. Mueva la fotocompuerta para que el haz quede justo debajo del eje en cada caso: el extremo debe cortarlo en el punto más bajo de la oscilación. Ubique el centro de masa equilibrando la viga sobre el canto de una regla y mida su distancia al agujero 1 con el calibrador.</p>
+</section>
+
+<section>
+<h2>Configuración</h2>
+<p>El programa registra el instante de cada interrupción del haz. La viga lo corta dos veces por periodo (una de ida y otra de vuelta): el periodo es el tiempo entre una interrupción y la subsiguiente. Promedie 20 periodos y use amplitudes menores de 5°, para que la corrección por amplitud (\(1+\theta_0^2/16\)) sea menor de una parte en 2000.</p>
+</section>
+
+<section>
+<h2>Experimento virtual</h2>
+<div class="sim" data-sim="m10-kater" data-title="Viga con peso en un extremo colgada de cada agujero" data-layout="below"></div>
+<div class="sim-guide"><ul>
+<li>Elija un agujero, suelte la viga y agregue el periodo a la tabla. Recorra todos los agujeros salvo los dos más cercanos al centro de masa.</li>
+<li>La gráfica de \(T\) contra la posición tiene dos ramas. Busque dos agujeros, uno en cada rama, con periodos casi iguales.</li>
+<li>La simulación aplica la fórmula de Kater al par de agujeros con periodos más parecidos y la linealización de M3 a todos.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Procedimiento</h2>
+<ol class="steps">
+<li><b>Pese</b><p>la viga con el tornillo y ubique su centro de masa.</p></li>
+<li><b>Recorra los agujeros</b><p>del 1 al 15, saltando los que estén a menos de 1 cm del centro de masa (oscilan muy lento y con mucha fricción).</p></li>
+<li><b>Veinte periodos</b><p>por agujero, con amplitud de unos 4°.</p></li>
+<li><b>Repita</b><p>los dos agujeros elegidos para la fórmula de Kater tres veces cada uno.</p></li>
+</ol>
+</section>
+
+<section>
+<h2>Análisis de los datos</h2>
+<ol>
+<li>Grafique \(T\) contra la posición del agujero y marque el centro de masa.</li>
+<li>Elija el par de agujeros conjugados y calcule \(g\) con la fórmula de Kater.</li>
+<li>Grafique \(T^2d\) contra \(d^2\) con todos los agujeros y obtenga \(g\) y \(k\). Compare las dos estimaciones de \(g\) y sus incertidumbres.</li>
+</ol>
+</section>
+
+<section>
+<h2>Preguntas, fuentes de error y extensiones</h2>
+<ol class="problems">
+<li><span class="lvl">Problema</span>Una viga uniforme de 120 mm (sin tornillo) tiene \(k=\ell/\sqrt{12}\). ¿A qué distancia del centro oscila más rápido y con qué periodo? ¿Cuánto vale el periodo colgada a 8 mm del centro?
+<details><summary>Respuesta</summary><p>\(k=120/\sqrt{12}=34.6\) mm. El periodo es mínimo en \(d=k\): \(T=2\pi\sqrt{2k/g}=0.529\) s. A 8 mm, \(T=2\pi\sqrt{(0.008^2+0.0346^2)/(9.777\times0.008)}=0.799\) s.</p></details></li>
+<li><span class="lvl">Concepto</span>¿Por qué el método de Kater no necesita el momento de inercia?
+<details><summary>Respuesta</summary><p>Porque la condición de periodos iguales en dos puntos conjugados impone \(d_1d_2=k^2\): el momento de inercia queda contenido en la distancia entre los puntos, que se mide con una regla.</p></details></li>
+<li><span class="lvl">Concepto</span>Sin el tornillo, la viga es simétrica. ¿Sirve igual para el método de Kater?
+<details><summary>Respuesta</summary><p>No: los agujeros a la misma distancia del centro a cada lado tienen el mismo periodo, pero eso no los hace conjugados (\(d_1=d_2\) sólo si \(d=k\)). El tornillo rompe la simetría y separa las dos ramas de la curva.</p></details></li>
+<li><span class="lvl">Extensión</span>Use dos vigas 1×15 unidas (29 agujeros) y un tornillo que se pueda cambiar de agujero: muévalo hasta que los agujeros 1 y 29 tengan el mismo periodo. Así funcionaban los péndulos reversibles de los institutos geodésicos.</li>
+</ol>
+</section>
+</template>

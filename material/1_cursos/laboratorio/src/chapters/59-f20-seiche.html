@@ -1,0 +1,82 @@
+<template class="chapter-src" data-id="f20" data-num="F20" data-title="La ola que va y viene en una bandeja" data-part="Parte V · Prácticas de fluidos" data-kits="esp cel" data-short="Al inclinar y soltar una bandeja de horno con agua, el agua se mece de lado a lado: el periodo depende de la profundidad, el HC-SR04 lo mide sin tocar el agua y la velocidad de las olas de aguas poco profundas da g">
+<p class="lead">En los lagos y bahías, el viento puede inclinar toda la superficie del agua; cuando se calma, el agua se mece de una orilla a la otra durante horas. Ese vaivén se llama <i>seiche</i>, y su periodo depende sólo del tamaño de la cuenca y de la profundidad. En una bandeja de horno pasa lo mismo en un par de segundos. Es una ola que viaja de un extremo al otro y se refleja, y su velocidad en aguas poco profundas es \(\sqrt{gh}\), la misma fórmula con la que se calcula la velocidad de un tsunami en el océano.</p>
+
+<div class="ficha"><div class="ficha-head"><b>Ficha de la práctica</b><span>F20 · 1.5 horas</span></div><dl>
+<dt>Objetivo</dt><dd>Medir el periodo del modo fundamental de oscilación del agua en una bandeja rectangular para distintas profundidades y obtener \(g\) a partir de la velocidad de las ondas en aguas someras.</dd>
+<dt>Herramientas</dt><dd><span class="kit esp">ESP32</span> con el sensor ultrasónico HC-SR04 apuntando al agua · <span class="kit cel">Celular</span> (video lateral como alternativa)</dd>
+<dt>Se mide</dt><dd>Altura de la superficie en un extremo contra el tiempo; profundidad del agua; largo interno de la bandeja</dd>
+<dt>Conceptos</dt><dd>Ondas de gravedad, aguas someras y profundas, relación de dispersión, ondas estacionarias, modos normales</dd>
+<dt>Costo extra</dt><dd>Bandeja de horno rectangular de paredes rectas (unos 40 × 28 cm), colorante</dd>
+</dl></div>
+
+<section>
+<h2>Fundamento</h2>
+<p>En el modo fundamental, la superficie sube en un extremo mientras baja en el otro, con un nodo en el centro: la bandeja contiene media longitud de onda, \(\lambda=2L\). El periodo es el tiempo que tarda una ola en ir y volver, \(T=2L/c\). Las ondas de gravedad cumplen la relación de dispersión</p>
+<div class="eq">\[\omega^2=g\,k\tanh(kh),\qquad k=\frac{\pi}{L}.\]</div>
+<p>Si el agua es poco profunda comparada con la longitud de onda (\(kh\ll1\)), \(\tanh(kh)\approx kh\) y la velocidad de la onda no depende de su longitud:</p>
+<div class="eq key" data-name="Seiche en aguas someras">\[c=\frac{2L}{T}=\sqrt{gh},\qquad c^2=g\,h .\]</div>
+<p>La gráfica de \(c^2\) contra \(h\) es una recta de pendiente \(g\) mientras el agua sea somera; para profundidades mayores se curva hacia abajo. Con una bandeja de 40 cm, la diferencia entre las dos fórmulas es del 0.2 % a 1.5 cm de profundidad y del 3.6 % a 6 cm.</p>
+</section>
+
+<section>
+<h2>Materiales y montaje</h2>
+<div class="tablewrap narrow"><table class="bom">
+<thead><tr><th>Material</th><th>Cantidad</th></tr></thead>
+<tbody>
+<tr><td>Bandeja rectangular de paredes rectas sobre una mesa nivelada (revise con el inclinómetro)</td><td>1</td></tr>
+<tr><td>HC-SR04 sostenido 15 cm sobre el agua, a 3 cm de un extremo, apuntando hacia abajo (en una torre LEGO)</td><td>1</td></tr>
+<tr><td>ESP32 con el programa del HC-SR04 del capítulo 7 (unas 25 lecturas por segundo)</td><td>1</td></tr>
+<tr><td>Jarra graduada para agregar agua; regla para la profundidad</td><td>1</td></tr>
+</tbody></table></div>
+<div class="sim" data-sim="conexion" data-cfg="hcsr04" data-title="Conexión del HC-SR04 con divisor de voltaje"></div>
+<p>La profundidad se calcula mejor con el volumen que con la regla: \(h=V/(L\,W)\), con el largo y el ancho internos de la bandeja. Cerca de las paredes el agua forma meniscos; por eso conviene medir \(L\) por dentro, en el fondo.</p>
+</section>
+
+<section>
+<h2>Configuración</h2>
+<p>Use el programa del HC-SR04 del capítulo 7 tal como está: con <code>delay(30)</code> entrega unas 25 lecturas por segundo. Cada lectura tiene un ruido de 1 a 3 mm, pero con amplitudes de 5 a 10 mm el periodo sale con precisión porque se mide en muchos ciclos. Para excitar el modo fundamental, levante un extremo de la bandeja un centímetro y suéltelo, o empuje el agua con una tabla tan ancha como la bandeja.</p>
+</section>
+
+<section>
+<h2>Experimento virtual</h2>
+<div class="sim" data-sim="f20-seiche" data-title="Agua meciéndose en una bandeja con un HC-SR04 encima" data-layout="below"></div>
+<div class="sim-guide"><ul>
+<li>Suelte la bandeja y espere el registro de 20 s: el pico del espectro da la frecuencia del modo fundamental.</li>
+<li>Cambie la profundidad de 0.5 a 6 cm. La recta de \(c^2\) contra \(h\) con los puntos someros da \(g\); los profundos se quedan por debajo.</li>
+<li>Cada fila calcula también \(g\) con la fórmula completa con \(\tanh\): debe salir constante en todas las profundidades.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Procedimiento</h2>
+<ol class="steps">
+<li><b>Mida</b><p>el largo y el ancho internos de la bandeja.</p></li>
+<li><b>Primera profundidad:</b><p>agregue 500 mL (unos 0.5 cm), espere a que se calme y registre tres oscilaciones de 20 s.</p></li>
+<li><b>Agregue agua</b><p>de a 500 mL hasta unos 6 cm, registrando en cada paso.</p></li>
+<li><b>Compruebe el nodo:</b><p>con el sensor en el centro de la bandeja, la oscilación fundamental casi desaparece.</p></li>
+</ol>
+</section>
+
+<section>
+<h2>Análisis de los datos</h2>
+<ol>
+<li>Calcule \(c=2L/T\) para cada profundidad y grafique \(c^2\) contra \(h\).</li>
+<li>Ajuste una recta por el origen con los puntos de \(h\le2\) cm y obtenga \(g\). ¿Cuánto baja \(g\) si incluye los de 3 y 4 cm?</li>
+<li>Con la fórmula completa, calcule \(g=\omega^2/(k\tanh kh)\) para todos los puntos y promedie.</li>
+<li>Estime el amortiguamiento con la envolvente: ¿se apaga más rápido el agua poco profunda?</li>
+</ol>
+</section>
+
+<section>
+<h2>Preguntas, fuentes de error y extensiones</h2>
+<ol class="problems">
+<li><span class="lvl">Problema</span>En una bandeja de 40 cm con 1.5 cm de agua, ¿qué periodo predice la fórmula de aguas someras? ¿Y con 6 cm de agua, con las dos fórmulas?
+<details><summary>Respuesta</summary><p>Con 1.5 cm: \(T=2L/\sqrt{gh}=0.80/\sqrt{9.777\times0.015}=2.09\) s (la fórmula completa da 2.094 s). Con 6 cm: 1.044 s la somera y 1.082 s la completa, un 3.6 % más.</p></details></li>
+<li><span class="lvl">Concepto</span>¿Por qué un tsunami viaja a 700 km/h en el océano y se frena al llegar a la costa?
+<details><summary>Respuesta</summary><p>Su longitud de onda es de cientos de kilómetros, así que incluso el océano de 4 km es «somero» para él: \(c=\sqrt{gh}=\sqrt{9.8\times4000}\approx200\) m/s. Al llegar a la plataforma continental, \(h\) disminuye, la ola se frena, se acorta y crece en altura.</p></details></li>
+<li><span class="lvl">Concepto</span>¿Qué pasa con el periodo si se usa la bandeja a lo ancho (28 cm) en lugar de a lo largo?
+<details><summary>Respuesta</summary><p>El periodo es proporcional a la longitud de la cuenca: baja en la proporción 28/40. Si se excita mal la bandeja, aparecen los dos modos a la vez y el espectro muestra dos picos.</p></details></li>
+<li><span class="lvl">Extensión</span>Excite el segundo modo (dos nodos, \(\lambda=L\)) empujando el agua en el centro con un vaivén al ritmo correcto. Su frecuencia no es el doble de la fundamental cuando el agua es profunda: es la dispersión.</li>
+</ol>
+</section>
+</template>

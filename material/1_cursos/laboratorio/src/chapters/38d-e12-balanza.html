@@ -1,0 +1,84 @@
+<template class="chapter-src" data-id="e12" data-num="E12" data-title="Balanza de corriente: F = BIL" data-part="Parte IV · Prácticas de electromagnetismo" data-kits="esp lego" data-short="Un alambre fijo pasa entre dos imanes que descansan sobre la celda de carga: al circular corriente, la reacción de la fuerza magnética cambia el peso de los imanes en fracciones de gramo; el INA219 mide la corriente y la recta F contra IL da el campo B">
+<p class="lead">Hasta 2019, el amperio se definía con una fuerza: la que se ejercen dos alambres con corriente. Las balanzas de corriente de los laboratorios de metrología pesaban esa fuerza. En esta práctica la idea es la misma, al revés: el alambre queda fijo y los imanes descansan sobre la celda de carga. Por la tercera ley de Newton, la fuerza que el campo ejerce sobre el alambre tiene una reacción igual y opuesta sobre los imanes, y la celda la pesa.</p>
+
+<div class="ficha"><div class="ficha-head"><b>Ficha de la práctica</b><span>E12 · 2 horas</span></div><dl>
+<dt>Objetivo</dt><dd>Comprobar que la fuerza sobre un conductor es proporcional a la corriente y a la longitud dentro del campo, y medir el campo magnético entre los imanes.</dd>
+<dt>Herramientas</dt><dd><span class="kit esp">ESP32</span> con la celda de carga (HX711) y el INA219 · <span class="kit lego">LEGO</span> (torre con brazo que sostiene el alambre, columna de la celda)</dd>
+<dt>Se mide</dt><dd>Cambio de la lectura de la balanza al invertir la corriente; corriente</dd>
+<dt>Conceptos</dt><dd>Fuerza de Lorentz sobre una corriente, tercera ley de Newton, campo de un imán, efectos de borde, eliminación de errores sistemáticos por inversión</dd>
+<dt>Costo extra</dt><dd>Imanes de neodimio de 10×10×5 mm (cuatro pares), una pieza de acero en U (o una tira de lámina doblada), alambre de cobre rígido de 1.5 mm, resistencias de cemento de 10 W</dd>
+</dl></div>
+
+<section>
+<h2>Fundamento</h2>
+<p>Un tramo recto de conductor de longitud \(L\) por el que circula una corriente \(I\), perpendicular a un campo uniforme \(B\), recibe la fuerza</p>
+<div class="eq key" data-name="Fuerza sobre una corriente">\[F=B\,I\,L .\]</div>
+<p>La fuerza es vertical si el alambre es horizontal y el campo va de un imán al otro, también horizontal. Los imanes reciben \(-F\): la balanza marca \(\Delta m=\pm BIL/g\) según el sentido de la corriente.</p>
+<p>La corriente calienta el alambre y el aire alrededor; la corriente de convección empuja un poco los imanes y la lectura deriva. Ese efecto no depende del sentido de la corriente, y la fuerza magnética sí. Por eso se mide con las dos polaridades:</p>
+<div class="eq">\[F=\frac{(m_+-m_-)\,g}{2} .\]</div>
+<p>El campo no termina en el borde de los imanes: se extiende un poco hacia los lados, de modo que la longitud efectiva es \(L+\Delta L\). Con varios largos (uno, dos, tres o cuatro pares de imanes en fila), la pendiente de \(F\) contra \(I\) crece en línea recta con \(L\): la pendiente de esa recta es \(B\) y su corte, \(B\,\Delta L\).</p>
+</section>
+
+<section>
+<h2>Materiales y montaje</h2>
+<div class="tablewrap narrow"><table class="bom">
+<thead><tr><th>Material</th><th>Cantidad</th></tr></thead>
+<tbody>
+<tr><td>Celda de carga de 1 kg en voladizo sobre una columna LEGO, con el soporte de acero en U atornillado en su extremo</td><td>1</td></tr>
+<tr><td>Imanes de 10×10×5 mm pegados en las dos caras internas de la U, enfrentando norte con sur (se atraen a través del hueco de 6 mm)</td><td>4 pares</td></tr>
+<tr><td>Alambre de cobre rígido de 1.5 mm doblado en U, sostenido desde el brazo de la torre: el tramo horizontal pasa por el hueco sin tocar nada</td><td>1</td></tr>
+<tr><td>Cargador de 5 V y 2 A con resistencias de cemento de 10 W: 3.3, 4.7, 6.8, 10 y 22 Ω</td><td>1</td></tr>
+<tr><td>Módulo INA219 en serie con el alambre</td><td>1</td></tr>
+</tbody></table></div>
+<div class="sim" data-sim="lego-modelo" data-model="balanza-corriente" data-title="Balanza de corriente sobre la celda de carga"></div>
+<div class="sim" data-sim="conexion" data-cfg="ina219" data-title="El INA219 en serie con el alambre"></div>
+<p>La celda y el INA219 se leen con la misma ESP32: el HX711 usa dos pines propios y el INA219 el bus I²C. El alambre no debe tocar los imanes ni la U: si los toca, la celda mide también el empuje del alambre. Use cables delgados y sueltos entre el alambre y la fuente, sujetos a la torre, nunca a la parte que pesa.</p>
+<div class="box warn">Con 3.3 Ω la resistencia disipa 7.5 W y se calienta: deje la corriente encendida sólo unos segundos por lectura y no toque la resistencia.</div>
+</section>
+
+<section>
+<h2>Configuración</h2>
+<p>Combine los dos programas del capítulo 7, el de la balanza y el del INA219: cada segundo, imprima <code>get_units(5)</code> y <code>getCurrent_mA()</code>. Tare con la corriente apagada. Para cada resistencia: encienda, espere 2 s, anote; invierta los caimanes, espere 2 s, anote; apague.</p>
+</section>
+
+<section>
+<h2>Experimento virtual</h2>
+<div class="sim" data-sim="e12-balanza" data-title="Imanes sobre la celda y alambre con corriente" data-layout="below"></div>
+<div class="sim-guide"><ul>
+<li>Elija la resistencia y pulse «Medir con +I y −I»: la balanza cambia unas décimas de gramo y cambia de signo con la corriente. Note que las dos lecturas no son simétricas: es el calentamiento.</li>
+<li>Haga cinco corrientes con cada número de pares de imanes.</li>
+<li>Pase a «pendiente contra L»: el corte de esa recta mide cuánto se extiende el campo fuera de los imanes.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Procedimiento</h2>
+<ol class="steps">
+<li><b>Mida</b><p>el largo de cada fila de imanes con el calibrador.</p></li>
+<li><b>Cinco corrientes</b><p>con cada largo, dos polaridades, tres repeticiones.</p></li>
+<li><b>Campo:</b><p>si tiene un celular con magnetómetro, no lo meta en el hueco (se satura con unos 2 mT); use el valor de la balanza.</p></li>
+</ol>
+</section>
+
+<section>
+<h2>Análisis de los datos</h2>
+<ol>
+<li>Para cada largo, grafique \(F\) contra \(I\) y ajuste una recta por el origen: la pendiente es \(B(L+\Delta L)\).</li>
+<li>Grafique las pendientes contra \(L\): la pendiente es \(B\) y el corte \(B\,\Delta L\).</li>
+<li>Con el promedio \((m_++m_-)/2\), estime cuánto pesa el efecto del calentamiento a cada corriente. ¿Crece como \(I\) o como \(I^2\)?</li>
+</ol>
+</section>
+
+<section>
+<h2>Preguntas, fuentes de error y extensiones</h2>
+<ol class="problems">
+<li><span class="lvl">Problema</span>Entre los imanes hay 0.25 T y el alambre lleva 1.5 A a lo largo de 2.0 cm. ¿Cuánto cambia la lectura de la balanza?
+<details><summary>Respuesta</summary><p>\(F=0.25\times1.5\times0.020=7.5\times10^{-3}\) N, que la balanza muestra como \(7.5\times10^{-3}/9.777=0.77\) g.</p></details></li>
+<li><span class="lvl">Problema</span>Con 1.5 A y 2.0 cm de imanes, la balanza marca +1.02 g con una polaridad y −0.52 g con la otra. ¿Cuánto vale \(B\)? ¿Qué parte de la lectura es calentamiento?
+<details><summary>Respuesta</summary><p>\(F=(1.02+0.52)/2\times9.777\times10^{-3}=7.53\) mN y \(B=7.53\times10^{-3}/(1.5\times0.020)=0.251\) T. El calentamiento suma \((1.02-0.52)/2=0.25\) g en las dos lecturas.</p></details></li>
+<li><span class="lvl">Concepto</span>¿Por qué la balanza pesa la fuerza sobre el alambre si el alambre no está sobre ella?
+<details><summary>Respuesta</summary><p>Por la tercera ley: el campo del imán empuja el alambre y la corriente del alambre empuja al imán con la fuerza opuesta. Es lo que hace un motor eléctrico, visto desde el estator.</p></details></li>
+<li><span class="lvl">Extensión</span>Alimente el alambre con corriente alterna de baja frecuencia (la ESP32 conmutando un puente H) y registre la celda a 80 Hz: la fuerza oscila a la misma frecuencia y el calentamiento se separa por el espectro.</li>
+</ol>
+</section>
+</template>

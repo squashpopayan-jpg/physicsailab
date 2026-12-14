@@ -3335,9 +3335,11 @@
     // JUEGO 6: CIRCUITO GOLDBERG 3D (REACCIONES EN CADENA & PLANCK.JS)
     // =========================================================================
     const GoldbergGame = {
+        _container: null,
         init(container) {
+            this._container = container;
             container.innerHTML = `
-                <div style="position:relative; width:100%; height:640px; border-radius:14px; overflow:hidden; border:1px solid rgba(255,200,61,0.3); background:#101528; box-shadow:0 12px 36px rgba(0,0,0,0.45);">
+                <div style="position:relative; width:100%; height:min(74vh, 660px); min-height:520px; border-radius:14px; overflow:hidden; border:1px solid rgba(255,200,61,0.3); background:#101528; box-shadow:0 12px 36px rgba(0,0,0,0.45);">
                     <div style="position:absolute; top:12px; right:14px; z-index:10; display:flex; gap:8px;">
                         <a href="/juegos/goldberg/index.html" target="_blank" class="btn btn-secondary" style="font-size:0.78rem; padding:0.4rem 0.85rem; background:rgba(16,21,40,0.9); border-color:#ffc83d; color:#ffc83d; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:5px; border-radius:8px;">
                             <span>↗️</span> <strong>Pantalla Completa</strong>
@@ -3347,7 +3349,38 @@
                 </div>
             `;
         },
-        destroy() {}
+        destroy() {
+            if (this._container) {
+                this._container.innerHTML = '';
+                this._container = null;
+            }
+        }
+    };
+
+    // =========================================================================
+    // JUEGO 7: BILLAR CON FÍSICA 3D (CARAMBOLA, TRES BANDAS & 20 LECCIONES)
+    // =========================================================================
+    const BillarGame = {
+        _container: null,
+        init(container) {
+            this._container = container;
+            container.innerHTML = `
+                <div style="position:relative; width:100%; height:min(78vh, 720px); min-height:560px; border-radius:14px; overflow:hidden; border:1px solid rgba(56,189,248,0.35); background:#15181b; box-shadow:0 12px 36px rgba(0,0,0,0.45);">
+                    <div style="position:absolute; top:10px; right:12px; z-index:10; display:flex; gap:8px;">
+                        <a href="/juegos/billar/index.html" target="_blank" class="btn btn-secondary" style="font-size:0.78rem; padding:0.4rem 0.85rem; background:rgba(15,23,42,0.9); border-color:#38bdf8; color:#38bdf8; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:5px; border-radius:8px;">
+                            <span>↗️</span> <strong>Pantalla Completa</strong>
+                        </a>
+                    </div>
+                    <iframe src="/juegos/billar/index.html" style="width:100%; height:100%; border:none; display:block;" title="Billar con Física 3D - Carambola y Tres Bandas" allow="autoplay; fullscreen"></iframe>
+                </div>
+            `;
+        },
+        destroy() {
+            if (this._container) {
+                this._container.innerHTML = '';
+                this._container = null;
+            }
+        }
     };
 
     // Public Switcher
@@ -3358,6 +3391,7 @@
         else if (currentGame === 'snake') QuantumSnakeGame.destroy();
         else if (currentGame === 'pacman') PacCoulombGame.destroy();
         else if (currentGame === 'goldberg') GoldbergGame.destroy();
+        else if (currentGame === 'billar') BillarGame.destroy();
 
         currentGame = gameId;
         playSound('click');
@@ -3375,6 +3409,7 @@
         else if (gameId === 'snake') QuantumSnakeGame.init(arena);
         else if (gameId === 'pacman') PacCoulombGame.init(arena);
         else if (gameId === 'goldberg') GoldbergGame.init(arena);
+        else if (gameId === 'billar') BillarGame.init(arena);
     };
 
     window.CannonGame = CannonGame;
@@ -3383,6 +3418,7 @@
     window.QuantumSnakeGame = QuantumSnakeGame;
     window.PacCoulombGame = PacCoulombGame;
     window.GoldbergGame = GoldbergGame;
+    window.BillarGame = BillarGame;
 
     // Inicialización inteligente y ahorro de CPU: Los bucles a 60fps solo se ejecutan
     // cuando el usuario ingresa visualmente a la sección de juegos.
@@ -3409,6 +3445,10 @@
             } else if (currentGame === 'pacman' && PacCoulombGame.animId) {
                 cancelAnimationFrame(PacCoulombGame.animId);
                 PacCoulombGame.animId = null;
+            } else if (currentGame === 'goldberg') {
+                GoldbergGame.destroy();
+            } else if (currentGame === 'billar') {
+                BillarGame.destroy();
             }
             return;
         }
@@ -3422,6 +3462,8 @@
             else if (currentGame === 'circuit' && !CircuitGame.animId) CircuitGame.loop();
             else if (currentGame === 'snake' && !QuantumSnakeGame.animId) QuantumSnakeGame.loop();
             else if (currentGame === 'pacman' && !PacCoulombGame.animId) PacCoulombGame.loop();
+            else if (currentGame === 'goldberg' && !arena.children.length) GoldbergGame.init(arena);
+            else if (currentGame === 'billar' && !arena.children.length) BillarGame.init(arena);
         }
     }
     window.ensurePhysicsGameStarted = ensureGameStarted;

@@ -1,0 +1,84 @@
+<template class="chapter-src" data-id="f14" data-num="F14" data-title="Ley de Poiseuille con agujas romas" data-part="Parte V · Prácticas de fluidos" data-kits="esp lego" data-short="La botella de Mariotte empuja agua o glicerina por agujas romas de dispensar; la celda de carga mide caudales de décimas de mililitro por segundo y la cuarta potencia del radio salta a la vista">
+<p class="lead">Por una aguja fina el agua no corre, gotea. La razón es la viscosidad: el líquido pegado a la pared no se mueve y cada capa frena a la siguiente. Jean Poiseuille, un médico que estudiaba la circulación de la sangre, descubrió en 1840 que el caudal crece con la cuarta potencia del radio: una aguja de la mitad del grosor deja pasar dieciséis veces menos líquido. Con las agujas romas de dispensar (las de pegante o tinta), una botella de Mariotte y la celda de carga, la ley se comprueba sobre la mesa.</p>
+
+<div class="ficha"><div class="ficha-head"><b>Ficha de la práctica</b><span>F14 · 2 horas</span></div><dl>
+<dt>Objetivo</dt><dd>Comprobar que el caudal por un tubo delgado es proporcional a la diferencia de presión y a la cuarta potencia del radio, medir la viscosidad del agua y de una mezcla de glicerina, y reconocer cuándo deja de valer la ley.</dd>
+<dt>Herramientas</dt><dd><span class="kit esp">ESP32</span> con la celda de carga (y el DS18B20 para la temperatura) · <span class="kit lego">LEGO</span> (torre de la botella de Mariotte de F12)</dd>
+<dt>Se mide</dt><dd>Masa recogida contra el tiempo; altura de presión \(h\); temperatura del líquido</dd>
+<dt>Conceptos</dt><dd>Viscosidad, flujo laminar, perfil parabólico, número de Reynolds, pérdidas de entrada</dd>
+<dt>Costo extra</dt><dd>Agujas romas de dispensar de calibres 18, 20, 22 y 25 G y 38 mm de largo (unos $2 000 cada una), glicerina</dd>
+</dl></div>
+
+<section>
+<h2>Fundamento</h2>
+<p>En un tubo de radio \(r\) y largo \(L\), con una diferencia de presión \(\Delta p\) entre sus extremos, el flujo laminar tiene un perfil de velocidades parabólico y el caudal es</p>
+<div class="eq key" data-name="Ley de Poiseuille">\[Q=\frac{\pi r^4}{8\eta L}\,\Delta p .\]</div>
+<p>Con la botella de Mariotte, \(\Delta p=\rho g h\), donde \(h\) es la altura del extremo del pitillo sobre la salida de la aguja. Una gráfica de \(Q\) contra \(h\) debe ser una recta por el origen, de pendiente \(\pi r^4\rho g/(8\eta L)\), de donde sale la viscosidad \(\eta\).</p>
+<p>La ley supone que todo el empuje se gasta en vencer la viscosidad. Pero el líquido también tiene que acelerarse para entrar en la aguja y sale con energía cinética. Con esa corrección</p>
+<div class="eq">\[h=\frac{8\eta L}{\pi r^4\rho g}\,Q+K\,\frac{v^2}{2g},\qquad K\approx2.2,\]</div>
+<p>y la recta se curva hacia abajo cuando la velocidad es grande. El <span class="term">número de Reynolds</span> \(\mathrm{Re}=\rho vD/\eta\) dice cuál término domina: con \(\mathrm{Re}\) menor que unos 300 la corrección es pequeña; por encima de unos 2000, el flujo se vuelve turbulento.</p>
+</section>
+
+<section>
+<h2>Materiales y montaje</h2>
+<div class="tablewrap narrow"><table class="bom">
+<thead><tr><th>Material</th><th>Cantidad</th></tr></thead>
+<tbody>
+<tr><td>Botella de Mariotte de F12 sobre su torre LEGO, con un tapón perforado abajo donde se enrosca la aguja (adaptador Luer)</td><td>1</td></tr>
+<tr><td>Agujas romas de 38 mm, calibres 18 G (0.84 mm interno), 20 G (0.60 mm), 22 G (0.41 mm) y 25 G (0.26 mm)</td><td>4</td></tr>
+<tr><td>Celda de carga con HX711 y recipiente con un poco de aceite encima del agua (evita la evaporación)</td><td>1</td></tr>
+<tr><td>DS18B20 sumergido en la botella</td><td>1</td></tr>
+<tr><td>Glicerina líquida de farmacia, mezclada mitad y mitad en masa con agua</td><td>250 g</td></tr>
+</tbody></table></div>
+<div class="sim" data-sim="lego-modelo" data-model="mariotte" data-title="La misma botella de Mariotte de F12, con la aguja horizontal en la salida"></div>
+<div class="sim" data-sim="conexion" data-cfg="hx711" data-title="Celda de carga y HX711"></div>
+<p>La aguja sale horizontal y su punta queda sobre el recipiente pesado. El diámetro interno nominal de las agujas tiene tolerancias de hasta ±10 %, y como aparece a la cuarta potencia, es la mayor fuente de error: si puede, mídalo pesando el agua que llena la aguja o con un alambre calibrado.</p>
+</section>
+
+<section>
+<h2>Configuración</h2>
+<p>Use el programa de la balanza con <code>get_units(5)</code> (2 lecturas por segundo, menos ruido): los caudales son de 0.01 a 1 g/s. Registre 30 s o más para cada punto y ajuste una recta a la masa contra el tiempo. Anote la temperatura: la viscosidad del agua baja un 2.5 % por cada grado.</p>
+</section>
+
+<section>
+<h2>Experimento virtual</h2>
+<div class="sim" data-sim="f14-poiseuille" data-title="Caudal por agujas romas con altura constante" data-layout="below"></div>
+<div class="sim-guide"><ul>
+<li>Con agua y la aguja 22 G, mida a seis alturas entre 5 y 40 cm. La recta de \(Q\) contra \(h\) da la viscosidad.</li>
+<li>Cambie a la aguja 18 G: el número de Reynolds sube a cientos y la gráfica se curva. ¿Qué viscosidad saldría si se ignorara?</li>
+<li>Con la mezcla de glicerina el flujo vuelve a ser laminar en todas las agujas. Compare el caudal de 18 G y 22 G a la misma altura: el cociente debería ser \((0.84/0.41)^4\approx17.6\). Con la 25 G y glicerina el caudal es tan pequeño que hace falta registrar varios minutos.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Procedimiento</h2>
+<ol class="steps">
+<li><b>Purgue</b><p>la aguja: deje correr el líquido hasta que no salgan burbujas. Una burbuja dentro de la aguja cambia el caudal por completo.</p></li>
+<li><b>Altura de presión:</b><p>mida \(h\) desde el extremo del pitillo hasta la punta de la aguja.</p></li>
+<li><b>Seis alturas</b><p>para una aguja, moviendo el pitillo, con 30 s de registro cada una.</p></li>
+<li><b>Cuatro agujas</b><p>a una misma altura (20 cm), con agua y con la mezcla de glicerina.</p></li>
+</ol>
+</section>
+
+<section>
+<h2>Análisis de los datos</h2>
+<ol>
+<li>Grafique \(Q\) contra \(h\) para cada aguja. Ajuste una recta usando sólo los puntos con \(\mathrm{Re}<300\) y obtenga \(\eta\).</li>
+<li>Grafique \(\ln Q\) contra \(\ln r\) con las cuatro agujas a la misma altura: la pendiente debe ser 4.</li>
+<li>Compare la viscosidad del agua con el valor de tabla a la temperatura medida (1.00 mPa·s a 20 °C) y la de la mezcla con 6.0 mPa·s.</li>
+</ol>
+</section>
+
+<section>
+<h2>Preguntas, fuentes de error y extensiones</h2>
+<ol class="problems">
+<li><span class="lvl">Problema</span>Una aguja 22 G (radio interno 0.205 mm) de 38 mm lleva agua a 20 °C con \(h=30\) cm. ¿Qué caudal predice Poiseuille? Si se miden 0.050 mL/s, ¿qué viscosidad resulta y por qué sale alta?
+<details><summary>Respuesta</summary><p>\(Q=\pi r^4\rho gh/(8\eta L)=0.053\) mL/s. Con 0.050 mL/s, \(\eta=1.07\) mPa·s, un 7 % por encima de la tabla: el término cinético (\(v=0.38\) m/s, \(\mathrm{Re}\approx160\)) se come parte de la altura y la ley pura atribuye esa pérdida a la viscosidad.</p></details></li>
+<li><span class="lvl">Concepto</span>Si el radio de una arteria disminuye un 20 % por una placa, ¿cuánto debe subir la presión para mantener el mismo caudal?
+<details><summary>Respuesta</summary><p>\(Q\propto r^4\Delta p\): con \(r\to0.8r\), \(r^4\to0.41r^4\), así que \(\Delta p\) debe multiplicarse por 2.4.</p></details></li>
+<li><span class="lvl">Concepto</span>¿Por qué se pone una capa de aceite sobre el agua del recipiente?
+<details><summary>Respuesta</summary><p>Con caudales de 0.05 g/s, la evaporación de un recipiente abierto (de 0.0001 a 0.001 g/s, según las corrientes de aire) puede ser un error de hasta el 2 %. El aceite la detiene.</p></details></li>
+<li><span class="lvl">Extensión</span>Caliente el agua de la botella a 30, 40 y 50 °C y mida la caída de la viscosidad con la temperatura. Compare con la fórmula empírica \(\eta=2.414\times10^{-5}\cdot10^{247.8/(T-140)}\) Pa·s (\(T\) en kelvin).</li>
+</ol>
+</section>
+</template>
