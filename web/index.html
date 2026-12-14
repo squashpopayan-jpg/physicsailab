@@ -902,22 +902,37 @@
     <script>
         (function () {
             var activeIdx = -1;
+            var STOP = { el:1, la:1, los:1, las:1, un:1, una:1, de:1, del:1, al:1, a:1, y:1, o:1, en:1, para:1, por:1, con:1, sin:1, sobre:1 };
             var ALIASES = {
-                diagnosticas: ['colegio', 'colegios', 'universidad', 'matematicas 6', 'matematicas 7', 'matematicas 8', 'matematicas 9', 'matematicas 10', 'calculo', 'algebra', 'pruebas', 'kr20'],
-                billar: ['carambola', 'tres bandas', 'juego', '3d'],
-                goldberg: ['rube', 'juego', '2d', 'maquina'],
-                calibre: ['vernier', 'micrometro', 'metrologia'],
-                squash: ['fabrica', 'raqueta', 'bola', 'cuerda', 'arbitraje', 'wsf', 'biomecanica'],
+                diagnosticas: ['colegio', 'colegios', 'matematicas 6', 'matematicas 7', 'matematicas 8', 'matematicas 9', 'matematicas 10', 'kr20', 'formas'],
+                billar: ['carambola', 'tres bandas', 'pool'],
+                calibre: ['calibrador', 'vernier', 'micrometro', 'metrologia', 'pie de rey'],
+                squash_sim: ['squash', 'biomecanica'],
+                fabrica: ['squash', 'raqueta', 'raquetas', 'bolas', 'cuerdas', 'encordado'],
+                squash_arbitraje: ['arbitraje', 'squash', 'wsf'],
                 kids: ['ninos', 'infantil', 'familia'],
-                arduino: ['esp32', 'oled', 'murcielago', 'circuitos'],
+                arduino: ['esp32', 'circuitos vivos'],
+                esp32_display: ['esp32', 'oled', 'murcielago', 'cyd', 'hc sr04'],
                 protoboard: ['spice', 'circuitos', 'electronica'],
                 instalacion: ['retie', 'obra electrica', 'ntc 2050'],
-                cuantica: ['moderna', 'schrodinger', 'relatividad', 'einstein'],
-                fluidos: ['venturi', 'bernoulli', 'pendulo', 'mecanica']
+                cuantica: ['schrodinger', 'efecto tunel'],
+                moderna: ['relatividad', 'einstein'],
+                venturi: ['bernoulli', 'fluidos'],
+                labfluidos: ['fluidos', 'viscosidad', 'arquimedes']
             };
 
             function norm(s) {
-                return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+                return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[ºª°]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+            }
+
+            function stripNums(arr) {
+                return (arr || []).map(function (t) { return String(t || '').replace(/^\s*\d{1,2}\s*[.):-]\s*/, ''); }).join(' ');
+            }
+
+            function hasToken(hay, tok) {
+                if (!hay || !tok) return false;
+                if (tok.length <= 3) return (' ' + hay + ' ').indexOf(' ' + tok + ' ') !== -1;
+                return (' ' + hay + ' ').indexOf(' ' + tok) !== -1;
             }
 
             function collectItems() {
@@ -932,7 +947,7 @@
                         tag: (c.esLaboratorio || c.accesoLibre || c.precioCOP === 0) ? 'Acceso Libre ↗' : 'Curso ↗',
                         href: c.demoPath || ('/plataforma.html?q=' + encodeURIComponent(c.titulo) + '#cursos'),
                         external: !!c.demoPath,
-                        hay: norm([c.titulo, c.categoria, c.modulos, c.descripcion, (c.temas || []).join(' '), c.id, extra].join(' ')),
+                        hay: norm([c.titulo, c.categoria, c.modulos, c.descripcion, stripNums(c.temas), c.id, extra].join(' ')),
                         titleNorm: norm(c.titulo)
                     });
                 });
@@ -943,7 +958,7 @@
                         tag: '🎨 Cómic PDF',
                         href: cm.pdfPath || '/plataforma.html#comics',
                         external: !!cm.pdfPath,
-                        hay: norm(['comic', cm.titulo, cm.categoria, cm.descripcion].join(' ')),
+                        hay: norm(['comic comics', cm.titulo, cm.categoria, cm.descripcion].join(' ')),
                         titleNorm: norm(cm.titulo)
                     });
                 });
@@ -954,7 +969,7 @@
                         tag: '🎙️ Podcast',
                         href: pd.audioPath || '/plataforma.html#podcasts',
                         external: !!pd.audioPath,
-                        hay: norm(['podcast spotify audio', pd.titulo, pd.descripcion].join(' ')),
+                        hay: norm(['podcast podcasts spotify', pd.titulo, pd.descripcion].join(' ')),
                         titleNorm: norm(pd.titulo)
                     });
                 });
@@ -988,17 +1003,19 @@
             function findMatches(q) {
                 var qn = norm(q);
                 if (qn.length < 2) return [];
-                var tokens = qn.split(' ').filter(Boolean);
+                var rawTokens = qn.split(' ').filter(Boolean);
+                var tokens = rawTokens.filter(function (t) { return !STOP[t]; });
+                if (!tokens.length) tokens = rawTokens;
                 var scored = [];
                 collectItems().forEach(function (it) {
                     var sc = 0;
-                    if (it.titleNorm === qn) sc += 200;
-                    else if (it.titleNorm.indexOf(qn) !== -1) sc += 120;
-                    else if (it.hay.indexOf(qn) !== -1) sc += 60;
+                    if (it.titleNorm === qn) sc += 250;
+                    else if (it.titleNorm.indexOf(qn) !== -1) sc += 140;
+                    else if (hasToken(it.hay, qn)) sc += 60;
                     var hits = 0;
                     tokens.forEach(function (t) {
-                        if (it.titleNorm.indexOf(t) !== -1) { sc += 50; hits++; }
-                        else if (it.hay.indexOf(t) !== -1) { sc += 20; hits++; }
+                        if (hasToken(it.titleNorm, t)) { sc += 65; hits++; }
+                        else if (hasToken(it.hay, t)) { sc += 22; hits++; }
                     });
                     if (hits === tokens.length && sc > 0) scored.push({ it: it, sc: sc });
                 });

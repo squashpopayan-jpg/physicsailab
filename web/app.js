@@ -44,108 +44,111 @@ function damerauLevenshtein(a, b) {
 function computeWordSimilarity(token, word) {
     if (!token || !word) return 0;
     if (token === word) return 1.0;
-    if (word.startsWith(token) && token.length >= 3) return 0.95;
-    if (word.includes(token) && token.length >= 3) return 0.90;
-    const maxLen = Math.max(token.length, word.length);
+    if (token.length >= 4 && word.startsWith(token)) return 0.94;
+    if (token.length >= 5 && word.includes(token)) return 0.88;
+    // Tolerancia estricta a errores de tipeo: solo 1 carácter de diferencia para palabras >= 5 letras
+    if (token.length < 5 || word.length < 5) return 0;
+    if (Math.abs(token.length - word.length) > 1) return 0;
     const dist = damerauLevenshtein(token, word);
-    if (maxLen <= 3) return dist === 0 ? 1.0 : 0;
-    if (maxLen <= 5) return dist <= 1 ? 0.85 : 0;
-    if (maxLen <= 8) return dist <= 2 ? 0.75 : 0;
-    return dist <= 3 ? 0.70 : 0;
+    return dist === 1 ? 0.85 : 0;
 }
 
 const SCIENTIFIC_THESAURUS = {
-    'mecanica': ['newton', 'cinematica', 'dinamica', 'proyectil', 'vectores', 'caida libre', 'choque', 'colision', 'segunda ley', 'plano inclinado', 'riel', 'fuerza', 'aceleracion', 'velocidad', 'momento', 'energia', 'lagrange'],
-    'deducciones': ['formula por dentro', 'deduccion', 'derivacion', 'demostracion', 'ecuaciones', 'sympy', 'lagrangiano', 'hamiltoniano', 'maxwell', 'schrodinger', 'einstein', 'relatividad', 'termodinamica', 'analisis dimensional'],
-    'deduccion': ['deducciones', 'formula por dentro', 'derivacion', 'demostracion', 'teorema', 'ecuacion'],
-    'formula': ['deducciones', 'la formula por dentro', 'derivacion', 'demostracion', 'ecuacion', 'analisis dimensional'],
-    'derivacion': ['deducciones', 'formula por dentro', 'deduccion', 'demostracion', 'calculo'],
-    'newton': ['mecanica', 'segunda ley', 'riel', 'fuerza', 'inercia', 'accion reaccion', 'gravedad', 'deducciones'],
-    'riel': ['riel de aire', 'fotocompuertas', 'colisiones', 'segunda ley', 'newton', 'oscilador', 'polea', 'mecanica', 'carrito', 'plano inclinado', 'choques', 'momento lineal', 'dinamica'],
-    'colision': ['riel', 'choque', 'momento lineal', 'conservacion', 'mecanica'],
-    'choque': ['riel', 'colision', 'momento', 'energia', 'mecanica'],
-    'dispositivos': ['circuitos', 'protoboard', 'pasivos', 'activos', 'resistor', 'resistencia', 'condensador', 'capacitor', 'inductor', 'bobina', 'diodo', 'led', 'zener', 'bjt', 'transistor', 'mosfet', 'amplificador', 'opamp', 'spice', 'ley de ohm', 'thevenin', 'norton', 'filtro', 'rectificador', '555', 'cortocircuito'],
-    'protoboard': ['breadboard', 'circuitos', 'spice', 'electronica', 'dispositivos', 'arduino', 'multimetro', 'osciloscopio', 'fuente', 'resistor', 'condensador', 'diodo', 'led', 'zener', 'bjt', 'mosfet', 'opamp', 'lm741', 'lm358', 'lm393', 'ne555', '555', '7805', 'lm317', 'rele', 'fusible', 'diagnostico', 'fallas', 'cortocircuito', 'proyectos'],
-    'instalacion': ['obra electrica', 'obra', 'retie', 'ntc 2050', 'acometida', 'puesta a tierra', 'tablero', 'cableado', 'conductores', 'canalizaciones', 'megger', 'telurometro', 'gfci', 'residencial', 'vivienda', 'electricidad', 'wenner', 'medidor', 'termomagnetico'],
-    'obra electrica': ['instalacion', 'retie', 'ntc 2050', 'acometida', 'puesta a tierra', 'tablero', 'cableado', 'conductores', 'canalizaciones', 'megger', 'telurometro', 'gfci', 'vivienda'],
-    'acometida': ['instalacion', 'obra electrica', 'retie', 'demanda', 'medidor', 'monofasica', 'bifasica', 'carga'],
-    'cableado': ['instalacion', 'obra electrica', 'retie', 'colores', 'fase', 'neutro', 'tierra', 'conductores', 'codigo de colores'],
-    'tablero': ['instalacion', 'obra electrica', 'retie', 'breakers', 'termomagnetico', 'balance de fases', 'peine'],
-    'telurometro': ['instalacion', 'puesta a tierra', 'retie', 'wenner', 'electrodos', 'resistividad'],
-    'megger': ['instalacion', 'aislamiento', 'pruebas', 'retie', 'fugas', 'cortocircuito'],
-    'breadboard': ['protoboard', 'circuitos', 'electronica', 'spice', 'multimetro', 'proyectos'],
-    'multimetro': ['protoboard', 'voltaje', 'corriente', 'continuidad', 'fusible', 'dispositivos', 'arduino', 'electronica'],
-    'osciloscopio': ['protoboard', 'senales', 'generador', 'dispositivos', 'ac', 'rectificador', 'transformadores'],
-    'pasivos': ['dispositivos', 'protoboard', 'resistores', 'condensadores', 'inductores', 'circuitos', 'spice'],
-    'activos': ['dispositivos', 'protoboard', 'diodos', 'transistores', 'amplificadores', 'opamp', 'circuitos', 'spice'],
-    'diodo': ['dispositivos', 'protoboard', 'led', 'zener', 'rectificador', 'semiconductor', 'p-n', 'activos'],
-    'transistor': ['dispositivos', 'protoboard', 'bjt', 'mosfet', 'amplificador', 'conmutacion', 'activos', 'spice'],
-    'resistor': ['dispositivos', 'protoboard', 'resistencia', 'ley de ohm', 'pasivos', 'potenciometro', 'divisor de tension'],
-    'condensador': ['dispositivos', 'protoboard', 'capacitor', 'faradios', 'filtro', 'pasivos', 'rc'],
-    'inductor': ['dispositivos', 'protoboard', 'bobina', 'henrios', 'flujo magnetico', 'pasivos', 'rl', 'rlc'],
-    'circuitos': ['protoboard', 'dispositivos', 'arduino', 'esp32', 'spice', 'electronica', 'ley de ohm'],
-    'arduino': ['esp32', 'circuitos vivos', 'microcontrolador', 'sensores', 'iot', 'protoboard', 'electronica', 'pwm', 'adc', 'i2c', 'spi'],
-    'esp32': ['arduino', 'circuitos vivos', 'wifi', 'bluetooth', 'iot', 'sensores', 'microcontrolador', 'faro', 'esp32 display', 'ojo de murcielago', 'cyd', 't-display', 'pantalla', 'hc-sr04'],
-    'murcielago': ['esp32 display', 'ojo de murcielago', 'hc-sr04', 'ultrasonico', 'sensor ultrasonico', 'radar', 'ecolocalizacion', 'pantalla', 'cyd', 't-display', 'oled'],
-    'cyd': ['esp32 display', 'cheap yellow display', 'esp32-2432s028r', 'ili9341', 'xpt2046', 'ojo de murcielago', 'pantalla'],
-    't-display': ['esp32 display', 'lilygo', 'ttgo', 'st7789', 'ojo de murcielago', 'pantalla'],
-    'oled': ['esp32 display', 'ssd1306', 'i2c', 'ojo de murcielago', 'pantalla'],
-    'ultrasonico': ['hc-sr04', 'murcielago', 'sensor distancia', 'esp32 display', 'divisor de tension', 'echo', 'trigger', 'pantalla'],
-    'electronica': ['protoboard', 'dispositivos', 'arduino', 'esp32', 'circuitos', 'diodos', 'transistores', 'spice'],
-    'calibre': ['vernier', 'pie de rey', 'micrometro', 'palmer', 'metrologia', 'nonio', 'instrumentos', 'incertidumbre', 'medicion', 'trinquete', 'cero'],
-    'vernier': ['calibre', 'pie de rey', 'nonio', 'micrometro', 'metrologia', 'medicion', 'instrumento', 'mordazas'],
-    'micrometro': ['calibre', 'palmer', 'tornillo micrometrico', 'tambor', 'trinquete', 'vernier', 'metrologia', 'precision'],
-    'metrologia': ['calibre', 'vernier', 'micrometro', 'incertidumbre', 'tolerancia', 'precision', 'exactitud', 'patron'],
-    'venturi': ['bernoulli', 'presion', 'fluido', 'tubo', 'caudal', 'hidrodinamica', 'manometro', 'manometrico', 'densidad', 'flujo'],
-    'bernoulli': ['venturi', 'fluidos', 'presion', 'energia mecanica', 'caudal'],
-    'fluidos': ['labfluidos', 'venturi', 'bernoulli', 'presion', 'viscosidad', 'densidad', 'arquimedes', 'pascal', 'torricelli', 'stokes', 'hooke', 'dilatacion', 'calorimetro', 'joule', 'tension superficial'],
-    'mavanzada': ['mecanica avanzada', 'pendulo fisico', 'pendulo de torsion', 'cuerda vibrante', 'ondas estacionarias', 'estrobo', 'ley de ohm', 'imanes', 'transformadores', 'mediciones electricas'],
-    'labfluidos': ['fluidos', 'elasticidad', 'calor', 'densidad', 'arquimedes', 'tension superficial', 'viscosidad', 'stokes', 'hooke', 'dilatacion', 'calorimetro', 'equivalente mecanico', 'joule'],
-    'pendulo': ['mavanzada', 'gravedad', 'oscilacion', 'periodo', 'armonico', 'longitud', 'frecuencia', 'aceleracion gravitacional', 'g'],
-    'gravedad': ['pendulo', 'caida libre', 'newton', 'gravitacion', 'aceleracion'],
-    'transformadores': ['transformador', 'ferromagnetismo', 'histeresis', 'steinmetz', 'bobina', 'induccion', 'faraday', 'voltaje', 'corriente', 'potencia'],
-    'relatividad': ['moderna', 'einstein', 'dilatacion', 'espacio tiempo', 'e=mc2', 'lorentz'],
-    'einstein': ['moderna', 'relatividad', 'dilatacion', 'espacio tiempo', 'foton', 'big bang'],
-    'cuantica': ['mcuantica', 'schrodinger', 'dirac', 'planck', 'qubit', 'funcion de onda', 'efecto tunel', 'espacio de hilbert', 'postulados'],
-    'mcuantica': ['cuantica', 'dirac', 'schrodinger', 'perturbaciones', 'pozo de potencial', 'cuantizacion'],
-    'ondas': ['sonido', 'doppler', 'armonicos', 'interferencia', 'difraccion', 'vibraciones', 'resonancia'],
-    'optica': ['luz', 'lente', 'espejo', 'refraccion', 'reflexion', 'laser', 'prisma', 'snell', 'foton'],
-    'termo': ['termodinamica', 'carnot', 'entropia', 'gas ideal', 'calor', 'temperatura', 'primera ley', 'fisicoquimica'],
-    'termodinamica': ['termo', 'carnot', 'entropia', 'gas ideal', 'calor', 'temperatura', 'fisicoquimica'],
-    'squash': ['fabrica', 'deporte', 'biomecanica', 'wsf', 'arbitraje', 'manu', 'raqueta', 'pelota', 'bola', 'cuerda', 'cuerdas', 'encordado', 'cancha', 'torneo', 'articulaciones', 'faro', 'atleta 3d', 'anatomia 3d'],
-    'billar': ['carambola', 'tres bandas', 'taco', 'efecto', 'throw', 'mase', 'bandas', 'esquina 5', 'choques', 'simulacion 3d'],
-    'fabrica': ['squash', 'raqueta', 'raquetas', 'bola', 'bolas', 'pelota', 'cuerda', 'cuerdas', 'encordado', 'fibra de carbono', 'vulcanizacion', 'isopreno', 'epoxi'],
-    'raqueta': ['fabrica', 'squash', 'fibra de carbono', 'cuerdas', 'encordado', 'ojales', 'balance'],
-    'cuerdas': ['fabrica', 'squash', 'raqueta', 'encordado', 'multifilamento', 'tension'],
-    'biomecanica': ['squash', 'articulaciones', 'cinematica angular', 'fuerza', 'deporte', 'manu squash', 'atleta 3d', 'anatomia 3d', 'musculos'],
-    'arbitraje': ['squash', 'wsf', 'reglamento', 'let', 'stroke', 'no let'],
-    'pln': ['nlp', 'procesamiento del lenguaje natural', 'maquinas que leen', 'llm', 'transformers', 'transformer', 'atencion', 'tokenizacion', 'bpe', 'embeddings', 'word2vec', 'bert', 'gpt', 'rag', 'chatbots', 'python', 'ia'],
-    'nlp': ['pln', 'procesamiento del lenguaje natural', 'maquinas que leen', 'llm', 'transformers', 'embeddings', 'tokenizacion'],
-    'llm': ['pln', 'maquinas que leen', 'transformers', 'gpt', 'bert', 'atencion', 'rag', 'finetuning', 'lora', 'ia'],
-    'transformers': ['pln', 'maquinas que leen', 'atencion', 'self-attention', 'llm', 'bert', 'gpt', 'ia'],
-    'transformer': ['pln', 'transformers', 'maquinas que leen', 'atencion', 'llm'],
-    'tokenizacion': ['pln', 'maquinas que leen', 'bpe', 'nlp', 'embeddings', 'regex'],
-    'embeddings': ['pln', 'maquinas que leen', 'word2vec', 'vectores', 'semantica', 'similitud coseno'],
+    'mecanica': ['newton', 'cinematica', 'dinamica', 'proyectil', 'caida libre', 'colision', 'plano inclinado', 'riel', 'lagrange'],
+    'deducciones': ['formula por dentro', 'deduccion', 'derivacion', 'demostracion', 'sympy', 'lagrangiano', 'hamiltoniano', 'analisis dimensional'],
+    'deduccion': ['deducciones', 'formula por dentro', 'derivacion', 'demostracion'],
+    'formula': ['deducciones', 'la formula por dentro', 'derivacion', 'demostracion'],
+    'derivacion': ['deducciones', 'formula por dentro', 'deduccion', 'demostracion'],
+    'newton': ['mecanica', 'segunda ley', 'riel', 'inercia', 'deducciones'],
+    'riel': ['riel de aire', 'fotocompuertas', 'colisiones', 'mecanica', 'carrito', 'plano inclinado'],
+    'colision': ['riel', 'choque', 'momento lineal', 'billar'],
+    'choque': ['riel', 'colision', 'momento lineal', 'billar'],
+    'dispositivos': ['circuitos', 'protoboard', 'pasivos', 'activos', 'resistor', 'condensador', 'inductor', 'diodo', 'bjt', 'transistor', 'mosfet', 'opamp', 'spice', 'thevenin', 'norton', '555'],
+    'protoboard': ['breadboard', 'circuitos', 'spice', 'electronica', 'dispositivos', 'multimetro', 'osciloscopio', 'lm741', 'lm358', 'ne555', '7805', 'lm317'],
+    'instalacion': ['obra electrica', 'retie', 'ntc 2050', 'acometida', 'puesta a tierra', 'tablero', 'cableado', 'canalizaciones', 'megger', 'telurometro', 'gfci', 'wenner'],
+    'obra electrica': ['instalacion', 'retie', 'ntc 2050', 'acometida', 'puesta a tierra', 'tablero', 'cableado', 'megger', 'telurometro', 'gfci'],
+    'retie': ['instalacion', 'obra electrica', 'ntc 2050', 'puesta a tierra', 'acometida', 'megger', 'telurometro'],
+    'acometida': ['instalacion', 'obra electrica', 'retie', 'monofasica', 'bifasica'],
+    'cableado': ['instalacion', 'obra electrica', 'retie', 'codigo de colores'],
+    'tablero': ['instalacion', 'obra electrica', 'retie', 'breakers', 'termomagnetico'],
+    'telurometro': ['instalacion', 'puesta a tierra', 'retie', 'wenner'],
+    'megger': ['instalacion', 'retie', 'aislamiento'],
+    'breadboard': ['protoboard', 'circuitos', 'electronica', 'spice'],
+    'multimetro': ['protoboard', 'dispositivos', 'electronica'],
+    'osciloscopio': ['protoboard', 'dispositivos', 'transformadores'],
+    'pasivos': ['dispositivos', 'protoboard', 'resistores', 'condensadores', 'inductores'],
+    'activos': ['dispositivos', 'protoboard', 'diodos', 'transistores', 'opamp'],
+    'diodo': ['dispositivos', 'protoboard', 'zener', 'rectificador'],
+    'transistor': ['dispositivos', 'protoboard', 'bjt', 'mosfet'],
+    'resistor': ['dispositivos', 'protoboard', 'ley de ohm', 'potenciometro'],
+    'condensador': ['dispositivos', 'protoboard', 'capacitor'],
+    'inductor': ['dispositivos', 'protoboard', 'bobina', 'transformadores'],
+    'circuitos': ['protoboard', 'dispositivos', 'arduino', 'esp32', 'spice'],
+    'arduino': ['esp32', 'circuitos vivos', 'microcontrolador', 'iot'],
+    'esp32': ['arduino', 'circuitos vivos', 'esp32 display', 'ojo de murcielago', 'cyd', 't-display', 'oled', 'hc-sr04', 'faro'],
+    'murcielago': ['esp32 display', 'ojo de murcielago', 'hc-sr04', 'ultrasonico', 'cyd', 't-display', 'oled'],
+    'cyd': ['esp32 display', 'cheap yellow display', 'esp32-2432s028r', 'ojo de murcielago'],
+    't-display': ['esp32 display', 'lilygo', 'ttgo', 'st7789', 'ojo de murcielago'],
+    'oled': ['esp32 display', 'ssd1306', 'ojo de murcielago'],
+    'ultrasonico': ['hc-sr04', 'murcielago', 'esp32 display', 'ojo de murcielago'],
+    'electronica': ['protoboard', 'dispositivos', 'arduino', 'circuitos', 'spice'],
+    'calibre': ['calibrador', 'vernier', 'pie de rey', 'micrometro', 'palmer', 'metrologia', 'nonio', 'trinquete'],
+    'calibrador': ['calibre', 'vernier', 'pie de rey', 'micrometro', 'metrologia', 'nonio'],
+    'vernier': ['calibrador', 'calibre', 'pie de rey', 'micrometro', 'palmer', 'nonio', 'metrologia'],
+    'micrometro': ['calibre', 'calibrador', 'palmer', 'tornillo micrometrico', 'vernier', 'metrologia'],
+    'metrologia': ['calibre', 'calibrador', 'vernier', 'micrometro', 'incertidumbre'],
+    'venturi': ['bernoulli', 'tubo de venturi', 'fluidos', 'labfluidos', 'manometrico'],
+    'bernoulli': ['venturi', 'tubo de venturi', 'fluidos', 'labfluidos'],
+    'fluidos': ['labfluidos', 'venturi', 'bernoulli', 'viscosidad', 'arquimedes', 'torricelli', 'stokes', 'tension superficial'],
+    'mavanzada': ['mecanica avanzada', 'pendulo fisico', 'pendulo de torsion', 'cuerda vibrante', 'transformadores'],
+    'labfluidos': ['fluidos', 'viscosidad', 'arquimedes', 'tension superficial', 'stokes', 'calorimetro'],
+    'pendulo': ['mavanzada', 'pendulo simple', 'gravedad', 'oscilacion'],
+    'gravedad': ['pendulo', 'gravitacion'],
+    'transformadores': ['transformador', 'ferromagnetismo', 'histeresis', 'steinmetz'],
+    'relatividad': ['moderna', 'einstein', 'lorentz'],
+    'einstein': ['moderna', 'relatividad', 'big bang'],
+    'cuantica': ['mcuantica', 'schrodinger', 'dirac', 'planck', 'qubit', 'funcion de onda', 'efecto tunel', 'hilbert'],
+    'mcuantica': ['cuantica', 'dirac', 'schrodinger', 'pozo de potencial'],
+    'ondas': ['vibraciones', 'doppler', 'interferencia', 'difraccion', 'resonancia'],
+    'optica': ['snell', 'lente', 'espejo', 'difraccion', 'refraccion', 'laser', 'prisma', 'foton'],
+    'termo': ['termodinamica', 'carnot', 'entropia', 'gas ideal', 'fisicoquimica'],
+    'termodinamica': ['termo', 'carnot', 'entropia', 'gas ideal', 'fisicoquimica'],
+    'squash': ['fabrica', 'biomecanica', 'wsf', 'arbitraje', 'manu squash', 'raqueta', 'cuerda', 'torneo', 'faro', 'lanzapelotas'],
+    'billar': ['carambola', 'tres bandas', 'billiard', 'pool'],
+    'fabrica': ['squash', 'raqueta', 'raquetas', 'bolas', 'cuerdas', 'encordado', 'fibra de carbono', 'vulcanizacion'],
+    'raqueta': ['fabrica', 'squash', 'encordado', 'ojales'],
+    'cuerdas': ['fabrica', 'squash', 'raqueta', 'encordado', 'multifilamento'],
+    'biomecanica': ['squash', 'articulaciones', 'cinematica angular', 'manu squash', 'anatomia 3d'],
+    'arbitraje': ['squash', 'wsf', 'reglamento', 'stroke', 'yes let'],
+    'pln': ['nlp', 'procesamiento del lenguaje natural', 'maquinas que leen', 'llm', 'transformers', 'tokenizacion', 'bpe', 'embeddings', 'word2vec', 'bert', 'gpt', 'rag'],
+    'nlp': ['pln', 'procesamiento del lenguaje natural', 'maquinas que leen', 'llm', 'transformers'],
+    'llm': ['pln', 'maquinas que leen', 'transformers', 'gpt', 'bert', 'rag', 'lora'],
+    'transformers': ['pln', 'maquinas que leen', 'self-attention', 'llm', 'bert', 'gpt'],
+    'transformer': ['pln', 'transformers', 'maquinas que leen', 'llm'],
+    'tokenizacion': ['pln', 'maquinas que leen', 'bpe', 'nlp', 'embeddings'],
+    'embeddings': ['pln', 'maquinas que leen', 'word2vec', 'similitud coseno'],
     'chatbots': ['pln', 'maquinas que leen', 'agentes conversacionales', 'llm', 'rag'],
-    'ml': ['machine learning', 'ciencia de datos', 'ia', 'inteligencia artificial', 'pln', 'redes neuronales', 'regresion'],
-    'faro': ['pods', 'reaccion', 'tof', 'esp32-s3', 'hardware', 'taller'],
-    'diagnosticas': ['colegios', 'universidad', 'matematicas 6', 'matematicas 7', 'matematicas 8', 'matematicas 9', 'matematicas 10', 'calculo', 'algebra lineal', 'kr-20', 'formas a b c', 'evaluacion institucional', 'pruebas'],
-    'colegio': ['diagnosticas', 'matematicas 6', 'matematicas 7', 'matematicas 8', 'matematicas 9', 'matematicas 10', 'kids'],
-    'goldberg': ['juegos', 'maquina de rube goldberg', 'rube', 'energia', 'impulso'],
-    'juegos': ['arcade', 'billar', 'goldberg', 'snake', 'quantum snake', 'pacman', 'pac-man', 'pac coulomb', 'parabolico', 'tiro', 'orbit', 'slingshot', 'circuit', 'ohm', 'coulomb', 'ondas', 'tunel', 'desafios'],
-    'snake': ['quantum snake', 'juegos', 'arcade', 'de broglie', 'tunel cuantico', 'ondas', 'fotones', 'paquetes de onda'],
-    'pacman': ['pac coulomb', 'juegos', 'arcade', 'coulomb', 'electrostatica', 'cargas', 'iones', 'faraday'],
-    'kids': ['ninos', 'infantil', 'familias', 'juegos', 'experimentos', 'mundos', 'aventura', 'primaria'],
-    'historia': ['epistemologia', 'personajes', 'galileo', 'kepler', 'copernico', 'newton', 'maxwell', 'feynman', 'grecia'],
-    'quizzes': ['evaluaciones', 'examenes', 'pin', 'quizizz', 'wayground', 'parcial', 'antifraude'],
-    'comic': ['comics', 'historietas', 'manga', 'ilustrado', 'lectura', 'novela grafica', 'pdf'],
-    'comics': ['comic', 'historietas', 'manga', 'ilustrado', 'lectura', 'pdf'],
-    'podcast': ['podcasts', 'spotify', 'audio', 'episodio', 'voz', 'escuchar'],
-    'podcasts': ['podcast', 'spotify', 'audio', 'episodios'],
-    'oro': ['xauusd', 'oro con metodo', 'trading', 'backtest', 'walkforward', 'monte carlo', 'ftmo', 'cuentas fondeadas', 'finanzas cuantitativas', 'londres', 'sesgo h4'],
-    'xauusd': ['oro', 'oro con metodo', 'trading', 'backtesting', 'londres', 'forex', 'spread', 'fondos'],
-    'trading': ['oro', 'xauusd', 'backtest', 'finanzas', 'cuentas claras', 'truetrading', 'ftmo', 'monte carlo'],
-    'backtest': ['oro', 'xauusd', 'backtesting', 'walkforward', 'monte carlo', 'sobreajuste', 'overfitting']
+    'ml': ['machine learning', 'ciencia de datos', 'redes neuronales', 'regresion'],
+    'faro': ['pods', 'reaccion', 'tof', 'esp32-s3'],
+    'diagnosticas': ['pruebas diagnosticas', 'diagnostica', 'psicometrico', 'kr-20', 'kr 20', 'cohorte', 'colegios', 'matematicas 6', 'matematicas 7', 'matematicas 8', 'matematicas 9', 'matematicas 10'],
+    'colegio': ['diagnosticas', 'pruebas diagnosticas', 'bachillerato', 'kids'],
+    'colegios': ['diagnosticas', 'pruebas diagnosticas', 'bachillerato', 'kids'],
+    'goldberg': ['rube goldberg', 'maquina de rube goldberg'],
+    'juegos': ['arcade', 'billar', 'goldberg', 'quantum snake', 'pac coulomb', 'gravedad orbital', 'electric rush', 'tiro parabolico'],
+    'snake': ['quantum snake', 'arcade', 'tunel cuantico'],
+    'pacman': ['pac coulomb', 'arcade', 'electrostatica'],
+    'kids': ['ninos', 'infantil', 'familias', 'primaria'],
+    'historia': ['epistemologia', 'galileo', 'kepler', 'copernico', 'feynman'],
+    'quizzes': ['evaluaciones', 'examenes', 'pin', 'quizizz', 'wayground', 'parcial'],
+    'trivia': ['gran trivia', 'trivia de fisica', 'trivia historia', 'trivia squash'],
+    'comic': ['comics', 'historietas', 'manga', 'novela grafica'],
+    'comics': ['comic', 'historietas', 'manga', 'novela grafica'],
+    'podcast': ['podcasts', 'spotify', 'episodios'],
+    'podcasts': ['podcast', 'spotify', 'episodios'],
+    'oro': ['xauusd', 'oro con metodo', 'backtest', 'walkforward', 'ftmo'],
+    'xauusd': ['oro', 'oro con metodo', 'backtesting', 'forex'],
+    'trading': ['oro', 'xauusd', 'backtest', 'truetrading', 'ftmo'],
+    'backtest': ['oro', 'xauusd', 'backtesting', 'walkforward', 'overfitting']
 };
 
 const SPANISH_STOP_WORDS = new Set([
@@ -162,9 +165,22 @@ function normalizeSearchText(str) {
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[ºª°]/g, '')
         .replace(/[^a-z0-9\s]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
+}
+
+function stripTopicNumbering(temasArr) {
+    return (temasArr || []).map(t => String(t || '').replace(/^\s*\d{1,2}\s*[.):-]\s*/, '')).join(' ');
+}
+
+function hasWordMatch(haystack, token) {
+    if (!haystack || !token) return false;
+    if (token.length <= 3) {
+        return (' ' + haystack + ' ').includes(' ' + token + ' ');
+    }
+    return (' ' + haystack + ' ').includes(' ' + token);
 }
 
 function stemSpanishWord(word) {
@@ -281,51 +297,64 @@ function calculateItemSearchScore(item, queryClean, tokens) {
     let score = 0;
     const matchReasons = [];
 
-    // 1. Título Exacto o Parcial
+    // 1. Título Exacto o Parcial (siempre ponderado más alto)
     if (item.normTitle === queryClean) {
-        score += 1800;
+        score += 2200;
         matchReasons.push('Título exacto');
     } else if (item.normTitle.includes(queryClean)) {
-        score += 950;
+        score += 1100;
         matchReasons.push('Título');
-    } else if (item.normDesc && item.normDesc.includes(queryClean)) {
+    } else if (item.normDesc && hasWordMatch(item.normDesc, queryClean)) {
         score += 480;
         matchReasons.push('Descripción');
     }
 
     let matchedTokensCount = 0;
+    let directTokensCount = 0;
     tokens.forEach(tok => {
         const st = stemSpanishWord(tok);
         const syns = getSearchSynonyms(tok);
         let tokenMatched = false;
 
-        if (item.normTitle.includes(tok) || item.normTitle.includes(st)) {
-            score += 500;
+        if (hasWordMatch(item.normTitle, tok) || (st !== tok && hasWordMatch(item.normTitle, st))) {
+            score += 560;
             tokenMatched = true;
+            directTokensCount++;
             if (!matchReasons.includes('Título')) matchReasons.push('Título');
-        } else if (item.normId.includes(tok) || item.normId.includes(st)) {
-            score += 380;
+        } else if (hasWordMatch(item.normId, tok) || (st !== tok && hasWordMatch(item.normId, st))) {
+            score += 780;
             tokenMatched = true;
+            directTokensCount++;
             if (!matchReasons.includes('Identificador')) matchReasons.push('Identificador');
-        } else if (item.normTopics && (item.normTopics.includes(tok) || item.normTopics.includes(st))) {
-            score += 240;
+        } else if (item.normTopics && (hasWordMatch(item.normTopics, tok) || (st !== tok && hasWordMatch(item.normTopics, st)))) {
+            score += 260;
             tokenMatched = true;
+            directTokensCount++;
             if (!matchReasons.includes('Temas & Labs')) matchReasons.push('Temas & Labs');
-        } else if (item.normCat && (item.normCat.includes(tok) || item.normCat.includes(st))) {
-            score += 180;
+        } else if (item.normCat && (hasWordMatch(item.normCat, tok) || (st !== tok && hasWordMatch(item.normCat, st)))) {
+            score += 210;
             tokenMatched = true;
+            directTokensCount++;
             if (!matchReasons.includes('Categoría')) matchReasons.push('Categoría');
-        } else if (item.normDesc && (item.normDesc.includes(tok) || item.normDesc.includes(st))) {
-            score += 130;
+        } else if (item.normDesc && (hasWordMatch(item.normDesc, tok) || (st !== tok && hasWordMatch(item.normDesc, st)))) {
+            score += 150;
             tokenMatched = true;
+            directTokensCount++;
             if (!matchReasons.includes('Descripción')) matchReasons.push('Descripción');
         }
 
-        // Búsqueda en Sinónimos
+        // Búsqueda en Sinónimos (prioriza título/identificador antes que descripción)
         if (!tokenMatched) {
             for (const syn of syns) {
-                if (syn.length >= 3 && (item.normTitle.includes(syn) || (item.normTopics && item.normTopics.includes(syn)) || (item.normDesc && item.normDesc.includes(syn)))) {
-                    score += 100;
+                if (syn.length < 3) continue;
+                if (hasWordMatch(item.normTitle, syn) || hasWordMatch(item.normId, syn)) {
+                    score += 340;
+                    tokenMatched = true;
+                    if (!matchReasons.includes('Concepto clave')) matchReasons.push('Concepto clave');
+                    break;
+                }
+                if ((item.normTopics && hasWordMatch(item.normTopics, syn)) || (item.normDesc && hasWordMatch(item.normDesc, syn))) {
+                    score += 95;
                     tokenMatched = true;
                     if (!matchReasons.includes('Concepto clave')) matchReasons.push('Concepto clave');
                     break;
@@ -333,27 +362,34 @@ function calculateItemSearchScore(item, queryClean, tokens) {
             }
         }
 
-        // Búsqueda por Similitud Fuzzy (Damerau-Levenshtein)
-        const titleWords = (item.normTitle || '').split(' ');
-        let maxSim = 0;
-        for (const tw of titleWords) {
-            const sim = computeWordSimilarity(tok, tw);
-            if (sim > maxSim) maxSim = sim;
-        }
-        if (maxSim >= 0.70) {
-            score += Math.round(maxSim * 420);
-            tokenMatched = true;
-            const pct = Math.round(maxSim * 100);
-            const simTag = 'Similitud (' + pct + '%)';
-            if (!matchReasons.includes(simTag)) matchReasons.push(simTag);
+        // Búsqueda por Similitud Fuzzy (solo errores de tipeo de 1 carácter en palabras >= 5)
+        if (!tokenMatched && tok.length >= 5) {
+            const titleWords = (item.normTitle || '').split(' ');
+            let maxSim = 0;
+            for (const tw of titleWords) {
+                const sim = computeWordSimilarity(tok, tw);
+                if (sim > maxSim) maxSim = sim;
+            }
+            if (maxSim >= 0.85) {
+                score += Math.round(maxSim * 380);
+                tokenMatched = true;
+                const pct = Math.round(maxSim * 100);
+                const simTag = 'Similitud (' + pct + '%)';
+                if (!matchReasons.includes(simTag)) matchReasons.push(simTag);
+            }
         }
 
         if (tokenMatched) matchedTokensCount++;
     });
 
+    if (matchedTokensCount === tokens.length && tokens.length > 1) {
+        score += 450;
+    }
+
     return {
         score: score,
         matchedTokensCount: matchedTokensCount,
+        directTokensCount: directTokensCount,
         matchReasons: matchReasons
     };
 }
@@ -374,17 +410,29 @@ function filterCoursesBySmartQuery(coursesList, query) {
             normTitle: normalizeSearchText(c.titulo || ''),
             normDesc: normalizeSearchText(c.descripcion || ''),
             normCat: normalizeSearchText(c.categoria || ''),
-            normTopics: normalizeSearchText([c.modulos || '', (c.temas || []).join(' ')].join(' ')),
+            normTopics: normalizeSearchText([c.modulos || '', stripTopicNumbering(c.temas)].join(' ')),
             normId: normalizeSearchText(c.id || '').replace(/_/g, ' ')
         };
         const res = calculateItemSearchScore(item, qClean, tokens);
-        if (res.score > 60 && res.matchedTokensCount > 0) {
-            scored.push({ course: c, score: res.score });
+        if (res.score > 90 && res.matchedTokensCount > 0) {
+            scored.push({
+                course: c,
+                score: res.score,
+                allMatched: res.matchedTokensCount === tokens.length,
+                directCount: res.directTokensCount
+            });
         }
     });
 
-    scored.sort((a, b) => b.score - a.score);
-    return scored.map(s => s.course);
+    // Si hay resultados donde coinciden TODOS los tokens, devolver solo esos; para 2 tokens exigir ambos
+    const exactAll = scored.filter(s => s.allMatched);
+    const minNeeded = tokens.length <= 2 ? tokens.length : Math.ceil(tokens.length * 0.75);
+    const pool = exactAll.length > 0
+        ? exactAll
+        : (tokens.length > 1 ? scored.filter(s => s.directCount >= minNeeded && s.score >= 300) : scored);
+
+    pool.sort((a, b) => b.score - a.score);
+    return pool.map(s => s.course);
 }
 
 let currentHighlightedResultIndex = -1;
@@ -704,7 +752,7 @@ function collectGlobalSearchCandidates() {
             categoryType: 'comic',
             normTitle: normalizeSearchText(cm.titulo || ''),
             normDesc: normalizeSearchText(cm.descripcion || ''),
-            normCat: normalizeSearchText(cm.categoria || ''),
+            normCat: normalizeSearchText(['comic', 'comics', 'historieta', cm.categoria || ''].join(' ')),
             normTopics: normalizeSearchText(cm.categoria || ''),
             normId: normalizeSearchText(cm.titulo || '')
         });
@@ -741,6 +789,8 @@ function collectGlobalSearchCandidates() {
         { title: 'Evaluaciones & Quizzes Universitarios con PIN', desc: 'Sala de exámenes tipo Quizizz/Wayground con PIN docente y protocolo antifraude.', link: '#quizzes', type: '📝 Quiz con PIN', icon: '📝', badgeColor: '#fb7185', badgeBg: 'rgba(244,63,94,0.2)', categoryType: 'quiz' },
         { title: 'Máquina de Rube Goldberg 2D', desc: 'Construye máquinas en cadena interactivas con física de colisiones, rampas y resortes.', link: '/juegos/goldberg/index.html', isExternal: true, type: '⚙️ Juego Física 2D', icon: '⚙️', badgeColor: '#38bdf8', badgeBg: 'rgba(56,189,248,0.2)', categoryType: 'juego' },
         { title: 'Zona Arcade de Juegos de Física (5 Juegos)', desc: 'Tiro Parabólico balístico, Gravedad Orbital, Electric Rush Ley de Ohm, Quantum Snake (De Broglie & Efecto Túnel) y Pac-Coulomb (Electrostática).', link: '#juegos', type: '🕹️ Juegos de Física', icon: '🕹️', badgeColor: '#38bdf8', badgeBg: 'rgba(56,189,248,0.2)', categoryType: 'juego' },
+        { title: 'Galería de Cómics Científicos en PDF (56 Libres)', desc: '56 historietas y cómics científicos ilustrados creados por estudiantes Unicauca para leer o descargar gratis.', link: '#comics', type: '🎨 Cómics Científicos', icon: '🎨', badgeColor: '#fbbf24', badgeBg: 'rgba(251,191,36,0.2)', categoryType: 'comic' },
+        { title: 'Podcasts Científicos Oficiales en Spotify (6 Canales)', desc: 'Episodios de divulgación científica universitaria disponibles en Spotify.', link: '#podcasts', type: '🎙️ Podcasts Spotify', icon: '🎙️', badgeColor: '#4ade80', badgeBg: 'rgba(74,222,128,0.2)', categoryType: 'podcast' },
         { title: 'Datos Curiosos Diarios de Física (31)', desc: 'Curiosidades científicas explicadas por el Mg. Manuel Alejandro Obando.', link: '#curiosidades', type: '💡 Curiosidades', icon: '💡', badgeColor: '#fbbf24', badgeBg: 'rgba(251,191,36,0.2)', categoryType: 'curiosidad' },
         { title: 'Física y Biomecánica del Squash', desc: 'Artículos científicos de cinemática articular y dinámica de impacto en pista.', link: '#articulos', type: '📰 Artículos Científicos', icon: '📰', badgeColor: '#fbbf24', badgeBg: 'rgba(251,191,36,0.2)', categoryType: 'articulo' },
         { title: 'Sobre el Docente Mg. Manuel Alejandro Obando', desc: 'Ingeniero Físico (Unicauca), M.Sc. en Física de Materiales (UFOP Brasil) y docente.', link: '#profesor', type: '👤 Perfil Docente', icon: '👤', badgeColor: '#a78bfa', badgeBg: 'rgba(167,139,250,0.2)', categoryType: 'profesor' }
@@ -780,16 +830,23 @@ function searchPlatformCatalog(query, limit = 16) {
     const scoredResults = [];
     collectGlobalSearchCandidates().forEach(item => {
         const res = calculateItemSearchScore(item, qClean, tokens);
-        if (res.score > 60 && res.matchedTokensCount > 0) {
+        if (res.score > 90 && res.matchedTokensCount > 0) {
             scoredResults.push({
                 item: item,
                 score: res.score,
-                matchReasons: res.matchReasons
+                matchReasons: res.matchReasons,
+                allMatched: res.matchedTokensCount === tokens.length,
+                directCount: res.directTokensCount
             });
         }
     });
-    scoredResults.sort((a, b) => b.score - a.score);
-    return scoredResults.slice(0, limit);
+    const exactAll = scoredResults.filter(r => r.allMatched);
+    const minNeeded = tokens.length <= 2 ? tokens.length : Math.ceil(tokens.length * 0.75);
+    const pool = exactAll.length > 0
+        ? exactAll
+        : (tokens.length > 1 ? scoredResults.filter(r => r.directCount >= minNeeded && r.score >= 300) : scoredResults);
+    pool.sort((a, b) => b.score - a.score);
+    return pool.slice(0, limit);
 }
 
 function handleGlobalSearch(query) {
