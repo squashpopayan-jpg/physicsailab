@@ -139,7 +139,6 @@ const SCIENTIFIC_THESAURUS = {
     'comics': ['comic', 'historietas', 'manga', 'ilustrado', 'lectura', 'pdf'],
     'podcast': ['podcasts', 'spotify', 'audio', 'episodio', 'voz', 'escuchar'],
     'podcasts': ['podcast', 'spotify', 'audio', 'episodios'],
-    'recorrido': ['tour 3d', 'gemelo digital', 'laboratorio unicauca', 'departamento de fisica'],
     'oro': ['xauusd', 'oro con metodo', 'trading', 'backtest', 'walkforward', 'monte carlo', 'ftmo', 'cuentas fondeadas', 'finanzas cuantitativas', 'londres', 'sesgo h4'],
     'xauusd': ['oro', 'oro con metodo', 'trading', 'backtesting', 'londres', 'forex', 'spread', 'fondos'],
     'trading': ['oro', 'xauusd', 'backtest', 'finanzas', 'cuentas claras', 'truetrading', 'ftmo', 'monte carlo'],
@@ -751,7 +750,6 @@ function handleGlobalSearch(query) {
         { title: 'Gran Trivia de Squash', desc: 'Reglamento WSF, física del bote, biomecánica y táctica deportiva universitaria.', link: '#trivia-squash', type: '🎾 Trivia de Squash', icon: '🎾', badgeColor: '#34d399', badgeBg: 'rgba(16,185,129,0.2)', categoryType: 'trivia' },
         { title: 'Evaluaciones & Quizzes Universitarios con PIN', desc: 'Sala de exámenes tipo Quizizz/Wayground con PIN docente y protocolo antifraude.', link: '#quizzes', type: '📝 Quiz con PIN', icon: '📝', badgeColor: '#fb7185', badgeBg: 'rgba(244,63,94,0.2)', categoryType: 'quiz' },
         { title: 'Zona Arcade de Juegos de Física (5 Juegos)', desc: 'Tiro Parabólico balístico, Gravedad Orbital, Electric Rush Ley de Ohm, Quantum Snake (De Broglie & Efecto Túnel) y Pac-Coulomb (Electrostática).', link: '#juegos', type: '🕹️ Juegos de Física', icon: '🕹️', badgeColor: '#38bdf8', badgeBg: 'rgba(56,189,248,0.2)', categoryType: 'juego' },
-        { title: 'Recorrido Virtual 3D por el Laboratorio', desc: 'Tour interactivo 3D con gemelo digital del laboratorio de física de la Universidad del Cauca.', link: '#recorrido', type: '🧪 Tour Virtual 3D', icon: '🧪', badgeColor: '#34d399', badgeBg: 'rgba(16,185,129,0.2)', categoryType: 'recorrido' },
         { title: 'Física y Biomecánica del Squash', desc: 'Artículos científicos de cinemática articular y dinámica de impacto en pista.', link: '#articulos', type: '📰 Artículos Científicos', icon: '📰', badgeColor: '#fbbf24', badgeBg: 'rgba(251,191,36,0.2)', categoryType: 'articulo' },
         { title: 'Sobre el Docente Mg. Manuel Alejandro Obando', desc: 'Ingeniero Físico (Unicauca), M.Sc. en Física de Materiales (UFOP Brasil) y docente.', link: '#profesor', type: '👤 Perfil Docente', icon: '👤', badgeColor: '#a78bfa', badgeBg: 'rgba(167,139,250,0.2)', categoryType: 'profesor' }
     ];
@@ -1341,7 +1339,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function isCourseUnlocked(courseId) {
         if (isAdmin()) return true;
         const c = (data.cursos || []).find(x => x.id === courseId);
-        if (c && (c.accesoLibre || c.precioCOP === 0 || c.id === 'recorrido' || c.id === 'historia')) return true;
+        if (c && (c.accesoLibre || c.precioCOP === 0 || c.id === 'historia')) return true;
         if (isAdmin()) return true;
         const list = getUnlockedCourses();
         if (list.includes(courseId)) return true;
@@ -3636,7 +3634,6 @@ window.renderEnrolledCourses = renderEnrolledCourses;
             const isFabrica = c.id === 'fabrica';
             const isBillar = c.id === 'billar';
             const isTransformadores = c.id === 'transformadores';
-            const isRecorrido = c.id === 'recorrido';
             const isCuantica = c.id === 'cuantica';
             const isOro = c.id === 'oro';
             const isPrivado = !!c.esPrivado;
@@ -3687,8 +3684,6 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                 openBtnText = '🧪 Abrir Laboratorio Libre (Nueva Ventana ↗)';
             } else if (isTransformadores) {
                 openBtnText = '⚡ Abrir Laboratorio Libre (Nueva Ventana ↗)';
-            } else if (isRecorrido) {
-                openBtnText = '🏛️ Abrir Tour 3D (Nueva Ventana ↗)';
             } else if (isCuantica) {
                 openBtnText = courseUnlocked ? 'Abrir Cuántica Interactiva (Nueva Ventana ↗) ⚛️' : 'Vista Previa Cuántica 👁️';
             } else {
@@ -4934,7 +4929,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         container.innerHTML = courses.map(c => {
             const originalCOP = c.precioCOP || 59000;
             const originalUSD = c.precioUSD || 15;
-            const isFreeLab = c.accesoLibre || c.precioCOP === 0 || c.id === 'recorrido' || c.id === 'historia';
+            const isFreeLab = c.accesoLibre || c.precioCOP === 0 || c.id === 'historia';
             const courseUnlocked = isCourseUnlocked(c.id);
 
             let priceHtml = '';
@@ -9776,8 +9771,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         { id: 'curiosidades', title: 'Datos Curiosos Diarios (31)', short: 'Curiosidades', icon: '💡', order: 10 },
         { id: 'articulos', title: 'Física & Biomecánica del Squash', short: 'Artículos', icon: '📰', order: 11 },
         { id: 'profesor', title: 'Sobre el Docente Mg. Manuel Obando', short: 'Docente', icon: '👤', order: 12 },
-        { id: 'recorrido', title: 'Recorrido Virtual 3D por el Laboratorio', short: 'Recorrido 3D', icon: '🧪', order: 13 },
-        { id: 'comentarios', title: 'Buzón de Opiniones & Comunidad', short: 'Opiniones', icon: '💬', order: 14 }
+        { id: 'comentarios', title: 'Buzón de Opiniones & Comunidad', short: 'Opiniones', icon: '💬', order: 13 }
     ];
     window.PAGE_CATALOG = PAGE_CATALOG;
 
@@ -9888,7 +9882,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
             return;
         }
 
-        if (sectionId === 'cupones' || sectionId === 'tienda') {
+        if (sectionId === 'cupones' || sectionId === 'tienda' || sectionId === 'recorrido') {
             sectionId = 'cursos';
         }
 
@@ -10193,60 +10187,6 @@ window.renderEnrolledCourses = renderEnrolledCourses;
 
 
 
-
-
-    // ==========================================================================
-    // RECORRIDO VIRTUAL 3D Y GEMELO DIGITAL (UNICAUCA)
-    // ==========================================================================
-    window.switchRecorridoView = function(mode) {
-        const iframe = document.getElementById('recorrido-iframe');
-        const tab3d = document.getElementById('tab-recorrido-3d');
-        const tab2d = document.getElementById('tab-recorrido-2d');
-        const directLink = document.getElementById('recorrido-direct-link');
-        if (!iframe) return;
-
-        if (mode === '2d') {
-            iframe.src = '/material/1_cursos/recorrido/plano.html';
-            if (tab3d) tab3d.classList.remove('active');
-            if (tab2d) tab2d.classList.add('active');
-            if (directLink) directLink.href = '/material/1_cursos/recorrido/plano.html';
-        } else {
-            iframe.src = '/material/1_cursos/recorrido/recorrido3d.html';
-            if (tab3d) tab3d.classList.add('active');
-            if (tab2d) tab2d.classList.remove('active');
-            if (directLink) directLink.href = '/material/1_cursos/recorrido/recorrido3d.html';
-        }
-    };
-
-    window.toggleRecorridoFullscreen = function() {
-        const wrapper = document.getElementById('recorrido-frame-wrapper');
-        if (!wrapper) return;
-        if (!document.fullscreenElement) {
-            wrapper.requestFullscreen().catch(err => {
-                alert(`Pantalla completa: ${err.message}`);
-            });
-        } else {
-            document.exitFullscreen();
-        }
-    };
-
-    window.teleportRecorrido = function(index) {
-        const iframe = document.getElementById('recorrido-iframe');
-        const tab3d = document.getElementById('tab-recorrido-3d');
-        const wrapper = document.getElementById('recorrido-frame-wrapper');
-
-        if (tab3d && !tab3d.classList.contains('active')) {
-            switchRecorridoView('3d');
-        }
-
-        if (wrapper) {
-            wrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-        if (iframe && iframe.contentWindow) {
-            iframe.contentWindow.postMessage({ action: 'teleport', index: index }, '*');
-        }
-    };
 
 
     // ========================================================
