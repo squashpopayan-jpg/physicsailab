@@ -65,6 +65,7 @@
         "moderna": ["MODERNA-2026", "RELATIVIDAD-26", "OBANDO-MOD-26", "MOD-9341-26"],
         "arduino": ["ARDUINO-2026", "CIRCUITOS-VIVOS-26", "OBANDO-ARD-26", "ARD-7291-26"],
         "protoboard": ["PROTOBOARD-2026", "PROTO-CIRCUITOS-26", "OBANDO-PROTO-26", "PRO-8412-26"],
+        "dispositivos": ["DISPOSITIVOS-2026", "CIRCUITOS-SPICE-26", "OBANDO-DISP-26"],
         "kids": ["KIDS-2026", "FISICA-KIDS-26", "EXPLORADORES-26", "OBANDO-KIDS-26"],
         "historia": ["HISTORIA-2026", "CIENCIA-HIST-26", "OBANDO-HISTORIA-26", "SABER-2026", "BIENVENIDA-2026"],
         "resultados": ["INGFISICA2026", "RESULTADOS-2026", "RA-INGFISICA-26", "RES-IF-26"],
@@ -1244,7 +1245,6 @@
             // 1. Clave Maestra de Administrador (Profesor Manuel Alejandro Obando)
             if (val === ADMIN_MASTER_KEY || val === 'OBANDO-MASTER-ADMIN' || valClean === 'OBANDOADMIN2026' || valClean === 'OBANDO2026' || valClean === 'ADMIN2026') {
                 localStorage.setItem('physicsailab_admin', 'true');
-                setCourseUnlocked(currentCourse, true);
                 document.body.classList.remove('pg-barrier-active');
                 if (activeModal) { activeModal.remove(); activeModal = null; }
                 showToast('👑 ¡Sesión de Administrador Activada! Acceso total liberado a toda la plataforma.', 'success');
@@ -1568,6 +1568,9 @@
                     e.stopPropagation();
                     if (isAdmin) {
                         localStorage.removeItem('physicsailab_admin');
+                        localStorage.removeItem('physicsailab_admin_token');
+                        localStorage.removeItem('physicsailab_unlocked_all');
+                        setCourseUnlocked(getCurrentCourseId(), false);
                     } else {
                         setCourseUnlocked(getCurrentCourseId(), false);
                     }

@@ -5816,10 +5816,19 @@ window.renderEnrolledCourses = renderEnrolledCourses;
 
     window.probarComoVisitante = function() {
         localStorage.removeItem('physicsailab_admin');
-            localStorage.removeItem('physicsailab_admin_token');
+        localStorage.removeItem('physicsailab_admin_token');
+        localStorage.removeItem('physicsailab_unlocked_all');
+        localStorage.removeItem('physicsailab_unlocked_courses');
+        try {
+            Object.keys(localStorage).forEach(k => {
+                if (k.startsWith('unlocked_course_') || k.startsWith('unlocked_info_')) {
+                    localStorage.removeItem(k);
+                }
+            });
+        } catch(e) {}
         updateStudentBannerState();
         renderCourses(currentCourseFilter);
-        showToast('👁️ Modo Visitante activado. Ahora estás viendo la web como un usuario sin privilegios.');
+        showToast('👁️ Modo Visitante limpio activado. Todos los cursos pagos muestran candado y precio.');
         closeAdminPanel();
         const el = document.getElementById('cursos');
         if (el) el.scrollIntoView({ behavior: 'smooth' });
