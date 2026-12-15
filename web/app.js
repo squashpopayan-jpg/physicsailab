@@ -2745,7 +2745,12 @@ window.renderEnrolledCourses = renderEnrolledCourses;
             faro: 'FAR',
             diagnosticas: 'DIA',
             guias: 'GUI',
-            ingles: 'ENG'
+            ingles: 'ENG',
+            estatica: 'EST',
+            transductores: 'TRN',
+            control: 'CTR',
+            rozamiento: 'ROZ',
+            lanzapelotas: 'LNZ'
         };
         const p = prefixMap[courseId] || (courseId ? courseId.slice(0, 3).toUpperCase() : 'FIS');
         const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -3646,13 +3651,30 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         if (f === 'materiales') f = 'labs';
         if (f === 'ia') f = 'aplicada';
 
+        const SQUASH_COURSE_IDS = ['fabrica', 'squash_sim', 'squash_arbitraje', 'torneos', 'lanzapelotas', 'faro'];
+
+        // Mostrar los banners promocionales gigantes únicamente cuando aplican a la vista actual
+        const kidsShowcase = document.querySelector('.kids-hero-showcase');
+        if (kidsShowcase) {
+            const showKids = !currentCourseSearchQuery && (f === 'all' || f === 'kids' || f === 'gratis');
+            kidsShowcase.style.display = showKids ? '' : 'none';
+        }
+        const welcomeBanner = document.querySelector('.welcome-course-banner');
+        if (welcomeBanner) {
+            const showWelcome = !currentCourseSearchQuery && (f === 'all' || f === 'fundamental' || f === 'gratis');
+            welcomeBanner.style.display = showWelcome ? '' : 'none';
+        }
+
         const adminActive = isAdmin();
         const baseCourses = (data.cursos || []).filter(c => !c.oculto && (!c.privado && !c.esPrivado || adminActive));
         let filtered = f === 'all'
             ? baseCourses
             : baseCourses.filter(c => {
+                if (f === 'gratis') return !!(c.accesoLibre || c.esCortesia || c.precioCOP === 0);
+                if (f === 'squash') return SQUASH_COURSE_IDS.includes(c.id);
                 const cf = (c.categoriaFiltro || '').toLowerCase();
                 if (cf === f) return true;
+                if (f === 'fundamental' && cf === 'mecanica') return true;
                 if (f === 'labs' && (cf === 'materiales' || (c.categoria || '').toLowerCase().includes('lab'))) return true;
                 if (f === 'aplicada' && (cf === 'ia' || (c.categoria || '').toLowerCase().includes('aplicada'))) return true;
                 return false;
@@ -5523,7 +5545,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         const reference = 'PHYSICSAILAB-' + course.id.toUpperCase() + '-' + Date.now();
         const wompiLink = course.enlaceWompi || wompi.linkPago || 'https://checkout.wompi.co/l/VPOS_b6GD2z';
         const directo = cfg.pagoDirecto || {};
-        const priceCOPFormatted = '$' + (course.precioCOP || 59000).toLocaleString('es-ES') + ' COP';
+        const priceCOPFormatted = '$' + amountCOPToPay.toLocaleString('es-ES') + ' COP' + couponDiscountText;
 
         // 1. Si está configurada llave pública y el widget oficial está disponible
         if (publicKey && publicKey.startsWith('pub_') && typeof window.WidgetCheckout === 'function') {
@@ -9828,7 +9850,9 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                 setTimeout(() => {
                     syncLicensesFromCloud((licenses) => {
                         const lic = (licenses || []).find(l => l.transaccionId === txId);
-                        const courseId = lic ? lic.cursoId : 'mecanica';
+                        const refMatch = String(tx.reference || '').match(/^PHYSICSAILAB-([A-Z0-9_]+)-/i);
+                        const refCourseId = refMatch ? refMatch[1].toLowerCase() : null;
+                        const courseId = lic ? lic.cursoId : (refCourseId && (data.cursos || []).some(c => c.id === refCourseId) ? refCourseId : 'mecanica');
                         const targetCourse = (data.cursos || []).find(c => c.id === courseId) || { titulo: 'Curso Adquirido' };
                         const assignedKey = lic ? lic.codigo : 'VERIFICANDO...';
 
@@ -9869,8 +9893,8 @@ window.renderEnrolledCourses = renderEnrolledCourses;
     // ARQUITECTURA MODULAR POR PÁGINAS DEDICADAS (SPA ROUTER UNIVERSITARIO)
     // ==========================================================================
     const PAGE_CATALOG = [
-        { id: 'inicio', title: 'Portal de Bienvenida', short: 'Inicio', icon: '🏠', order: 1 },
-        { id: 'cursos', title: 'Cursos & Laboratorios (41)', short: 'Cursos & Labs', icon: '🚀', order: 2 },
+        { id: 'inicio', title: 'Portal de Bienvenida', short: 'Elegir Ruta', icon: '🏠', order: 1 },
+        { id: 'cursos', title: 'Cursos & Laboratorios (47)', short: 'Cursos & Labs', icon: '🚀', order: 2 },
         { id: 'quizzes', title: 'Evaluaciones & Quizzes con PIN', short: 'Quizzes PIN', icon: '📝', order: 3 },
         { id: 'trivia', title: 'Gran Trivia de Física (1.000 preg.)', short: 'Trivia Física', icon: '🎯', order: 4 },
         { id: 'trivia-historia', title: 'Historia de la Física (500 preg.)', short: 'Historia Física', icon: '📜', order: 5 },

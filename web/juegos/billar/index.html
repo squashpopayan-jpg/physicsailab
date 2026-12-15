@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Billar con física</title>
-<meta name="claude:search" content="Simulador para aprender billar de carambola, libre y tres bandas, con un motor físico real: efecto, desvío, throw, masé, corrido, retroceso y bandas. Se apunta en una mesa azul en 3D, desde el ojo del jugador, siguiendo la bola, rodeando la mesa o desde arriba; se elige dónde pega el taco y se ven las trayectorias; trae 20 lecciones con retos, partidas a dos jugadores, laboratorio con gráficas y el sistema de diamantes de la esquina 5.">
+<meta name="claude:search" content="Simulador para aprender billar de carambola, libre y tres bandas, con un motor físico real: efecto, desvío, throw, masé, corrido, retroceso y bandas. Se apunta en una mesa azul en 3D, desde el ojo del jugador, siguiendo la bola, rodeando la mesa o desde arriba; se elige dónde pega el taco y se ven las trayectorias; el golpe, la inclinación y la fuerza se eligen en un panel translúcido al lado de la mesa; trae 20 lecciones con retos y demostraciones paso a paso del golpe, 100 niveles de retos con vidas y estrellas, modo para mover las bolas, partidas a dos jugadores, laboratorio con gráficas y el sistema de diamantes de la esquina 5.">
 <meta name="author" content="Mg. Manuel Alejandro Obando · Departamento de Física, Universidad del Cauca">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
@@ -43,25 +43,61 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
 .cuerpo{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:16px max(16px,3vw) 28px;max-width:1500px;margin:0 auto}
 @media(min-width:1000px){.cuerpo{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}
   .panel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;padding-right:4px}}
-.mesa-caja{position:relative}
+.mesa-caja{position:relative;--hud-w:178px;background:#15181b;border-radius:14px}
+.mesa-caja::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;z-index:1;
+  background:radial-gradient(125% 95% at 50% 46%,transparent 58%,rgba(0,0,0,.34))}
 #mesa{display:block;width:100%;touch-action:none;border-radius:14px;cursor:crosshair}
+.mueve #mesa,.mueve #mesa3d{cursor:move}
 .camaras{margin-bottom:8px}.camaras button{flex:0 1 auto;padding-inline:clamp(8px,2.4vw,16px)}
 #mesa3d,.acerca{display:none}
 .en3d #mesa3d{display:block;width:100%;aspect-ratio:16/10;border-radius:14px;touch-action:none;cursor:grab}.en3d #mesa3d:active{cursor:grabbing}
-.en3d #mesa{position:absolute;right:10px;top:10px;width:30%;border-radius:7px;box-shadow:0 2px 12px rgba(0,0,0,.55)}
-.en3d .acerca{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}
+.en3d #mesa{position:absolute;right:10px;top:10px;width:30%;border-radius:7px;box-shadow:0 2px 12px rgba(0,0,0,.55);z-index:2}
+.en3d .acerca{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;z-index:2}
 .acerca button{width:44px;padding:0;font-size:22px;background:rgba(14,17,20,.72);border-color:rgba(255,255,255,.3);color:#fff}
 #rotulos{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:14px}
 #rotulos span{position:absolute;transform:translate(-50%,-100%);background:rgba(10,12,16,.86);padding:1px 8px;border-radius:6px;font:600 17px/1.4 "Barlow Condensed",Barlow,sans-serif;white-space:nowrap}
-.aviso{position:absolute;left:50%;top:14px;transform:translateX(-50%);margin:0;background:rgba(10,14,20,.82);color:#fff;
-  padding:8px 16px;border-radius:20px;font-weight:600;max-width:90%;text-align:center}
-.en3d .aviso{left:calc(35% - 5px);max-width:calc(70% - 40px)}
+.aviso{position:absolute;left:50%;top:14px;transform:translateX(-50%);margin:0;background:rgba(10,14,20,.82);color:#fff;z-index:3;
+  padding:8px 16px;border-radius:20px;font-weight:600;max-width:min(40%,420px);text-align:center}
 .nota-mesa{font-size:14px;color:var(--mute);margin:6px 2px 10px}
 
-.taco{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 18px;background:var(--card);border-radius:14px;padding:14px}
-.suela-caja{text-align:center}
-#suela{width:160px;height:160px;touch-action:none;cursor:pointer;border-radius:50%}
-.dato{margin:4px 0 0;font-size:14px;color:var(--mute);max-width:170px}
+/* panel del golpe: flota sobre la mesa, translúcido */
+.hud{position:absolute;left:10px;top:10px;bottom:10px;width:var(--hud-w);display:flex;flex-direction:column;gap:8px;z-index:2;pointer-events:none;color:#f4f6f8}
+.hud>*{pointer-events:auto}
+.hud-cuerpo{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) 38px;grid-template-rows:auto 1fr;gap:10px 8px;padding:8px 8px 10px;
+  background:rgba(12,16,22,.42);-webkit-backdrop-filter:blur(7px) saturate(1.2);backdrop-filter:blur(7px) saturate(1.2);
+  border:1px solid rgba(255,255,255,.16);border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.h-golpe{grid-column:1;grid-row:1;text-align:center}
+.h-incl{grid-column:1;grid-row:2;align-self:start}
+.h-fuerza{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0}
+.h-t{display:flex;justify-content:space-between;gap:4px;font:600 13px/1.2 "Barlow Condensed",Barlow,sans-serif;letter-spacing:.05em;text-transform:uppercase;opacity:.88}
+.h-t output{color:#ffd84a;text-transform:none;letter-spacing:0;font-size:15px}
+#suela{display:block;width:100%;max-width:124px;aspect-ratio:1;margin:4px auto 0;touch-action:none;cursor:pointer;border-radius:50%}
+.h-dato{margin:4px 0 0;font-size:13px;line-height:1.3;white-space:pre-line;opacity:.92}
+#perfil{display:block;width:100%;aspect-ratio:1.6;margin-top:4px;touch-action:none;cursor:pointer;border-radius:8px}
+#fuerza{flex:1;width:34px;min-height:100px;touch-action:none;cursor:ns-resize;border-radius:8px}
+#o-v{font:600 14px/1.1 "Barlow Condensed",Barlow,sans-serif;color:#ffd84a;text-align:center}
+.hud-pie{display:flex;gap:6px}
+.hud-pie #tirar{flex:1;min-height:46px;font-size:19px;box-shadow:0 3px 12px rgba(0,0,0,.4)}
+.hud-ver{width:44px;flex:none;padding:0;font-size:22px;background:rgba(12,16,22,.62);border-color:rgba(255,255,255,.28);color:#fff}
+.hud.cerrado{justify-content:flex-end;width:auto}.hud.cerrado .hud-cuerpo{display:none}.hud.cerrado #tirar{flex:none;min-width:104px}
+.foco{outline:2px solid #ffd84a;outline-offset:3px;border-radius:10px;animation:latido 1.2s ease-in-out infinite}
+@keyframes latido{50%{outline-color:rgba(255,216,74,.3)}}
+.en-demo .hud-cuerpo,.en-demo .taco,.en-demo #lec-demo,.en-demo #niv-demo{pointer-events:none}
+.en-demo .taco{opacity:.6}
+
+/* pizarra de las demostraciones */
+.pizarra{position:absolute;left:calc(var(--hud-w) + 22px);right:12px;bottom:12px;z-index:3;margin:0;color:#fff;
+  background:rgba(10,13,18,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 14px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.hud.cerrado~.pizarra{left:12px}
+.pz-paso{margin:0;font:600 14px/1.2 "Barlow Condensed",Barlow,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#ffd84a}
+.pz-txt{margin:4px 0 8px;font-size:15px;line-height:1.45}
+.pz-b{display:flex;flex-wrap:wrap;gap:6px}
+.pz-b button{min-height:40px;padding:4px 12px;font-size:15px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.32);color:#fff}
+.pz-b button.primario{background:var(--acc);border-color:var(--acc)}
+
+.taco{display:grid;gap:10px 18px;background:var(--card);border-radius:14px;padding:12px 14px}
+.dato{margin:4px 0 0;font-size:14px;color:var(--mute)}
 .mandos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 16px;align-content:start}
 .campo label{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:500}
 .campo output{font-variant-numeric:tabular-nums;color:var(--acc);font-weight:600}
@@ -73,8 +109,14 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
 .acciones{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
 .acciones .primario{min-width:120px;font-size:18px}
 .previa{grid-column:1/-1;margin:0;font-size:14px;color:var(--mute)}
-@media(max-width:560px){.en3d #mesa3d{aspect-ratio:4/3}.en3d #mesa{right:6px;top:6px;width:34%}.taco{grid-template-columns:minmax(0,1fr)}.suela-caja{display:flex;gap:12px;align-items:center;text-align:start}
-  #suela{width:130px;height:130px}}
+.demo-btn{margin-top:10px;font-weight:600;border-color:var(--felt);color:var(--felt)}
+:root[data-theme=dark] .demo-btn{color:#7fb2ee;border-color:#7fb2ee}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .demo-btn{color:#7fb2ee;border-color:#7fb2ee}}
+@media(max-width:560px){.mesa-caja{--hud-w:118px}.en3d #mesa3d{aspect-ratio:4/3}.en3d #mesa{right:6px;top:6px;width:34%}
+  .hud{left:6px;top:6px;bottom:6px}.hud-cuerpo{grid-template-columns:minmax(0,1fr) 28px;padding:6px;gap:6px}
+  #fuerza{width:26px;min-height:60px}.h-dato{font-size:11px;line-height:1.2;margin-top:2px}.h-t{font-size:11px}
+  #suela{max-width:64px;margin-top:2px}#perfil{aspect-ratio:2.2;margin-top:2px}#o-v{font-size:12px}.hud-pie #tirar{font-size:16px;min-height:40px}
+  .pizarra{left:0;right:0;top:calc(100% + 6px);bottom:auto;background:rgba(12,16,22,.94)}}   /* bajo la mesa, sobre los controles que la demostración bloquea */
 
 .graf{margin:14px 0 0;background:var(--card);border-radius:14px;padding:12px}
 #graf{display:block;width:100%;height:210px}
@@ -122,6 +164,18 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
 .reglas{margin-top:12px}.reglas summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 .reglas ul{padding-left:20px;margin:0;font-size:15px}
 
+.niv-cab{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.vidas{margin:0;font-size:26px;letter-spacing:3px;color:var(--acc);white-space:nowrap}
+.vidas .perdida{opacity:.22}
+.niv-meta{font-weight:600;margin:6px 0 0}
+.fila-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.fila-b .demo-btn{margin:0}
+.niv-total{font:500 16px Barlow,sans-serif;color:var(--yelt)}
+.niveles{display:grid;gap:12px}
+.bloque h4{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--mute)}
+.bloque div{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px}
+.niveles button{min-height:48px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-weight:600}
+.niveles button small{font-size:11px;color:var(--yelt);letter-spacing:1px;min-height:12px}
+.niveles button.actual{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
 .lect{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0}
 .lect div{background:var(--card);border-radius:10px;padding:8px 10px}
 .lect dt{font-size:13px;color:var(--mute)}.lect dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
@@ -158,6 +212,7 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
   </div>
   <nav class="modos" aria-label="Modo">
     <a href="#aprender" data-m="aprender">Aprender</a>
+    <a href="#retos" data-m="retos">Retos</a>
     <a href="#jugar" data-m="jugar">Jugar</a>
     <a href="#laboratorio" data-m="laboratorio">Laboratorio</a>
   </nav>
@@ -175,16 +230,43 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
       <canvas id="mesa3d" aria-label="Mesa de carambola en perspectiva: arrastra para mover la cámara, haz clic o toca para apuntar"></canvas>
       <div id="rotulos" aria-hidden="true"></div>
       <canvas id="mesa" aria-label="Mesa de carambola vista desde arriba: haz clic o toca para apuntar"></canvas>
+      <div class="hud" id="hud">
+        <div class="hud-cuerpo" id="hud-cuerpo">
+          <div class="h-golpe">
+            <span class="h-t">Golpe</span>
+            <canvas id="suela" width="160" height="160" tabindex="0" aria-label="Punto donde pega la suela en la bola: arrastra, o usa las flechas"></canvas>
+            <p id="o-suela" class="h-dato"></p>
+          </div>
+          <div class="h-incl">
+            <span class="h-t">Inclinación <output id="o-e"></output></span>
+            <canvas id="perfil" tabindex="0" role="slider" aria-label="Inclinación del taco" aria-valuemin="0" aria-valuemax="60"></canvas>
+          </div>
+          <div class="h-fuerza">
+            <span class="h-t">Fuerza</span>
+            <canvas id="fuerza" tabindex="0" role="slider" aria-label="Velocidad del taco" aria-valuemin="0.3" aria-valuemax="6"></canvas>
+            <output id="o-v"></output>
+          </div>
+        </div>
+        <div class="hud-pie">
+          <button type="button" id="tirar" class="primario">Tirar</button>
+          <button type="button" id="hud-ver" class="hud-ver" aria-expanded="true" aria-controls="hud-cuerpo" aria-label="Ocultar el panel del golpe">‹</button>
+        </div>
+      </div>
       <div class="acerca"><button type="button" data-acerca="0.8" aria-label="Acercar la cámara">+</button><button type="button" data-acerca="1.25" aria-label="Alejar la cámara">−</button></div>
       <p class="aviso" id="aviso" role="status" hidden></p>
+      <div class="pizarra" id="pizarra" hidden>
+        <p class="pz-paso" id="pz-paso"></p>
+        <p class="pz-txt" id="pz-txt" aria-live="polite"></p>
+        <div class="pz-b">
+          <button type="button" id="pz-parar">Detener</button>
+          <button type="button" id="pz-otra" hidden>Repetir demostración</button>
+          <button type="button" id="pz-yo" class="primario" hidden>Inténtalo tú</button>
+        </div>
+      </div>
     </div>
     <p class="nota-mesa" id="nota-mesa"></p>
 
     <div class="taco">
-      <div class="suela-caja">
-        <canvas id="suela" width="160" height="160" tabindex="0" aria-label="Punto donde pega la suela en la bola: arrastra, o usa las flechas"></canvas>
-        <p id="o-suela" class="dato"></p>
-      </div>
       <div class="mandos">
         <div class="campo">
           <label for="ph">Dirección (°)</label>
@@ -193,14 +275,6 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
             <input type="number" id="ph" step="0.1" min="0" max="360" inputmode="decimal">
             <button type="button" id="ph-mas" aria-label="Girar 0,1 grados en sentido antihorario">+0,1</button>
           </div>
-        </div>
-        <div class="campo">
-          <label for="v">Velocidad del taco <output id="o-v" for="v"></output></label>
-          <input type="range" id="v" min="0.3" max="6" step="0.05">
-        </div>
-        <div class="campo">
-          <label for="e">Elevación del taco <output id="o-e" for="e"></output></label>
-          <input type="range" id="e" min="0" max="60" step="1">
         </div>
         <div class="campo">
           <label for="guia">Guía</label>
@@ -216,7 +290,7 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
         </div>
       </div>
       <div class="acciones">
-        <button type="button" id="tirar" class="primario">Tirar</button>
+        <button type="button" id="mover" aria-pressed="false">Mover bolas</button>
         <button type="button" id="repetir">Repetir tiro</button>
         <button type="button" id="centro">Golpe al centro</button>
         <button type="button" id="saltar" hidden>Ver el final</button>
@@ -243,13 +317,33 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
         <h2 id="lec-t"></h2>
         <div id="lec-html" class="texto"></div>
         <div id="lec-fis" class="fis"></div>
+        <button type="button" id="lec-demo" class="demo-btn">▶ Ver cómo se hace</button>
         <h3>Retos</h3>
-        <ol id="retos" class="retos"></ol>
+        <ol id="lec-retos" class="retos"></ol>
         <p class="msg" id="r-msg" role="status"></p>
         <div id="lec-herr" class="herr"></div>
         <h3>Comprueba</h3>
         <div id="quiz" class="quiz"></div>
       </article>
+    </section>
+
+    <section id="p-retos" class="vista" aria-label="Retos" hidden>
+      <div class="niv-cab">
+        <h2 id="niv-t"></h2>
+        <p class="vidas" id="vidas"></p>
+      </div>
+      <p class="modulo" id="niv-bloque"></p>
+      <p class="niv-meta" id="niv-meta"></p>
+      <p class="fis" id="niv-consejo"></p>
+      <p class="msg" id="n-msg" role="status"></p>
+      <div class="fila-b">
+        <button type="button" id="niv-sig" class="primario" hidden>Siguiente nivel</button>
+        <button type="button" id="niv-otra">Volver a empezar</button>
+        <button type="button" id="niv-demo" class="demo-btn">▶ Ver demostración</button>
+      </div>
+      <p class="dato niv-pista" id="niv-pista"></p>
+      <h3>Niveles <span class="niv-total" id="niv-total"></span></h3>
+      <div class="niveles" id="niveles"></div>
     </section>
 
     <section id="p-jugar" class="vista" aria-label="Jugar" hidden>
@@ -791,6 +885,7 @@ const Curso = (() => {
   const LEC = [
     {
       id: 'mesa', mod: 0, t: 'La mesa, las bolas y el taco',
+      demo: 'Fíjate en el taco: recto, casi horizontal y en la línea de la bola; el golpe la atraviesa sin desviarse.',
       html: `<p>La carambola se juega sin troneras. En una mesa de competencia (reglamento UMB/CEB) la superficie de juego mide <b>2,84 × 1,42 m</b> (±5 mm), sobre una pizarra de al menos 45 mm calentada por debajo; la mesa queda a 75–80 cm del suelo. La nariz de las bandas está a <b>37 mm</b> del paño.</p>
 <p>Las bolas miden 61–61,5 mm y pesan 205–220 g: una blanca, una amarilla (o blanca con punto) y una roja. Cada jugador tiene su <b>bola jugadora</b>; las otras dos son sus bolas objetivo. Los <b>diamantes</b> están cada 1/8 del largo (35,5 cm): 7 en cada banda larga y 3 en cada corta.</p>
 <p><b>Carambola</b>: tu bola toca las otras dos en el mismo tiro. En <b>tres bandas</b>, además, tu bola debe tocar tres bandas o más antes de tocar la segunda.</p>
@@ -805,6 +900,7 @@ const Curso = (() => {
     },
     {
       id: 'apuntar', mod: 0, t: 'Apuntar: bola fantasma y grosor',
+      demo: 'Fíjate en la bola fantasma: tu bola ocupa ese sitio al chocar y la roja sale por la línea que une los dos centros.',
       html: `<p>En el choque, la bola golpeada sale por la <b>línea de centros</b> en el instante del contacto. Para mandarla a un sitio, imagina la <b>bola fantasma</b>: dónde tiene que estar tu bola al chocar, pegada a la objetivo y en línea con el destino. Apunta el centro de tu bola al centro de la fantasma (la guía la dibuja).</p>
 <p>El <b>grosor</b> es cuánto se tapan las dos bolas vistas desde la tuya. Fija el ángulo de corte φ, el que forma tu tiro con la línea de centros:</p>`,
       fis: `fracción de bola f = 1 − sen φ<br>llena: 0° · 3/4: 14,5° · 1/2: 30° · 1/4: 48,6° · fina: cerca de 90°`,
@@ -821,6 +917,7 @@ const Curso = (() => {
     },
     {
       id: 'punto', mod: 1, t: 'Dónde pega la suela',
+      demo: 'Fíjate en la gráfica: con el golpe a 2R/5 de altura la bola rueda desde el primer instante, sin resbalar.',
       html: `<p>El taco da un <b>impulso</b> J en cerca de un milisegundo. Por el centro, la bola solo se traslada. Descentrado una distancia b, además gira: alto da <b>corrido</b> (giro hacia delante), bajo da <b>retroceso</b> (hacia atrás) y de lado da <b>efecto</b> (giro sobre el eje vertical).</p>
 <p>Hay una altura mágica: a <b>2R/5 sobre el centro</b> (unos 43 mm del paño) la bola rueda desde el primer instante. Con la misma velocidad del taco, un golpe descentrado sale más lento, porque parte de la energía se va al giro. Más allá de unos 0,5–0,6 R la suela resbala: es la <b>pifia</b>, y la tiza la previene.</p>`,
       fis: `v = J/m · ω = J·b/I · I = <sup>2</sup>⁄<sub>5</sub> m R²<br>rueda desde el inicio si Rω = v ⇒ b = I/(mR) = <sup>2</sup>⁄<sub>5</sub> R<br>v₀ = (1+e)·V / (1 + m/M + <sup>5</sup>⁄<sub>2</sub>(b/R)²)`,
@@ -836,6 +933,7 @@ const Curso = (() => {
     },
     {
       id: 'rodar', mod: 1, t: 'Deslizar y rodar',
+      demo: 'Fíjate en los puntos de la bola: al principio resbala casi sin girar y en pocos decímetros el paño la pone a rodar.',
       html: `<p>Mientras el punto de apoyo resbala sobre el paño, la fricción (μ ≈ 0,2) frena la traslación y a la vez cambia el giro, hasta que se igualan: desde ahí la bola <b>rueda</b> y solo la frena una resistencia mucho menor (μ<sub>r</sub> ≈ 0,01). Mira la gráfica: la velocidad v y la velocidad de giro Rω se juntan en el instante en que empieza a rodar.</p>
 <p>Con un golpe al centro, la bola rueda al cabo de t = 2v₀/(7μg) y le queda <b>5/7 de su velocidad</b>: pierde 2/7 de su energía en el deslizamiento. A 2 m/s desliza unos 50 cm antes de rodar.</p>`,
       fis: `al deslizar: a = μg, α = 5μg/(2R), el deslizamiento baja a ritmo 7μg/2<br>v<sub>rodando</sub> = <sup>5</sup>⁄<sub>7</sub> v₀ · distancia deslizando = 12 v₀²/(49 μg)<br>distancia rodando = v²/(2 μ<sub>r</sub> g)`,
@@ -850,6 +948,7 @@ const Curso = (() => {
     },
     {
       id: 'frontal', mod: 2, t: 'De frente: quieta, corrido y retroceso',
+      demo: 'Fíjate en el giro de la blanca al llegar a la roja: sin giro se queda quieta, con giro hacia delante sigue y con giro hacia atrás vuelve.',
       html: `<p>Las bolas tienen la misma masa y el choque es casi elástico (e ≈ 0,95): de frente, tu bola le pasa casi toda su velocidad a la otra. La fricción entre bolas es pequeña, así que <b>el giro de tu bola casi no cambia en el choque</b>, y es ese giro el que decide qué pasa después:</p>
 <ul><li><b>Sin giro</b> (llega deslizando): se queda donde chocó. Es la bola quieta.</li><li><b>Giro hacia delante</b>: el paño la vuelve a empujar hacia delante, es el corrido.</li><li><b>Giro hacia atrás</b>: el paño la empuja hacia atrás, es el retroceso.</li></ul>
 <p>Si la bola objetivo está lejos, para la bola quieta hay que golpear algo bajo: el retroceso se gasta en el camino y llega justo sin giro.</p>`,
@@ -866,6 +965,7 @@ const Curso = (() => {
     },
     {
       id: 'angulo', mod: 2, t: 'Con ángulo: reglas de 90° y 30°',
+      demo: 'Fíjate en la salida de tu bola: con golpe seco sale a 90° de la roja; rodando y a media bola, a unos 30° de su línea.',
       html: `<p>Tu bola conserva la parte de su velocidad que va por la <b>tangente</b> (perpendicular a la línea de centros). Si llega deslizando sin giro, sale por esa tangente, a 90° de la bola objetivo: es la <b>regla de los 90°</b>.</p>
 <p>Si llega rodando, su giro la empuja después hacia delante y la trayectoria se curva hasta una dirección final. Entre 1/4 y 3/4 de bola esa desviación es casi la misma, unos <b>30°</b>, con un máximo de 33,7° a media bola: es la <b>regla de los 30°</b>. Para verla en la mesa, abre la mano en V con índice y medio: forman unos 30°.</p>`,
       fis: `rodando: tan θ = <sup>5</sup>⁄<sub>7</sub> sen φ cos φ / (sen²φ + <sup>2</sup>⁄<sub>7</sub> cos²φ)<br>φ = 30° (media bola) ⇒ θ = 33,7° · φ = 14,5° o 48,6° ⇒ θ ≈ 27°`,
@@ -882,6 +982,7 @@ const Curso = (() => {
     },
     {
       id: 'curvas', mod: 2, t: 'Trayectorias curvas: el giro manda',
+      demo: 'Fíjate en la curva después del choque: el giro que conserva tu bola la dobla hasta que empieza a rodar.',
       html: `<p>Después del choque tu bola sale por la tangente con su giro casi intacto, y el paño la empuja en el sentido de ese giro hasta que rueda. Esa fuerza es constante (μmg) y no cambia de dirección mientras desliza, así que la trayectoria es un <b>arco de parábola</b>, como un tiro parabólico acostado sobre la mesa.</p>
 <ul><li><b>Corrido</b>: curva hacia delante y cierra el ángulo.</li><li><b>Retroceso</b>: curva hacia atrás, abre el ángulo y puede volver.</li><li><b>Velocidad</b>: cuanto más fuerte, más tramo recto antes de que se note la curva.</li></ul>`,
       fis: `mientras desliza: <b>a</b> = −μg <b>û</b>, con <b>û</b> fijo ⇒ parábola<br>dirección final: v<sub>f</sub> = (5 <b>v</b> + 2 R <b>ω</b>×<b>ẑ</b>)/7`,
@@ -899,6 +1000,7 @@ const Curso = (() => {
     },
     {
       id: 'efecto', mod: 3, t: 'Efecto lateral: desvío y curva',
+      demo: 'Fíjate en el desvío: con efecto, tu bola sale un poco hacia el lado contrario; el taco va recto, sin barrer.',
       html: `<p>Golpear a un lado da giro sobre el eje vertical (ω<sub>z</sub>). En el paño ese giro casi no hace nada: decae despacio (unos 11 rad/s² en el modelo). Su trabajo está en las bandas, y un poco en el choque con otra bola.</p>
 <p>El efecto tiene un costo: el <b>desvío</b> (squirt). La bola no sale por la línea del taco sino unos grados hacia el lado contrario del efecto, porque la punta del taco se aparta de lado al golpear. En este simulador son 1,5° a 0,25 R y 2,7° a 0,5 R. A 2 m de distancia, 2,7° son casi 10 cm.</p>
 <p>Si además el taco va elevado, la bola <b>curva</b> hacia el lado del efecto. Desvío y curva se oponen: en tiros largos pueden compensarse.</p>`,
@@ -914,6 +1016,7 @@ const Curso = (() => {
     },
     {
       id: 'throw', mod: 3, t: 'El giro y la bola objetivo: throw',
+      demo: 'Fíjate en la roja: en un tiro suave el roce entre las bolas la empuja unos grados fuera de la línea de centros.',
       html: `<p>La fricción entre bolas (μ entre 0,01 y 0,12, mayor cuanto más despacio resbalan las superficies) desvía la objetivo de la línea de centros. Es el <b>throw</b>. En un corte, el punto de contacto resbala en el sentido en que va tu bola y la arrastra unos grados: hasta 4–5° a media bola y poca velocidad, menos si el tiro es fuerte.</p>
 <p>El efecto lo cambia: el lateral que hace que los dos puntos de contacto no resbalen (efecto "de engranaje", del lado contrario al corte) lo anula. Además, un poco de giro pasa a la objetivo en sentido contrario al de tu bola, como dos engranajes.</p>`,
       fis: `μ<sub>bolas</sub>(v) ≈ 0,0100 + 0,108·e<sup>−1,088·v</sup> (v en m/s, Alciatore)<br>impulso tangencial ≤ μ·J<sub>n</sub> y ≤ m·u<sub>t</sub>/7 (ahí dejan de resbalar)`,
@@ -928,6 +1031,7 @@ const Curso = (() => {
     },
     {
       id: 'mase', mod: 3, t: 'Masé y semimasé',
+      demo: 'Fíjate en la curva: con el taco levantado y efecto, el giro empuja la bola de lado y la hace rodear la amarilla.',
       html: `<p>Con el taco elevado un ángulo ψ, el impulso tiene una parte hacia abajo (la absorbe la mesa) y el eje de giro queda inclinado: parte del giro va a lo largo de la marcha. El punto de apoyo resbala de lado y la fricción curva la bola hacia el lado del efecto, en una parábola.</p>
 <p>Más elevación y más efecto dan más curva; a poca velocidad la curva aparece antes. Sirve para rodear una bola que estorba (<b>semimasé</b>). El simulador llega a 60°: el masé vertical, con la bola que bota, queda fuera del modelo.</p>`,
       fis: `ω = J/I [ b<sub>lat</sub>(cos ψ <b>ẑ</b> + sen ψ <b>ĥ</b>) + b<sub>alt</sub> <b>izq</b> ] · v = J cos ψ / m<br>la parte b<sub>lat</sub> sen ψ <b>ĥ</b> del giro hace resbalar de lado ⇒ curva`,
@@ -942,6 +1046,7 @@ const Curso = (() => {
     },
     {
       id: 'espejo', mod: 4, t: 'La banda como espejo',
+      demo: 'Fíjate en la banda: la bola sale con el mismo ángulo con el que llega, como la luz en un espejo.',
       html: `<p>Sin giro ni pérdidas, el ángulo de salida de una banda sería igual al de entrada: la banda funcionaría como un <b>espejo</b>. Para tocar una bola por banda, apunta a su imagen reflejada al otro lado de la banda (mejor: de la línea por la que pasa el centro de tu bola, a un radio de la nariz).</p>
 <p>Si tu bola y el destino están a la misma distancia de la banda, apunta al punto medio entre ellos. Jugar primero a la banda se llama <b>bricola</b>: en libre sirve para bolas tapadas; en tres bandas, para sumar bandas antes de la primera bola.</p>`,
       fis: `ángulo de incidencia = ángulo de reflexión (modelo ideal)<br>imagen de (x, y) en la banda inferior: (x, −y)`,
@@ -956,6 +1061,7 @@ const Curso = (() => {
     },
     {
       id: 'fisbanda', mod: 4, t: 'La física de la banda',
+      demo: 'Fíjate en la salida de la banda: suave, la bola se abre; fuerte, se hunde en la banda y sale más cerrada.',
       html: `<p>La nariz de la banda está a 37 mm del paño, por encima del centro de la bola (30,75 mm): la banda empuja la bola hacia dentro y un poco hacia abajo, unos 12°. Por eso la bola no salta y la banda frena parte del giro.</p>
 <p>La bola pierde parte de la velocidad perpendicular (restitución efectiva ≈ 0,8) y la fricción de la banda actúa sobre el resbalamiento del punto de contacto: ahí trabaja el efecto. Una <b>bola rodada</b> sale casi especular y después su corrido la curva hacia delante, así que el ángulo se abre, más cuanto más lenta va. A <b>más velocidad, ángulo más corto</b>. La banda, además, le imprime algo de efecto natural.</p>`,
       fis: `sen θ = (h − R)/R = (37 − 30,75)/30,75 ⇒ θ ≈ 11,7°<br>e<sub>horizontal</sub> = (1 + e) cos²θ − 1 ≈ 0,82 (e = 0,9)<br>modelo de impulso tipo Han (2005), fricción de banda μ = 0,35`,
@@ -972,6 +1078,7 @@ const Curso = (() => {
     },
     {
       id: 'favor', mod: 4, t: 'Efecto a favor y en contra',
+      demo: 'Fíjate en la primera banda: el efecto a favor abre la salida y el efecto en contra la cierra.',
       html: `<p><b>Efecto a favor</b> (natural): el del lado hacia el que la bola va a girar en la banda. El punto de contacto resbala menos y la banda la frena menos a lo largo: sale más abierta y más viva. <b>Efecto en contra</b>: sale más cerrada, y con mucho efecto puede casi volver.</p>
 <p>¿Cómo saber cuál es? Mira hacia dónde gira la bola después de la banda, visto desde ti: si gira a la izquierda, el efecto a favor es el izquierdo. En tres bandas casi todo se juega con efecto a favor, porque mantiene la bola viva varias bandas.</p>`,
       fis: `en la banda, la fricción actúa sobre el resbalamiento del punto de contacto:<br><b>u</b> = <b>v</b> + <b>ω</b> × R<b>d</b>; el efecto a favor lo reduce y el contrario lo aumenta`,
@@ -987,6 +1094,7 @@ const Curso = (() => {
     },
     {
       id: 'libre', mod: 5, t: 'Reglas del juego libre',
+      demo: 'Fíjate en la salida: roja casi de lleno, golpe alto y algo de efecto, y tu bola recorre la mesa hasta la amarilla.',
       html: `<p>Cada jugador tiene su bola; la roja es común. Haces un punto cuando tu bola toca las otras dos, en cualquier orden, con bandas o sin ellas. Mientras hagas carambola sigues tirando (eso es una <b>serie</b>); al fallar termina tu <b>entrada</b> y juega el rival. El <b>promedio</b> es puntos ÷ entradas.</p>
 <p><b>Salida</b> (CEB/UMB): la roja en el punto superior, la bola del rival en el punto central de abajo y la tuya en uno de los dos puntos de salida, a los lados sobre la misma línea. La primera tacada debe tocar primero la roja.</p>
 <p>Si tu bola queda pegada a otra, en libre se reponen las tres en la posición de salida. En competencia el libre tiene zonas vigiladas en las esquinas para cortar las series interminables; aquí jugamos sin esa restricción.</p>`,
@@ -997,6 +1105,7 @@ const Curso = (() => {
     },
     {
       id: 'basicas', mod: 5, t: 'Carambolas básicas',
+      demo: 'Fíjate en cómo el punto de la suela decide adónde va tu bola después de la primera bola.',
       html: `<p>Casi todas las carambolas del libre salen de cuatro ideas que ya conoces:</p>
 <ul><li><b>Directa de corrido</b>: grosor medio o lleno y golpe alto; tu bola sigue hacia la segunda.</li><li><b>De retroceso</b>: golpe bajo; tu bola vuelve hacia una bola que quedó detrás.</li><li><b>De corte fino</b>: tocas apenas la primera, que casi no se mueve, y tu bola se desvía poco (unos 10–20°).</li><li><b>Por banda</b>: cuando el camino directo está tapado o no hay ángulo.</li></ul>
 <p>Antes de tirar, piensa la línea de la segunda bola y elige el grosor y el giro que te llevan a ella. Cambia de posición con los botones de cada reto.</p>`,
@@ -1017,6 +1126,7 @@ const Curso = (() => {
     },
     {
       id: 'posicion', mod: 5, t: 'Jugar la siguiente: posición',
+      demo: 'Fíjate en la velocidad: la justa para la carambola, y las tres bolas quedan cerca para la siguiente.',
       html: `<p>El secreto del libre es la <b>siguiente</b> carambola. Juega suave y piensa dónde quedarán las tres bolas: una carambola fácil se deja con las bolas cerca, mejor junto a una banda. Una regla práctica: que la primera bola recorra poco y que tu bola llegue a la segunda con la fuerza justa para moverla unos centímetros.</p>
 <p>Con las tres bolas pegadas a una banda se pueden encadenar toques suaves que las llevan juntas a lo largo de ella: es la serie de reunión, la base de los grandes promedios del libre.</p>`,
       fis: `Velocidad justa: la que lleva tu bola a la segunda con v ≈ 0,1–0,3 m/s.<br>Rodando, recorre d = v²/(2μ<sub>r</sub>g): a 0,3 m/s, unos 46 cm.`,
@@ -1030,6 +1140,7 @@ const Curso = (() => {
     },
     {
       id: 'tresreglas', mod: 6, t: 'Reglas de tres bandas',
+      demo: 'Fíjate en el recorrido: tres bandas antes de la segunda bola, y la velocidad tiene que alcanzar para todo el camino.',
       html: `<p>Haces punto cuando tu bola toca las otras dos y, <b>antes de tocar la segunda</b>, ha tocado tres bandas o más. Esas bandas pueden ir antes o después de la primera bola, y la misma banda cuenta cada vez que la toca.</p>
 <p>La salida es la del libre y también hay que tocar primero la roja. Una salida que funciona en este simulador, desde el punto de salida de abajo: toca la roja por su lado de arriba, más o menos a media bola, golpe alto y efecto a la derecha (a favor); tu bola hace larga superior, corta del fondo y larga inferior, y vuelve a la amarilla. Si tu bola queda pegada, solo se reponen las bolas en contacto: la roja al punto superior, tu bola al punto central de la línea de salida y la del rival al centro de la mesa.</p>
 <p>Como referencia, un jugador de club promedia 0,3–0,6 puntos por entrada; la élite mundial supera 1,5.</p>`,
@@ -1040,6 +1151,7 @@ const Curso = (() => {
     },
     {
       id: 'patrones', mod: 6, t: 'Patrones esenciales',
+      demo: 'Fíjate en el patrón: el orden de bandas se repite en muchas posiciones, y aprenderlo ahorra cálculos en la mesa.',
       html: `<p>Las tres bandas se aprenden por familias de trayectorias. La notación usa L (banda larga) y C (corta):</p>
 <ul><li><b>Vuelta a la mesa</b> (L–C–L): tocas la primera y tu bola rodea una esquina con efecto a favor. Es la más frecuente.</li><li><b>Bricola</b>: primero bandas y después las bolas, cuando las bolas están cerca de una banda.</li><li><b>Ida y vuelta</b> (C–L–C o L–L–C): la bola cruza la mesa a lo ancho y regresa.</li><li><b>Retroceso</b>: golpe bajo para que tu bola vuelva a una esquina por detrás.</li></ul>
 <p>Pulsa <b>Ver solución</b> si no la ves, o usa el asistente: busca entre miles de tiros simulados los que hacen punto y te muestra el más seguro.</p>`,
@@ -1060,6 +1172,7 @@ const Curso = (() => {
     },
     {
       id: 'sistema', mod: 6, t: 'El sistema de diamantes (esquina 5)',
+      demo: 'Fíjate en los diamantes: sale de D, toca la primera banda en F y llega a la tercera en T = D − F.',
       html: `<p>Para las vueltas L–C–L hay un sistema: <b>T = D − F</b>.</p>
 <ul><li><b>D (origen)</b>: el número de la línea de tu tiro, leída hacia atrás en la banda larga de tu lado. En la esquina vale 5 y baja medio punto por diamante (4½, 4, 3½…); por la banda corta sube uno por diamante (6, 7, 8).</li><li><b>F (primera banda)</b>: el diamante al que apuntas en la banda larga opuesta, contado desde la esquina de la banda corta lejana.</li><li><b>T (tercera banda)</b>: dónde llega tu bola, contado desde esa misma esquina en tu banda larga.</li></ul>
 <p>Ejemplo: desde la esquina (5) apuntando al 3, llega al 2. Las líneas van a los diamantes, no a la nariz de la banda. Ejecución estándar: bola algo alta (0,3 R), efecto a favor moderado (0,25 R), velocidad media (taco a 2,5 m/s), taco horizontal y acompañando.</p>
@@ -1079,6 +1192,7 @@ const Curso = (() => {
     },
     {
       id: 'calibrar', mod: 6, t: 'Corregir y calibrar',
+      demo: 'Fíjate en la diferencia entre lo que predice el sistema y adonde llega la bola: esa es la corrección de esta mesa.',
       html: `<p>Ningún sistema es exacto. El paño, la temperatura y las bandas hacen que cada mesa juegue un poco distinto, y también influyen la velocidad, el efecto y la altura de tu golpe. Por eso los jugadores tiran un <b>tiro de referencia</b> antes de jugar (por ejemplo, desde la esquina al 3) y corrigen.</p>
 <p>Pulsa <b>Tabla de corrección</b>: el simulador tira el sistema desde varios orígenes y te muestra cuánto se aparta esta mesa de T = D − F. En esta mesa, desde orígenes bajos (D ≈ 4) la bola llega casi medio diamante larga: apunta un poco más alto (F mayor). Después prueba qué cambia al tirar más fuerte o con más efecto.</p>`,
       fis: `error = T<sub>real</sub> − (D − F) · si la mesa juega larga (+), sube F en esa cantidad`,
@@ -1092,6 +1206,139 @@ const Curso = (() => {
   return { MOD, LEC, SPOT, SALIDA, ctx };
 })();
 if (typeof module !== 'undefined') module.exports = Curso;
+
+/* 100 niveles de retos con vidas. Las posiciones y el tiro de referencia (sol) los genera tools/niveles.js con el motor:
+   cada nivel tiene al menos una solución comprobada (test/niveles.test.js) y tol, los grados de error de dirección que admite. */
+const Niveles = (() => {
+  const METAS = {
+    car: { t: 'Carambola', d: 'Tu bola debe tocar las otras dos.', ok: (an) => an.carambola },
+    b1: { t: 'Carambola con banda', d: 'Tu bola toca al menos una banda antes de llegar a la segunda bola.', ok: (an) => an.carambola && an.antes2 >= 1 },
+    bf: { t: 'Banda primero', d: 'Tu bola toca una banda antes que cualquier bola y después las dos bolas.', ok: (an) => an.carambola && an.primero === 'banda' },
+    b2: { t: 'Dos bandas', d: 'Tu bola toca dos bandas o más antes de llegar a la segunda bola.', ok: (an) => an.carambola && an.antes2 >= 2 },
+    tres: { t: 'Tres bandas', d: 'Tu bola toca tres bandas o más antes de llegar a la segunda bola.', ok: (an) => an.tres },
+    tresbf: { t: 'Tres bandas por banda', d: 'Empieza en una banda y llega a la segunda bola después de tres bandas o más.', ok: (an) => an.tres && an.primero === 'banda' },
+  };
+  // vidas: al menos tres; los bloques difíciles dan más intentos
+  const BLOQUES = [
+    { id: 'toques', t: 'Primeros toques', meta: 'car', n: 8, vidas: 3, c: 'Golpe al centro o un poco alto y velocidad media. Apunta con la bola fantasma: tu bola toca la primera y se abre hacia la segunda.' },
+    { id: 'corrido', t: 'Corrido', meta: 'car', n: 7, vidas: 3, c: 'La segunda bola está más allá de la primera: pega alto (0,3 a 0,5 R) y casi de lleno para que tu bola siga hacia delante después del choque.' },
+    { id: 'retroceso', t: 'Retroceso', meta: 'car', n: 7, vidas: 3, c: 'La segunda bola queda detrás de tu bola: pega bajo (0,4 R o más) y con decisión, para que el giro hacia atrás llegue vivo al choque.' },
+    { id: 'angulos', t: 'Ángulos', meta: 'car', n: 8, vidas: 3, c: 'Con golpe seco tu bola sale a 90° de la primera bola; rodando y a media bola, unos 30° de su línea. Elige la altura según dónde está la segunda.' },
+    { id: 'finos', t: 'Cortes finos', meta: 'car', n: 6, vidas: 3, c: 'Roza la primera bola: tu bola casi no pierde velocidad ni dirección. Afina la dirección con ±0,1°.' },
+    { id: 'unabanda', t: 'Una banda', meta: 'b1', n: 10, vidas: 4, c: 'Después de la primera bola, usa una banda como espejo para llegar a la segunda. El efecto abre o cierra el ángulo de salida.' },
+    { id: 'bandaprimero', t: 'Banda primero', meta: 'bf', n: 8, vidas: 4, c: 'Empieza en la banda: el ángulo de salida te lleva a la primera bola y de ahí a la segunda. Mira el punto de la banda, no la bola.' },
+    { id: 'dosbandas', t: 'Dos bandas', meta: 'b2', n: 8, vidas: 4, c: 'Dos bandas antes de la segunda bola: un poco más de velocidad y efecto a favor para que el recorrido no se cierre.' },
+    { id: 'tres1', t: 'Tres bandas: primeros puntos', meta: 'tres', n: 12, vidas: 5, c: 'Ángulo natural: primera bola de medio lado, efecto a favor y velocidad viva para recorrer las tres bandas.' },
+    { id: 'tresbf', t: 'Tres bandas por banda', meta: 'tresbf', n: 8, vidas: 5, c: 'Primero banda: elige el punto de la banda pensando en el recorrido completo, como en el sistema de diamantes.' },
+    { id: 'tres2', t: 'Recorridos largos', meta: 'tres', n: 9, vidas: 5, c: 'Tu bola recorre cuatro bandas o más: velocidad alta y efecto que mantenga el ángulo abierto.' },
+    { id: 'maestro', t: 'Maestro', meta: 'tres', n: 9, vidas: 5, c: 'Muy poco margen: corte fino, recorrido largo y la dirección afinada al décimo de grado.' },
+  ];
+  // {b: bloque, B, A, R: [x, y] en metros, sol: {ph, a, y, V}, tol: grados de error de dirección admitidos (media con golpes vecinos)}
+  const N = /*DATOS*/[
+    {"b":0,"B":[1.7875,1.0733],"A":[1.8985,0.8027],"R":[1.7126,0.4702],"sol":{"ph":285.4,"a":0,"y":0.25,"V":2},"tol":9.07},
+    {"b":0,"B":[2.2593,0.688],"A":[1.8415,0.6304],"R":[2.0115,0.5408],"sol":{"ph":205.5,"a":0,"y":0.25,"V":2.35},"tol":8.69},
+    {"b":0,"B":[1.0347,0.7524],"A":[1.6363,0.7147],"R":[1.263,0.5982],"sol":{"ph":333.2,"a":0,"y":0.25,"V":1.8},"tol":8.16},
+    {"b":0,"B":[0.8438,0.6237],"A":[0.5071,1.102],"R":[0.8151,0.9234],"sol":{"ph":102,"a":0,"y":0.3,"V":2.05},"tol":7.21},
+    {"b":0,"B":[0.9489,0.6006],"A":[0.6698,0.0882],"R":[0.9785,0.2848],"sol":{"ph":269.8,"a":0,"y":0,"V":1.9},"tol":7.03},
+    {"b":0,"B":[1.1634,0.98],"A":[1.4893,1.2725],"R":[1.5989,1.1866],"sol":{"ph":37.4,"a":0,"y":0.25,"V":2.5},"tol":6.99},
+    {"b":0,"B":[0.3055,0.6823],"A":[0.3632,0.2439],"R":[0.2055,0.2901],"sol":{"ph":259.8,"a":0,"y":0.2,"V":2.5},"tol":6.37},
+    {"b":0,"B":[0.758,0.472],"A":[1.3223,0.6294],"R":[1.001,0.7137],"sol":{"ph":39.8,"a":0,"y":0.05,"V":2.15},"tol":6.27},
+    {"b":1,"B":[0.5388,0.6601],"A":[0.5949,1.0956],"R":[0.4085,1.2395],"sol":{"ph":86.8,"a":0,"y":0.45,"V":2.5},"tol":6.93},
+    {"b":1,"B":[0.453,0.5083],"A":[1.0456,0.6619],"R":[0.8723,0.7707],"sol":{"ph":28.2,"a":0,"y":0.5,"V":2.6},"tol":5.39},
+    {"b":1,"B":[1.5253,1.1855],"A":[2.1794,0.6088],"R":[1.9247,0.6108],"sol":{"ph":307.5,"a":0,"y":0.5,"V":2.35},"tol":3.66},
+    {"b":1,"B":[1.9113,0.6485],"A":[1.1678,0.7452],"R":[0.8898,1.0577],"sol":{"ph":170,"a":0,"y":0.35,"V":1.9},"tol":3.09},
+    {"b":1,"B":[1.268,0.7302],"A":[0.4962,1.1245],"R":[0.0747,0.945],"sol":{"ph":155.1,"a":0,"y":0.45,"V":2.65},"tol":2.14},
+    {"b":1,"B":[2.04,0.8762],"A":[1.9059,0.5352],"R":[2.0731,0.0971],"sol":{"ph":250.9,"a":0,"y":0.4,"V":2.75},"tol":1.49},
+    {"b":1,"B":[2.5976,0.6427],"A":[2.3557,0.4567],"R":[2.1811,0.2163],"sol":{"ph":218.4,"a":0,"y":0.5,"V":2.1},"tol":1.33},
+    {"b":2,"B":[1.9065,1.2161],"A":[1.8443,1.0919],"R":[2.1547,1.1105],"sol":{"ph":334.9,"a":0,"y":-0.5,"V":2.5},"tol":1.83},
+    {"b":2,"B":[1.6492,0.7608],"A":[1.256,0.7258],"R":[1.4258,0.8357],"sol":{"ph":183.9,"a":0,"y":-0.5,"V":2.85},"tol":1.5},
+    {"b":2,"B":[0.6005,0.3344],"A":[0.2212,0.4124],"R":[0.3993,0.5086],"sol":{"ph":166.8,"a":0,"y":-0.55,"V":3.25},"tol":1.07},
+    {"b":2,"B":[0.148,0.5447],"A":[0.5722,0.6926],"R":[0.2658,0.8227],"sol":{"ph":20.9,"a":0,"y":-0.45,"V":2.6},"tol":0.76},
+    {"b":2,"B":[0.4911,1.1518],"A":[0.6924,1.2082],"R":[0.2802,0.9639],"sol":{"ph":222.5,"a":0,"y":-0.5,"V":3.3},"tol":0.71},
+    {"b":2,"B":[1.0916,0.9943],"A":[0.978,1.0042],"R":[0.7352,0.7349],"sol":{"ph":215.4,"a":0,"y":-0.5,"V":2.45},"tol":0.67},
+    {"b":2,"B":[1.587,0.8598],"A":[1.8658,1.1691],"R":[2.0891,1.1558],"sol":{"ph":31.4,"a":0,"y":-0.5,"V":3.1},"tol":0.64},
+    {"b":3,"B":[0.5528,0.8261],"A":[0.7609,0.307],"R":[0.8665,0.416],"sol":{"ph":303.9,"a":0,"y":0.3,"V":2.95},"tol":5.51},
+    {"b":3,"B":[1.8824,0.7387],"A":[2.5614,1.217],"R":[2.4376,0.8571],"sol":{"ph":15.3,"a":0,"y":-0.1,"V":2.25},"tol":3.2},
+    {"b":3,"B":[1.3441,0.7972],"A":[0.2079,0.5327],"R":[0.5989,0.8985],"sol":{"ph":175,"a":0,"y":0.25,"V":2.9},"tol":2.83},
+    {"b":3,"B":[1.9017,0.5637],"A":[1.0489,0.8722],"R":[1.3785,0.9829],"sol":{"ph":144,"a":0,"y":0.1,"V":2.1},"tol":2.47},
+    {"b":3,"B":[1.9446,0.6396],"A":[0.7786,1.1795],"R":[0.9393,0.8789],"sol":{"ph":164.8,"a":0,"y":0.25,"V":2.05},"tol":2.21},
+    {"b":3,"B":[1.816,0.4119],"A":[1.211,1.016],"R":[1.8072,1.1564],"sol":{"ph":93,"a":0,"y":0.2,"V":2.25},"tol":1.91},
+    {"b":3,"B":[0.4434,0.4235],"A":[1.9075,0.0909],"R":[1.5735,0.4381],"sol":{"ph":359.2,"a":0,"y":-0.05,"V":2.95},"tol":1.41},
+    {"b":3,"B":[0.8723,1.1824],"A":[0.661,0.4527],"R":[1.0652,0.3259],"sol":{"ph":256.1,"a":0,"y":0.25,"V":2.35},"tol":1.27},
+    {"b":4,"B":[0.2906,0.9384],"A":[1.2436,0.136],"R":[1.6114,0.1612],"sol":{"ph":321.8,"a":0,"y":0.3,"V":2.3},"tol":1.21},
+    {"b":4,"B":[0.1663,1.1365],"A":[1.5709,1.1985],"R":[1.2449,1.3417],"sol":{"ph":14.1,"a":0,"y":0.15,"V":2.7},"tol":0.7},
+    {"b":4,"B":[1.468,0.3724],"A":[1.8861,1.349],"R":[1.8851,0.9169],"sol":{"ph":57.1,"a":0,"y":0.05,"V":2.9},"tol":0.59},
+    {"b":4,"B":[0.3764,1.0902],"A":[1.5192,1.3025],"R":[1.8959,1.1152],"sol":{"ph":7.9,"a":0,"y":0.2,"V":3.4},"tol":0.43},
+    {"b":4,"B":[1.7683,0.9037],"A":[1.2225,0.2597],"R":[1.0981,0.533],"sol":{"ph":233.5,"a":0,"y":0.2,"V":2.5},"tol":0.34},
+    {"b":4,"B":[1.854,1.0554],"A":[1.9906,0.3071],"R":[1.8201,0.5347],"sol":{"ph":276,"a":0,"y":0.1,"V":2.35},"tol":0.27},
+    {"b":5,"B":[0.777,0.9458],"A":[0.099,1.2109],"R":[0.3635,1.0044],"sol":{"ph":168.9,"a":-0.25,"y":0.15,"V":2.7},"tol":4.76},
+    {"b":5,"B":[1.7056,0.776],"A":[2.4562,0.1708],"R":[2.1649,0.8268],"sol":{"ph":1.7,"a":0.2,"y":0.2,"V":2.95},"tol":2.46},
+    {"b":5,"B":[1.5919,1.1677],"A":[1.7057,0.1562],"R":[1.9704,0.2685],"sol":{"ph":289.5,"a":0.3,"y":0.05,"V":2.75},"tol":2.14},
+    {"b":5,"B":[2.1581,0.5657],"A":[1.8506,0.7061],"R":[0.9519,0.0907],"sol":{"ph":158,"a":0.25,"y":-0.05,"V":2.45},"tol":1.54},
+    {"b":5,"B":[2.0015,0.8815],"A":[2.1762,0.8278],"R":[2.245,1.2518],"sol":{"ph":59,"a":0.05,"y":0.2,"V":2.3},"tol":1.3},
+    {"b":5,"B":[2.4969,0.7471],"A":[2.0407,0.1806],"R":[0.8031,0.0583],"sol":{"ph":226.7,"a":0.35,"y":0.15,"V":2.9},"tol":1.07},
+    {"b":5,"B":[1.296,1.0622],"A":[1.4912,0.6144],"R":[0.8361,0.1804],"sol":{"ph":245.6,"a":-0.35,"y":0.1,"V":2.2},"tol":0.91},
+    {"b":5,"B":[2.3683,0.5194],"A":[2.0029,0.6881],"R":[0.2375,0.0705],"sol":{"ph":158.7,"a":0.3,"y":0.1,"V":3.1},"tol":0.81},
+    {"b":5,"B":[0.6719,0.969],"A":[1.8927,1.2896],"R":[1.0535,0.9157],"sol":{"ph":358.9,"a":0.1,"y":0.05,"V":2.95},"tol":0.69},
+    {"b":5,"B":[1.3388,1.1381],"A":[1.8126,0.1678],"R":[1.3192,0.6357],"sol":{"ph":273.8,"a":-0.05,"y":0.3,"V":3.35},"tol":0.56},
+    {"b":6,"B":[1.2247,1.3031],"A":[1.1914,0.8571],"R":[1.6867,0.5081],"sol":{"ph":101.8,"a":0.25,"y":0.1,"V":3.4},"tol":2.31},
+    {"b":6,"B":[0.2146,0.5269],"A":[0.9971,0.9188],"R":[0.3009,0.4036],"sol":{"ph":189.5,"a":-0.1,"y":0.05,"V":2.3},"tol":1.7},
+    {"b":6,"B":[0.3861,0.8304],"A":[0.2271,0.4657],"R":[0.3882,1.074],"sol":{"ph":122.9,"a":0.15,"y":0.15,"V":3.25},"tol":1.49},
+    {"b":6,"B":[0.8579,0.4452],"A":[0.3457,0.9459],"R":[0.2249,1.0842],"sol":{"ph":119.1,"a":0.05,"y":0.15,"V":2.55},"tol":1.09},
+    {"b":6,"B":[0.6864,0.1416],"A":[0.8597,0.163],"R":[1.3074,0.7229],"sol":{"ph":186.8,"a":-0.2,"y":0,"V":2.8},"tol":0.91},
+    {"b":6,"B":[2.1254,0.4568],"A":[2.586,1.0673],"R":[2.7027,0.8086],"sol":{"ph":293.1,"a":-0.1,"y":0.3,"V":3.3},"tol":0.81},
+    {"b":6,"B":[0.3432,0.7545],"A":[1.5518,0.8237],"R":[1.5251,0.2976],"sol":{"ph":319.9,"a":-0.1,"y":0.05,"V":3.3},"tol":0.7},
+    {"b":6,"B":[2.3828,0.9121],"A":[0.6119,0.0636],"R":[0.4754,0.328],"sol":{"ph":193.1,"a":-0.05,"y":0.05,"V":2.95},"tol":0.63},
+    {"b":7,"B":[1.162,1.1755],"A":[0.4817,0.2528],"R":[1.0959,0.7038],"sol":{"ph":260.7,"a":-0.3,"y":0,"V":3.05},"tol":1.21},
+    {"b":7,"B":[0.7245,0.7851],"A":[0.494,1.2721],"R":[0.3707,1.0333],"sol":{"ph":121.6,"a":-0.2,"y":0.2,"V":3.15},"tol":1.03},
+    {"b":7,"B":[2.3823,0.6854],"A":[2.6874,0.7964],"R":[1.5218,0.3171],"sol":{"ph":11.1,"a":0.25,"y":0.3,"V":3.6},"tol":0.83},
+    {"b":7,"B":[0.6194,0.8083],"A":[0.837,0.3508],"R":[0.253,0.9382],"sol":{"ph":291.6,"a":0.15,"y":0.1,"V":3.45},"tol":0.71},
+    {"b":7,"B":[0.2334,0.1253],"A":[0.51,1.2517],"R":[0.3975,0.5246],"sol":{"ph":71.8,"a":0,"y":-0.05,"V":2.8},"tol":0.57},
+    {"b":7,"B":[2.3158,0.3587],"A":[2.5439,0.8701],"R":[2.2373,0.8765],"sol":{"ph":91.4,"a":0.35,"y":0.1,"V":3.55},"tol":0.46},
+    {"b":7,"B":[1.3721,1.1292],"A":[1.2948,0.594],"R":[2.5563,1.0849],"sol":{"ph":267.2,"a":-0.25,"y":0.15,"V":3.7},"tol":0.33},
+    {"b":7,"B":[1.7389,0.7671],"A":[2.2388,0.7699],"R":[2.0923,1.005],"sol":{"ph":5.9,"a":0,"y":0.05,"V":3.3},"tol":0.23},
+    {"b":8,"B":[1.9764,1.1707],"A":[2.5059,1.2624],"R":[2.3346,0.8009],"sol":{"ph":312,"a":-0.25,"y":0.4,"V":3.75},"tol":1.34},
+    {"b":8,"B":[2.2681,0.8504],"A":[2.4155,1.305],"R":[2.0742,0.5443],"sol":{"ph":242,"a":-0.15,"y":0.2,"V":4.05},"tol":1.16},
+    {"b":8,"B":[0.6425,0.8324],"A":[2.5006,1.1566],"R":[0.4633,1.112],"sol":{"ph":127.3,"a":0.05,"y":0.15,"V":4.15},"tol":1.04},
+    {"b":8,"B":[1.0371,1.1469],"A":[2.4606,1.2733],"R":[0.7457,0.5482],"sol":{"ph":242.6,"a":-0.3,"y":0.25,"V":4.1},"tol":0.9},
+    {"b":8,"B":[0.576,0.5057],"A":[0.1224,0.329],"R":[0.6236,1.18],"sol":{"ph":204.4,"a":0.2,"y":0.35,"V":4.15},"tol":0.76},
+    {"b":8,"B":[0.3143,0.8446],"A":[1.2314,1.0543],"R":[0.4331,0.3142],"sol":{"ph":276.1,"a":0.35,"y":0.15,"V":3.05},"tol":0.67},
+    {"b":8,"B":[1.7105,1.0839],"A":[2.5713,1.1493],"R":[1.7,0.6502],"sol":{"ph":272.3,"a":0.2,"y":0.3,"V":3.6},"tol":0.61},
+    {"b":8,"B":[1.3716,0.9025],"A":[0.9532,1.2171],"R":[0.5618,0.7165],"sol":{"ph":194.5,"a":0.05,"y":0.2,"V":3.15},"tol":0.57},
+    {"b":8,"B":[2.0772,0.7218],"A":[2.4762,0.7719],"R":[1.4484,0.1126],"sol":{"ph":12.9,"a":-0.35,"y":0.25,"V":3.2},"tol":0.53},
+    {"b":8,"B":[2.1051,0.1784],"A":[2.7697,0.5623],"R":[1.7777,0.2177],"sol":{"ph":33.7,"a":-0.2,"y":0.1,"V":3.55},"tol":0.49},
+    {"b":8,"B":[0.443,1.0723],"A":[1.7652,0.1047],"R":[1.2391,1.0522],"sol":{"ph":359.1,"a":0.4,"y":0.2,"V":4.1},"tol":0.43},
+    {"b":8,"B":[2.4868,0.4356],"A":[2.0354,0.9548],"R":[2.5367,0.1108],"sol":{"ph":132.6,"a":0.2,"y":0.3,"V":3.95},"tol":0.39},
+    {"b":9,"B":[2.6729,1.1318],"A":[2.6583,0.1264],"R":[2.4982,0.3668],"sol":{"ph":285,"a":0.15,"y":0.35,"V":3.8},"tol":0.77},
+    {"b":9,"B":[0.6999,1.301],"A":[2.3397,0.1027],"R":[2.2289,0.1095],"sol":{"ph":332.1,"a":0,"y":0.15,"V":4.25},"tol":0.67},
+    {"b":9,"B":[1.9201,0.8109],"A":[2.525,1.3069],"R":[2.0554,0.8195],"sol":{"ph":271.3,"a":-0.25,"y":0.3,"V":3.55},"tol":0.43},
+    {"b":9,"B":[1.7915,0.5833],"A":[2.6639,0.1551],"R":[0.3543,0.9996],"sol":{"ph":141.2,"a":-0.3,"y":0.3,"V":3.75},"tol":0.36},
+    {"b":9,"B":[1.2189,0.1974],"A":[0.1689,0.272],"R":[0.5258,1.0854],"sol":{"ph":202.3,"a":-0.1,"y":0.1,"V":3.7},"tol":0.31},
+    {"b":9,"B":[1.191,0.7408],"A":[1.1949,0.1953],"R":[2.2192,1.3451],"sol":{"ph":14.8,"a":-0.25,"y":0.25,"V":3.35},"tol":0.26},
+    {"b":9,"B":[1.5963,1.2489],"A":[1.4345,0.7667],"R":[2.7518,1.0518],"sol":{"ph":90.9,"a":-0.25,"y":0.15,"V":3.9},"tol":0.23},
+    {"b":9,"B":[1.7293,0.6823],"A":[2.7199,0.7435],"R":[2.0424,1.171],"sol":{"ph":291.5,"a":0.35,"y":0.35,"V":3.95},"tol":0.21},
+    {"b":10,"B":[0.6908,0.2228],"A":[1.3496,0.2242],"R":[0.5362,0.5002],"sol":{"ph":126.1,"a":0,"y":0.35,"V":4.3},"tol":1.29},
+    {"b":10,"B":[1.8339,0.4325],"A":[0.1741,1.097],"R":[1.9381,1.027],"sol":{"ph":75.4,"a":0.3,"y":0.3,"V":4.3},"tol":0.77},
+    {"b":10,"B":[1.6709,0.9804],"A":[0.9849,0.0892],"R":[2.6449,0.7561],"sol":{"ph":229.1,"a":0.25,"y":0.2,"V":3.8},"tol":0.64},
+    {"b":10,"B":[1.8382,0.8582],"A":[1.1416,0.5055],"R":[0.3154,0.2394],"sol":{"ph":209.1,"a":0.05,"y":0.2,"V":4.5},"tol":0.54},
+    {"b":10,"B":[1.5486,0.5206],"A":[0.9297,0.2271],"R":[1.5174,0.138],"sol":{"ph":270.6,"a":0.05,"y":0.1,"V":4.3},"tol":0.41},
+    {"b":10,"B":[2.3014,0.8415],"A":[2.0422,0.5136],"R":[2.5579,0.2834],"sol":{"ph":240.4,"a":-0.35,"y":0.15,"V":4.6},"tol":0.27},
+    {"b":10,"B":[0.4077,0.1746],"A":[0.396,1.3332],"R":[0.4206,1.0425],"sol":{"ph":86.1,"a":0.2,"y":0.25,"V":4.5},"tol":0.26},
+    {"b":10,"B":[1.3085,0.5482],"A":[1.2367,0.1115],"R":[2.036,0.1107],"sol":{"ph":268.8,"a":-0.3,"y":0.1,"V":4.45},"tol":0.21},
+    {"b":10,"B":[1.3471,0.1984],"A":[1.7275,1.3544],"R":[0.7173,0.4378],"sol":{"ph":153.8,"a":0.25,"y":0.35,"V":4.15},"tol":0.17},
+    {"b":11,"B":[2.2688,1.2541],"A":[0.9707,1.348],"R":[0.0802,0.3105],"sol":{"ph":171.7,"a":0.35,"y":0.35,"V":4.2},"tol":0.39},
+    {"b":11,"B":[1.7605,0.6329],"A":[2.5006,0.3759],"R":[1.0905,1.1254],"sol":{"ph":144.4,"a":0.35,"y":0.15,"V":4.1},"tol":0.33},
+    {"b":11,"B":[2.6912,0.5036],"A":[0.953,1.2265],"R":[0.2591,0.0897],"sol":{"ph":157,"a":-0.15,"y":0.3,"V":4.45},"tol":0.29},
+    {"b":11,"B":[2.1765,0.8129],"A":[2.5851,1.34],"R":[1.0537,0.0644],"sol":{"ph":213.8,"a":-0.35,"y":0.15,"V":3.9},"tol":0.24},
+    {"b":11,"B":[1.4389,0.9345],"A":[0.4115,0.2097],"R":[0.11,0.3595],"sol":{"ph":217.1,"a":0,"y":0.1,"V":4.65},"tol":0.23},
+    {"b":11,"B":[1.7862,0.9242],"A":[2.5272,1.3135],"R":[0.9996,0.2851],"sol":{"ph":217.6,"a":-0.25,"y":0.2,"V":4.25},"tol":0.2},
+    {"b":11,"B":[1.4431,0.8387],"A":[2.536,0.6782],"R":[0.5674,0.8492],"sol":{"ph":181,"a":0.2,"y":0.3,"V":3.5},"tol":0.16},
+    {"b":11,"B":[1.1257,1.0445],"A":[0.3051,1.1873],"R":[0.3714,0.5177],"sol":{"ph":217.2,"a":0.1,"y":0,"V":4.25},"tol":0.13},
+    {"b":11,"B":[1.7433,0.8483],"A":[2.5494,0.1032],"R":[0.1223,0.4506],"sol":{"ph":190.6,"a":0.3,"y":0.1,"V":4.35},"tol":0.13},
+  ]/*FIN*/;
+  return { METAS, BLOQUES, N };
+})();
+if (typeof module !== 'undefined') module.exports = Niveles;
 
 /* Mesa en 3D (Three.js r149, de ../riel/vendor). Usa las coordenadas del motor: x a lo largo, y a lo ancho, z hacia arriba, metros.
    posTaco y cinta son funciones puras: se prueban en test/escena.test.js sin navegador. */
@@ -1138,11 +1385,12 @@ const Escena = (() => {
   function crear(canvas, rotulos, COL) {
     const T = window.THREE, V = (x, y, z) => new T.Vector3(x, y, z), v = V(0, 0, 0);
     T.ColorManagement.legacyMode = false;               // los colores '#hex' son sRGB, como en el resto de la página
-    const rd = new T.WebGLRenderer({ canvas, antialias: true });
+    const rd = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     const plena = Math.min(2, window.devicePixelRatio || 1); let fluida = plena, puesta = plena, lentos = 0;
     rd.setPixelRatio(plena);
     rd.outputEncoding = T.sRGBEncoding; rd.toneMapping = T.ACESFilmicToneMapping; rd.toneMappingExposure = 1.15;
     rd.shadowMap.enabled = true; rd.shadowMap.type = T.PCFSoftShadowMap;
+    rd.shadowMap.autoUpdate = false; let firma = '';    // las sombras se recalculan solo si se mueve una bola o el taco
     const es = new T.Scene(), cam = new T.PerspectiveCamera(40, 1.6, 0.02, 30);
     cam.up.set(0, 0, 1);
     es.background = new T.Color('#15181b'); es.fog = new T.Fog('#15181b', 4, 12);
@@ -1219,7 +1467,10 @@ const Escena = (() => {
     }
 
     // ---------- mesa y salón
-    const tela = mat({ map: pano, roughness: 1, envMapIntensity: 0 }), forro = mat({ map: pano, roughness: 1, envMapIntensity: 0.1, emissive: '#0c3260', emissiveIntensity: 0.55 }), caoba = mat({ map: madera('#452817', [1.1, 0.28]), roughness: 0.34, envMapIntensity: 0.7 });
+    // el paño con lustre de fieltro (sheen), las bolas con barniz (clearcoat)
+    const fieltro = { sheen: 0.55, sheenRoughness: 0.7, sheenColor: new T.Color('#86b4f0') };
+    const tela = new T.MeshPhysicalMaterial({ map: pano, roughness: 1, envMapIntensity: 0, ...fieltro }),
+      forro = new T.MeshPhysicalMaterial({ map: pano, roughness: 1, envMapIntensity: 0.1, emissive: '#0c3260', emissiveIntensity: 0.55, ...fieltro }), caoba = mat({ map: madera('#452817', [1.1, 0.28]), roughness: 0.34, envMapIntensity: 0.7 });
     rectangulo(-0.02, -0.02, L + 0.02, W + 0.02, 0, tela);
     marco([[0.015, 0], [0.004, 0.0325], [0, NARIZ], [0.003, 0.0398], [0.05, 0.0435]], forro);
     marco([[0.05, 0.0425], [0.05, ALT], [0.16, ALT], [0.1675, ALT - 0.0035], [MAR, ALT - 0.012], [MAR, -0.06], [0.155, -0.075], [0.11, -0.08], [0.09, -0.32], [-0.1, -0.33]], caoba);
@@ -1260,7 +1511,7 @@ const Escena = (() => {
     }
     const bolas = {};
     for (const id of ['B', 'A', 'R']) {
-      const m = bolas[id] = pon(new T.Mesh(esfera, mat({ map: piel(id), roughness: 0.1, envMapIntensity: 0.85 }))); m.castShadow = true;
+      const m = bolas[id] = pon(new T.Mesh(esfera, new T.MeshPhysicalMaterial({ map: piel(id), roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.9 }))); m.castShadow = true;
       m.sombra = pon(new T.Mesh(new T.PlaneGeometry(3.4 * R, 3.4 * R), plana({ map: halo }))); m.sombra.renderOrder = 1;
     }
     const anillo = pon(new T.Mesh(new T.RingGeometry(1.28 * R, 1.45 * R, 48), plana({ color: '#fff', opacity: 0.75 }))); anillo.renderOrder = 2;
@@ -1278,6 +1529,7 @@ const Escena = (() => {
     // ---------- trazos sobre el paño: una sola malla que se rehace en cada cuadro
     const trazos = pon(new T.Mesh(new T.BufferGeometry(), plana({ vertexColors: true, side: T.DoubleSide, fog: false }))); trazos.renderOrder = 3; trazos.frustumCulled = false;
     const color = (h, a) => { const c = new T.Color(h); return [c.r, c.g, c.b, a]; };
+    let cap = 0, posA, colA;                            // la memoria de los trazos crece cuando hace falta y se reutiliza
     function pintarTrazos(d) {
       const out = { v: [], c: [] };
       for (const z of d.zonas) {
@@ -1288,22 +1540,29 @@ const Escena = (() => {
         cinta(out, aro, 0.008, 0.001, 1, color(c, 1));
       }
       for (const l of d.lineas) cinta(out, l.p, l.w * 0.002 * clamp(est.r, 1.2, 3.2), l.alto ? ALT + 0.002 : 0.0013, l.raya, color(l.col, l.a));
-      trazos.geometry.dispose(); trazos.geometry = new T.BufferGeometry();
-      trazos.geometry.setAttribute('position', new T.Float32BufferAttribute(out.v, 3)); trazos.geometry.setAttribute('color', new T.Float32BufferAttribute(out.c, 4));
+      const n = out.v.length / 3;
+      if (!posA || n > cap) {
+        cap = Math.max(n, 2 * cap, 6000);
+        posA = new T.BufferAttribute(new Float32Array(3 * cap), 3).setUsage(T.DynamicDrawUsage); colA = new T.BufferAttribute(new Float32Array(4 * cap), 4).setUsage(T.DynamicDrawUsage);
+        trazos.geometry.dispose(); trazos.geometry = new T.BufferGeometry(); trazos.geometry.setAttribute('position', posA); trazos.geometry.setAttribute('color', colA);
+      }
+      posA.array.set(out.v); colA.array.set(out.c); posA.needsUpdate = colA.needsUpdate = true;
+      posA.updateRange.count = out.v.length; colA.updateRange.count = out.c.length; trazos.geometry.setDrawRange(0, n);
     }
 
     // ---------- cámaras: esféricas alrededor de un blanco; U guarda lo que el usuario cambia en cada una (giro, altura y acercamiento)
     const U = { jugador: { az: 0, el: 19, k: 1 }, bola: { az: -35, el: 16, k: 1 }, mesa: { az: 20, el: 36, k: 1 } };
     const TOPE = { jugador: [0.75, 2], bola: [0.45, 2.5], mesa: [0.35, 1.4] };
     const quieto = matchMedia('(prefers-reduced-motion: reduce)'), est = {};
-    let nueva = true, activo = false, antes = 0, directo = false;
+    let nueva = true, activo = false, antes = 0, directo = false, izq = 0;   // izq: ancho del panel del golpe sobre la vista (px)
     function colocar(c, q) { const e = q.el * D2R, a = q.az * D2R; c.position.set(q.x + q.r * Math.cos(e) * Math.cos(a), q.y + q.r * Math.cos(e) * Math.sin(a), q.z + q.r * Math.sin(e)); c.lookAt(q.x, q.y, q.z); c.updateMatrixWorld(); }
     const sonda = new T.PerspectiveCamera();
     function encuadre(q) {                              // distancia a la que cabe toda la mesa en la ventana
       sonda.copy(cam, false); sonda.up.set(0, 0, 1);
       for (q.r = 1.5; q.r < 9; q.r += 0.1) {
         colocar(sonda, q);
-        if ([[-MAR, -MAR], [L + MAR, -MAR], [L + MAR, W + MAR], [-MAR, W + MAR]].every(([x, y]) => { v.set(x, y, ALT).project(sonda); return v.z < 1 && Math.abs(v.x) < 0.96 && Math.abs(v.y) < 0.94; })) break;
+        const xl = -0.96 + 2 * izq / (canvas.clientWidth || 800);      // lo que tapa el panel no cuenta
+        if ([[-MAR, -MAR], [L + MAR, -MAR], [L + MAR, W + MAR], [-MAR, W + MAR]].every(([x, y]) => { v.set(x, y, ALT).project(sonda); return v.z < 1 && v.x > xl && v.x < 0.96 && Math.abs(v.y) < 0.94; })) break;
       }
       return q;
     }
@@ -1353,12 +1612,19 @@ const Escena = (() => {
       const p = posTaco(d.ancla, d.ctl, d.sep || 0);
       taco.visible = d.sep != null; taco.position.set(...p.punta); taco.quaternion.setFromUnitVectors(V(1, 0, 0), v.set(...p.d));
       moverCamara(d, p.e / D2R, dt); pintarTrazos(d);
+      const f = (taco.visible ? p.punta.concat(p.d) : []).concat(...d.bolas.map((b) => [b.x, b.y])).map((x) => x.toFixed(4)).join();
+      if (f !== firma) { firma = f; rd.shadowMap.needsUpdate = true; }
       const nitidez = activo || d.anima ? fluida : plena; if (nitidez !== puesta) rd.setPixelRatio(puesta = nitidez);
       lampara.visible = cam.position.z < 0.95;
       rotular(d.etiq); rd.render(es, cam);
       return activo;
     }
-    function redim() { const w = canvas.clientWidth || 800, h = canvas.clientHeight || 500; rd.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    function redim(m = izq) {                          // m: ancho del panel; la imagen se corre a la derecha para centrarse en lo libre
+      izq = m; const w = canvas.clientWidth || 800, h = canvas.clientHeight || 500;
+      rd.setSize(w, h, false); cam.aspect = w / h;
+      if (izq > 0) cam.setViewOffset(w, h, -izq / 2, 0, w, h); else cam.clearViewOffset();
+      cam.updateProjectionMatrix(); rd.shadowMap.needsUpdate = true;
+    }
 
     // ---------- del ratón a la mesa
     const ray = new T.Raycaster();
@@ -1382,9 +1648,10 @@ const Escena = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = Escena;
 
-/* Interfaz: mesa vista desde arriba (canvas 2D) y en 3D (escena.js), control del taco, guía, animación, lecciones, partida y laboratorio. */
+/* Interfaz: mesa vista desde arriba (canvas 2D) y en 3D (escena.js), panel del golpe, guía, animación, lecciones con demostraciones,
+   retos por niveles, partida y laboratorio. */
 {
-const E = Billar, C = Curso, P = E.P, L = P.L, W = P.W, R = P.R, D2R = Math.PI / 180;
+const E = Billar, C = Curso, Nv = Niveles, P = E.P, L = P.L, W = P.W, R = P.R, D2R = Math.PI / 180;
 const $ = (s, el = document) => el.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const fmt = (x, d = 2) => (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toFixed(d).replace('.', ',').replace('-', '−');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1394,19 +1661,20 @@ const COL = { B: '#f3f1ea', A: '#f2c21b', R: '#cf2129' }, OSC = { B: '#aaa596', 
 const TR = { B: '#ffffff', A: '#ffd84a', R: '#ff7070' };
 const NOM = { B: 'la blanca', A: 'la amarilla', R: 'la roja' }, NOMC = { B: 'La blanca', A: 'La amarilla', R: 'La roja' };
 const BANDA = ['banda izquierda', 'banda derecha', 'banda inferior', 'banda superior'];
-const CLAVE = 'billar-fisica-v1', M = 0.17, DIA = L / 8, SP = C.SPOT, MODOS = ['aprender', 'jugar', 'laboratorio'];
+const CLAVE = 'billar-fisica-v1', M = 0.17, DIA = L / 8, SP = C.SPOT, MODOS = ['aprender', 'retos', 'jugar', 'laboratorio'];
 const PTS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 const menosMov = matchMedia('(prefers-reduced-motion: reduce)');
 
 const S = {
   modo: null, lec: 0, reto: 0, cue: 'B', bolas: [], ctl: { ph: 0, a: 0, y: 0, V: 2, e: 0 },
   guia: 'primer', lento: false, huellas: true, sis: false, zonas: [], res: null, prev: null, anim: null, vista: null,
-  serie: 0, sisUlt: null, prog: { retos: {}, quiz: {} }, juego: null, mem: {}, arr: null, asis: null, asisTop: [], cam: 'arriba',
+  serie: 0, sisUlt: null, prog: { retos: {}, quiz: {}, niveles: {} }, juego: null, mem: {}, arr: null, asis: null, asisTop: [], cam: 'arriba',
+  niv: 0, vidas: 3, intento: 1, nivFin: false, nivDemo: false, pista: '', mover: false, movida: false, hud: true,
 };
 
 // ---------- almacenamiento (solo comodidades de este navegador)
 function guardar() {
-  try { localStorage.setItem(CLAVE, JSON.stringify({ prog: S.prog, lec: S.lec, reto: S.reto, lento: S.lento, huellas: S.huellas, cam: S.cam })); } catch (e) { /* sin almacenamiento */ }
+  try { localStorage.setItem(CLAVE, JSON.stringify({ prog: S.prog, lec: S.lec, reto: S.reto, lento: S.lento, huellas: S.huellas, cam: S.cam, niv: S.niv, hud: S.hud })); } catch (e) { /* sin almacenamiento */ }
 }
 function leer() { try { return JSON.parse(localStorage.getItem(CLAVE) || '{}') || {}; } catch (e) { return {}; } }
 
@@ -1420,13 +1688,21 @@ const norm = (d) => ((d % 360) + 360) % 360;
 function haciaId(id) { const c = bola(S.cue), o = bola(id); return +norm(Math.atan2(o.y - c.y, o.x - c.x) / D2R).toFixed(3); }
 
 // ---------- mesa
-const cv = $('#mesa'), g = cv.getContext('2d');
-let k = 100, dpr = 1, pend = false;
-const X = (x) => (x + M) * k, Y = (y) => (W + M - y) * k;
+const cv = $('#mesa');
+let g = cv.getContext('2d'), k = 100, dpr = 1, pend = false, ox = 0, oy = 0, fondo = null;
+const X = (x) => (x + M) * k, Y = (y) => (W + M - y) * k;   // desde la esquina del marco; el contexto ya va desplazado (ox, oy)
+const hudAncho = () => ($('#hud').classList.contains('cerrado') ? 0 : $('#hud-cuerpo').offsetWidth);
 function medir() {
-  const w = cv.clientWidth || 600, h = (W + 2 * M) * (w / (L + 2 * M));
-  dpr = Math.min(2, window.devicePixelRatio || 1); k = w / (L + 2 * M);
-  cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const w = cv.clientWidth || 600, TW = L + 2 * M, TH = W + 2 * M;
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  let h;
+  if ($('.mesa-caja').classList.contains('en3d')) { k = w / TW; h = TH * k; ox = oy = 0; }   // minimapa
+  else {                                         // desde arriba: la mesa ocupa la caja, al lado del panel del golpe
+    h = w / (matchMedia('(max-width:560px)').matches ? 4 / 3 : 1.6);
+    const izq = hudAncho() ? hudAncho() + 16 : 8, aw = w - izq - 8;
+    k = Math.min(aw / TW, (h - 16) / TH); ox = izq + (aw - TW * k) / 2; oy = (h - TH * k) / 2;
+  }
+  cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); fondo = null;
   dibujar();
 }
 function pedir() { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; dibujar(); }); } }
@@ -1436,9 +1712,16 @@ function circulo(x, y, r) { g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); }
 
 function pintarMesa() {
   const w = (L + 2 * M) * k, h = (W + 2 * M) * k;
+  if (ox || oy) {                                // el salón alrededor de la mesa, con la luz de la lámpara
+    const gl = g.createRadialGradient(w / 2, h / 2, 0.2 * w, w / 2, h / 2, 0.9 * w);
+    gl.addColorStop(0, '#2c3238'); gl.addColorStop(1, '#121518');
+    g.fillStyle = gl; g.fillRect(-ox, -oy, cv.width / dpr, cv.height / dpr);
+    g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 24; g.shadowOffsetY = 8;
+  }
   let gr = g.createLinearGradient(0, 0, 0, h);
   gr.addColorStop(0, '#5c3720'); gr.addColorStop(1, '#3a2012');
   g.fillStyle = gr; caja(0, 0, w, h, 0.07 * k); g.fill();
+  g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
   g.strokeStyle = 'rgba(255,220,180,.2)'; g.lineWidth = Math.max(1, 0.005 * k);
   caja(0.014 * k, 0.014 * k, w - 0.028 * k, h - 0.028 * k, 0.06 * k); g.stroke();
   g.fillStyle = '#184d8a'; g.fillRect(X(-0.05), Y(W + 0.05), (L + 0.1) * k, (W + 0.1) * k);
@@ -1480,10 +1763,10 @@ function pintarBola(b, fantasma) {
   }
   if (b.id === S.cue && !S.anim) { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.5; circulo(x, y, r + 3); g.stroke(); }
 }
-function pintarTaco() {
+function pintarTaco(sep) {                      // sep: de la suela a la bola (el vaivén del golpe)
   const c = bola(S.cue); if (!c) return;
   const ux = Math.cos(S.ctl.ph * D2R), uy = Math.sin(S.ctl.ph * D2R), ce = Math.cos(S.ctl.e * D2R);
-  const off = -S.ctl.a * R, d0 = R + 0.03, dm = d0 + 0.95 * ce, d1 = d0 + 1.45 * ce;
+  const off = -S.ctl.a * R, d0 = R + 0.018 + sep, dm = d0 + 0.95 * ce, d1 = d0 + 1.45 * ce;
   const pt = (d, s, dx = 0, dy = 0) => [X(c.x - ux * d - uy * (off + s)) + dx, Y(c.y - uy * d + ux * (off + s)) + dy];
   const poly = (da, db, wa, wb, col, dx, dy) => {
     const p = [pt(da, wa, dx, dy), pt(db, wb, dx, dy), pt(db, -wb, dx, dy), pt(da, -wa, dx, dy)];
@@ -1552,7 +1835,7 @@ function pintarZonas() {
 function etiqueta(x, y, t, col) {
   g.font = `600 ${Math.max(13, 0.05 * k)}px "Barlow Condensed", Barlow, sans-serif`;
   const w = g.measureText(t).width + 12, h = Math.max(20, 0.07 * k);
-  const px = clamp(X(x) - w / 2, 2, cv.width / dpr - w - 2), py = clamp(Y(y) - h / 2, 2, cv.height / dpr - h - 2);
+  const px = clamp(X(x) - w / 2, 2, (L + 2 * M) * k - w - 2), py = clamp(Y(y) - h / 2, 2, (W + 2 * M) * k - h - 2);
   g.fillStyle = 'rgba(10,12,16,.86)'; caja(px, py, w, h, 6); g.fill();
   g.fillStyle = col; g.textBaseline = 'middle'; g.fillText(t, px + 6, py + h / 2 + 1);
 }
@@ -1583,23 +1866,29 @@ function trazos() {   // lo que va sobre el paño, igual para la vista de arriba
   return D;
 }
 function dibujar(oculta) {
-  const A = S.anim, D = trazos(), bolas = A ? S.vista : S.bolas;
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.clearRect(0, 0, cv.width / dpr, cv.height / dpr);
-  pintarMesa(); pintarZonas(); pintarLineas(D.lineas);
+  const A = S.anim, D = trazos(), bolas = A ? S.vista : S.bolas, sep = A ? tacada(A) : 0.012;
+  if (!fondo) {                                  // la mesa quieta se pinta una vez por tamaño
+    fondo = document.createElement('canvas'); fondo.width = cv.width; fondo.height = cv.height;
+    const real = g; g = fondo.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, ox * dpr, oy * dpr); pintarMesa(); g = real;
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(fondo, 0, 0);
+  g.setTransform(dpr, 0, 0, dpr, ox * dpr, oy * dpr);
+  pintarZonas(); pintarLineas(D.lineas);
   if (D.fantasma) pintarBola(D.fantasma, true);
   for (const b of bolas) pintarBola(b);
-  if (!A) pintarTaco();
+  if (sep != null) pintarTaco(sep);
   for (const e of D.etiq) etiqueta(e.x, e.y, e.t, e.col);
   if (S.cam === 'arriba' || !bola(S.cue)) return;
   const ancla = (A ? S.prev : S.bolas).find((b) => b.id === S.cue);
-  if (esc3.pintar({ ...D, cam: S.cam, bolas, cue: S.cue, ancla, ctl: S.ctl, sep: A ? tacada(A) : 0.012, anima: !!A, quieta: !!S.arr, oculta, zonas: S.zonas }) && !A) pedir();
+  if (esc3.pintar({ ...D, cam: S.cam, bolas, cue: S.cue, ancla, ctl: S.ctl, sep, anima: !!A, quieta: !!S.arr, oculta, zonas: S.zonas }) && !A) pedir();
 }
-// separación suela–bola en la vista 3D: el taco retrocede, golpea en tt = 0, acompaña 5 cm y se retira
-function tacada({ tt, pre }) {
+// separación suela–bola: vaivenes de ensayo (en las demostraciones), el taco retrocede, golpea en tt = 0, acompaña 5 cm y se retira
+function tacada({ tt, pre, tp }) {
   if (tt > 0.4) return null;
+  if (tt >= 0) return -Math.min(0.05, 0.6 * S.ctl.V * tt);
+  if (tt < -pre) return 0.012 + 0.07 * Math.sin(Math.PI * (((tt + pre) / tp) % 1)) ** 2;
   const u = 1 + tt / pre;
-  return tt < 0 ? 0.012 * (1 - u) + 0.11 * Math.sin(Math.PI * u ** 1.6) : -Math.min(0.05, 0.6 * S.ctl.V * tt);
+  return 0.012 * (1 - u) + 0.11 * Math.sin(Math.PI * u ** 1.6);
 }
 
 // ---------- cámaras
@@ -1610,7 +1899,7 @@ const NOTA = {
   mesa: 'Arrastra para rodear la mesa; un clic en el paño, en una bola o en un diamante apunta ahí.',
   arriba: 'Los puntos de cada bola giran con ella: así se ven el corrido, el retroceso y el efecto. Haz clic o toca la mesa para apuntar.',
 };
-function irCam(c) {
+function irCam(c, demoCam) {                    // demoCam: cambio de la demostración, no se guarda
   if (!NOTA[c]) c = 'jugador';
   if (c !== 'arriba' && !esc3) {
     try { esc3 = Escena.crear(cv3, $('#rotulos'), COL); }
@@ -1619,8 +1908,9 @@ function irCam(c) {
   S.cam = c; $('.mesa-caja').classList.toggle('en3d', c !== 'arriba');
   for (const b of $$('[data-cam]')) b.setAttribute('aria-pressed', String(b.dataset.cam === c));
   $('#nota-mesa').textContent = `${NOTA[c]} Las flechas ← → afinan 0,1° y la barra espaciadora tira.`;
-  if (c !== 'arriba') esc3.redim();
-  guardar(); medir();
+  if (c !== 'arriba') esc3.redim(hudAncho());
+  if (!demoCam) guardar();
+  medir();
 }
 
 // ---------- control de la suela
@@ -1638,7 +1928,7 @@ function pintarSuela() {
   for (const f of [0.25, 0.5]) { arc(c, c, r * f); sg.stroke(); }
   sg.beginPath(); sg.moveTo(c - r, c); sg.lineTo(c + r, c); sg.moveTo(c, c - r); sg.lineTo(c, c + r); sg.stroke();
   sg.strokeStyle = '#1f5fa9'; sg.lineWidth = 2; sg.beginPath(); sg.moveTo(c - r * 0.22, c - r * 0.4); sg.lineTo(c + r * 0.22, c - r * 0.4); sg.stroke();
-  sg.fillStyle = '#1f5fa9'; sg.font = '600 12px Barlow, sans-serif'; sg.textBaseline = 'middle'; sg.fillText('2R/5', c + r * 0.26, c - r * 0.4);
+  if (r > 45) { sg.fillStyle = '#1f5fa9'; sg.font = '600 12px Barlow, sans-serif'; sg.textBaseline = 'middle'; sg.fillText('2R/5', c + r * 0.26, c - r * 0.4); }   // en el panel pequeño del teléfono la marca sola basta
   sg.fillStyle = 'rgba(31,95,169,.88)'; arc(c + S.ctl.a * r, c - S.ctl.y * r, r * 0.2); sg.fill();
   sg.strokeStyle = '#fff'; sg.lineWidth = 2; sg.stroke();
 }
@@ -1662,6 +1952,69 @@ sv.addEventListener('keydown', (e) => {
   S.ctl.a = +a.toFixed(2); S.ctl.y = +y.toFixed(2); cambio();
 });
 
+// ---------- fuerza (barra vertical) e inclinación (el taco visto de perfil): canvas con role=slider
+const VMIN = 0.3, VMAX = 6;
+const fv = $('#fuerza'), fgx = fv.getContext('2d'), pv = $('#perfil'), pgx = pv.getContext('2d');
+function lienzo(c, cx) {                         // ajusta el canvas a su tamaño en pantalla y devuelve [ancho, alto]
+  const w = c.clientWidth, h = c.clientHeight, d = Math.min(2, window.devicePixelRatio || 1);
+  if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+  cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, w, h); return [w, h];
+}
+function rr(cx, x, y, w, h, r) { cx.beginPath(); if (cx.roundRect) cx.roundRect(x, y, w, h, r); else cx.rect(x, y, w, h); }
+function pintarFuerza() {
+  const [w, h] = lienzo(fv, fgx); if (!h) return;
+  const x = w / 2 - 6, t = 7, b = h - 7, yv = b - (S.ctl.V - VMIN) / (VMAX - VMIN) * (b - t);
+  fgx.fillStyle = 'rgba(255,255,255,.16)'; rr(fgx, x, t, 12, b - t, 6); fgx.fill();
+  const gr = fgx.createLinearGradient(0, b, 0, t);
+  gr.addColorStop(0, '#3ccf6e'); gr.addColorStop(0.5, '#f2c21b'); gr.addColorStop(1, '#e2483b');
+  fgx.fillStyle = gr; rr(fgx, x, yv, 12, b - yv, 6); fgx.fill();
+  fgx.fillStyle = 'rgba(255,255,255,.5)';
+  for (let v = 1; v < VMAX; v++) fgx.fillRect(x + 15, b - (v - VMIN) / (VMAX - VMIN) * (b - t) - 0.5, 4, 1);
+  fgx.fillStyle = '#fff'; fgx.strokeStyle = 'rgba(0,0,0,.55)'; fgx.lineWidth = 1.5; rr(fgx, x - 5, yv - 4, 22, 8, 4); fgx.fill(); fgx.stroke();
+}
+function perfilGeo(w, h) {                       // bola a la derecha; el taco llega por la izquierda al punto de la suela
+  const r = Math.min(h * 0.3, w * 0.2), cx = w - r - 6, cy = h - 6 - r, yy = S.ctl.y;
+  return { r, cx, cy, px: cx - r * Math.sqrt(Math.max(0, 1 - yy * yy)), py: cy - yy * r };
+}
+function pintarPerfil() {
+  const [w, h] = lienzo(pv, pgx); if (!h) return;
+  const { r, cx, cy, px, py } = perfilGeo(w, h), e = S.ctl.e * D2R, ra = Math.min(px - 4, py - 4);
+  pgx.fillStyle = 'rgba(31,95,169,.6)'; pgx.fillRect(0, cy + r, w, h - cy - r);
+  pgx.strokeStyle = 'rgba(255,255,255,.3)'; pgx.lineWidth = 1; pgx.beginPath(); pgx.arc(px, py, ra, Math.PI, Math.PI + Math.PI / 3); pgx.stroke();
+  for (const a of [0, 15, 30, 45, 60]) {
+    const c = Math.cos(Math.PI + a * D2R), s = Math.sin(Math.PI + a * D2R);
+    pgx.beginPath(); pgx.moveTo(px + c * (ra - 4), py + s * (ra - 4)); pgx.lineTo(px + c * ra, py + s * ra); pgx.stroke();
+  }
+  const dx = -Math.cos(e), dy = -Math.sin(e), p0 = [px + dx * 3, py + dy * 3], p1 = [px + dx * 2 * w, py + dy * 2 * w];
+  pgx.lineCap = 'round'; pgx.strokeStyle = '#dcb67a'; pgx.lineWidth = 5; pgx.beginPath(); pgx.moveTo(...p0); pgx.lineTo(...p1); pgx.stroke();
+  pgx.strokeStyle = '#3b78cf'; pgx.lineWidth = 5; pgx.beginPath(); pgx.moveTo(...p0); pgx.lineTo(p0[0] + dx * 3, p0[1] + dy * 3); pgx.stroke();
+  const gb = pgx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
+  gb.addColorStop(0, '#ffffff'); gb.addColorStop(1, '#bdb6a5');
+  pgx.fillStyle = gb; pgx.beginPath(); pgx.arc(cx, cy, r, 0, 2 * Math.PI); pgx.fill();
+  pgx.fillStyle = '#1f5fa9'; pgx.beginPath(); pgx.arc(px, py, 3, 0, 2 * Math.PI); pgx.fill();
+}
+function deslizador(c, valor, teclas) {          // arrastrar o usar las flechas
+  let vivo = false;
+  c.addEventListener('pointerdown', (e) => { if (demo) return; vivo = true; c.setPointerCapture(e.pointerId); valor(e); });
+  c.addEventListener('pointermove', (e) => { if (vivo) valor(e); });
+  for (const t of ['pointerup', 'pointercancel']) c.addEventListener(t, () => { vivo = false; });
+  c.addEventListener('keydown', (e) => { const d = teclas[e.key]; if (d == null || demo) return; e.preventDefault(); d(e.shiftKey); });
+}
+const ponV = (v) => { S.ctl.V = +clamp(Math.round(v * 20) / 20, VMIN, VMAX).toFixed(2); cambio(); };
+const ponE = (v) => { S.ctl.e = clamp(Math.round(v), 0, 60); cambio(); };
+deslizador(fv, (e) => { const q = fv.getBoundingClientRect(); ponV(VMIN + clamp((q.bottom - 7 - e.clientY) / (q.height - 14), 0, 1) * (VMAX - VMIN)); },
+  { ArrowUp: (m) => ponV(S.ctl.V + (m ? 0.5 : 0.05)), ArrowRight: (m) => ponV(S.ctl.V + (m ? 0.5 : 0.05)), ArrowDown: (m) => ponV(S.ctl.V - (m ? 0.5 : 0.05)),
+    ArrowLeft: (m) => ponV(S.ctl.V - (m ? 0.5 : 0.05)), PageUp: () => ponV(S.ctl.V + 0.5), PageDown: () => ponV(S.ctl.V - 0.5), Home: () => ponV(VMIN), End: () => ponV(VMAX) });
+deslizador(pv, (e) => { const q = pv.getBoundingClientRect(), { px, py } = perfilGeo(q.width, q.height); ponE(Math.atan2(py - (e.clientY - q.top), px - (e.clientX - q.left)) / D2R); },
+  { ArrowUp: (m) => ponE(S.ctl.e + (m ? 10 : 1)), ArrowRight: (m) => ponE(S.ctl.e + (m ? 10 : 1)), ArrowDown: (m) => ponE(S.ctl.e - (m ? 10 : 1)),
+    ArrowLeft: (m) => ponE(S.ctl.e - (m ? 10 : 1)), PageUp: () => ponE(S.ctl.e + 10), PageDown: () => ponE(S.ctl.e - 10), Home: () => ponE(0), End: () => ponE(60) });
+function pintarHud() {
+  const h = $('#hud'), b = $('#hud-ver');
+  h.classList.toggle('cerrado', !S.hud && !demo);
+  b.setAttribute('aria-expanded', String(S.hud)); b.textContent = S.hud ? '‹' : '›';
+  b.setAttribute('aria-label', S.hud ? 'Ocultar el panel del golpe' : 'Mostrar el panel del golpe');
+}
+
 // ---------- lecturas previas y sincronización de mandos
 function previa() {
   const b = E.nueva('x', 0, 0), t = tiro(), gg = E.golpe(b, t), desl = gg.v > 0 ? E.desliz(b) / gg.v : 0;
@@ -1671,27 +2024,31 @@ function previa() {
 }
 function sincronizar() {
   $('#ph').value = S.ctl.ph.toFixed(1);
-  $('#v').value = S.ctl.V; $('#o-v').textContent = `${fmt(S.ctl.V, 2)} m/s`;
-  $('#e').value = S.ctl.e; $('#o-e').textContent = `${S.ctl.e}°`;
+  const vt = `${fmt(S.ctl.V, 2)} m/s`;
+  $('#o-v').textContent = vt; fv.setAttribute('aria-valuenow', S.ctl.V); fv.setAttribute('aria-valuetext', `taco a ${vt}`);
+  $('#o-e').textContent = `${S.ctl.e}°`; pv.setAttribute('aria-valuenow', S.ctl.e); pv.setAttribute('aria-valuetext', `${S.ctl.e} grados`);
+  if (S.modo === 'retos' && S.guia === 'completa') S.guia = 'primer';   // en los retos no se ve el recorrido completo
+  $('#guia option[value=completa]').disabled = S.modo === 'retos';
   $('#guia').value = S.guia; $('#lento').checked = S.lento; $('#huellas').checked = S.huellas;
   const a = S.ctl.a, y = S.ctl.y;
-  $('#o-suela').textContent = `${Math.abs(a) < 0.005 ? 'Sin efecto' : `Efecto ${fmt(Math.abs(a), 2)} R a la ${a > 0 ? 'derecha' : 'izquierda'}`} · ${Math.abs(y) < 0.005 ? 'a la altura del centro' : `${fmt(Math.abs(y), 2)} R ${y > 0 ? 'arriba' : 'abajo'}`}`;
-  $('#repetir').disabled = !S.prev || S.modo === 'jugar' || !!S.anim;
-  previa(); pintarSuela(); pedir();
+  $('#o-suela').textContent = `${Math.abs(a) < 0.005 ? 'Sin efecto' : `Efecto ${fmt(Math.abs(a), 2)} R ${a > 0 ? 'der.' : 'izq.'}`}\n${Math.abs(y) < 0.005 ? 'Al centro' : `${fmt(Math.abs(y), 2)} R ${y > 0 ? 'arriba' : 'abajo'}`}`;
+  $('#repetir').disabled = !S.prev || S.modo === 'jugar' || S.modo === 'retos' || !!S.anim;
+  previa(); pintarSuela(); pintarFuerza(); pintarPerfil(); pedir();
 }
 function cambio() { sincronizar(); }
 function girar(d) { S.ctl.ph = +norm(S.ctl.ph + d).toFixed(3); cambio(); }
 
 // ---------- tiro y animación
-function tirar() {
-  if (S.anim || !bola(S.cue)) return;
+function tirar(o = {}) {                         // o.ens: vaivenes de ensayo antes del golpe (demostraciones)
+  if (S.anim || !bola(S.cue) || (demo && !o.ens)) return;
   if (S.modo === 'jugar' && (!S.juego || S.juego.fin)) { aviso('Empieza una nueva partida.'); return; }
+  if (S.modo === 'retos' && S.nivFin && !demo) { aviso('Nivel superado: pasa al siguiente o repítelo.'); return; }
   cancelarAsis();
   S.prev = copiaBolas(S.bolas);
   S.res = E.simular(sim(), tiro(), { h: 1 / 240, tmax: 40, frames: true, graf: true });
   S.vista = copiaBolas(S.bolas);
-  const pre = S.cam === 'arriba' ? 0 : S.lento ? 0.2 : 0.45;   // lo que dura el vaivén del taco en la vista 3D
-  const A = S.anim = { tt: -pre, pre, ant: performance.now(), i: 0, fin: menosMov.matches };
+  const pre = S.lento && !demo ? 0.2 : 0.45, ens = o.ens || 0, tp = 0.38;   // lo que dura el vaivén del taco (s del tiro)
+  const A = S.anim = { tt: -pre - ens * tp, pre, tp, ant: performance.now(), i: 0, fin: menosMov.matches };
   $('#saltar').hidden = false; $('#tirar').disabled = true; $('#repetir').disabled = true;
   aviso('');
   const bucle = () => { if (S.anim !== A) return; cuadro(); requestAnimationFrame(bucle); };
@@ -1702,7 +2059,9 @@ function tirar() {
 function cuadro(oculta) {
   const A = S.anim; if (!A) return;
   const now = performance.now(), fr = S.res.fr, n = fr.length - 1;
-  A.tt += (now - A.ant) / 1000 * (S.lento ? 0.25 : 1); A.ant = now;
+  // en las demostraciones el golpe y el primer choque van despacio y el resto a velocidad real
+  A.tt += (now - A.ant) / 1000 * (demo ? 0.3 + 0.7 * clamp((A.tt - 0.25) / 0.6, 0, 1) : S.lento ? 0.25 : 1); A.ant = now;
+  if (demo && demo.camTiro && A.tt > 0.05 && S.cam !== demo.camTiro && !demo.fija) irCam(demo.camTiro, true);
   if (A.fin) A.i = n;
   while (A.i < n && fr[A.i + 1].t <= A.tt) A.i++;
   const a = fr[A.i], b = fr[Math.min(n, A.i + 1)], u = b.t > a.t ? clamp((A.tt - a.t) / (b.t - a.t), 0, 1) : 0;
@@ -1718,8 +2077,9 @@ function cerrarAnim() {
 }
 function terminar() {
   const res = S.res; cerrarAnim();
+  if (demo && demo.listo) { const l = demo.listo; demo.listo = null; pintarGrafica(); sincronizar(); l(res); return; }
   S.sisUlt = S.sis ? C.ctx(res).sistema() : null;
-  if (S.modo === 'aprender') trasLeccion(res); else if (S.modo === 'jugar') trasJuego(res); else trasLab(res);
+  if (S.modo === 'aprender') trasLeccion(res); else if (S.modo === 'retos') trasNivel(res); else if (S.modo === 'jugar') trasJuego(res); else trasLab(res);
   pintarGrafica(); sincronizar();
 }
 let tAviso;
@@ -1788,7 +2148,7 @@ function cargarPos(pos, lec) {
   S.bolas = ['B', 'A', 'R'].map((id) => pon(id, ...pos[id]));
   S.cue = 'B';
   S.ctl = { ph: typeof pos.ap === 'string' ? haciaId(pos.ap) : norm(pos.ap), a: pos.a || 0, y: pos.y || 0, V: pos.V || 2, e: pos.e || 0 };
-  S.zonas = (lec && lec.zonas) || []; S.sis = !!pos.sis; S.res = null; S.prev = null; S.serie = 0; S.sisUlt = null;
+  S.zonas = (lec && lec.zonas) || []; S.sis = !!pos.sis; S.res = null; S.prev = null; S.serie = 0; S.sisUlt = null; S.movida = false;
   pintarGrafica(); sincronizar();
 }
 function abrirLeccion(i, r = 0) {
@@ -1809,9 +2169,10 @@ function pintarLeccion() {
   $('#lec-t').textContent = lec.t;
   $('#lec-html').innerHTML = lec.html;          // texto propio del curso (lecciones.js)
   $('#lec-fis').innerHTML = lec.fis || '';
-  $('#retos').innerHTML = lec.retos.map((r, i) => `<li class="${i === S.reto ? 'activo' : ''}${hechoReto(lec, i) ? ' hecho' : ''}">` +
+  $('#lec-retos').innerHTML = lec.retos.map((r, i) => `<li class="${i === S.reto ? 'activo' : ''}${hechoReto(lec, i) ? ' hecho' : ''}">` +
     `<p class="r-d">${esc(r.d)}</p><div class="r-b"><button type="button" data-reto="${i}">${i === S.reto ? 'Volver a la posición' : 'Intentar este reto'}</button>` +
-    `${r.sol ? `<button type="button" data-sol="${i}">Ver solución</button>` : ''}</div></li>`).join('');
+    `${r.sol ? `<button type="button" data-sol="${i}">Ver demostración</button>` : ''}</div></li>`).join('');
+  $('#lec-demo').hidden = !lec.retos.some((r) => r.sol);
   herramientas($('#lec-herr'), lec.herr || []);
   $('#quiz').innerHTML = `<p>${esc(q.p)}</p><div class="ops">${q.o.map((o, i) => `<button type="button" data-q="${i}" class="${el === i ? (i === q.c ? 'si' : 'no') : ''}">${esc(o)}</button>`).join('')}</div>` +
     (el == null ? '' : `<p class="expl">${el === q.c ? `Correcto. ${esc(q.x)}` : 'No es esa: vuelve a pensarlo con lo que acabas de ver en la mesa.'}</p>`);
@@ -1822,6 +2183,10 @@ function pintarLeccion() {
 }
 function trasLeccion(res) {
   const lec = C.LEC[S.lec], reto = lec.retos[S.reto], an = E.analizar(res, 'B');
+  if (S.movida) {                                // con las bolas movidas es práctica libre: el reto no cuenta
+    msg('#r-msg', `Tiro de práctica con las bolas movidas. ${resumen(res)} Para que cuente el reto, pulsa «Volver a la posición».`);
+    aviso(an.carambola ? '¡Carambola!' : ''); return;
+  }
   if (!reto.sol) S.serie = an.carambola ? S.serie + 1 : 0;
   let ok = false;
   try { ok = !!reto.ok(C.ctx(res, { serie: S.serie })); } catch (e) { ok = false; }
@@ -1831,13 +2196,160 @@ function trasLeccion(res) {
   aviso(ok ? '¡Reto logrado!' : an.carambola ? '¡Carambola!' : '');
   pintarLeccion();
 }
-function verSolucion(i) {
+function demoReto(i) {                           // demostración del tiro de referencia de un reto; al final queda cargado
   const lec = C.LEC[S.lec], r = lec.retos[i];
-  S.reto = i; cargarPos(lec.pos[r.p], lec);
-  Object.assign(S.ctl, { ph: r.sol.ph, a: r.sol.a, y: r.sol.y, V: r.sol.V, e: r.sol.e || 0 });
-  S.guia = 'completa';
-  msg('#r-msg', 'Tiro de referencia cargado, con la guía completa: pulsa Tirar para verlo.');
-  pintarLeccion(); sincronizar();
+  S.reto = i; pintarLeccion();
+  demostrar({ pos: lec.pos[r.p], sol: r.sol, zonas: lec.zonas, que: r.d, clave: lec.demo, alFin() {
+    cargarPos(lec.pos[r.p], lec); Object.assign(S.ctl, { ph: r.sol.ph, a: r.sol.a, y: r.sol.y, V: r.sol.V, e: r.sol.e || 0 }); sincronizar();
+    msg('#r-msg', 'El tiro de la demostración quedó cargado: pulsa Tirar para hacerlo tú, o cámbialo y compara.');
+  } });
+}
+
+// ---------- retos: 100 niveles con vidas (niveles.js)
+const NV = Nv.N, BQ = Nv.BLOQUES;
+const estrellas = (i) => S.prog.niveles[i] || 0;
+const abierto = (i) => i === 0 || estrellas(i - 1) > 0;
+function ponerNivel(todo) {                      // las bolas a su sitio; con todo, también el taco y las huellas
+  const n = NV[S.niv];
+  S.bolas = ['B', 'A', 'R'].map((id) => pon(id, ...n[id])); S.cue = 'B';
+  S.zonas = []; S.sis = false; S.prev = null; S.sisUlt = null;
+  if (todo) { S.ctl = { ph: haciaId('R'), a: 0, y: 0, V: 2.5, e: 0 }; S.res = null; }
+  pintarGrafica(); sincronizar();
+}
+function abrirNivel(i) {
+  S.niv = clamp(i | 0, 0, NV.length - 1);
+  while (S.niv > 0 && !abierto(S.niv)) S.niv--;
+  S.vidas = BQ[NV[S.niv].b].vidas; S.intento = 1; S.nivFin = false; S.nivDemo = false; S.pista = '';
+  ponerNivel(true); msg('#n-msg', ''); pintarNiveles(); guardar();
+}
+function golpeTxt(s) {                           // «golpe alto 0,30 R, efecto 0,25 R a la izquierda, taco a 3,80 m/s»
+  const p = [Math.abs(s.y) < 0.03 ? 'golpe al centro' : `golpe ${s.y > 0 ? 'alto' : 'bajo'} ${fmt(Math.abs(s.y), 2)} R`];
+  if (Math.abs(s.a) >= 0.03) p.push(`efecto ${fmt(Math.abs(s.a), 2)} R a la ${s.a > 0 ? 'derecha' : 'izquierda'}`);
+  if (s.e) p.push(`taco levantado ${s.e}°`);
+  return [...p, `taco a ${fmt(s.V, 2)} m/s`].join(', ');
+}
+const simRef = (pos, s) => E.simular(['B', 'A', 'R'].map((id) => E.nueva(id, ...pos[id])), { bola: 'B', phi: s.ph * D2R, a: s.a, y: s.y, V: s.V, elev: (s.e || 0) * D2R }, { h: 1 / 240, tmax: 40 });
+function camino(res) {                           // lo que toca tu bola hasta la segunda bola
+  const an = E.analizar(res, 'B'), p = [];
+  for (const e of res.ev) {
+    if (e.t > an.t2) break;
+    if (e.k === 'banda' && e.a === 'B') p.push(BANDA[e.lado]); else if (e.k === 'bola' && (e.a === 'B' || e.b === 'B')) p.push(NOM[e.a === 'B' ? e.b : e.a]);
+  }
+  return p.join(' → ');
+}
+function trasNivel(res) {
+  const n = NV[S.niv], bq = BQ[n.b], an = E.analizar(res, 'B');
+  if (Nv.METAS[bq.meta].ok(an)) {
+    const est = S.nivDemo ? 1 : Math.max(1, 4 - S.intento);
+    S.prog.niveles[S.niv] = Math.max(estrellas(S.niv), est); S.nivFin = true; guardar();
+    msg('#n-msg', `¡Nivel superado! ${'★'.repeat(est)}${'☆'.repeat(3 - est)} ${resumen(res)}${S.nivDemo ? ' Con la demostración vista, el nivel vale una estrella.' : ''}`, true);
+    aviso('¡Nivel superado!');
+  } else {
+    S.vidas--;
+    S.pista = `Pista: la solución de referencia hace ${camino(simRef(n, n.sol))}, con ${golpeTxt(n.sol)}.`;
+    if (S.vidas > 0) { S.intento++; msg('#n-msg', `Todavía no. ${resumen(res)} Te ${S.vidas === 1 ? 'queda 1 vida' : `quedan ${S.vidas} vidas`}.`, false); }
+    else { S.vidas = bq.vidas; S.intento = 1; msg('#n-msg', `Sin vidas: el nivel vuelve a empezar con ${bq.vidas}. ${resumen(res)}`, false); aviso('Sin vidas'); }
+    ponerNivel(false);                           // las bolas vuelven a su sitio; las huellas muestran el tiro fallido
+  }
+  pintarNiveles();
+}
+function pintarNiveles() {
+  const n = NV[S.niv], bq = BQ[n.b], meta = Nv.METAS[bq.meta];
+  $('#niv-t').textContent = `Nivel ${S.niv + 1} de ${NV.length}`;
+  $('#vidas').innerHTML = Array.from({ length: bq.vidas }, (_, i) => `<span${i < S.vidas ? '' : ' class="perdida"'}>♥</span>`).join('');
+  $('#vidas').setAttribute('aria-label', `Te ${S.vidas === 1 ? 'queda 1 vida' : `quedan ${S.vidas} vidas`} de ${bq.vidas}`);
+  $('#niv-bloque').textContent = `Bloque ${n.b + 1} · ${bq.t}`;
+  $('#niv-meta').textContent = `${meta.t}: ${meta.d}`;
+  $('#niv-consejo').textContent = bq.c;
+  $('#niv-pista').textContent = S.pista;
+  $('#niv-sig').hidden = !S.nivFin || S.niv >= NV.length - 1;
+  $('#niv-otra').textContent = S.nivFin ? 'Repetir nivel' : 'Volver a empezar';
+  let tot = 0; for (let i = 0; i < NV.length; i++) tot += estrellas(i);
+  $('#niv-total').textContent = `★ ${tot} de ${3 * NV.length}`;
+  $('#niveles').innerHTML = BQ.map((b, bi) => `<div class="bloque"><h4>${bi + 1}. ${esc(b.t)} · ${b.vidas} vidas</h4><div>` +
+    NV.map((v, i) => (v.b !== bi ? '' : `<button type="button" data-niv="${i}"${i === S.niv ? ' class="actual" aria-current="true"' : ''}${abierto(i) ? '' : ' disabled'} ` +
+      `aria-label="Nivel ${i + 1}${estrellas(i) ? `, ${estrellas(i)} de 3 estrellas` : ''}${abierto(i) ? '' : ', bloqueado'}">${i + 1}<small>${'★'.repeat(estrellas(i))}</small></button>`)).join('') + '</div></div>').join('');
+}
+function demoNivel() {
+  const n = NV[S.niv];
+  S.nivDemo = true;
+  demostrar({ pos: n, sol: n.sol, que: Nv.METAS[BQ[n.b].meta].d, clave: BQ[n.b].c, alFin() { ponerNivel(true); msg('#n-msg', 'Ahora tú. Después de ver la demostración, el nivel vale una estrella.'); pintarNiveles(); } });
+}
+
+// ---------- demostraciones: el tiro de referencia explicado paso a paso, con el golpe despacio
+let demo = null;
+function espera(ms, f) {                         // espera ms; con f, anima de 0 a 1 (suavizado). Falsa si la demostración se detuvo.
+  const d = demo, t0 = performance.now();
+  return new Promise((listo) => {
+    const paso = () => {
+      if (demo !== d) return listo(false);
+      const u = Math.min(1, (performance.now() - t0) / ms);
+      if (f) { f(0.5 - 0.5 * Math.cos(Math.PI * u)); sincronizar(); }
+      if (u < 1) setTimeout(paso, 30); else listo(true);
+    };
+    paso();
+  });
+}
+function pizarra(n, titulo, txt, fin) {
+  $('#pizarra').hidden = false;
+  $('#pz-paso').textContent = `Paso ${n} de 7 · ${titulo}`; $('#pz-txt').textContent = txt;
+  $('#pz-parar').hidden = !!fin; $('#pz-otra').hidden = $('#pz-yo').hidden = !fin;
+}
+function foco(c) { for (const el of $$('.hud-cuerpo > div')) el.classList.toggle('foco', el.classList.contains(c)); }
+function apunteTxt(res, s) {
+  const ev = res.ev.find((e) => e.a === 'B' || e.b === 'B'), cx = C.ctx(res), dir = `Dirección ${fmt(s.ph, 1)}°`;
+  if (!ev) return `${dir}.`;
+  if (ev.k === 'banda') return `${dir}: tu bola va primero a la ${BANDA[ev.lado]}. Se apunta al punto de la banda, no a las bolas.`;
+  return `${dir}: tu bola toca primero ${NOM[ev.a === 'B' ? ev.b : ev.a]} con grosor ${fmt(cx.fraccion(), 2)} (corte de ${fmt(cx.corte(), 0)}°). ` +
+    'La bola fantasma marca dónde estará tu bola en el choque.';
+}
+function suelaTxt(s) {
+  let t = Math.abs(s.y) < 0.03 ? 'A la altura del centro: la bola sale resbalando, sin giro de rodadura (golpe seco).'
+    : s.y > 0 ? `${fmt(s.y, 2)} R por encima del centro: la bola sale con giro hacia delante y después del choque sigue (corrido).`
+    : `${fmt(-s.y, 2)} R por debajo del centro: la bola sale con giro hacia atrás y después del choque vuelve (retroceso).`;
+  if (Math.abs(s.a) >= 0.03) t += ` Y ${fmt(Math.abs(s.a), 2)} R a la ${s.a > 0 ? 'derecha' : 'izquierda'}: efecto; la bola se desvía un poco al lado contrario y en las bandas sale hacia ese lado.`;
+  return t;
+}
+const elevTxt = (e) => (e < 3 ? 'Taco casi horizontal, lo justo para librar la banda: así no salta la bola ni hace curva.'
+  : e < 20 ? `Taco levantado ${e}°: con efecto, la bola hace una curva suave (semimasé).` : `Taco levantado ${e}°: masé. El giro inclinado empuja la bola de lado y la curva.`);
+const fuerzaTxt = (V, v0) => `Taco a ${fmt(V, 2)} m/s, un golpe ${V < 1.4 ? 'suave' : V < 2.6 ? 'medio' : V < 3.8 ? 'vivo' : 'fuerte'}: la bola sale a ${fmt(v0, 2)} m/s. ` +
+  'Más fuerza no siempre es mejor: cambia los ángulos en las bandas.';
+async function demostrar(D) {
+  cerrarDemo(); if (S.anim) cerrarAnim(); cancelarAsis();
+  const d = demo = { ...D, cam: S.cam, lento: S.lento, guia: S.guia };
+  document.body.classList.add('en-demo'); pintarHud();
+  S.bolas = ['B', 'A', 'R'].map((id) => pon(id, ...D.pos[id])); S.cue = 'B';
+  S.zonas = D.zonas || []; S.res = null; S.prev = null; S.sis = false; S.sisUlt = null; S.guia = 'primer'; S.lento = false;
+  const s = D.sol, ref = simRef(D.pos, s), ver = (c) => { if (d.cam !== 'arriba' && !d.fija) irCam(c, true); };
+  d.camTiro = d.cam === 'arriba' ? null : E.analizar(ref, 'B').bandas.length > 1 ? 'mesa' : 'bola';
+  const e1 = ref.ev.find((e) => e.k === 'bola' && (e.a === 'B' || e.b === 'B'));
+  S.ctl = { ph: haciaId(e1 ? (e1.a === 'B' ? e1.b : e1.a) : 'R'), a: 0, y: 0, V: 2, e: 0 };
+  sincronizar();
+  ver('mesa'); pizarra(1, 'La posición', `Tu bola es la blanca. ${D.que}`);
+  if (!await espera(2600)) return;
+  ver('jugador'); pizarra(2, 'Apunta', apunteTxt(ref, s));
+  const ph0 = S.ctl.ph, dph = ((s.ph - ph0) % 360 + 540) % 360 - 180;
+  if (!await espera(1600, (u) => { S.ctl.ph = norm(ph0 + dph * u); }) || !await espera(2200)) return;
+  foco('h-golpe'); pizarra(3, 'Dónde pega el taco', suelaTxt(s));
+  if (!await espera(1400, (u) => { S.ctl.a = s.a * u; S.ctl.y = s.y * u; }) || !await espera(2600)) return;
+  foco('h-incl'); pizarra(4, 'Inclinación', elevTxt(s.e || 0));
+  if (!await espera(1000, (u) => { S.ctl.e = Math.round((s.e || 0) * u); }) || !await espera(2000)) return;
+  foco('h-fuerza'); pizarra(5, 'Fuerza', fuerzaTxt(s.V, ref.v0));
+  if (!await espera(1200, (u) => { S.ctl.V = 2 + (s.V - 2) * u; }) || !await espera(2200)) return;
+  foco(null); Object.assign(S.ctl, { ph: s.ph, a: s.a, y: s.y, V: s.V, e: s.e || 0 }); sincronizar();
+  pizarra(6, 'El golpe', 'Dos vaivenes de ensayo para medir la distancia; después el golpe, con el taco recto y nivelado, que atraviesa la bola unos centímetros (acompaña). La cabeza quieta hasta que la bola sale.');
+  if (!await espera(1200)) return;
+  const res = await new Promise((listo) => { d.listo = listo; tirar({ ens: 2 }); });
+  if (demo !== d) return;
+  pizarra(7, 'Qué pasó', `${resumen(res)} ${D.clave || ''}`, true);
+}
+function cerrarDemo() {
+  const d = demo; if (!d) return;
+  demo = null;
+  if (S.anim) cerrarAnim();
+  document.body.classList.remove('en-demo'); foco(null); $('#pizarra').hidden = true;
+  S.lento = d.lento; S.guia = d.guia; if (d.cam !== S.cam) irCam(d.cam, true);
+  pintarHud(); d.alFin();
 }
 
 // ---------- herramientas: asistente y sistema de diamantes
@@ -2008,12 +2520,20 @@ function trasLab(res) {
 }
 
 // ---------- modos
+const puedeMover = () => S.modo === 'laboratorio' || (S.mover && S.modo === 'aprender');
+function pintarMover() {
+  const b = $('#mover'), lab = S.modo === 'laboratorio';
+  b.hidden = S.modo === 'jugar' || S.modo === 'retos'; b.disabled = lab; b.setAttribute('aria-pressed', String(lab || S.mover));
+  b.title = lab ? 'En el laboratorio las bolas siempre se pueden mover' : '';
+  $('.mesa-caja').classList.toggle('mueve', puedeMover());
+}
 function guardarMem() { if (S.modo) S.mem[S.modo] = { bolas: copiaBolas(S.bolas), ctl: { ...S.ctl }, cue: S.cue, zonas: S.zonas, sis: S.sis, guia: S.guia, res: S.res, prev: S.prev, sisUlt: S.sisUlt }; }
 function irModo(m) {
   if (!MODOS.includes(m)) m = 'aprender';
+  if (S.modo === m) return;
+  cerrarDemo();
   if (S.anim) cerrarAnim();
   cancelarAsis();
-  if (S.modo === m) return;
   guardarMem();
   S.modo = m;
   for (const v of $$('.vista')) v.hidden = v.id !== `p-${m}`;
@@ -2021,28 +2541,29 @@ function irModo(m) {
   const mem = S.mem[m];
   if (mem) Object.assign(S, mem);
   if (m === 'aprender') { if (mem) pintarLeccion(); else abrirLeccion(S.lec, S.reto); }
+  else if (m === 'retos') { if (mem) pintarNiveles(); else abrirNivel(S.niv); }
   else if (m === 'jugar') { if (!S.juego) nuevaPartida(); else { pintarJuego(); for (const b of $$('[data-mod]')) b.setAttribute('aria-pressed', String(b.dataset.mod === S.juego.mod)); } }
   else { if (!mem) labInicio(); herramientas($('#l-herr'), ['asistente', 'sistema']); }
   if (m === 'jugar') herramientas($('#j-herr'), ['asistente']);
-  pintarGrafica(); sincronizar();
+  pintarMover(); pintarGrafica(); sincronizar();
 }
 
 // ---------- eventos
 let apuntando = false;
-function enMesa(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / k - M, W + M - (e.clientY - r.top) / k]; }
+function enMesa(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - ox) / k - M, W + M - (e.clientY - r.top - oy) / k]; }
 function apuntarA(x, y) { const c = bola(S.cue); if (!c || Math.hypot(x - c.x, y - c.y) < R) return; S.ctl.ph = +norm(Math.atan2(y - c.y, x - c.x) / D2R).toFixed(1); cambio(); }
 function tomar(id, p) { const b = bola(id); S.arr = { id, dx: b.x - p[0], dy: b.y - p[1] }; cancelarAsis(); }
 function moverBola([px, py]) {
   const { id, dx, dy } = S.arr; let x = px + dx, y = py + dy;
   x = clamp(x, R + 0.001, L - R - 0.001); y = clamp(y, R + 0.001, W - R - 0.001);
   if (S.bolas.some((o) => o.id !== id && Math.hypot(o.x - x, o.y - y) < 2 * R + 0.0005)) return;
-  const b = bola(id); b.x = x; b.y = y; pedir();
+  const b = bola(id); b.x = x; b.y = y; if (S.modo === 'aprender') S.movida = true; pedir();
 }
 cv.addEventListener('pointerdown', (e) => {
-  if (S.anim) return;
+  if (S.anim || demo) return;
   const [x, y] = enMesa(e);
   cv.setPointerCapture(e.pointerId);
-  if (S.modo === 'laboratorio') { const b = S.bolas.find((o) => Math.hypot(o.x - x, o.y - y) < 2 * R); if (b) { tomar(b.id, [x, y]); return; } }
+  if (puedeMover()) { const b = S.bolas.find((o) => Math.hypot(o.x - x, o.y - y) < 2 * R); if (b) { tomar(b.id, [x, y]); return; } }
   apuntando = true; apuntarA(x, y);
 });
 cv.addEventListener('pointermove', (e) => { if (S.arr) moverBola(enMesa(e)); else if (apuntando) apuntarA(...enMesa(e)); });
@@ -2057,7 +2578,7 @@ cv3.addEventListener('pointerdown', (e) => {
   const p = [e.clientX, e.clientY];
   cv3.setPointerCapture(e.pointerId); dedos.set(e.pointerId, p);
   if (dedos.size > 1) { soltar(); gesto = { pinza: abertura() }; return; }
-  const id = !S.anim && S.modo === 'laboratorio' && esc3.cual(...p);
+  const id = !S.anim && !demo && puedeMover() && esc3.cual(...p);
   if (id) tomar(id, esc3.punto(...p) || [bola(id).x, bola(id).y]); else gesto = { x: p[0], y: p[1], mueve: false };
 });
 cv3.addEventListener('pointermove', (e) => {
@@ -2070,12 +2591,12 @@ cv3.addEventListener('pointermove', (e) => {
   if (!gesto.mueve && Math.hypot(dx, dy) < 6) return;   // hasta aquí todavía puede ser un clic
   gesto = { x: e.clientX, y: e.clientY, mueve: true };
   esc3.arrastrar(S.cam, dx, dy);
-  if (S.cam === 'jugador' && !S.anim) girar(dx * esc3.gradosPx()); else pedir();
+  if (S.cam === 'jugador' && !S.anim && !demo) girar(dx * esc3.gradosPx()); else pedir();
 });
 function soltar3(e) {
   dedos.delete(e.pointerId); esc3.soltar();
   if (S.arr) soltar();
-  else if (e.type === 'pointerup' && gesto && !gesto.pinza && !gesto.mueve && !S.anim) { const p = esc3.apunte(e.clientX, e.clientY); if (p) apuntarA(...p); }
+  else if (e.type === 'pointerup' && gesto && !gesto.pinza && !gesto.mueve && !S.anim && !demo) { const p = esc3.apunte(e.clientX, e.clientY); if (p) apuntarA(...p); }
   if (!dedos.size) gesto = null;
 }
 cv3.addEventListener('pointerup', soltar3); cv3.addEventListener('pointercancel', soltar3);
@@ -2085,14 +2606,24 @@ cv3.addEventListener('webglcontextrestored', () => pedir());
 $('#ph').addEventListener('change', (e) => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (Number.isFinite(v)) { S.ctl.ph = +norm(v).toFixed(3); } cambio(); });
 $('#ph-menos').addEventListener('click', () => girar(-0.1));
 $('#ph-mas').addEventListener('click', () => girar(0.1));
-$('#v').addEventListener('input', (e) => { S.ctl.V = +e.target.value; cambio(); });
-$('#e').addEventListener('input', (e) => { S.ctl.e = +e.target.value; cambio(); });
 $('#guia').addEventListener('change', (e) => { S.guia = e.target.value; cambio(); });
 $('#lento').addEventListener('change', (e) => { S.lento = e.target.checked; guardar(); });
 $('#huellas').addEventListener('change', (e) => { S.huellas = e.target.checked; guardar(); pedir(); });
 $('#tirar').addEventListener('click', tirar);
 $('#saltar').addEventListener('click', () => { if (S.anim) S.anim.fin = true; });
 $('#centro').addEventListener('click', () => { Object.assign(S.ctl, { a: 0, y: 0, e: 0 }); cambio(); });
+$('#mover').addEventListener('click', () => {
+  S.mover = !S.mover; pintarMover();
+  aviso(S.mover ? 'Arrastra cualquier bola a donde quieras; la guía se ajusta al soltarla.' : '');
+});
+$('#hud-ver').addEventListener('click', () => { S.hud = !S.hud; pintarHud(); guardar(); medir(); if (esc3 && S.cam !== 'arriba') esc3.redim(hudAncho()); sincronizar(); });
+$('#lec-demo').addEventListener('click', () => { const lec = C.LEC[S.lec], i = lec.retos[S.reto].sol ? S.reto : lec.retos.findIndex((r) => r.sol); if (i >= 0) demoReto(i); });
+$('#niv-demo').addEventListener('click', demoNivel);
+$('#niv-sig').addEventListener('click', () => abrirNivel(S.niv + 1));
+$('#niv-otra').addEventListener('click', () => abrirNivel(S.niv));
+$('#pz-parar').addEventListener('click', cerrarDemo);
+$('#pz-yo').addEventListener('click', cerrarDemo);
+$('#pz-otra').addEventListener('click', () => { const d = demo; cerrarDemo(); demostrar(d); });
 $('#repetir').addEventListener('click', () => {
   if (!S.prev || S.anim || S.modo === 'jugar') return;
   S.bolas = copiaBolas(S.prev); S.res = null; S.sisUlt = null; if (S.modo === 'aprender') S.serie = 0; cambio(); pintarGrafica();
@@ -2107,30 +2638,32 @@ function seg(b) { for (const o of b.parentElement.children) o.setAttribute('aria
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
-  if (d.reto != null) { const lec = C.LEC[S.lec]; S.reto = +d.reto; cargarPos(lec.pos[lec.retos[S.reto].p], lec); msg('#r-msg', ''); pintarLeccion(); guardar(); }
-  else if (d.sol != null) verSolucion(+d.sol);
+  if (d.reto != null) { cerrarDemo(); const lec = C.LEC[S.lec]; S.reto = +d.reto; cargarPos(lec.pos[lec.retos[S.reto].p], lec); msg('#r-msg', ''); pintarLeccion(); guardar(); }
+  else if (d.sol != null) demoReto(+d.sol);
+  else if (d.niv != null) { cerrarDemo(); abrirNivel(+d.niv); }
   else if (d.q != null) { S.prog.quiz[C.LEC[S.lec].id] = +d.q; guardar(); pintarLeccion(); }
   else if (d.h) herramienta(d.h, b);
   else if (d.prueba != null) probar(+d.prueba);
   else if (d.mod) { seg(b); $('#meta').value = d.mod === 'tres' ? 10 : 20; }
   else if (d.jug) seg(b);
   else if (d.cam || d.acerca) {
-    if (d.cam) irCam(d.cam); else acercar(+d.acerca);
+    if (d.cam) { if (demo) demo.fija = true; irCam(d.cam); } else acercar(+d.acerca);
     if (e.detail) b.blur();   // con ratón, el foco vuelve a la página y la barra espaciadora tira
   }
   else if (d.cue) { seg(b); if (!S.anim) { S.cue = d.cue; S.res = null; S.prev = null; cancelarAsis(); sincronizar(); } }
 });
 document.addEventListener('keydown', (e) => {
   const t = e.target, tag = t.tagName;
+  if (e.key === 'Escape' && demo) { cerrarDemo(); return; }
   if (e.key === 'Escape' && S.anim) { S.anim.fin = true; return; }
   if (t === sv || ['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'A', 'SUMMARY'].includes(tag) || t.isContentEditable) return;
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); girar((e.key === 'ArrowLeft' ? 1 : -1) * (e.shiftKey ? 1 : 0.1)); }
-  else if (e.key === ' ') { e.preventDefault(); tirar(); }
+  else if (e.key === ' ') { e.preventDefault(); if (!demo) tirar(); }
 });
 window.addEventListener('hashchange', () => irModo(location.hash.slice(1)));
-const roMesa = new ResizeObserver(() => { medir(); pintarSuela(); });
-roMesa.observe(cv);
-new ResizeObserver(() => { if (esc3 && S.cam !== 'arriba') { esc3.redim(); pedir(); } }).observe(cv3);
+const roMesa = new ResizeObserver(() => { medir(); pintarSuela(); pintarFuerza(); pintarPerfil(); });
+roMesa.observe(cv); roMesa.observe($('#hud-cuerpo'));
+new ResizeObserver(() => { if (esc3 && S.cam !== 'arriba') { esc3.redim(hudAncho()); pedir(); } }).observe(cv3);
 const roGraf = new ResizeObserver(() => pintarGrafica());
 roGraf.observe(gc);
 const repintar = () => { pintarGrafica(); pedir(); };
@@ -2157,16 +2690,18 @@ $('#constantes tbody').innerHTML = CONST.map(([a, b, c]) => `<tr><td>${a}</td><t
 // ---------- arranque
 function arrancar(data) {
   const sv0 = leer();
-  if (sv0.prog && typeof sv0.prog === 'object') S.prog = { retos: sv0.prog.retos || {}, quiz: sv0.prog.quiz || {} };
-  S.lento = !!sv0.lento; S.huellas = sv0.huellas !== false;
+  if (sv0.prog && typeof sv0.prog === 'object') S.prog = { retos: sv0.prog.retos || {}, quiz: sv0.prog.quiz || {}, niveles: sv0.prog.niveles || {} };
+  S.lento = !!sv0.lento; S.huellas = sv0.huellas !== false; S.hud = sv0.hud !== false; S.niv = clamp(sv0.niv | 0, 0, NV.length - 1);
+  S.vidas = BQ[NV[S.niv].b].vidas;
+  pintarHud();
   S.lec = clamp(sv0.lec | 0, 0, C.LEC.length - 1); S.reto = sv0.reto | 0;
   if (data && MODOS.includes(data.modo) && Array.isArray(data.bolas)) {
-    S.lec = clamp(data.lec | 0, 0, C.LEC.length - 1); S.reto = data.reto | 0; S.juego = data.juego || null;
+    S.lec = clamp(data.lec | 0, 0, C.LEC.length - 1); S.reto = data.reto | 0; S.juego = data.juego || null; S.niv = clamp(data.niv | 0, 0, NV.length - 1);
     S.mem[data.modo] = { bolas: data.bolas, ctl: data.ctl, cue: data.cue, zonas: data.modo === 'aprender' ? (C.LEC[S.lec].zonas || []) : [], sis: false, guia: data.guia || 'primer', res: null, prev: null, sisUlt: null };
   }
   irModo(location.hash.slice(1) || (data && data.modo) || 'aprender');
   irCam((data && data.cam) || sv0.cam || 'jugador');
-  window.claude?.hot?.snapshot?.(() => ({ modo: S.modo, lec: S.lec, reto: S.reto, cue: S.cue, bolas: S.bolas, ctl: S.ctl, juego: S.juego, guia: S.guia, cam: S.cam }));
+  window.claude?.hot?.snapshot?.(() => ({ modo: S.modo, lec: S.lec, reto: S.reto, niv: S.niv, cue: S.cue, bolas: S.bolas, ctl: S.ctl, juego: S.juego, guia: S.guia, cam: S.cam }));
 }
 if (window.claude?.hot?.ready) window.claude.hot.ready(arrancar); else arrancar(window.claude?.hot?.data ?? {});
 }

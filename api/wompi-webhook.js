@@ -6,54 +6,88 @@ const FIREBASE_BASE = 'https://squashpopayan-65e33-default-rtdb.firebaseio.com/p
 
 const COURSE_TITLES = {
     'mecanica': 'Cuaderno Interactivo de Mecánica Clásica',
+    'deducciones': 'La Fórmula por Dentro: Las Deducciones de la Física Explicadas Paso a Paso',
     'materiales': 'Laboratorio Virtual de Resistencia de Materiales',
     'transformadores': 'Laboratorio Virtual de Transformadores Eléctricos',
     'ondas': 'Cuaderno Interactivo de Ondas, Sonido y Fenómenos Ondulatorios',
     'neuro': 'Neurociencia Computacional, Plasticidad y Aprendizaje Profundo',
     'electromagnetismo': 'Campos Electromagnéticos y Teoría de Maxwell',
     'ml': 'Inteligencia Artificial y Aprendizaje Automático en Física',
-    'cuantica': 'Física Cuántica y Estructura de la Materia',
+    'pln': 'Máquinas que Leen: Procesamiento del Lenguaje Natural de Cero a LLMs',
+    'cuantica': 'Física Cuántica Interactiva y Estructura de la Materia',
+    'mcuantica': 'De la Cuántica al Nanoporo: Mecánica Cuántica, Estadística y DFT',
+    'moderna': 'Física Moderna: Relatividad, Cuántica, Estado Sólido, Nuclear y Partículas',
+    'fisicoquimica': 'Fisicoquímica: De la Termodinámica al Equilibrio Molecular',
+    'optica': 'Óptica: De los Rayos a los Fotones',
+    'solido': 'Física del Estado Sólido: Cristales, Bandas y Semiconductores',
     'retie': 'Reglamento Técnico de Instalaciones Eléctricas (RETIE)',
-    'squash_sim': 'Física, Biomecánica y Simulación del Squash',
+    'squash_sim': 'Física, Biomecánica y Simulación 3D del Squash',
+    'squash_arbitraje': 'Manu_Squash: Arbitraje Oficial WSF & Marcador Digital',
     'finanzas': 'Matemáticas Financieras y Modelos Cuantitativos',
     'termo': 'Termodinámica Estadística y Máquinas Térmicas',
-    'torneos': 'Software de Torneos y Cuadros Competitivos',
-    'laboratorio': 'Metodología Experimental y Análisis de Datos Físicos',
+    'torneos': 'Software de Torneos y Cuadros Competitivos de Squash',
+    'laboratorio': 'Laboratorio de Bolsillo: Metodología Experimental y 45 Guías Físicas',
+    'arduino': 'Circuitos Vivos: Arduino, ESP32 y Electrónica Física Interactiva',
+    'dispositivos': 'Dispositivos Activos y Pasivos: Física, Modelos y Simulación',
+    'protoboard': 'Protoboard: Laboratorio de Simulación — Del Cable al Circuito',
+    'instalacion': 'Obra Eléctrica: Laboratorio de Instalación Residencial (RETIE & NTC 2050)',
+    'esp32_display': 'Ojo de Murciélago: Guía Práctica ESP32 con Pantalla & HC-SR04',
     'fluidos': 'Mecánica de Fluidos e Hidráulica Computacional',
     'venturi': 'Laboratorio Experimental Virtual de Tubo Venturi',
     'guias': 'Guías Didácticas de Laboratorio y Montajes Prácticos',
     'ingles': 'Inglés Técnico Científico para Ingenieros y Físicos',
-    'protoboard': 'Protoboard: Laboratorio de Simulación — Del Cable al Circuito',
-    'instalacion': 'Obra Eléctrica: Laboratorio de Instalación Residencial (RETIE & NTC 2050)',
-    'esp32_display': 'Ojo de Murciélago: Guía Práctica ESP32 con Pantalla & HC-SR04'
+    'faro': 'Faro: Pods de Reacción Inalámbricos con Sensor Láser ToF',
+    'diagnosticas': 'Pruebas Diagnósticas Institucionales & Analítica Curricular',
+    'estatica': 'Estática y Equilibrio de Cuerpos Rígidos',
+    'transductores': 'Sensores, Transductores e Instrumentación Física',
+    'control': 'Sistemas de Control Realimentado y Dinámica de Procesos',
+    'rozamiento': 'Tribología Física: Fricción, Contacto y Desgaste',
+    'lanzapelotas': 'Máquina Lanzapelotas de Squash: Diseño Electromecánico 3D'
 };
 
 const COURSE_PREFIXES = {
     'mecanica': 'MEC',
+    'deducciones': 'DED',
     'materiales': 'MAT',
     'transformadores': 'TRA',
     'ondas': 'OND',
     'neuro': 'NEU',
-    'electromagnetismo': 'ELE',
+    'electromagnetismo': 'ELM',
     'ml': 'MLA',
+    'pln': 'PLN',
     'cuantica': 'CUA',
+    'mcuantica': 'MCU',
+    'moderna': 'MOD',
+    'fisicoquimica': 'FQO',
+    'optica': 'OPT',
+    'solido': 'SOL',
     'retie': 'RET',
     'squash_sim': 'SQU',
+    'squash_arbitraje': 'ARB',
     'finanzas': 'FIN',
     'termo': 'TER',
     'torneos': 'TOR',
     'laboratorio': 'LAB',
+    'arduino': 'ARD',
+    'dispositivos': 'DIS',
+    'protoboard': 'PRO',
+    'instalacion': 'INS',
+    'esp32_display': 'EDP',
     'fluidos': 'FLU',
     'venturi': 'VEN',
     'guias': 'GUI',
     'ingles': 'ENG',
-    'protoboard': 'PRO',
-    'instalacion': 'INS',
-    'esp32_display': 'EDP'
+    'faro': 'FAR',
+    'diagnosticas': 'DIA',
+    'estatica': 'EST',
+    'transductores': 'TRN',
+    'control': 'CTR',
+    'rozamiento': 'ROZ',
+    'lanzapelotas': 'LNZ'
 };
 
 function generateUniquePassword(courseId) {
-    const prefix = COURSE_PREFIXES[courseId] || 'FIS';
+    const prefix = COURSE_PREFIXES[courseId] || (courseId ? courseId.slice(0, 3).toUpperCase() : 'FIS');
     const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
     const s1 = Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
     const s2 = Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
@@ -61,14 +95,22 @@ function generateUniquePassword(courseId) {
 }
 
 function detectCourseFromData(tx) {
-    const ref = (tx.reference || '').toLowerCase();
-    for (const [id, title] of Object.entries(COURSE_TITLES)) {
+    const ref = (tx.reference || '').toLowerCase().trim();
+    const exactMatch = ref.match(/^physicsailab-([a-z0-9_]+)-\d+$/i) || ref.match(/physicsailab-([a-z0-9_]+)-/i);
+    if (exactMatch) {
+        const exactId = exactMatch[1].toLowerCase();
+        if (COURSE_TITLES[exactId]) {
+            return { id: exactId, title: COURSE_TITLES[exactId] };
+        }
+    }
+    const sortedEntries = Object.entries(COURSE_TITLES).sort((a, b) => b[0].length - a[0].length);
+    for (const [id, title] of sortedEntries) {
         if (ref.includes(id)) {
             return { id, title };
         }
     }
-    // Si no tiene referencia específica, inferir por monto o asignar Mecánica/Acceso General
-    return { id: 'mecanica', title: 'Cuaderno Interactivo de Mecánica Clásica' };
+    // Si no tiene referencia específica, asignar Mecánica/Acceso General
+    return { id: 'mecanica', title: COURSE_TITLES['mecanica'] };
 }
 
 module.exports = async function handler(req, res) {
@@ -245,7 +287,7 @@ module.exports = async function handler(req, res) {
                   📋 Cómo Activar tu Curso en 3 Pasos:
                 </h3>
                 <ol style="margin:0; padding-left:20px; color:#cbd5e1; font-size:13.5px; line-height:1.6;">
-                  <li style="margin-bottom:6px;">Ingresa a la plataforma oficial: <a href="https://www.physicsailab.com" style="color:#38bdf8; text-decoration:none; font-weight:600;">physicsailab.com</a></li>
+                  <li style="margin-bottom:6px;">Ingresa al catálogo oficial: <a href="https://www.physicsailab.com/plataforma.html#cursos" style="color:#38bdf8; text-decoration:none; font-weight:600;">physicsailab.com/plataforma.html#cursos</a></li>
                   <li style="margin-bottom:6px;">En la tarjeta del curso <strong>«${course.title}»</strong>, haz clic en el botón <strong>"🔑 Clave Alumno"</strong>.</li>
                   <li>Pega tu clave <strong>${uniquePassword}</strong> y haz clic en <strong>Desbloquear</strong>.</li>
                 </ol>
@@ -253,7 +295,7 @@ module.exports = async function handler(req, res) {
 
               <!-- Botón CTA -->
               <div style="text-align:center; margin:30px 0 20px 0;">
-                <a href="https://www.physicsailab.com" target="_blank" style="display:inline-block; background:linear-gradient(135deg, #6366f1, #8b5cf6); color:#ffffff; font-size:15px; font-weight:700; text-decoration:none; padding:14px 32px; border-radius:10px; box-shadow:0 6px 18px rgba(99,102,241,0.4);">
+                <a href="https://www.physicsailab.com/plataforma.html#cursos" target="_blank" style="display:inline-block; background:linear-gradient(135deg, #6366f1, #8b5cf6); color:#ffffff; font-size:15px; font-weight:700; text-decoration:none; padding:14px 32px; border-radius:10px; box-shadow:0 6px 18px rgba(99,102,241,0.4);">
                   🚀 Entrar a PhysicsAILab y Desbloquear
                 </a>
               </div>

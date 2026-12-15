@@ -1147,7 +1147,7 @@
                     </div>
                     <p>Acceso permanente de por vida · Sin mensualidades · Certificación y soporte directo de autor (Mg. Manuel Alejandro Obando — Universidad del Cauca).</p>
                     <div class="pg-buy-actions">
-                        <a href="/?buy=${curCourse}#tienda" target="_blank" class="pg-btn-buy">
+                        <a href="/plataforma.html?buy=${curCourse}#cursos" target="_blank" class="pg-btn-buy">
                             ⚡ Comprar con Descuento en PhysicsAILab (Wompi / PSE / Nequi)
                         </a>
                         <a href="https://wa.me/573137115473?text=${encodeURIComponent('Hola profesor Manuel Alejandro Obando, deseo adquirir la licencia completa para el ' + buyEntityName + ' «' + courseTitle + '» con cupón de descuento en PhysicsAILab.com')}" target="_blank" class="pg-btn-whatsapp">
@@ -2175,7 +2175,7 @@
                         <button type="button" id="pg-faro-barrier-unlock-btn" style="background:linear-gradient(135deg, #0284c7, #06b6d4); color:#fff; font-weight:700; border:none; padding:0.65rem 1.35rem; border-radius:10px; cursor:pointer; font-size:0.92rem; box-shadow:0 4px 15px rgba(2,132,199,0.35);">
                             🔑 Desbloquear con Clave de Alumno
                         </button>
-                        <a href="https://physicsailab.com/#cursos" target="_blank" style="background:rgba(255,255,255,0.08); color:#e2e8f0; font-weight:600; border:1px solid rgba(255,255,255,0.2); padding:0.65rem 1.25rem; border-radius:10px; text-decoration:none; font-size:0.92rem;">
+                        <a href="/plataforma.html?buy=faro#cursos" target="_blank" style="background:rgba(255,255,255,0.08); color:#e2e8f0; font-weight:600; border:1px solid rgba(255,255,255,0.2); padding:0.65rem 1.25rem; border-radius:10px; text-decoration:none; font-size:0.92rem;">
                             💳 Adquirir Kit &amp; Manual de Taller
                         </a>
                     </div>

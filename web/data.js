@@ -727,10 +727,10 @@ window.PLATFORM_DATA = {
             id: "billar",
             titulo: "Billar con Física 3D: Carambola, Tres Bandas & Efectos",
             nivel: "Deportistas, Estudiantes de Mecánica & Público General",
-            modulos: "Simulador 3D Three.js + 20 Lecciones con Retos + Sistema Esquina 5 + Modo 2 Jugadores",
+            modulos: "Simulador 3D Three.js + 20 Lecciones + 100 Retos con Vidas + 4 Cámaras + Modo 2 Jugadores",
             categoria: "Física del Deporte & Simulación 3D",
             categoriaFiltro: "aplicada",
-            descripcion: "Simulador físico 3D de alta fluidez para billar de carambola, libre y tres bandas desarrollado por el Mg. Manuel Alejandro Obando (Universidad del Cauca). Modela choque elástico entre bolas con fricción (throw), efecto lateral, retroceso, corrido, masé, ángulo de desvío del taco y rebote realista en bandas sobre una mesa reglamentaria UMB/CEB en 3D con Three.js y vista cenital simultánea. Incluye 20 lecciones guiadas con retos evaluados por el motor físico (bola fantasma, grosor, ángulo de 90°, sistema de diamantes de la esquina 5), laboratorio con gráficas y partidas para 1 o 2 jugadores. Acceso 100% libre y abierto.",
+            descripcion: "Simulador físico 3D de alta fluidez para billar de carambola, libre y tres bandas desarrollado por el Mg. Manuel Alejandro Obando (Universidad del Cauca). Modela choque elástico entre bolas con fricción (throw), efecto lateral, retroceso, corrido, masé hasta 60°, desvío del taco y rebote realista en bandas sobre una mesa reglamentaria UMB/CEB en 3D con Three.js (4 cámaras: Jugador, Tu bola, Mesa en 3D y Desde arriba) y HUD translúcido de golpe. Incluye 20 lecciones con demostraciones animadas, 100 niveles de retos en 12 bloques con vidas y estrellas, modo para mover bolas, sistema de diamantes de la esquina 5, laboratorio con gráficas en vivo y partidas para 1 o 2 jugadores. Acceso 100% libre y abierto.",
             temas: [
                 "01. Primeros Pasos: Mesa Reglamentaria 2,84×1,42 m, Bola Fantasma y Grosor",
                 "02. El Golpe y el Giro: Desvío, Corrido, Retroceso y Elevación (Masé)",
