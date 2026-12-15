@@ -2349,7 +2349,7 @@
         // 5. Licencias Individuales de Alumnos
         function fetchLicenses(showNotice) {
             try {
-                const local = JSON.parse(localStorage.getItem('physicsailab_student_licenses') || '[]');
+                const local = JSON.parse(localStorage.getItem('physicsailab_admin_licenses_cache') || '[]');
                 allStudentLicenses = Array.isArray(local) ? local : [];
             } catch(e) {}
 
@@ -2358,7 +2358,7 @@
                 .then(data => {
                     if (data && typeof data === 'object') {
                         allStudentLicenses = Object.values(data).filter(Boolean);
-                        localStorage.setItem('physicsailab_student_licenses', JSON.stringify(allStudentLicenses));
+                        localStorage.setItem('physicsailab_admin_licenses_cache', JSON.stringify(allStudentLicenses));
                     }
                     renderLicensesTable();
                     if (showNotice) alert('✓ Licencias individuales sincronizadas.');
@@ -2512,7 +2512,7 @@
             };
 
             allStudentLicenses.push(newLic);
-            localStorage.setItem('physicsailab_student_licenses', JSON.stringify(allStudentLicenses));
+            localStorage.setItem('physicsailab_admin_licenses_cache', JSON.stringify(allStudentLicenses));
 
             fetch(FIREBASE_BASE + '/licenses/' + licId + '.json', {
                 method: 'PUT',
@@ -2531,7 +2531,7 @@
         function revokeStudentLicense(licId, name) {
             if (confirm(`¿Revocar y eliminar la licencia de "${name}"?\nEl alumno perderá el acceso inmediatamente.`)) {
                 allStudentLicenses = allStudentLicenses.filter(l => l.id !== licId);
-                localStorage.setItem('physicsailab_student_licenses', JSON.stringify(allStudentLicenses));
+                localStorage.setItem('physicsailab_admin_licenses_cache', JSON.stringify(allStudentLicenses));
                 fetch(FIREBASE_BASE + '/licenses/' + licId + '.json', { method: 'DELETE' });
                 renderLicensesTable();
                 alert(`✓ Licencia de "${name}" revocada exitosamente.`);

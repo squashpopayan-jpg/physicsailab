@@ -236,8 +236,8 @@
             if (localStorage.getItem('physicsailab_admin') === 'true') return true;
             if (localStorage.getItem('physicsailab_unlocked_all') === 'true') return true;
 
-            // 2. Revisar licencias activas emitidas al estudiante (Subscriptores y compras)
-            const licenses = JSON.parse(localStorage.getItem('physicsailab_student_licenses') || '[]');
+            // 2. Revisar licencias propias activadas en ESTE navegador (Subscriptores y compras)
+            const licenses = JSON.parse(localStorage.getItem('physicsailab_my_licenses') || '[]');
             if (Array.isArray(licenses)) {
                 const hasActive = licenses.some(lic => {
                     const matchCourse = lic.cursoId === cId || lic.cursoId === 'todos' || lic.curso === cId;
@@ -1566,14 +1566,19 @@
             if (lockBtn) {
                 lockBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    if (isAdmin) {
-                        localStorage.removeItem('physicsailab_admin');
-                        localStorage.removeItem('physicsailab_admin_token');
-                        localStorage.removeItem('physicsailab_unlocked_all');
-                        setCourseUnlocked(getCurrentCourseId(), false);
-                    } else {
-                        setCourseUnlocked(getCurrentCourseId(), false);
-                    }
+                    const curId = getCurrentCourseId();
+                    localStorage.removeItem('physicsailab_admin');
+                    localStorage.removeItem('physicsailab_admin_token');
+                    localStorage.removeItem('physicsailab_unlocked_all');
+                    setCourseUnlocked(curId, false);
+                    try {
+                        ['physicsailab_my_licenses', 'physicsailab_student_licenses'].forEach(k => {
+                            const arr = JSON.parse(localStorage.getItem(k) || '[]');
+                            if (Array.isArray(arr) && arr.length) {
+                                localStorage.setItem(k, JSON.stringify(arr.filter(l => l && l.cursoId !== curId && l.cursoId !== 'todos')));
+                            }
+                        });
+                    } catch(err) {}
                     showToast('🔒 Sesión cerrada. Curso en vista previa.', 'info');
                     topBarIsMin = false;
                     updateGuardState();

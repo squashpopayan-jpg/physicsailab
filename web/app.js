@@ -1400,9 +1400,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
 
-            // 2. Recuperar cursos vinculados a licencias activas del estudiante
+            // 2. Recuperar cursos vinculados a licencias activas propias de ESTE navegador
             try {
-                const licenses = JSON.parse(localStorage.getItem('physicsailab_student_licenses') || '[]');
+                const licenses = JSON.parse(localStorage.getItem('physicsailab_my_licenses') || '[]');
                 if (Array.isArray(licenses)) {
                     licenses.forEach(lic => {
                         if (lic && lic.cursoId && lic.estado !== 'revocado' && !list.includes(lic.cursoId)) {
@@ -2691,10 +2691,18 @@ window.renderEnrolledCourses = renderEnrolledCourses;
     window.lockAllCourses = function() {
         localStorage.removeItem('physicsailab_unlocked_courses');
         localStorage.removeItem('physicsailab_admin');
-            localStorage.removeItem('physicsailab_admin_token');
+        localStorage.removeItem('physicsailab_admin_token');
         localStorage.removeItem('physicsailab_unlocked_all');
+        localStorage.removeItem('physicsailab_my_licenses');
+        localStorage.removeItem('physicsailab_student_licenses');
         localStorage.removeItem('estudiante_desbloqueado');
-        (data.cursos || []).forEach(c => localStorage.removeItem('unlocked_course_' + c.id));
+        try {
+            Object.keys(localStorage).forEach(k => {
+                if (k.startsWith('unlocked_course_') || k.startsWith('unlocked_info_')) {
+                    localStorage.removeItem(k);
+                }
+            });
+        } catch(e) {}
         updateStudentBannerState();
         renderEnrolledCourses();
         renderCourses(currentCourseFilter);
@@ -2748,14 +2756,26 @@ window.renderEnrolledCourses = renderEnrolledCourses;
 
     function getStudentLicenses() {
         try {
-            return JSON.parse(localStorage.getItem('physicsailab_student_licenses') || '[]');
+            return JSON.parse(localStorage.getItem('physicsailab_admin_licenses_cache') || '[]');
         } catch (e) {
             return [];
         }
     }
 
     function saveStudentLicenses(licenses) {
-        localStorage.setItem('physicsailab_student_licenses', JSON.stringify(licenses));
+        localStorage.setItem('physicsailab_admin_licenses_cache', JSON.stringify(licenses));
+    }
+
+    function registerMyLicense(licenseData) {
+        try {
+            const myList = JSON.parse(localStorage.getItem('physicsailab_my_licenses') || '[]');
+            const arr = Array.isArray(myList) ? myList : [];
+            const cleanCode = (licenseData.codigo || '').trim().toUpperCase();
+            const idx = arr.findIndex(l => (l.codigo || '').toUpperCase() === cleanCode);
+            if (idx >= 0) arr[idx] = { ...arr[idx], ...licenseData };
+            else arr.unshift(licenseData);
+            localStorage.setItem('physicsailab_my_licenses', JSON.stringify(arr));
+        } catch (e) {}
     }
 
     function registerStudentLicense(licenseData) {
@@ -2768,6 +2788,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
             licenses.unshift(licenseData);
         }
         saveStudentLicenses(licenses);
+        registerMyLicense(licenseData);
 
         // Sincronización en la nube (Firebase) para persistencia multidispositivo
         try {
@@ -2782,14 +2803,18 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         return licenseData;
     }
 
-    function syncLicensesFromCloud(callback) {
+    function syncLicensesFromCloud(callback, readOnlyNoCache) {
         try {
             fetch(`${FIREBASE_BASE}/licenses.json`)
                 .then(res => res.json())
                 .then(cloudData => {
                     if (cloudData && typeof cloudData === 'object') {
-                        const local = getStudentLicenses();
                         const cloudList = Object.values(cloudData).filter(x => x && x.codigo);
+                        if (readOnlyNoCache) {
+                            if (callback) callback(cloudList);
+                            return;
+                        }
+                        const local = getStudentLicenses();
                         const map = new Map();
                         local.forEach(l => map.set(l.codigo.toUpperCase(), l));
                         cloudList.forEach(c => map.set(c.codigo.toUpperCase(), { ...(map.get(c.codigo.toUpperCase()) || {}), ...c }));
@@ -2797,14 +2822,14 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                         saveStudentLicenses(merged);
                         if (callback) callback(merged);
                     } else if (callback) {
-                        callback(getStudentLicenses());
+                        callback(readOnlyNoCache ? [] : getStudentLicenses());
                     }
                 })
                 .catch(() => {
-                    if (callback) callback(getStudentLicenses());
+                    if (callback) callback(readOnlyNoCache ? [] : getStudentLicenses());
                 });
         } catch(e) {
-            if (callback) callback(getStudentLicenses());
+            if (callback) callback(readOnlyNoCache ? [] : getStudentLicenses());
         }
     }
 
@@ -5819,6 +5844,9 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         localStorage.removeItem('physicsailab_admin_token');
         localStorage.removeItem('physicsailab_unlocked_all');
         localStorage.removeItem('physicsailab_unlocked_courses');
+        localStorage.removeItem('physicsailab_my_licenses');
+        localStorage.removeItem('physicsailab_student_licenses');
+        localStorage.removeItem('estudiante_desbloqueado');
         try {
             Object.keys(localStorage).forEach(k => {
                 if (k.startsWith('unlocked_course_') || k.startsWith('unlocked_info_')) {
@@ -9796,7 +9824,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                     body: JSON.stringify({ event: 'transaction.updated', data: { transaction: tx } })
                 }).catch(() => {});
 
-                // Sincronizar licencias y desbloquear el curso
+                // Sincronizar licencias en solo lectura y desbloquear únicamente el curso pagado
                 setTimeout(() => {
                     syncLicensesFromCloud((licenses) => {
                         const lic = (licenses || []).find(l => l.transaccionId === txId);
@@ -9804,6 +9832,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                         const targetCourse = (data.cursos || []).find(c => c.id === courseId) || { titulo: 'Curso Adquirido' };
                         const assignedKey = lic ? lic.codigo : 'VERIFICANDO...';
 
+                        if (lic) registerMyLicense(lic);
                         unlockCourse(courseId);
 
                         showWompiApprovalModal({
@@ -9812,7 +9841,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                             email: tx.customer_email || 'tu correo registrado',
                             transaccionId: txId
                         });
-                    });
+                    }, true);
                 }, 1200);
             }
         } catch(e) {
