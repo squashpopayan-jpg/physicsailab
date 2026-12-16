@@ -3362,20 +3362,50 @@
     // =========================================================================
     const BillarGame = {
         _container: null,
+        _msgHandler: null,
         init(container) {
             this._container = container;
             container.innerHTML = `
-                <div style="position:relative; width:100%; height:min(78vh, 720px); min-height:560px; border-radius:14px; overflow:hidden; border:1px solid rgba(56,189,248,0.35); background:#15181b; box-shadow:0 12px 36px rgba(0,0,0,0.45);">
+                <div id="billar-embed-wrap" style="position:relative; width:100%; height:min(78vh, 720px); min-height:560px; border-radius:14px; overflow:hidden; border:1px solid rgba(56,189,248,0.35); background:#15181b; box-shadow:0 12px 36px rgba(0,0,0,0.45);">
                     <div style="position:absolute; top:10px; right:12px; z-index:10; display:flex; gap:8px;">
                         <a href="/juegos/billar/index.html" target="_blank" class="btn btn-secondary" style="font-size:0.78rem; padding:0.4rem 0.85rem; background:rgba(15,23,42,0.9); border-color:#38bdf8; color:#38bdf8; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:5px; border-radius:8px;">
                             <span>↗️</span> <strong>Pantalla Completa</strong>
                         </a>
                     </div>
-                    <iframe src="/juegos/billar/index.html" style="width:100%; height:100%; border:none; display:block;" title="Billar con Física 3D - Carambola y Tres Bandas" allow="autoplay; fullscreen"></iframe>
+                    <iframe src="/juegos/billar/index.html" style="width:100%; height:100%; border:none; display:block;" title="Billar con Física 3D - Carambola y Tres Bandas" allow="autoplay; fullscreen" allowfullscreen></iframe>
                 </div>
             `;
+            this._msgHandler = (ev) => {
+                if (!ev || !ev.data || ev.data.type !== 'billar-fullscreen') return;
+                const wrap = document.getElementById('billar-embed-wrap');
+                if (!wrap) return;
+                if (ev.data.active && !document.fullscreenElement) {
+                    wrap.style.position = 'fixed';
+                    wrap.style.inset = '0';
+                    wrap.style.width = '100vw';
+                    wrap.style.height = '100dvh';
+                    wrap.style.minHeight = '0';
+                    wrap.style.zIndex = '99999';
+                    wrap.style.borderRadius = '0';
+                    wrap.style.border = 'none';
+                } else {
+                    wrap.style.position = 'relative';
+                    wrap.style.inset = '';
+                    wrap.style.width = '100%';
+                    wrap.style.height = 'min(78vh, 720px)';
+                    wrap.style.minHeight = '560px';
+                    wrap.style.zIndex = '';
+                    wrap.style.borderRadius = '14px';
+                    wrap.style.border = '1px solid rgba(56,189,248,0.35)';
+                }
+            };
+            window.addEventListener('message', this._msgHandler);
         },
         destroy() {
+            if (this._msgHandler) {
+                window.removeEventListener('message', this._msgHandler);
+                this._msgHandler = null;
+            }
             if (this._container) {
                 this._container.innerHTML = '';
                 this._container = null;
