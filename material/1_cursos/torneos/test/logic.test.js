@@ -267,4 +267,38 @@ test("PIN de admin «Anto» y código de jueces", () => {
   assert.notStrictEqual(T.ph(T.normCode("Antonio")), T.AHASH);
   assert.strictEqual(T.DEFAULT_JUDGE_CODE, "juez2026");
 });
+
+test("eventos e inscripción pública: rangos de nivel 1-10, escrituras por clave e importación sin duplicados", () => {
+  assert.strictEqual(T.levelInfo(1).min, 1); assert.strictEqual(T.levelInfo(2).max, 2);
+  assert.strictEqual(T.levelInfo(6).min, 5); assert.strictEqual(T.levelInfo(10).max, 10);
+  const a = baseState({
+    event: { id: "ev-1", title: "Torneo Diciembre", date: "Dom 20 Dic", place: "Club", note: "", open: true, active: true, catIds: [0, 1], createdAt: 100 },
+    eventRegs: {
+      "reg-1": { id: "reg-1", eventId: "ev-1", catId: 0, name: "Ana López", level: 7, ts: 10, imported: false },
+      "reg-2": { id: "reg-2", eventId: "ev-1", catId: 0, name: "ana lopez", level: 8, ts: 20, imported: false },
+      "reg-old": { id: "reg-old", eventId: "ev-0", catId: 0, name: "Viejo", level: 5, ts: 5, imported: false },
+      "reg-lock": { id: "reg-lock", eventId: "ev-1", catId: 2, name: "Con Grupos", level: 6, ts: 30, imported: false }
+    }
+  });
+  // Categoría 2 ya tiene grupos: no debe importar ahí
+  a.categories[2] = Object.assign({}, a.categories[2], { groups: [{ id: 1, players: [{ id: "x", name: "X", level: 5 }] }] });
+  const A = T.normalizeState(roundTrip(a), false);
+  const B = JSON.parse(JSON.stringify(A));
+  B.eventRegs["reg-3"] = { id: "reg-3", eventId: "ev-1", catId: 1, name: "Luis", level: 4, ts: 40, imported: false, dismissed: false };
+  assert.deepStrictEqual(Object.keys(T.computeUpdates(A, T.normalizeState(B, false))), ["eventRegs/reg-3"]);
+
+  const plan = T.planEventImports(A);
+  assert.strictEqual(plan.addedCount, 1);
+  assert.strictEqual(plan.nextState.categories[0].players.length, 1);
+  assert.strictEqual(plan.nextState.categories[0].players[0].name, "Ana López");
+  assert.strictEqual(plan.nextState.categories[0].players[0].viaEvent, true);
+  assert.strictEqual(plan.nextState.categories[2].players.length, 0, "no importa si la categoría ya tiene grupos");
+  assert.strictEqual(plan.nextState.eventRegs["reg-1"].imported, true);
+  assert.strictEqual(plan.nextState.eventRegs["reg-2"].imported, true);
+  assert.strictEqual(plan.nextState.eventRegs["reg-old"].imported, false);
+  assert.strictEqual(plan.nextState.eventRegs["reg-lock"].imported, false);
+  assert.ok("categories/0/players" in plan.updates);
+  assert.ok("eventRegs/reg-1/imported" in plan.updates);
+  assert.ok(!("eventRegs/reg-lock/imported" in plan.updates));
+});
 console.log("\n" + n + " pruebas OK");

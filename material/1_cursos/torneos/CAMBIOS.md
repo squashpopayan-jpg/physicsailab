@@ -37,6 +37,7 @@ Usa la misma base de Firebase que la v14 (`torneo_v12`): el torneo que ya está 
 - Horarios: duración por partido y descanso mínimo configurables; evita cruces de cancha y de jugadores
   inscritos en dos categorías; «Recalcular desde ahora»; editar hora/cancha de un partido (con aviso
   de choques y opción de fijarlo).
+- Jugadores: crear evento con enlace compartible para inscripción en línea (nombre y nivel 1–10 con guía explicativa de cada rango) y sincronización automática con la lista de inscritos, manteniendo el registro manual y por lista.
 - Jugadores: agregar lista pegada, corregir nombre (se propaga a partidos), cambiar nivel, retirar
   jugador (W.O. automático en sus pendientes), «Deshacer grupos» conservando inscritos.
 - Categorías: añadir (hasta 8) y eliminar vacías. Puntos por game 11 o 15.
@@ -52,8 +53,8 @@ Usa la misma base de Firebase que la v14 (`torneo_v12`): el torneo que ya está 
 - PDF de cronograma (incluye playoffs) y nuevo PDF de clasificación y resultados.
 
 ## Pruebas
-- `node torneos/test/logic.test.js` → 20 pruebas de lógica (marcador, cuadros, horarios, desempates,
-  migración de datos v14, escrituras mínimas).
+- `node torneos/test/logic.test.js` → 21 pruebas de lógica (marcador, cuadros, horarios, desempates,
+  migración de datos v14, escrituras mínimas, eventos e inscripciones).
 - `python torneos/serve.py 8797` + `test/app-test.html` → la app con Firebase simulado (varios dispositivos,
   modo sin conexión). `test/v14-test.html` es la v14 original contra el simulador, para probar la migración.
 - `python torneos/build.py` regenera `dist/` y `test/app-test.html` desde `src/torneos.html`.
