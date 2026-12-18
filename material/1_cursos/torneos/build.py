@@ -52,9 +52,11 @@ def logo():
 
 def main():
     src = read(SRC)
-    if src.count('var LOGO="__LOGO__";') != 1 or src.count(FB_TAGS) != 1:
+    if src.count('var LOGO="__LOGO__";') != 1 or src.count('var PDF_LOGO="__PDF_LOGO__";') != 1 or src.count(FB_TAGS) != 1:
         sys.exit("La plantilla no tiene los marcadores esperados")
     app = src.replace('var LOGO="__LOGO__";', 'var LOGO="%s";' % logo())
+    # logo nítido para los PDF (de squash_sim/assets/logo.png, reducido a 600 px y paleta de 64 colores)
+    app = app.replace('var PDF_LOGO="__PDF_LOGO__";', 'var PDF_LOGO="%s";' % read(os.path.join(HERE, "src", "logo-pdf.txt")).strip())
     write(DIST, app)
     last_body = app.rfind("</body>")
     if last_body == -1:

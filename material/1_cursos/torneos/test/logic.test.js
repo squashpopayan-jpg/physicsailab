@@ -247,6 +247,21 @@ test("W.O.: conserva games jugados y completa los que faltan", () => {
   assert.deepStrictEqual(r.games.map(g => [g.s1, g.s2, g.winner]), [[11, 4, 1], [0, 11, 2], [0, 11, 2]]);
 });
 
+test("modalidad a 1 solo game (11 o 15) y partidos ya jugados conservan la suya", () => {
+  const st = T.normalizeState(roundTrip(Object.assign(T.initState(), { scoringMode: "bo1", pointsPerGame: 15 })), true);
+  assert.strictEqual(st.scoringMode, "bo1"); assert.strictEqual(T.normalizeState({ scoringMode: "bo7" }, true).scoringMode, "bo3");
+  const prev = T.ST; T.ST = st;
+  try {
+    const m = T.newMatch({ p1: "a", p2: "b", p1Name: "A", p2Name: "B" });
+    assert.deepStrictEqual(T.matchCfg(m), { mode: "bo1", needed: 1, maxG: 1, pts: 15 });
+    const wo = T.buildWO(m, 1, [], T.matchCfg(m));
+    assert.deepStrictEqual(wo.games.map(g => [g.s1, g.s2, g.winner]), [[15, 0, 1]]); assert.strictEqual(wo.winner, "a");
+    const old = Object.assign({}, m, { scoreMeta: { bo: "bo3", pts: 11 } });
+    assert.deepStrictEqual(T.matchCfg(old), { mode: "bo3", needed: 2, maxG: 3, pts: 11 });
+    assert.strictEqual(T.liveText(Object.assign({}, m, { status: "playing", games: [{ s1: 7, s2: 5, winner: null }] })), "7-5");
+  } finally { T.ST = prev; }
+});
+
 test("PIN de admin «Anto» y código de jueces", () => {
   assert.strictEqual(T.ph(T.normCode("Anto")), T.AHASH); assert.strictEqual(T.ph(T.normCode(" anto ")), T.AHASH);
   assert.notStrictEqual(T.ph(T.normCode("Antonio")), T.AHASH);

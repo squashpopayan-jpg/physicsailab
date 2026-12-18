@@ -84,6 +84,7 @@ textarea.inp{resize:vertical;min-height:90px;font-size:13px}
 .sapp{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .shdr{background:var(--s1);border-bottom:1px solid var(--bd);padding:7px 10px;display:flex;align-items:center;gap:7px;flex-shrink:0}
 .sbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px;display:flex;flex-direction:column;gap:8px;padding-bottom:30px}
+.sbody>*{flex-shrink:0}
 .pkr{background:var(--s2);border:2px solid var(--ac);border-radius:10px;padding:13px;text-align:center}
 .pkr h3{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;margin-bottom:10px}
 .pkr-row{display:flex;gap:8px}
@@ -369,6 +370,7 @@ var FB={apiKey:"AIzaSyD98yDnsc9WmkFCCT8y2rlR3_g0ceWNq4Q",databaseURL:"https://sq
 var DB_PATH="torneo_v12"; // misma ruta que v12–v14: conserva el torneo que ya está en línea
 var APP_VERSION="v15";
 var LOGO="__LOGO__";
+var PDF_LOGO="__PDF_LOGO__";
 
 function ph(p){var h=5381;for(var i=0;i<p.length;i++){h=((h<<5)+h)+p.charCodeAt(i);h=h&h;}return"h"+Math.abs(h).toString(16);}
 function normCode(s){return String(s==null?"":s).trim().toLowerCase();}
@@ -475,7 +477,7 @@ function normalizeState(raw,fromDb){
   var s=isObj(raw)?raw:{},legacy=!!s.categories&&s.slotMinutes===undefined,o=Object.assign({},s);
   _anom=false;
   o.courts=clampInt(s.courts,1,12,1);
-  o.scoringMode=s.scoringMode==="bo5"?"bo5":"bo3";
+  o.scoringMode=validMode(s.scoringMode)||"bo3";
   o.pointsPerGame=Number(s.pointsPerGame)===15?15:11;
   o.slotMinutes=clampInt(s.slotMinutes,10,180,legacy?15:30);
   o.restMinutes=clampInt(s.restMinutes,0,180,legacy?0:15);
@@ -565,9 +567,11 @@ function winnerName(m){return m.winner?(m.winner===m.p1?m.p1Name:m.p2Name):null;
 function countWins(gs){var a=0,b=0;(gs||[]).forEach(function(g){if(g.winner===1)a++;else if(g.winner===2)b++;});return[a,b];}
 // Game válido en sistema PAR: se gana con `pts` y 2 de ventaja; desde (pts-1)-(pts-1) se sigue hasta sacar 2.
 function gameWinner(s1,s2,pts){var hi=Math.max(s1,s2),lo=Math.min(s1,s2);if(hi<pts||s1===s2)return null;if(hi===pts&&lo<=pts-2)return s1>s2?1:2;if(hi>pts&&hi-lo===2)return s1>s2?1:2;return null;}
-function matchCfg(m){var meta=m&&m.scoreMeta||{},mode=meta.bo==="bo5"||meta.bo==="bo3"?meta.bo:ST.scoringMode,pts=meta.pts===15||meta.pts===11?meta.pts:ST.pointsPerGame;return{mode:mode,needed:mode==="bo5"?3:2,maxG:mode==="bo5"?5:3,pts:pts};}
+var MODES={bo1:{needed:1,maxG:1,t:"1 solo game"},bo3:{needed:2,maxG:3,t:"Mejor de 3"},bo5:{needed:3,maxG:5,t:"Mejor de 5"}};
+function validMode(x){return Object.prototype.hasOwnProperty.call(MODES,x)?x:null;}
+function matchCfg(m){var meta=m&&m.scoreMeta||{},mode=validMode(meta.bo)||ST.scoringMode,pts=meta.pts===15||meta.pts===11?meta.pts:ST.pointsPerGame;return{mode:mode,needed:MODES[mode].needed,maxG:MODES[mode].maxG,pts:pts};}
 function matchScoreText(m){if(!m)return"";var t=(m.games||[]).filter(function(g){return g.winner;}).map(function(g){return g.s1+"-"+g.s2;}).join(" / ");if(m.status==="wo")return"W.O."+(t?" ("+t+")":"");return t;}
-function liveText(m){var gs=m.games||[],w=countWins(gs),cg=null,ci=-1;for(var i=0;i<gs.length;i++){if(!gs[i].winner){cg=gs[i];ci=i;break;}}var t="Games "+w[0]+"-"+w[1];if(cg)t+=" · G"+(ci+1)+": "+cg.s1+"-"+cg.s2;return t;}
+function liveText(m){var gs=m.games||[],w=countWins(gs),cg=null,ci=-1;for(var i=0;i<gs.length;i++){if(!gs[i].winner){cg=gs[i];ci=i;break;}}if(cg&&matchCfg(m).maxG===1)return cg.s1+"-"+cg.s2;var t="Games "+w[0]+"-"+w[1];if(cg)t+=" · G"+(ci+1)+": "+cg.s1+"-"+cg.s2;return t;}
 
 // ── GRUPOS Y TODOS CONTRA TODOS ───────────────────────────────
 function maxGroupsFor(n){return Math.max(1,Math.min(MAX_GROUPS,Math.floor(n/2)));}
@@ -970,7 +974,7 @@ function renderScore(){
   var sapp=el("div",{cls:"sapp"}),hdr=el("div",{cls:"shdr"});
   hdr.appendChild(btn("bg2 bsm","← Volver",scBack));
   var info=el("div",{style:"flex:1;min-width:0"});
-  info.innerHTML='<div class="fbc" style="font-size:13px;font-weight:700;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="color:'+ccol+'">'+escH(c?c.name:"")+'</span> · '+escH(rnd)+' · G'+(s.curG+1)+'/'+s.maxG+' · '+(s.mode==="bo3"?"Bo3":"Bo5")+'</div><div style="font-size:10px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+escH(m.p1Name||"—")+' vs '+escH(m.p2Name||"—")+(m.startTime?' · '+escH(m.startTime):'')+' · Cancha '+(m.court||1)+(m.ref?' · Juez: '+escH(m.ref):'')+'</div>';
+  info.innerHTML='<div class="fbc" style="font-size:13px;font-weight:700;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="color:'+ccol+'">'+escH(c?c.name:"")+'</span> · '+escH(rnd)+' · G'+(s.curG+1)+'/'+s.maxG+' · '+(s.maxG===1?"1 game":"Bo"+s.maxG)+'</div><div style="font-size:10px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+escH(m.p1Name||"—")+' vs '+escH(m.p2Name||"—")+(m.startTime?' · '+escH(m.startTime):'')+' · Cancha '+(m.court||1)+(m.ref?' · Juez: '+escH(m.ref):'')+'</div>';
   hdr.appendChild(info);
   if(edit){var chip=el("span",{cls:"save-chip",id:"save-chip"});hdr.appendChild(chip);}
   else if(m.status==="playing"){var lv=el("span",{cls:"live"});lv.textContent="En vivo";hdr.appendChild(lv);}
@@ -1144,7 +1148,7 @@ function modalSetup(){
   var t=el("div",{cls:"ct"});t.textContent="⚙ Configuración general";card.appendChild(t);
   var col=el("div",{cls:"col2",style:"gap:2px"});
   col.appendChild(lbl("Canchas disponibles"));col.appendChild(selectEl("cfg-courts",[1,2,3,4,5,6,7,8,10,12].map(function(n){return{v:n,t:n+" cancha"+(n>1?"s":"")};}),ST.courts));
-  col.appendChild(lbl("Modalidad"));col.appendChild(selectEl("cfg-mode",[{v:"bo3",t:"Mejor de 3 games"},{v:"bo5",t:"Mejor de 5 games"}],ST.scoringMode));
+  col.appendChild(lbl("Modalidad"));col.appendChild(selectEl("cfg-mode",[{v:"bo1",t:"1 solo game"},{v:"bo3",t:"Mejor de 3 games"},{v:"bo5",t:"Mejor de 5 games"}],ST.scoringMode));
   col.appendChild(lbl("Puntos por game (sistema PAR)"));col.appendChild(selectEl("cfg-pts",[{v:11,t:"A 11 puntos (oficial)"},{v:15,t:"A 15 puntos"}],ST.pointsPerGame));
   col.appendChild(lbl("Duración estimada por partido"));col.appendChild(selectEl("cfg-slot",[15,20,25,30,35,40,45,50,60,75,90].map(function(n){return{v:n,t:n+" minutos"};}),ST.slotMinutes));
   col.appendChild(lbl("Descanso mínimo de un jugador entre partidos"));col.appendChild(selectEl("cfg-rest",[0,10,15,20,30,45,60].map(function(n){return{v:n,t:n?n+" minutos":"Sin descanso mínimo"};}),ST.restMinutes));
@@ -1215,7 +1219,7 @@ function modalManual(){
   var m=f.match,cfg=matchCfg(m);
   var o=overlay("",function(){UI_STATE.manualMatchId=null;UI_STATE.manualErr="";render();}),card=el("div",{cls:"card modal",style:"width:min(440px,96vw)"});
   var t=el("div",{cls:"ct",style:"margin-bottom:4px"});t.textContent="✎ Resultado del partido";card.appendChild(t);
-  var sub=el("div",{style:"font-size:12px;color:var(--mu);margin-bottom:10px;line-height:1.45"});sub.innerHTML='<strong style="color:var(--tx)">'+escH(m.p1Name)+' vs '+escH(m.p2Name)+'</strong><br>'+escH(f.cat.name)+' · '+(m.phase==="knockout"?escH(m.roundName||"Playoffs"):"Grupo "+m.groupId)+' · '+(cfg.mode==="bo3"?"Mejor de 3":"Mejor de 5")+' a '+cfg.pts;card.appendChild(sub);
+  var sub=el("div",{style:"font-size:12px;color:var(--mu);margin-bottom:10px;line-height:1.45"});sub.innerHTML='<strong style="color:var(--tx)">'+escH(m.p1Name)+' vs '+escH(m.p2Name)+'</strong><br>'+escH(f.cat.name)+' · '+(m.phase==="knockout"?escH(m.roundName||"Playoffs"):"Grupo "+m.groupId)+' · '+MODES[cfg.mode].t+' a '+cfg.pts;card.appendChild(sub);
   if(m.status==="playing"&&m.by&&m.by!==DEVICE_ID){var lw=el("div",{cls:"banner warn"});lw.textContent="Este partido se está arbitrando en vivo ("+(m.ref||"otro juez")+"). Si guardas aquí, reemplazarás ese marcador.";card.appendChild(lw);}
   var nx=koNextMatch(f.cat,m);if(nx&&(isDone(nx)||nx.status==="playing")){var kw=el("div",{cls:"banner warn"});kw.textContent="Ojo: la siguiente ronda ("+(nx.roundName||"")+") ya se jugó o está en juego. Si cambias el ganador, ese partido se reiniciará.";card.appendChild(kw);}
   var mh=el("div",{style:"display:grid;grid-template-columns:42px 1fr 18px 1fr;gap:6px;margin-bottom:4px;font-size:9px;color:var(--mu);text-align:center;text-transform:uppercase"});mh.innerHTML='<span>Game</span><span>'+escH(m.p1Name)+'</span><span></span><span>'+escH(m.p2Name)+'</span>';card.appendChild(mh);
@@ -1389,7 +1393,7 @@ function viewSchedule(main,c,ccolor){
   var opts=[{v:"all",t:"Todos"}];c.groups.forEach(function(g){opts.push({v:"g"+g.id,t:"Grupo "+g.id});});if(c.knockout)opts.push({v:"ko",t:"Playoffs"});opts.push({v:"live",t:"En juego"});opts.push({v:"pend",t:"Pendientes"});opts.push({v:"done",t:"Terminados"});
   var fs=selectEl("sched-filter",opts,gf);fs.removeAttribute("data-keep");fs.style.width="136px";fs.addEventListener("change",function(){UI_STATE.gFilter=this.value;render();});top.appendChild(fs);card.appendChild(top);
   var gm=c.matches.filter(function(m){return m.phase==="group";}),dg=gm.filter(isDone).length,km=c.matches.filter(function(m){return m.phase==="knockout"&&m.status!=="bye"&&m.status!=="empty";}),dk=km.filter(isDone).length;
-  var d=el("div",{style:"margin-bottom:7px;font-size:11px;color:var(--mu)"});d.textContent=(ST.scoringMode==="bo3"?"Mejor de 3":"Mejor de 5")+" a "+ST.pointsPerGame+" · "+ST.courts+" cancha"+(ST.courts>1?"s":"")+(gm.length?" · Grupos "+dg+"/"+gm.length:"")+(km.length?" · Playoffs "+dk+"/"+km.length:"");card.appendChild(d);
+  var d=el("div",{style:"margin-bottom:7px;font-size:11px;color:var(--mu)"});d.textContent=MODES[ST.scoringMode].t+" a "+ST.pointsPerGame+" · "+ST.courts+" cancha"+(ST.courts>1?"s":"")+(gm.length?" · Grupos "+dg+"/"+gm.length:"")+(km.length?" · Playoffs "+dk+"/"+km.length:"");card.appendChild(d);
   var pr=el("div",{cls:"row2",style:"justify-content:flex-end;margin-bottom:7px"});pr.appendChild(btn("bsm pdf-btn","📄 PDF Cronograma",function(){exportReport("schedule");}));pr.appendChild(btn("bsm pdf-btn","📄 PDF Resultados",function(){exportReport("results");}));card.appendChild(pr);
   if(!list.length){var e=el("div",{style:"text-align:center;padding:14px;color:var(--mu);font-size:13px"});e.textContent="No hay partidos con este filtro.";card.appendChild(e);}
   sortMatches(list).forEach(function(m){card.appendChild(matchRow(m,c,ACTIVEC));});
@@ -1518,14 +1522,14 @@ function doSaveManualResult(){
     var gw=gameWinner(s1,s2,cfg.pts);if(!gw)return err("Game "+(i+1)+": "+s1+"-"+s2+" no es un marcador final válido (se gana con "+cfg.pts+" y 2 de ventaja).");
     games.push({s1:s1,s2:s2,winner:gw});if(gw===1)w1++;else w2++;if(w1>=cfg.needed||w2>=cfg.needed)finishedAt=i+1;
   }
-  if(w1<cfg.needed&&w2<cfg.needed)return err("Faltan games: se necesitan "+cfg.needed+" games ganados para definir el partido.");
+  if(w1<cfg.needed&&w2<cfg.needed)return err((cfg.needed===1?"Falta el marcador del game.":"Faltan games: se necesitan "+cfg.needed+" games ganados para definir el partido."));
   var upd=Object.assign({},m,{games:games,winner:w1>=cfg.needed?m.p1:m.p2,status:"done",slog:games.map(function(){return[];}),scoreMeta:{server:1,side:"D",phase:"finished",manual:true,bo:cfg.mode,pts:cfg.pts},ref:roleName(),by:DEVICE_ID,ts:Date.now()});
   UI_STATE.manualMatchId=null;UI_STATE.manualErr="";
   writeMatch(upd,"Resultado guardado · gana "+winnerName(upd));
 }
 function doManualWO(id,player){
   var f=findMatchById(id);if(!f||!canScore())return;var m=f.match,name=player===1?m.p1Name:m.p2Name;
-  askConfirm({title:"W.O. / Retiro",danger:true,okText:"Confirmar W.O.",text:"Se dará el partido por ganado a "+name+" ("+matchCfg(m).needed+" games a "+matchCfg(m).pts+"-0).",onOk:function(){UI_STATE.manualMatchId=null;writeMatch(buildWO(m,player,[],matchCfg(m)),"W.O. registrado · gana "+name);}});
+  askConfirm({title:"W.O. / Retiro",danger:true,okText:"Confirmar W.O.",text:"Se dará el partido por ganado a "+name+" ("+matchCfg(m).needed+" game"+(matchCfg(m).needed>1?"s":"")+" a "+matchCfg(m).pts+"-0).",onOk:function(){UI_STATE.manualMatchId=null;writeMatch(buildWO(m,player,[],matchCfg(m)),"W.O. registrado · gana "+name);}});
 }
 function doClearResult(id){
   var f=findMatchById(id);if(!f||!ADMIN)return;var m=f.match;
@@ -1650,7 +1654,7 @@ function doSaveSetup(){
   if(code.length<4||code.length>20||/\s/.test(code)){toast("El código de jueces debe tener entre 4 y 20 caracteres, sin espacios.","warn");return;}
   if(normCode(code)==="anto"){toast("El código de jueces no puede ser igual al PIN de administrador.","warn");return;}
   var ns=Object.assign({},ST);
-  ns.courts=clampInt(v("cfg-courts"),1,12,ST.courts);ns.scoringMode=v("cfg-mode")==="bo5"?"bo5":"bo3";ns.pointsPerGame=Number(v("cfg-pts"))===15?15:11;
+  ns.courts=clampInt(v("cfg-courts"),1,12,ST.courts);ns.scoringMode=validMode(v("cfg-mode"))||"bo3";ns.pointsPerGame=Number(v("cfg-pts"))===15?15:11;
   ns.slotMinutes=clampInt(v("cfg-slot"),10,180,ST.slotMinutes);ns.restMinutes=clampInt(v("cfg-rest"),0,180,ST.restMinutes);
   var codeChanged=normCode(code)!==normCode(ST.judgeCode);ns.judgeCode=code;
   var jon=document.getElementById("cfg-jon");ns.judgesEnabled=jon?!!jon.checked:ST.judgesEnabled;
@@ -1676,66 +1680,121 @@ function doDeleteCategory(id){
 // ══════════════════════════════════════════════════════════════
 // PDF E IMPRESIÓN
 // ══════════════════════════════════════════════════════════════
-function pdfSafe(s){return String(s==null?"":s).replace(/[–—]/g,"-").replace(/…/g,"...").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x00-\xFF]/g,"");}
+var PDF_BLUE="#0b5a96",PDF_OR="#ff5f1f",PDF_YE="#ffd000",PDF_GREEN="#00c853";
+function pdfSafe(s){return String(s==null?"":s).replace(/[–—]/g,"-").replace(/…/g,"...").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[\u00a0\u202f]/g," ").replace(/[^\x00-\xFF]/g,"");}
+function hexRgb(h){h=String(h||"#000000").replace("#","");return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function tint(h,a){return hexRgb(h).map(function(v){return Math.round(255-(255-v)*a);});}
+function cellObj(v){return v!==null&&typeof v==="object"?v:{t:v};}
+function reportDate(){return new Date().toLocaleString("es-CO",{dateStyle:"long",timeStyle:"short"});}
 function collectScheduleRows(){
-  var rows=[];ST.categories.forEach(function(c){c.matches.forEach(function(m){if(m.status==="bye"||m.status==="empty")return;
-    rows.push({time:m.startTime||"",court:m.court||1,cat:c.name,phase:m.phase==="knockout"?(m.roundName||"Playoffs"):"Grupo "+m.groupId,match:(m.p1Name||"Por definir")+" vs "+(m.p2Name||"Por definir"),score:isDone(m)?matchScoreText(m):"",ko:m.phase==="knockout"?m.koRound:-1});});});
+  var rows=[];ST.categories.forEach(function(c,ci){c.matches.forEach(function(m){if(m.status==="bye"||m.status==="empty")return;
+    rows.push({time:m.startTime||"",court:m.court||1,cat:c.name,color:catColor(c,ci),phase:m.phase==="knockout"?(m.roundName||"Playoffs"):"Grupo "+m.groupId,match:(m.p1Name||"Por definir")+"  vs  "+(m.p2Name||"Por definir"),score:isDone(m)?matchScoreText(m):"",ko:m.phase==="knockout"?m.koRound:-1});});});
   rows.sort(function(a,b){var ta=a.time||"99:99",tb=b.time||"99:99";return ta<tb?-1:ta>tb?1:(a.court-b.court||a.ko-b.ko);});return rows;
 }
 function scheduleReport(){
   var rows=collectScheduleRows();if(!rows.length){toast("Aún no hay partidos programados.","warn");return null;}
-  return{title:"TORNEOS SQUASH POPAYÁN",sub:"Cronograma oficial de partidos · "+new Date().toLocaleString("es-CO"),orient:"landscape",file:"cronograma-torneos-squash-popayan.pdf",
-    sections:[{cols:[{t:"HORA",w:16},{t:"CANCHA",w:16},{t:"CATEGORÍA",w:40},{t:"FASE",w:32},{t:"PARTIDO",w:118},{t:"MARCADOR",w:51}],rows:rows.map(function(r){return{cells:[r.time||"--","C"+r.court,r.cat,r.phase,r.match,r.score||null]};})}]};
+  var cats=[],prev=null,band=true;
+  ST.categories.forEach(function(c,ci){if(c.matches.some(function(m){return m.status!=="bye"&&m.status!=="empty";}))cats.push({name:c.name,color:catColor(c,ci)});});
+  return{title:"TORNEOS SQUASH POPAYÁN",kind:"CRONOGRAMA OFICIAL DE PARTIDOS",sub:"Generado el "+reportDate(),orient:"landscape",file:"cronograma-torneos-squash-popayan.pdf",
+    info:rows.length+" partidos · "+ST.courts+" cancha"+(ST.courts>1?"s":""),cats:cats,
+    sections:[{rh:10,cols:[{t:"HORA",w:20},{t:"CANCHA",w:21},{t:"CATEGORÍA",w:44},{t:"FASE",w:32},{t:"PARTIDO",w:104},{t:"MARCADOR",w:52}],
+      rows:rows.map(function(r,i){var t=r.time||"--",nb=t!==prev;if(nb){band=!band;prev=t;}
+        return{bar:r.color,band:band,sep:nb&&i>0,cells:[{t:t,b:true,s:13},"C"+r.court,{t:r.cat,dot:r.color},r.ko>=0?{t:r.phase,b:true,fill:PDF_YE}:r.phase,r.match,r.score?{t:r.score,b:true,fill:PDF_GREEN}:null]};})}]};
 }
 function resultsReport(){
   var sections=[];
-  ST.categories.forEach(function(c){
-    if(!c.matches.length)return;var first=true;
+  ST.categories.forEach(function(c,ci){
+    if(!c.matches.length)return;var first=true,col=catColor(c,ci);
     c.groups.forEach(function(g){var st=groupStandings(g.players,c.matches);
-      sections.push({heading:first?c.name:null,sub:"Grupo "+g.id,cols:[{t:"#",w:8},{t:"JUGADOR",w:62},{t:"PJ",w:13},{t:"PG",w:13},{t:"PP",w:13},{t:"GG",w:13},{t:"GP",w:13},{t:"PR",w:17},{t:"PC",w:17},{t:"DIF",w:17}],
-        rows:st.map(function(r,i){var d=r.pf-r.pa;return{cells:[i+1,r.name+(r.withdrawn?" (retirado)":""),r.w+r.l,r.w,r.l,r.sw,r.sl,r.pf,r.pa,(d>0?"+":"")+d],bold:i===0};})});first=false;});
+      sections.push({color:col,heading:first?c.name:null,sub:"Grupo "+g.id,rh:9.5,cols:[{t:"#",w:9},{t:"JUGADOR",w:61},{t:"PJ",w:13},{t:"PG",w:13},{t:"PP",w:13},{t:"GG",w:13},{t:"GP",w:13},{t:"PR",w:17},{t:"PC",w:17},{t:"DIF",w:17}],
+        rows:st.map(function(r,i){var d=r.pf-r.pa;return{cells:[{t:i+1,b:true},r.name+(r.withdrawn?" (retirado)":""),r.w+r.l,{t:r.w,b:true},r.l,r.sw,r.sl,r.pf,r.pa,{t:(d>0?"+":"")+d,b:true}],bold:i===0,fill:i===0?PDF_YE:null};})});first=false;});
     var g=koGridFrom(c.matches);
-    if(g){var rows=[];g.forEach(function(round){round.forEach(function(m){if(!m||m.status==="empty")return;rows.push({cells:[m.roundName||"",(m.p1Name||"Por definir")+" vs "+(m.p2Name||(m.status==="bye"?"-":"Por definir")),m.status==="bye"?"Pase directo":(isDone(m)?matchScoreText(m):(m.startTime?"Pendiente "+m.startTime:"Pendiente")),isResolved(m)?(winnerName(m)||""):""]});});});
-      var ch=champion(c);sections.push({heading:first?c.name:null,sub:"Playoffs",note:ch?"Campeón: "+ch.name+(ch.runner?" · Subcampeón: "+ch.runner:""):null,cols:[{t:"RONDA",w:34},{t:"PARTIDO",w:80},{t:"RESULTADO",w:42},{t:"GANADOR",w:30}],rows:rows});first=false;}
+    if(g){var rows=[],last=g.length-1;g.forEach(function(round,ri){round.forEach(function(m){if(!m||m.status==="empty")return;
+        rows.push({fill:ri===last?PDF_YE:null,cells:[{t:m.roundName||"",b:true},(m.p1Name||"Por definir")+"  vs  "+(m.p2Name||(m.status==="bye"?"-":"Por definir")),m.status==="bye"?"Pase directo":(isDone(m)?{t:matchScoreText(m),b:true}:(m.startTime?"Pendiente "+m.startTime:"Pendiente")),isResolved(m)?{t:winnerName(m)||"",b:true}:""]});});});
+      var ch=champion(c);sections.push({color:col,heading:first?c.name:null,sub:"Playoffs",champ:ch?{name:ch.name,runner:ch.runner||""}:null,rh:9.5,cols:[{t:"RONDA",w:27},{t:"PARTIDO",w:79},{t:"RESULTADO",w:40},{t:"GANADOR",w:40}],rows:rows});first=false;}
   });
   if(!sections.length){toast("Aún no hay resultados para exportar.","warn");return null;}
-  return{title:"TORNEOS SQUASH POPAYÁN",sub:"Clasificación y resultados · "+new Date().toLocaleString("es-CO"),orient:"portrait",file:"resultados-torneos-squash-popayan.pdf",sections:sections};
+  return{title:"TORNEOS SQUASH POPAYÁN",kind:"CLASIFICACIÓN Y RESULTADOS",sub:"Generado el "+reportDate(),orient:"portrait",file:"resultados-torneos-squash-popayan.pdf",
+    legend:"PJ jugados · PG ganados · PP perdidos · GG/GP games ganados/perdidos · PR/PC puntos a favor/en contra · DIF diferencia de puntos",sections:sections};
 }
 function exportReport(kind){
   var rep=kind==="results"?resultsReport():scheduleReport();if(!rep)return;
   if(window.jspdf&&window.jspdf.jsPDF){try{makePdf(rep);toast("PDF descargado","ok");return;}catch(e){console.error(e);}}
   printReport(rep);
 }
+// Fondo blanco y texto negro siempre; el color va en franjas, rellenos claros y marcas.
 function makePdf(rep){
-  var J=window.jspdf.jsPDF,doc=new J({orientation:rep.orient,unit:"mm",format:"a4"}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),m=12,y=15;
-  function header(){doc.setTextColor(0,60,85);doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text(pdfSafe(rep.title),m,y);doc.setTextColor(90);doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.text(pdfSafe(rep.sub),m,y+5.5);doc.setDrawColor(0,160,200);doc.setLineWidth(.6);doc.line(m,y+8,W-m,y+8);y+=14;}
-  function footer(){doc.setFontSize(7);doc.setTextColor(130);doc.text(pdfSafe("Torneos Squash Popayán · by ManuSquash · Página "+doc.getNumberOfPages()),m,H-6);}
-  function newPage(){footer();doc.addPage();y=15;header();}
+  var J=window.jspdf.jsPDF,doc=new J({orientation:rep.orient,unit:"mm",format:"a4"}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),m=12,y=0,BOT=H-15;
+  function fill(c){doc.setFillColor(c[0],c[1],c[2]);}
+  function stroke(c){doc.setDrawColor(c[0],c[1],c[2]);}
+  function font(sz,b){doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(sz);}
+  function txt(s,x,yy,o){doc.setTextColor(0,0,0);doc.text(pdfSafe(s),x,yy,Object.assign({baseline:"middle"},o||{}));}
   function fit(s,w){s=pdfSafe(s);if(doc.getTextWidth(s)<=w)return s;while(s.length>1&&doc.getTextWidth(s+"...")>w)s=s.slice(0,-1);return s+"...";}
-  header();
+  function header(first){
+    fill(hexRgb(PDF_BLUE));doc.rect(0,0,W*.55,3,"F");fill(hexRgb(PDF_OR));doc.rect(W*.55,0,W*.27,3,"F");fill(hexRgb(PDF_YE));doc.rect(W*.82,0,W*.18,3,"F");
+    var lw=first?58:34,lh=lw*235/600,ly=first?8:6,x=m+lw+8;
+    doc.addImage(PDF_LOGO,"PNG",m,ly,lw,lh,"manusquash");
+    if(first){
+      font(22,true);txt(rep.title,x,13.5);
+      font(13,true);var kw=doc.getTextWidth(pdfSafe(rep.kind))+9;fill(tint(PDF_OR,.22));doc.rect(x,18.5,kw,8,"F");fill(hexRgb(PDF_OR));doc.rect(x,18.5,1.8,8,"F");txt(rep.kind,x+5,22.5);
+      font(10,false);txt(rep.sub,x,30.5);
+    }else{font(13,true);txt(rep.title,x,10.5);font(10,true);txt(rep.kind,x,16);}
+    y=Math.max(ly+lh,first?33:19)+2.5;
+    fill(hexRgb(PDF_BLUE));doc.rect(m,y,W-2*m,1,"F");fill(hexRgb(PDF_OR));doc.rect(m,y+1.6,(W-2*m)*.3,.6,"F");y+=7;
+  }
+  function newPage(){doc.addPage();header(false);}
+  header(true);
+  if(rep.info||rep.cats){font(12,true);var x=m;if(rep.info){txt(rep.info,x,y+3);x+=doc.getTextWidth(pdfSafe(rep.info))+10;}
+    (rep.cats||[]).forEach(function(c){font(11,true);var w=doc.getTextWidth(pdfSafe(c.name));if(x+w+12>W-m){x=m;y+=8;}fill(tint(c.color,.25));doc.roundedRect(x,y-.5,w+11,7,1.5,1.5,"F");fill(hexRgb(c.color));doc.roundedRect(x+1.5,y+1,4,4,1,1,"F");txt(c.name,x+7.5,y+3);x+=w+15;});y+=11;}
+  if(rep.legend){font(10,false);doc.splitTextToSize(pdfSafe(rep.legend),W-2*m).forEach(function(l){txt(l,m,y+2);y+=5;});y+=4;}
   rep.sections.forEach(function(sec){
-    var rh=7.5,tw=0;sec.cols.forEach(function(c){tw+=c.w;});
-    if(y+(sec.heading?10:0)+(sec.sub?7:0)+rh*3>H-12)newPage();
-    if(sec.heading){doc.setFont("helvetica","bold");doc.setFontSize(12);doc.setTextColor(0,90,120);doc.text(pdfSafe(sec.heading),m,y+4);y+=8;}
-    if(sec.sub){doc.setFont("helvetica","bold");doc.setFontSize(9.5);doc.setTextColor(60);doc.text(pdfSafe(sec.sub),m,y+3.5);y+=6;}
-    function head(){doc.setLineWidth(.2);doc.setFillColor(232,242,247);doc.rect(m,y,tw,rh,"F");doc.setDrawColor(170);doc.rect(m,y,tw,rh);doc.setFont("helvetica","bold");doc.setFontSize(7.5);doc.setTextColor(40);var x=m;sec.cols.forEach(function(c){doc.text(pdfSafe(c.t),x+1.6,y+rh-2.4);x+=c.w;});y+=rh;}
+    var rh=sec.rh||8.5,tw=0,col=sec.color||PDF_BLUE;sec.cols.forEach(function(c){tw+=c.w;});
+    if(y+(sec.heading?13:0)+(sec.sub?8:0)+rh*3>BOT)newPage();
+    if(sec.heading){fill(tint(col,.3));doc.rect(m,y,W-2*m,10,"F");fill(hexRgb(col));doc.rect(m,y,3.5,10,"F");font(16,true);txt(sec.heading.toUpperCase(),m+7,y+5.2);y+=13;}
+    if(sec.sub){fill(hexRgb(col));doc.circle(m+2.2,y+3,2,"F");font(13,true);txt(sec.sub,m+6.5,y+3.2);y+=8;}
+    function head(){fill(tint(col,.4));doc.rect(m,y,tw,rh,"F");fill(hexRgb(col));doc.rect(m,y+rh-1,tw,1,"F");font(10,true);var x=m;sec.cols.forEach(function(c){txt(c.t,x+2,y+rh/2-.4);x+=c.w;});y+=rh;}
     head();
     sec.rows.forEach(function(r){
-      if(y+rh>H-12){newPage();head();}
-      doc.setDrawColor(205);doc.rect(m,y,tw,rh);doc.setFont("helvetica",r.bold?"bold":"normal");doc.setFontSize(8);doc.setTextColor(25);var x=m;
-      sec.cols.forEach(function(c,i){var val=r.cells[i];if(val===null||val===undefined){doc.setDrawColor(110);doc.line(x+2,y+rh-2,x+c.w-2,y+rh-2);doc.setDrawColor(205);}else doc.text(fit(val,c.w-3),x+1.6,y+rh-2.4);x+=c.w;});
+      if(y+rh>BOT){newPage();head();}
+      if(r.fill){fill(tint(r.fill,.3));doc.rect(m,y,tw,rh,"F");}else if(r.band){fill([243,246,250]);doc.rect(m,y,tw,rh,"F");}
+      var x=m;
+      sec.cols.forEach(function(c,i){var o=cellObj(r.cells[i]);
+        if(o.fill){fill(tint(o.fill,.35));doc.rect(x,y,c.w,rh,"F");}
+        if(o.t===null||o.t===undefined){stroke([110,110,110]);doc.setLineWidth(.25);doc.line(x+3,y+rh-2.2,x+c.w-3,y+rh-2.2);}
+        else{var tx=x+2;if(o.dot){fill(hexRgb(o.dot));doc.roundedRect(tx,y+rh/2-2.2,4.4,4.4,1,1,"F");tx+=6.5;}font(o.s||11,o.b||r.bold);txt(fit(o.t,c.w-(tx-x)-2),tx,y+rh/2);}
+        x+=c.w;});
+      if(r.bar){fill(hexRgb(r.bar));doc.rect(m,y,2.2,rh,"F");}
+      stroke([200,206,214]);doc.setLineWidth(.2);doc.line(m,y+rh,m+tw,y+rh);
+      if(r.sep){stroke(hexRgb(PDF_BLUE));doc.setLineWidth(.6);doc.line(m,y,m+tw,y);}
       y+=rh;});
-    if(sec.note){doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(150,110,0);doc.text(pdfSafe(sec.note),m,y+5);y+=7;}
-    y+=5;
+    if(sec.champ){var bh=sec.champ.runner?17:12;if(y+bh+4>BOT)newPage();y+=3;
+      fill(tint(PDF_YE,.3));stroke([224,168,0]);doc.setLineWidth(.7);doc.roundedRect(m,y,tw,bh,2,2,"FD");
+      fill(hexRgb(PDF_YE));doc.circle(m+9,y+bh/2,5,"F");stroke([224,168,0]);doc.circle(m+9,y+bh/2,5,"S");font(14,true);txt("1",m+9,y+bh/2+.2,{align:"center"});
+      font(14,true);txt("CAMPEÓN: "+sec.champ.name,m+18,y+6);if(sec.champ.runner){font(11,false);txt("Subcampeón: "+sec.champ.runner,m+18,y+12.5);}
+      y+=bh;}
+    y+=7;
   });
-  footer();doc.save(rep.file);
+  var n=doc.getNumberOfPages();
+  for(var i=1;i<=n;i++){doc.setPage(i);stroke(hexRgb(PDF_BLUE));doc.setLineWidth(.4);doc.line(m,H-10.5,W-m,H-10.5);font(8.5,false);txt("Torneos Squash Popayán · by ManuSquash",m,H-6.5);txt("Página "+i+" de "+n,W-m,H-6.5,{align:"right"});}
+  doc.save(rep.file);
 }
 function printReport(rep){
   var win=window.open("","_blank");if(!win){toast("El navegador bloqueó la ventana de impresión. Permite ventanas emergentes.","err");return;}
-  var h='<!doctype html><html><head><meta charset="utf-8"><title>'+escH(rep.title)+'</title><style>body{font-family:Arial,sans-serif;color:#111;margin:24px}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 4px;color:#035a78}h3{font-size:12px;margin:10px 0 4px}.sub{font-size:11px;color:#555;margin-bottom:14px}table{width:100%;border-collapse:collapse;font-size:10px;margin-bottom:8px}th,td{border:1px solid #aaa;padding:5px}th{background:#eee;text-align:left}.note{font-weight:bold;color:#8a6400}@media print{body{margin:10mm}}</style></head><body><h1>'+escH(rep.title)+'</h1><div class="sub">'+escH(rep.sub)+'</div>';
-  rep.sections.forEach(function(s){if(s.heading)h+='<h2>'+escH(s.heading)+'</h2>';if(s.sub)h+='<h3>'+escH(s.sub)+'</h3>';h+='<table><thead><tr>'+s.cols.map(function(c){return'<th>'+escH(c.t)+'</th>';}).join("")+'</tr></thead><tbody>';
-    s.rows.forEach(function(r){h+='<tr>'+r.cells.map(function(v){return'<td>'+(v===null||v===undefined?'&nbsp;':escH(v))+'</td>';}).join("")+'</tr>';});h+='</tbody></table>';if(s.note)h+='<div class="note">'+escH(s.note)+'</div>';});
-  h+='' + '<script>setTimeout(function(){window.print()},300)<' + '/script><' + '/body><' + '/html>' + '';win.document.write(h);win.document.close();
+  function rgbS(c){return"rgb("+c.join(",")+")";}
+  var h='<!doctype html><html><head><meta charset="utf-8"><title>'+escH(rep.title)+'</title><style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Arial,sans-serif;color:#000;background:#fff;margin:20px;font-size:14px}'+
+    '.top{height:7px;background:linear-gradient(90deg,'+PDF_BLUE+' 55%,'+PDF_OR+' 55% 82%,'+PDF_YE+' 82%)}header{display:flex;gap:20px;align-items:center;padding:12px 0;border-bottom:4px solid '+PDF_BLUE+';margin-bottom:12px}header img{height:80px}'+
+    'h1{font-size:28px;margin:0}.kind{display:inline-block;margin:5px 0;padding:4px 12px;font-weight:bold;font-size:17px;background:'+rgbS(tint(PDF_OR,.22))+';border-left:6px solid '+PDF_OR+'}'+
+    'h2{font-size:20px;margin:20px 0 6px;padding:7px 12px;text-transform:uppercase}h3{font-size:16px;margin:10px 0 5px}table{width:100%;border-collapse:collapse;margin-bottom:8px}th,td{border-bottom:1px solid #c8ced6;padding:7px;text-align:left}th{font-size:13px}'+
+    '.champ{margin:8px 0 4px;padding:10px 14px;border:2px solid #e0a800;border-radius:8px;background:'+rgbS(tint(PDF_YE,.3))+';font-size:18px;font-weight:bold}.champ span{display:block;font-size:14px;font-weight:normal}@media print{body{margin:8mm}}</style></head><body>'+
+    '<div class="top"></div><header><img src="'+PDF_LOGO+'" alt="Manu Squash"><div><h1>'+escH(rep.title)+'</h1><div class="kind">'+escH(rep.kind)+'</div><div>'+escH(rep.sub)+(rep.info?' · <b>'+escH(rep.info)+'</b>':'')+'</div></div></header>';
+  if(rep.legend)h+='<div style="font-size:12px">'+escH(rep.legend)+'</div>';
+  rep.sections.forEach(function(s){var col=s.color||PDF_BLUE;
+    if(s.heading)h+='<h2 style="background:'+rgbS(tint(col,.3))+';border-left:8px solid '+col+'">'+escH(s.heading)+'</h2>';if(s.sub)h+='<h3>'+escH(s.sub)+'</h3>';
+    h+='<table><thead><tr style="background:'+rgbS(tint(col,.4))+';border-bottom:3px solid '+col+'">'+s.cols.map(function(c){return'<th>'+escH(c.t)+'</th>';}).join("")+'</tr></thead><tbody>';
+    s.rows.forEach(function(r){h+='<tr style="'+(r.fill?'background:'+rgbS(tint(r.fill,.3)):r.band?'background:#f3f6fa':'')+(r.sep?';border-top:2px solid '+PDF_BLUE:'')+'">'+r.cells.map(function(v,i){var o=cellObj(v);
+      return'<td style="'+(o.b||r.bold?'font-weight:bold;':'')+(o.fill?'background:'+rgbS(tint(o.fill,.35))+';':'')+(i===0&&r.bar?'border-left:6px solid '+r.bar:'')+'">'+(o.t===null||o.t===undefined?'&nbsp;':escH(o.t))+'</td>';}).join("")+'</tr>';});
+    h+='</tbody></table>';if(s.champ)h+='<div class="champ">🏆 CAMPEÓN: '+escH(s.champ.name)+(s.champ.runner?'<span>Subcampeón: '+escH(s.champ.runner)+'</span>':'')+'</div>';});
+  h+='<script>setTimeout(function(){window.print()},400)<\/script></body></html>';win.document.write(h);win.document.close();
 }
 
 // ══════════════════════════════════════════════════════════════

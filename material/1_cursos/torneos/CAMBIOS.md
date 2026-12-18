@@ -40,12 +40,19 @@ Usa la misma base de Firebase que la v14 (`torneo_v12`): el torneo que ya está 
 - Jugadores: agregar lista pegada, corregir nombre (se propaga a partidos), cambiar nivel, retirar
   jugador (W.O. automático en sus pendientes), «Deshacer grupos» conservando inscritos.
 - Categorías: añadir (hasta 8) y eliminar vacías. Puntos por game 11 o 15.
+- Modalidad «1 solo game» (además de mejor de 3 y mejor de 5), a 11 o 15 puntos. Los partidos ya
+  jugados o en curso conservan su modalidad: se puede jugar la fase de grupos a 1 game y cambiar a
+  mejor de 3 antes de los playoffs.
+- Pantalla del marcador: el tablero ya no se aplasta cuando falta espacio (la pantalla se desplaza).
+- PDF de cronograma y de resultados rediseñados: logo Manu Squash nítido (en `src/logo-pdf.txt`),
+  franjas y rellenos con los colores de la marca y de cada categoría, letra más grande, siempre
+  texto negro sobre fondo blanco, cuadro de campeón y «Página X de N».
 - Respaldo: descargar/importar JSON y copias automáticas antes de cada acción importante.
 - Vista General con «En juego ahora», buscador de jugador y filtros. Campeón y subcampeón en Playoffs.
 - PDF de cronograma (incluye playoffs) y nuevo PDF de clasificación y resultados.
 
 ## Pruebas
-- `node torneos/test/logic.test.js` → 19 pruebas de lógica (marcador, cuadros, horarios, desempates,
+- `node torneos/test/logic.test.js` → 20 pruebas de lógica (marcador, cuadros, horarios, desempates,
   migración de datos v14, escrituras mínimas).
 - `python torneos/serve.py 8797` + `test/app-test.html` → la app con Firebase simulado (varios dispositivos,
   modo sin conexión). `test/v14-test.html` es la v14 original contra el simulador, para probar la migración.
