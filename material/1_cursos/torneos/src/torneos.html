@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="Torneos Squash"/>
 <link rel="apple-touch-icon" href="/torneos-squash/apple-touch-icon.png"/>
-<title>Torneos Squash Popayán by ManuSquash · v15.1</title>
+<title>Torneos Squash Popayán by ManuSquash · v15.2</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -465,7 +465,7 @@ body:has(.ovl) .pg-top-bar,
 // ══════════════════════════════════════════════════════════════
 var FB={apiKey:"AIzaSyD98yDnsc9WmkFCCT8y2rlR3_g0ceWNq4Q",databaseURL:"https://squashpopayan-65e33-default-rtdb.firebaseio.com",projectId:"squashpopayan-65e33"};
 var DB_PATH="torneo_v12"; // misma ruta que v12–v14: conserva el torneo que ya está en línea
-var APP_VERSION="v15.1";
+var APP_VERSION="v15.2";
 var PUBLIC_EVENT_URL="https://www.physicsailab.com/material/1_cursos/torneos/dist/torneos-squash-popayan-v15.html";
 var LOGO="__LOGO__";
 var PDF_LOGO="__PDF_LOGO__";
@@ -966,7 +966,9 @@ function toast(msg,type){
   while(box.children.length>4)box.removeChild(box.firstChild);
   setTimeout(function(){t.style.transition="opacity .3s";t.style.opacity="0";setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},320);},type==="err"?5500:3300);
 }
-function rerender(){if(SC.match)renderScore();else render();}
+function rerender(){PENDING_REMOTE_RENDER=false;if(SC.match)renderScore();else render();}
+function isTypingNow(){var a=document.activeElement;return!!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=="checkbox"&&a.type!=="radio");}
+var PENDING_REMOTE_RENDER=false;
 function swapRoot(root,node){if(root.replaceChildren)root.replaceChildren(node);else{root.innerHTML="";root.appendChild(node);}}
 var LAST_VIEW_KEY="";
 function snapshotForm(){
@@ -1480,7 +1482,7 @@ function modalEventReg(){
     cs.addEventListener("change",function(){UI_STATE.eRegCatId=Number(this.value);UI_STATE.eRegErr="";render();});
     card.appendChild(cs);
     card.appendChild(lbl("Nombre del jugador"));
-    var ni=el("input",{cls:"inp",id:"ereg-name","data-keep":"1",maxlength:"40",placeholder:"Tu nombre y apellido…",autocomplete:"name"});
+    var ni=el("input",{cls:"inp",id:"ereg-name","data-keep":"1",maxlength:"40",placeholder:"Tu nombre y apellido…",autocomplete:"name",autocapitalize:"words"});
     ni.value=UI_STATE.eRegName||"";
     ni.addEventListener("input",function(){UI_STATE.eRegName=this.value;});
     ni.addEventListener("keydown",function(e){if(e.key==="Enter")doSelfRegister();});
@@ -1711,7 +1713,7 @@ function viewRegister(main,c,ccolor){
   }else{
     var col=el("div",{cls:"col2"});
     col.appendChild(lbl("Nombre del jugador","margin-top:0"));
-    var pi=el("input",{cls:"inp",id:"pname-inp",placeholder:"Nombre completo…",maxlength:"40",autocomplete:"off"});pi.value=UI_STATE.pName||"";
+    var pi=el("input",{cls:"inp",id:"pname-inp",placeholder:"Nombre completo…",maxlength:"40",autocomplete:"off",autocapitalize:"words"});pi.value=UI_STATE.pName||"";
     pi.addEventListener("input",function(){UI_STATE.pName=this.value;});pi.addEventListener("keydown",function(e){if(e.key==="Enter")doAddPlayer();});col.appendChild(pi);
     var plRow=el("div",{style:"display:flex;justify-content:space-between;align-items:center;gap:6px"});
     var pl=el("div",{cls:"lbl2",style:"margin-bottom:3px"});pl.textContent="Nivel: ";var ps=document.createElement("strong");ps.className="fbn";ps.style.cssText="color:var(--ac);font-size:20px";ps.textContent=UI_STATE.pLevel;pl.appendChild(ps);pl.appendChild(document.createTextNode("/10 · "+levelInfo(UI_STATE.pLevel).title));plRow.appendChild(pl);
@@ -1878,12 +1880,9 @@ function drawBracketConnections(stage){
 }
 
 // ── VISTA: GENERAL (todas las categorías) ─────────────────────
-function viewGeneral(main){
-  var card=el("div",{cls:"card"}),top=el("div",{style:"display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"});
-  var t=el("div",{cls:"ct",style:"margin:0"});t.textContent="Tabla general de partidos";top.appendChild(t);
-  var pr=el("div",{cls:"row2"});pr.appendChild(btn("bsm pdf-btn","📄 Cronograma",function(){exportReport("schedule");}));pr.appendChild(btn("bsm pdf-btn","📄 Resultados",function(){exportReport("results");}));top.appendChild(pr);card.appendChild(top);
-  var si=el("input",{cls:"inp",id:"gen-search",placeholder:"🔎 Buscar jugador o categoría…",autocomplete:"off",style:"margin-bottom:8px"});si.value=UI_STATE.search;si.addEventListener("input",function(){UI_STATE.search=this.value;render();});card.appendChild(si);
-  var chips=el("div",{cls:"chips",style:"margin-bottom:8px"});[{v:"all",t:"Todos"},{v:"live",t:"En juego"},{v:"pend",t:"Pendientes"},{v:"done",t:"Terminados"}].forEach(function(o){var b=el("button",{cls:"chip"+(UI_STATE.genFilter===o.v?" on":"")});b.textContent=o.t;b.addEventListener("click",function(){UI_STATE.genFilter=o.v;render();});chips.appendChild(b);});card.appendChild(chips);
+function renderGeneralResults(box){
+  if(!box)return;
+  box.innerHTML="";
   var items=[],q=normName(UI_STATE.search);
   ST.categories.forEach(function(c,ci){c.matches.forEach(function(m){
     if(m.status==="bye"||m.status==="empty")return;
@@ -1891,17 +1890,29 @@ function viewGeneral(main){
     var f=UI_STATE.genFilter;if(f==="live"&&m.status!=="playing")return;if(f==="pend"&&!(m.status==="pending"||m.status==="waiting"))return;if(f==="done"&&!isDone(m))return;
     items.push({m:m,c:c,ci:ci});});});
   var total=0,doneAll=0;ST.categories.forEach(function(c){c.matches.forEach(function(m){if(m.status==="bye"||m.status==="empty")return;total++;if(isDone(m))doneAll++;});});
-  var d=el("div",{style:"margin-bottom:8px;font-size:11px;color:var(--mu)"});d.textContent=ST.courts+" cancha"+(ST.courts>1?"s":"")+" · "+doneAll+"/"+total+" partidos jugados"+(q||UI_STATE.genFilter!=="all"?" · "+items.length+" con el filtro":"");card.appendChild(d);
-  if(!items.length){var e=el("div",{style:"text-align:center;padding:20px;color:var(--mu);font-size:13px"});e.textContent=total?"No hay partidos con este filtro.":"Ninguna categoría tiene partidos todavía.";card.appendChild(e);}
+  var d=el("div",{style:"margin-bottom:8px;font-size:11px;color:var(--mu)"});d.textContent=ST.courts+" cancha"+(ST.courts>1?"s":"")+" · "+doneAll+"/"+total+" partidos jugados"+(q||UI_STATE.genFilter!=="all"?" · "+items.length+" con el filtro":"");box.appendChild(d);
+  if(!items.length){var e=el("div",{style:"text-align:center;padding:20px;color:var(--mu);font-size:13px"});e.textContent=total?"No hay partidos con este filtro.":"Ninguna categoría tiene partidos todavía.";box.appendChild(e);}
   var live=items.filter(function(x){return x.m.status==="playing";});
-  if(live.length&&UI_STATE.genFilter==="all"){var ls=el("div",{cls:"sep"});ls.innerHTML='<span style="color:#ff6b6b">● EN JUEGO AHORA</span>';card.appendChild(ls);live.forEach(function(x){card.appendChild(matchRow(x.m,x.c,x.ci,{general:true}));});}
+  if(live.length&&UI_STATE.genFilter==="all"){var ls=el("div",{cls:"sep"});ls.innerHTML='<span style="color:#ff6b6b">● EN JUEGO AHORA</span>';box.appendChild(ls);live.forEach(function(x){box.appendChild(matchRow(x.m,x.c,x.ci,{general:true}));});}
   items.sort(function(a,b){var ta=a.m.startTime||"99:99",tb=b.m.startTime||"99:99";if(ta!==tb)return ta<tb?-1:1;return(a.m.court||1)-(b.m.court||1);});
   var last=null;
   items.forEach(function(x){
     if(x.m.status==="playing"&&UI_STATE.genFilter==="all")return;
-    var tm=x.m.startTime||"";if(tm!==last){var s=el("div",{cls:"sep"}),sp=el("span");sp.textContent=tm||"SIN HORARIO";s.appendChild(sp);card.appendChild(s);last=tm;}
-    card.appendChild(matchRow(x.m,x.c,x.ci,{general:true}));
+    var tm=x.m.startTime||"";if(tm!==last){var s=el("div",{cls:"sep"}),sp=el("span");sp.textContent=tm||"SIN HORARIO";s.appendChild(sp);box.appendChild(s);last=tm;}
+    box.appendChild(matchRow(x.m,x.c,x.ci,{general:true}));
   });
+}
+function viewGeneral(main){
+  var card=el("div",{cls:"card"}),top=el("div",{style:"display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"});
+  var t=el("div",{cls:"ct",style:"margin:0"});t.textContent="Tabla general de partidos";top.appendChild(t);
+  var pr=el("div",{cls:"row2"});pr.appendChild(btn("bsm pdf-btn","📄 Cronograma",function(){exportReport("schedule");}));pr.appendChild(btn("bsm pdf-btn","📄 Resultados",function(){exportReport("results");}));top.appendChild(pr);card.appendChild(top);
+  var resBox=el("div",{id:"gen-results"});
+  var si=el("input",{cls:"inp",id:"gen-search",placeholder:"🔎 Buscar jugador o categoría…",autocomplete:"off",style:"margin-bottom:8px"});si.value=UI_STATE.search;
+  si.addEventListener("input",function(){UI_STATE.search=this.value;renderGeneralResults(resBox);});
+  card.appendChild(si);
+  var chips=el("div",{cls:"chips",style:"margin-bottom:8px"});[{v:"all",t:"Todos"},{v:"live",t:"En juego"},{v:"pend",t:"Pendientes"},{v:"done",t:"Terminados"}].forEach(function(o){var b=el("button",{cls:"chip"+(UI_STATE.genFilter===o.v?" on":"")});b.textContent=o.t;b.addEventListener("click",function(){UI_STATE.genFilter=o.v;render();});chips.appendChild(b);});card.appendChild(chips);
+  renderGeneralResults(resBox);
+  card.appendChild(resBox);
   main.appendChild(card);
 }
 
@@ -2341,8 +2352,13 @@ function onDbValue(snap){
   }
   if(SC.match)syncScoreFromRemote();
   if(ACTIVEC>=ST.categories.length)ACTIVEC=0;
-  cacheState();rerender();updateSyncUI();
+  cacheState();
+  if(isTypingNow()&&!URL_EVENT_ID){PENDING_REMOTE_RENDER=true;updateSyncUI();return;}
+  rerender();updateSyncUI();
 }
+document.addEventListener("focusout",function(){
+  if(PENDING_REMOTE_RENDER){setTimeout(function(){if(PENDING_REMOTE_RENDER&&!isTypingNow())rerender();},120);}
+});
 function startApp(){
   URL_EVENT_ID=readEventParam();
   restoreRole();

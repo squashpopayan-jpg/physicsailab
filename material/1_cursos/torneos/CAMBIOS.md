@@ -49,7 +49,8 @@ Usa la misma base de Firebase que la v14 (`torneo_v12`): el torneo que ya está 
   franjas y rellenos con los colores de la marca y de cada categoría, letra más grande, siempre
   texto negro sobre fondo blanco, cuadro de campeón y «Página X de N».
 - Respaldo: descargar/importar JSON y copias automáticas antes de cada acción importante.
-- Vista General con «En juego ahora», buscador de jugador y filtros. Campeón y subcampeón en Playoffs.
+- Vista General con «En juego ahora», buscador de jugador y filtros (sin perder foco del teclado). Campeón y subcampeón en Playoffs.
+- Fluidez de teclado (v15.2): habilitada entrada nativa Android/IME en el APK (`captureInput: false`), preservación del foco en búsquedas y bloqueo de re-renderizados remotos mientras se escribe.
 - PDF de cronograma (incluye playoffs) y nuevo PDF de clasificación y resultados.
 
 ## Pruebas
