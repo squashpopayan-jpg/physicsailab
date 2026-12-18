@@ -190,31 +190,34 @@ textarea.inp{resize:vertical;min-height:90px;font-size:13px}
     position:sticky;
     top:0;
     z-index:90;
-    padding:6px 10px;
-    gap:5px;
+    padding:max(6px, env(safe-area-inset-top)) 10px 7px;
+    gap:6px;
     display:flex;
-    flex-direction:column;
-    align-items:stretch;
+    flex-direction:row;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
     box-shadow:0 4px 16px rgba(0,0,0,.6);
   }
-  .hdr > div:first-child{
-    width:100%;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-  }
-  .hdr > div:last-child{
-    width:100%;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:6px;
-  }
-  .nav{
+  .hdr-logo{
+    order:1;
     flex:1;
     min-width:0;
+  }
+  .role-bar{
+    order:2;
     display:flex;
-    gap:4px;
+    align-items:center;
+    gap:5px;
+    flex-shrink:0;
+  }
+  .nav{
+    order:3;
+    flex:0 0 100%;
+    width:100%;
+    min-width:0;
+    display:flex;
+    gap:5px;
     overflow-x:auto;
     -webkit-overflow-scrolling:touch;
     scrollbar-width:none;
@@ -225,13 +228,14 @@ textarea.inp{resize:vertical;min-height:90px;font-size:13px}
   .nav::-webkit-scrollbar{display:none}
   .nb{
     flex-shrink:0;
-    padding:6px 10px;
-    font-size:11.5px;
+    padding:7px 12px;
+    font-size:12px;
+    min-height:36px;
     white-space:nowrap;
   }
   .cat-tabs{
     padding:6px 10px;
-    gap:4px;
+    gap:5px;
     overflow-x:auto;
     -webkit-overflow-scrolling:touch;
     scrollbar-width:none;
@@ -244,18 +248,47 @@ textarea.inp{resize:vertical;min-height:90px;font-size:13px}
     padding:6px 12px;
     font-size:11.5px;
     white-space:nowrap;
-    min-height:32px;
+    min-height:34px;
   }
   .main{
-    padding:8px 8px max(50px, env(safe-area-inset-bottom));
+    padding:8px 8px max(56px, env(safe-area-inset-bottom));
   }
   .inp{
     font-size:16px; /* Evita zoom automático en iOS */
   }
+  .btn,.icon-btn,.chip{
+    min-height:38px;
+  }
+  .btn.bsm{
+    min-height:34px;
+    padding:6px 10px;
+  }
+  .reg-bar{
+    display:grid !important;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    align-items:stretch !important;
+  }
+  .reg-bar > div, .reg-bar > button{
+    width:100% !important;
+  }
+  .reg-bar input, .reg-bar select{
+    width:100% !important;
+  }
+  .st th:nth-child(2),.st td:nth-child(2){
+    position:sticky;
+    left:0;
+    background:var(--s1);
+    z-index:2;
+    box-shadow:2px 0 6px rgba(0,0,0,.35);
+  }
+  .st tr.q td:nth-child(2){
+    background:#0f2622;
+  }
   .mr{
     flex-wrap:wrap;
-    row-gap:4px;
-    padding:8px 10px;
+    row-gap:5px;
+    padding:9px 10px;
   }
   .mr .mts{
     order:5;
@@ -271,8 +304,8 @@ textarea.inp{resize:vertical;min-height:90px;font-size:13px}
     white-space:normal!important;
   }
   .mini-result{
-    padding:5px 8px;
-    min-height:28px;
+    padding:6px 9px;
+    min-height:34px;
     display:inline-flex;
     align-items:center;
   }
@@ -293,13 +326,41 @@ textarea.inp{resize:vertical;min-height:90px;font-size:13px}
   }
 }
 
+/* Ergonomía táctil y safe-area global (Web móvil + APK Android) */
+html,body{
+  overscroll-behavior-y:contain;
+}
+.btn,.nb,.cat-tab,.rb,.chip,.icon-btn,.mini-result,.gpill,.pkr-btn{
+  touch-action:manipulation;
+}
+.hdr-logo{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+.hdr .nav{
+  margin-left:auto;
+}
+.role-bar{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-shrink:0;
+}
+.toasts{
+  bottom:max(18px, calc(12px + env(safe-area-inset-bottom)));
+}
+
 /* Pantalla del Juez / Marcador en vivo (.sapp) para móviles */
 .sapp{
   padding-top:env(safe-area-inset-top);
+  padding-left:env(safe-area-inset-left);
+  padding-right:env(safe-area-inset-right);
 }
 .shdr{
   padding:8px 10px;
-  min-height:44px;
+  min-height:46px;
 }
 .sbody{
   padding:8px;
@@ -322,6 +383,7 @@ textarea.inp{resize:vertical;min-height:90px;font-size:13px}
   min-height:44px;
   padding:8px 6px;
   font-size:12px;
+  line-height:1.15;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -338,6 +400,13 @@ textarea.inp{resize:vertical;min-height:90px;font-size:13px}
   display:flex;
   flex-direction:column;
   justify-content:center;
+}
+@media(max-height:520px) and (orientation:landscape){
+  .shdr{padding:5px 10px;min-height:38px}
+  .sbody{padding:6px;gap:5px}
+  .tz{min-height:102px;padding:6px}
+  .tz-s{font-size:52px}
+  .rb{min-height:36px;padding:5px 6px;font-size:11px}
 }
 
 /* Reubicación y contención defensiva de controles externos de PhysicsAILab */
@@ -733,10 +802,27 @@ function restoreSnapshot(i){
   var s=getSnaps()[i];if(!s||!ADMIN)return;var n=countPM(normalizeState(s.st,false));
   askConfirm({title:"Restaurar copia",danger:true,typed:"RESTAURAR",okText:"Restaurar",text:"Se reemplazará TODO el torneo en línea por la copia «"+s.label+"» ("+fmtDate(s.ts)+"): "+n.p+" jugadores, "+n.m+" partidos.\nLos cambios hechos después se perderán.",onOk:function(){takeSnapshot("Antes de restaurar una copia");UI_STATE.showBackup=false;replaceAll(s.st,"Copia restaurada");}});
 }
+function saveBase64Native(filename,mime,b64,okMsg){
+  try{
+    if(window.AndroidBridge&&typeof window.AndroidBridge.saveFile==="function"){
+      window.AndroidBridge.saveFile(String(filename),String(mime),String(b64));
+      if(okMsg)toast(okMsg,"ok");
+      return true;
+    }
+  }catch(e){console.error(e);}
+  return false;
+}
 function exportBackup(){
   var data={app:"torneos-squash-popayan",version:APP_VERSION,exportedAt:new Date().toISOString(),state:ST};
-  var blob=new Blob([JSON.stringify(data)],{type:"application/json"}),a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);a.download="respaldo-torneo-"+stamp()+".json";document.body.appendChild(a);a.click();
+  var jsonStr=JSON.stringify(data),fname="respaldo-torneo-"+stamp()+".json";
+  if(window.AndroidBridge&&typeof window.AndroidBridge.saveFile==="function"){
+    try{
+      var b64=btoa(unescape(encodeURIComponent(jsonStr)));
+      if(saveBase64Native(fname,"application/json",b64,"Respaldo guardado en Descargas"))return;
+    }catch(e){console.error(e);}
+  }
+  var blob=new Blob([jsonStr],{type:"application/json"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);toast("Respaldo descargado","ok");
 }
 function importBackup(file){
@@ -1078,11 +1164,11 @@ function loadingView(){
   return d;
 }
 function renderHeader(app,c){
-  var hdr=el("div",{cls:"hdr"}),logo=el("div",{cls:"row2",style:"gap:8px"});
-  logo.appendChild(el("img",{src:LOGO,alt:"",style:"height:32px;width:auto;filter:drop-shadow(0 0 5px rgba(0,150,255,0.5))"}));
-  var lt=el("div");lt.innerHTML='<div class="logo-t">TORNEOS SQUASH <span>POPAYÁN</span></div><div class="logo-s"><span class="dot'+(FB_OK&&CONNECTED&&LOADED?'':' off')+'"></span>by ManuSquash · <span class="syncl">'+escH(syncText())+'</span></div>';
+  var hdr=el("div",{cls:"hdr"}),logo=el("div",{cls:"hdr-logo"});
+  logo.appendChild(el("img",{src:LOGO,alt:"",style:"height:32px;width:auto;filter:drop-shadow(0 0 5px rgba(0,150,255,0.5));flex-shrink:0"}));
+  var lt=el("div",{style:"min-width:0"});lt.innerHTML='<div class="logo-t" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">TORNEOS SQUASH <span>POPAYÁN</span></div><div class="logo-s"><span class="dot'+(FB_OK&&CONNECTED&&LOADED?'':' off')+'"></span>by ManuSquash · <span class="syncl">'+escH(syncText())+'</span></div>';
   logo.appendChild(lt);hdr.appendChild(logo);
-  var navArea=el("div",{cls:"row2"}),nav=el("div",{cls:"nav"}),anyM=hasAnyMatches(),tabs=[];
+  var nav=el("div",{cls:"nav"}),anyM=hasAnyMatches(),tabs=[];
   if(ADMIN)tabs.push({id:"register",label:"Jugadores",ok:true});
   tabs.push({id:"groups",label:"Grupos",ok:c.groups.length>0});
   tabs.push({id:"schedule",label:"Partidos",ok:c.matches.length>0});
@@ -1090,11 +1176,12 @@ function renderHeader(app,c){
   if(c.knockout)tabs.push({id:"knockout",label:"🏆 Playoffs",ok:true});
   tabs.push({id:"general",label:"📋 General",ok:anyM});
   tabs.forEach(function(t){var b=el("button",{cls:"nb"+(VIEW===t.id?" on":"")+(t.ok?"":" dim")});b.textContent=t.label;if(t.ok)b.addEventListener("click",function(){VIEW=t.id;render();});nav.appendChild(b);});
-  navArea.appendChild(nav);
-  if(ADMIN){var ra=el("span",{cls:"fbc",style:"font-size:10px;color:var(--gd);letter-spacing:1px"});ra.textContent="ADMIN";navArea.appendChild(ra);var xb=btn("bsm","🔓 Salir",logout);xb.style.cssText="background:var(--gd);color:#000";navArea.appendChild(xb);}
-  else if(JUDGE){var rj=el("span",{cls:"fbc",style:"font-size:10px;color:var(--pu);letter-spacing:1px"});rj.textContent="JUEZ"+(JUDGE_NAME?" · "+JUDGE_NAME:"");navArea.appendChild(rj);navArea.appendChild(btn("bg2 bsm","Salir juez",logout));}
-  else{navArea.appendChild(btn("bg2 bsm","⚖ Juez",function(){UI_STATE.showJudge=true;UI_STATE.judgeErr="";UI_STATE.focusNext="judge-pin";render();}));navArea.appendChild(btn("bg2 bsm","Admin",function(){UI_STATE.showAdmin=true;UI_STATE.adminErr="";UI_STATE.focusNext="admin-pin";render();}));}
-  hdr.appendChild(navArea);app.appendChild(hdr);
+  hdr.appendChild(nav);
+  var roleBar=el("div",{cls:"role-bar"});
+  if(ADMIN){var ra=el("span",{cls:"fbc",style:"font-size:10px;color:var(--gd);letter-spacing:1px"});ra.textContent="ADMIN";roleBar.appendChild(ra);var xb=btn("bsm","🔓 Salir",logout);xb.style.cssText="background:var(--gd);color:#000";roleBar.appendChild(xb);}
+  else if(JUDGE){var rj=el("span",{cls:"fbc",style:"font-size:10px;color:var(--pu);letter-spacing:1px;max-width:95px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"});rj.textContent="JUEZ"+(JUDGE_NAME?" · "+JUDGE_NAME:"");roleBar.appendChild(rj);roleBar.appendChild(btn("bg2 bsm","Salir",logout));}
+  else{roleBar.appendChild(btn("bg2 bsm","⚖ Juez",function(){UI_STATE.showJudge=true;UI_STATE.judgeErr="";UI_STATE.focusNext="judge-pin";render();}));roleBar.appendChild(btn("bg2 bsm","Admin",function(){UI_STATE.showAdmin=true;UI_STATE.adminErr="";UI_STATE.focusNext="admin-pin";render();}));}
+  hdr.appendChild(roleBar);app.appendChild(hdr);
 }
 function renderCatTabs(app){
   var ct=el("div",{cls:"cat-tabs"});
@@ -1177,7 +1264,7 @@ function modalBackup(){
   var t=el("div",{cls:"ct"});t.textContent="💾 Respaldo del torneo";card.appendChild(t);
   var d=el("div",{style:"font-size:12px;color:var(--mu);line-height:1.5;margin-bottom:10px"});d.textContent="Descarga una copia completa (jugadores, horarios, resultados) antes y durante el torneo. Si algo sale mal, puedes restaurarla.";card.appendChild(d);
   var r=el("div",{cls:"row2",style:"margin-bottom:12px"});r.appendChild(btn("bgn","⬇ Descargar respaldo",exportBackup));
-  var fi=el("input",{type:"file",accept:".json,application/json",style:"display:none",id:"import-file"});fi.addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";importBackup(f);});
+  var fi=el("input",{type:"file",accept:".json,application/json,*/*",style:"display:none",id:"import-file"});fi.addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";importBackup(f);});
   r.appendChild(btn("bg2","⬆ Importar respaldo",function(){fi.click();}));r.appendChild(fi);card.appendChild(r);
   card.appendChild(lbl("Copias automáticas en este dispositivo"));
   var sn=getSnaps();
@@ -1253,9 +1340,9 @@ function modalSched(){
   var o=overlay("",function(){UI_STATE.schedMatchId=null;render();}),card=el("div",{cls:"card modal"});
   var t=el("div",{cls:"ct"});t.textContent="🕒 Horario del partido";card.appendChild(t);
   var sub=el("div",{style:"font-size:12px;color:var(--mu);margin-bottom:8px"});sub.textContent=(m.p1Name||"Por definir")+" vs "+(m.p2Name||"Por definir")+" · "+f.cat.name;card.appendChild(sub);
-  var row=el("div",{cls:"row2",style:"flex-wrap:nowrap"});
-  var ti=el("input",{cls:"inp",type:"time",id:"sched-time","data-keep":"1"});ti.value=m.startTime||f.cat.startTime;
-  var co=[];for(var i=1;i<=ST.courts;i++)co.push({v:i,t:"Cancha "+i});var cs=selectEl("sched-court",co,Math.min(m.court||1,ST.courts));
+  var row=el("div",{cls:"row2",style:"flex-wrap:wrap"});
+  var ti=el("input",{cls:"inp",type:"time",id:"sched-time","data-keep":"1",style:"flex:1;min-width:130px"});ti.value=m.startTime||f.cat.startTime;
+  var co=[];for(var i=1;i<=ST.courts;i++)co.push({v:i,t:"Cancha "+i});var cs=selectEl("sched-court",co,Math.min(m.court||1,ST.courts));cs.style.cssText="flex:1;min-width:130px";
   row.appendChild(ti);row.appendChild(cs);card.appendChild(row);
   var fx=el("label",{style:"display:flex;gap:7px;align-items:center;font-size:12px;padding:8px 0"});var fc=el("input",{type:"checkbox",id:"sched-fixed","data-keep":"1"});fc.checked=true;fx.appendChild(fc);fx.appendChild(document.createTextNode("Fijar: no mover este partido al recalcular horarios"));card.appendChild(fx);
   var cf=el("div",{id:"sched-conf",cls:"banner warn",style:"display:none"});card.appendChild(cf);
@@ -1342,7 +1429,7 @@ function viewRegister(main,c,ccolor){
       pc.appendChild(pr);
     });
     pc.appendChild(el("div",{cls:"hr2"}));
-    var fr=el("div",{cls:"row2",style:"align-items:flex-end"});
+    var fr=el("div",{cls:"row2 reg-bar",style:"align-items:flex-end"});
     var tg3=el("div");tg3.appendChild(lbl("Hora de inicio","margin-top:0"));var ti=el("input",{cls:"inp",type:"time",style:"width:118px",id:"cat-time"});ti.value=c.startTime;ti.addEventListener("change",function(){doSaveCatTime(this.value);});tg3.appendChild(ti);fr.appendChild(tg3);
     if(!locked){
       var mg=maxGroupsFor(players.length);if(UI_STATE.nGroups>mg)UI_STATE.nGroups=mg;if(UI_STATE.nGroups<1)UI_STATE.nGroups=1;
@@ -1776,6 +1863,10 @@ function makePdf(rep){
   });
   var n=doc.getNumberOfPages();
   for(var i=1;i<=n;i++){doc.setPage(i);stroke(hexRgb(PDF_BLUE));doc.setLineWidth(.4);doc.line(m,H-10.5,W-m,H-10.5);font(8.5,false);txt("Torneos Squash Popayán · by ManuSquash",m,H-6.5);txt("Página "+i+" de "+n,W-m,H-6.5,{align:"right"});}
+  if(window.AndroidBridge&&typeof window.AndroidBridge.saveFile==="function"){
+    var uri=doc.output("datauristring"),b64=uri.split(",")[1]||"";
+    if(b64&&saveBase64Native(rep.file,"application/pdf",b64))return;
+  }
   doc.save(rep.file);
 }
 function printReport(rep){
@@ -1823,14 +1914,31 @@ function startApp(){
   render();
   setTimeout(function(){if(!LOADED||FROM_CACHE){LOAD_SLOW=true;rerender();}},9000);
 }
+function closeTopOverlay(){
+  if(UI_STATE.confirm){closeConfirm();return true;}
+  if(UI_STATE.prompt){UI_STATE.prompt=null;rerender();return true;}
+  var keys=["manualMatchId","schedMatchId"],flags=["showKO","showResched","showBackup","showSetup","showAdmin","showJudge"],hit=false;
+  keys.forEach(function(k){if(!hit&&UI_STATE[k]){UI_STATE[k]=null;hit=true;}});flags.forEach(function(k){if(!hit&&UI_STATE[k]){UI_STATE[k]=false;hit=true;}});
+  if(hit){render();return true;}
+  return false;
+}
+var LAST_BACK_TS=0;
+function setupCapacitor(){
+  try{
+    var cap=window.Capacitor,App=cap&&cap.Plugins&&cap.Plugins.App;
+    if(!App||typeof App.addListener!=="function")return;
+    App.addListener("backButton",function(){
+      if(closeTopOverlay())return;
+      if(SC.match){scBack();return;}
+      if(VIEW!=="schedule"){VIEW="schedule";render();return;}
+      var now=Date.now();
+      if(now-LAST_BACK_TS<2000){App.exitApp();return;}
+      LAST_BACK_TS=now;toast("Presiona atrás otra vez para salir");
+    });
+  }catch(e){}
+}
 document.addEventListener("keydown",function(e){
-  if(e.key==="Escape"){
-    if(UI_STATE.confirm){closeConfirm();return;}
-    if(UI_STATE.prompt){UI_STATE.prompt=null;rerender();return;}
-    var keys=["manualMatchId","schedMatchId"],flags=["showKO","showResched","showBackup","showSetup","showAdmin","showJudge"],hit=false;
-    keys.forEach(function(k){if(!hit&&UI_STATE[k]){UI_STATE[k]=null;hit=true;}});flags.forEach(function(k){if(!hit&&UI_STATE[k]){UI_STATE[k]=false;hit=true;}});
-    if(hit){render();return;}
-  }
+  if(e.key==="Escape"&&closeTopOverlay())return;
   if(!SC.match||!scEditable()||SC.phase!=="playing"||UI_STATE.confirm)return;
   var tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||e.repeat)return;
   if(e.key==="1"||e.key==="ArrowLeft"){e.preventDefault();scRally(1,"point");}
@@ -1843,7 +1951,7 @@ window.addEventListener("pagehide",function(){if(SC.match)scFlush();});
 window.addEventListener("beforeunload",function(e){if(PENDING>0||(SC.match&&SC.dirty)){scFlush();e.preventDefault();e.returnValue="";}});
 var rsT=null;window.addEventListener("resize",function(){clearTimeout(rsT);rsT=setTimeout(function(){document.querySelectorAll(".ko-stage").forEach(drawBracketConnections);},150);});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){document.querySelectorAll(".ko-stage").forEach(drawBracketConnections);});
-window.onload=startApp;
+window.onload=function(){setupCapacitor();startApp();};
 </script>
 <script src="/material/course-guard.js"></script>
 <script>if(typeof window.PhysicsAILabGuard==='undefined'){var s=document.createElement('script');s.src='../../../course-guard.js';document.head.appendChild(s);}</script>
