@@ -55,19 +55,25 @@
   }
   Root.prototype.fire = function () {
     var v = readFb(this.tree);
-    this.listeners.forEach(function (cb) { var c = clone(v); try { cb({ val: function () { return c === undefined ? null : c; } }); } catch (e) { console.error(e); } });
+    this.listeners.slice().forEach(function (entry) {
+      var cb = typeof entry === "function" ? entry : entry.cb;
+      var c = clone(v);
+      try { cb({ val: function () { return c === undefined ? null : c; } }); } catch (e) { console.error(e); }
+    });
   };
   Root.prototype.fireConn = function () {
     var on = this.online && this.loaded;
-    this.conn.forEach(function (cb) { cb({ val: function () { return on; } }); });
+    this.conn.slice().forEach(function (cb) { cb({ val: function () { return on; } }); });
   };
   Root.prototype.poll = function () {
     var self = this;
-    if (!self.online) return;
+    if (!self.online || !self.listeners.length || self.polling) return;
+    self.polling = true;
     fetch("/mockdb/poll?path=" + encodeURIComponent(self.path) + "&v=" + self.ver).then(function (r) { return r.json(); }).then(function (s) {
-      if (self.online && s.v > self.ver && self.pending === 0) { self.ver = s.v; self.tree = s.data || undefined; self.fire(); }
+      self.polling = false;
+      if (self.online && self.listeners.length && s.v > self.ver && self.pending === 0) { self.ver = s.v; self.tree = s.data || undefined; self.fire(); }
       self.poll();
-    }).catch(function () { setTimeout(function () { self.poll(); }, 1000); });
+    }).catch(function () { self.polling = false; setTimeout(function () { self.poll(); }, 1000); });
   };
   Root.prototype.send = function (kind, payload) {
     var self = this;
@@ -84,11 +90,55 @@
       if (self.online) job(); else self.queue.push(job);
     });
   };
+  function getNodeVal(tree, sub) {
+    if (!sub) return readFb(tree);
+    var segs = sub.split("/").filter(Boolean), cur = tree;
+    for (var i = 0; i < segs.length; i++) {
+      if (!cur || typeof cur !== "object") return null;
+      cur = cur[segs[i]];
+    }
+    return readFb(cur);
+  }
   function makeRef(root, sub) {
     var base = sub || "";
     return {
-      on: function (ev, cb) { root.listeners.push(cb); if (root.loaded) setTimeout(function () { root.fire(); }, 0); },
-      off: function () {},
+      on: function (ev, cb) {
+        var wrapper = base ? function () {
+          var subVal = clone(getNodeVal(root.tree, base));
+          cb({ val: function () { return subVal === undefined ? null : subVal; } });
+        } : cb;
+        root.listeners.push({ orig: cb, cb: wrapper });
+        if (root.loaded) {
+          root.poll();
+          setTimeout(function () {
+            var v = clone(getNodeVal(root.tree, base));
+            cb({ val: function () { return v === undefined ? null : v; } });
+          }, 0);
+        }
+        return cb;
+      },
+      once: function (ev, cb) {
+        if (root.loaded) {
+          var v = clone(getNodeVal(root.tree, base));
+          var res = { val: function () { return v === undefined ? null : v; } };
+          if (cb) cb(res);
+          return Promise.resolve(res);
+        }
+        return new Promise(function (resolve) {
+          var tmp = function (snap) {
+            makeRef(root, base).off("value", tmp);
+            if (cb) cb(snap);
+            resolve(snap);
+          };
+          makeRef(root, base).on("value", tmp);
+        });
+      },
+      off: function (ev, cb) {
+        if (!cb) { root.listeners = []; return; }
+        root.listeners = root.listeners.filter(function (entry) {
+          return (typeof entry === "function" ? entry : entry.orig) !== cb;
+        });
+      },
       child: function (p) { return makeRef(root, base ? base + "/" + p : p); },
       update: function (obj) {
         Object.keys(obj).forEach(function (k) { hasBad(obj[k], "update " + k); });
@@ -99,7 +149,7 @@
       },
       set: function (v) {
         hasBad(v, "set");
-        if (base) { var o = {}; o[base] = v; return this.update ? makeRef(root, "").update(o) : null; }
+        if (base) { var o = {}; o[base] = v; return makeRef(root, "").update(o); }
         root.tree = toStore(clone(v)); root.fire();
         return root.send("set", v);
       }
@@ -112,9 +162,10 @@
       return {
         ref: function (path) {
           if (path === ".info/connected") {
-            return { on: function (ev, cb) { var r = roots.__last; if (r) { r.conn.push(cb); setTimeout(function () { r.fireConn(); }, 0); } } };
+            return { on: function (ev, cb) { var r = roots.__first || roots.__last; if (r) { r.conn.push(cb); setTimeout(function () { r.fireConn(); }, 0); } } };
           }
           if (!roots[path]) roots[path] = new Root(path);
+          if (!roots.__first) roots.__first = roots[path];
           roots.__last = roots[path];
           return makeRef(roots[path], "");
         }
@@ -122,13 +173,16 @@
     }
   };
   window.__mock = {
-    root: function () { return roots.__last; },
+    root: function (path) { return path ? roots[path] : (roots["torneo_v12"] || roots.__first || roots.__last); },
     setOnline: function (on) {
-      var r = roots.__last; if (!r) return;
-      r.online = !!on; r.fireConn();
-      if (on) { var q = r.queue.splice(0); q.reduce(function (p, job) { return p.then(job); }, Promise.resolve()).then(function () { r.poll(); }); }
+      Object.keys(roots).forEach(function (k) {
+        if (k === "__first" || k === "__last") return;
+        var r = roots[k]; if (!r || !r.conn) return;
+        r.online = !!on; r.fireConn();
+        if (on) { var q = r.queue.splice(0); q.reduce(function (p, job) { return p.then(job); }, Promise.resolve()).then(function () { r.poll(); }); }
+      });
     },
-    reset: function () { var r = roots.__last; return fetch("/mockdb/reset", { method: "POST", body: JSON.stringify({ path: r.path }) }); },
-    writes: function () { var r = roots.__last; return r ? r.log : []; }
+    reset: function (path) { var r = path ? roots[path] : (roots["torneo_v12"] || roots.__first || roots.__last); return r ? fetch("/mockdb/reset", { method: "POST", body: JSON.stringify({ path: r.path }) }) : Promise.resolve(); },
+    writes: function (path) { var r = path ? roots[path] : (roots["torneo_v12"] || roots.__first || roots.__last); return r ? r.log : []; }
   };
 })();

@@ -51,11 +51,12 @@ Usa la misma base de Firebase que la v14 (`torneo_v12`): el torneo que ya está 
 - Respaldo: descargar/importar JSON y copias automáticas antes de cada acción importante.
 - Vista General con «En juego ahora», buscador de jugador y filtros (sin perder foco del teclado). Campeón y subcampeón en Playoffs.
 - Fluidez de teclado (v15.2): habilitada entrada nativa Android/IME en el APK (`captureInput: false`), preservación del foco en búsquedas y bloqueo de re-renderizados remotos mientras se escribe.
+- Mejoras v16.0: múltiples eventos simultáneos, rol de Dueño permanente + Creadores de evento delegados (revocables), buscador por jugador en eventos/partidos, WhatsApp opcional y cuadro individual (texto + imagen PNG), foto grupal y pre-partido con exportación de marcador estilo PSA Oficial y logo Manu Squash, y cierre por falta de tiempo (sin sumar puntos) para generar playoffs y PDF final.
 - PDF de cronograma (incluye playoffs) y nuevo PDF de clasificación y resultados.
 
 ## Pruebas
-- `node torneos/test/logic.test.js` → 21 pruebas de lógica (marcador, cuadros, horarios, desempates,
-  migración de datos v14, escrituras mínimas, eventos e inscripciones).
+- `node torneos/test/logic.test.js` → 24 pruebas de lógica (marcador, cuadros, horarios, desempates,
+  migración de datos v14, escrituras mínimas, eventos, WhatsApp, cierre por tiempo y permisos de creadores).
 - `python torneos/serve.py 8797` + `test/app-test.html` → la app con Firebase simulado (varios dispositivos,
   modo sin conexión). `test/v14-test.html` es la v14 original contra el simulador, para probar la migración.
 - `python torneos/build.py` regenera `dist/` y `test/app-test.html` desde `src/torneos.html`.

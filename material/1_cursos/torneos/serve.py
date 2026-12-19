@@ -129,9 +129,13 @@ class H(SimpleHTTPRequestHandler):
             return self._json(self._snap(path))
 
 
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 64
+
+
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8797
-    srv = ThreadingHTTPServer(("127.0.0.1", port), H)
-    srv.daemon_threads = True
+    srv = Server(("127.0.0.1", port), H)
     print("Torneos (pruebas) en http://127.0.0.1:%d/app-test.html" % port, flush=True)
     srv.serve_forever()

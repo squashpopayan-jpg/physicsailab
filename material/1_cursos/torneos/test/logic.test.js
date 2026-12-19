@@ -301,4 +301,63 @@ test("eventos e inscripción pública: rangos de nivel 1-10, escrituras por clav
   assert.ok("eventRegs/reg-1/imported" in plan.updates);
   assert.ok(!("eventRegs/reg-lock/imported" in plan.updates));
 });
+
+test("WhatsApp, teléfono opcional e importación con contacto", () => {
+  assert.strictEqual(T.cleanPhone(" 310-555 1234 "), "310-555 1234");
+  assert.strictEqual(T.waDigits("310 555 1234"), "573105551234");
+  assert.strictEqual(T.waDigits("+57 311 222 3344"), "573112223344");
+  assert.strictEqual(T.waDigits("123"), "");
+  const st = baseState({
+    event: { id: "ev-w", title: "Copa WA", open: true, active: true, catIds: [0] },
+    eventRegs: {
+      "r1": { id: "r1", eventId: "ev-w", catId: 0, name: "Mario Ruiz", level: 6, phone: "312 444 5566", ts: 1, imported: false }
+    }
+  });
+  const plan = T.planEventImports(T.normalizeState(roundTrip(st), false));
+  assert.strictEqual(plan.nextState.categories[0].players[0].phone, "312 444 5566");
+});
+
+test("cierre por falta de tiempo: 0 puntos para ambos y destraba playoffs", () => {
+  let s = baseState();
+  const ps = [{ id: "p1", name: "Uno", level: 7 }, { id: "p2", name: "Dos", level: 6 }, { id: "p3", name: "Tres", level: 5 }];
+  const g = T.balanceGroups(ps, 1), ms = T.roundRobin(g, 0);
+  // 1 partido jugado (gana ms[0].p1 sobre ms[0].p2), quedan 2 sin jugar por falta de tiempo
+  const wId = ms[0].p1, lId = ms[0].p2, otherId = ps.find(x => x.id !== wId && x.id !== lId).id;
+  ms[0] = Object.assign({}, ms[0], { status: "done", winner: wId, games: [{ s1: 11, s2: 4, winner: 1 }, { s1: 11, s2: 6, winner: 1 }] });
+  let cat = Object.assign({}, s.categories[0], { players: ps, groups: g, matches: ms });
+  const closed = T.closeMatchesInCat(cat, { phase: "group", includePlaying: true, ref: "Admin" });
+  assert.strictEqual(closed.closedCount, 2);
+  assert.ok(closed.cat.matches.every(m => T.isClosed(m)));
+  const st = T.groupStandings(ps, closed.cat.matches);
+  const uno = st.find(r => r.id === wId), dos = st.find(r => r.id === lId), tres = st.find(r => r.id === otherId);
+  assert.strictEqual(uno.w, 1); assert.strictEqual(uno.l, 0);
+  assert.strictEqual(dos.w, 0); assert.strictEqual(dos.l, 1);
+  assert.strictEqual(tres.w, 0); assert.strictEqual(tres.l, 0); assert.strictEqual(tres.pf, 0);
+  assert.strictEqual(tres.sw, 0); assert.strictEqual(tres.sl, 0);
+  // KO con partido cerrado por tiempo NO regala pase ni puntos al siguiente cruce
+  let ko = T.createKOMatches({ id: 0 }, seeds(4)).matches, kg = T.koGridFrom(ko);
+  ko = ko.map(m => m.id === kg[0][0].id ? Object.assign({}, m, { status: "done", winner: m.p1, games: [{ s1: 11, s2: 2, winner: 1 }, { s1: 11, s2: 2, winner: 1 }] })
+    : (m.id === kg[0][1].id ? T.markUnplayedMatch(m, "Admin") : m));
+  const prog = T.koGridFrom(T.progressKO(ko));
+  assert.strictEqual(prog[0][1].status, "unplayed");
+  assert.strictEqual(prog[0][1].winner, null);
+  assert.strictEqual(prog[1][0].status, "waiting");
+  assert.strictEqual(prog[1][0].winner, null);
+});
+
+test("multi-evento hub y permisos de creadores delegados", () => {
+  const hub = T.normalizeHub({
+    events: {
+      "principal": { id: "principal", title: "Principal", active: true, open: true },
+      "ev-norte": { id: "ev-norte", title: "Copa Norte", active: true, open: true, dbPath: "torneo_v12_room_ev-norte" }
+    },
+    creators: {
+      "cr-1": { id: "cr-1", name: "Carlos", code: "norte2026", active: true, eventIds: { "ev-norte": true } },
+      "cr-off": { id: "cr-off", name: "Viejo", code: "old123", active: false, eventIds: { "ev-norte": true } }
+    }
+  });
+  assert.strictEqual(T.creatorHasRoom(hub.creators["cr-1"], "ev-norte"), true);
+  assert.strictEqual(T.creatorHasRoom(hub.creators["cr-1"], "principal"), false);
+  assert.strictEqual(T.creatorHasRoom(hub.creators["cr-off"], "ev-norte"), false);
+});
 console.log("\n" + n + " pruebas OK");
