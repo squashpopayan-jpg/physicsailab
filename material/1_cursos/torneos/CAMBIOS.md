@@ -53,11 +53,12 @@ Usa la misma base de Firebase que la v14 (`torneo_v12`): el torneo que ya está 
 - Fluidez de teclado (v15.2): habilitada entrada nativa Android/IME en el APK (`captureInput: false`), preservación del foco en búsquedas y bloqueo de re-renderizados remotos mientras se escribe.
 - Mejoras v16.0: múltiples eventos simultáneos, rol de Dueño permanente + Creadores de evento delegados (revocables), buscador por jugador en eventos/partidos, WhatsApp opcional y cuadro individual (texto + imagen PNG), foto grupal y pre-partido con exportación de marcador estilo PSA Oficial y logo Manu Squash, y cierre por falta de tiempo (sin sumar puntos) para generar playoffs y PDF final.
 - Mejoras v16.1: botón directo «👤 Mi Cuadro» para espectadores con buscador y descarga PNG en 1 toque, recuerdo automático del jugador inscrito en el dispositivo con aviso en vivo al publicarse los horarios, panel de «💬 Envíos WA» para el organizador (filtros, estado ✓ Enviado persistente y edición rápida de número) y ajustes móviles (toasts arriba sin tapar botones y modales adaptados a pantalla).
-- PDF de cronograma (incluye playoffs) y nuevo PDF de clasificación y resultados.
+- Mejoras v16.2: botón «🏁 Finalizar evento» que bloquea todo el torneo en modo solo lectura (sin permitir cambios de jugadores, horarios, fotos ni marcadores), cierra cualquier pendiente como No jugado (0 pts), genera el modal de «Resumen final del evento» con estadísticas totales, campeones, posiciones, partidos y exportación completa en PDF y WhatsApp (reapertura protegida solo para el Dueño).
+- PDF de cronograma (incluye playoffs) y nuevo PDF de clasificación, resultados y resumen final.
 
 ## Pruebas
-- `node torneos/test/logic.test.js` → 25 pruebas de lógica (marcador, cuadros, horarios, desempates,
-  migración de datos v14, escrituras mínimas, eventos, WhatsApp, perfil de jugador, cierre por tiempo y permisos de creadores).
+- `node torneos/test/logic.test.js` → 26 pruebas de lógica (marcador, cuadros, horarios, desempates,
+  migración de datos v14, escrituras mínimas, eventos, WhatsApp, perfil de jugador, cierre definitivo, resumen y permisos de creadores).
 - `python torneos/serve.py 8797` + `test/app-test.html` → la app con Firebase simulado (varios dispositivos,
   modo sin conexión). `test/v14-test.html` es la v14 original contra el simulador, para probar la migración.
 - `python torneos/build.py` regenera `dist/` y `test/app-test.html` desde `src/torneos.html`.

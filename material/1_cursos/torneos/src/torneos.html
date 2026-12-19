@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="Torneos Squash"/>
 <link rel="apple-touch-icon" href="/torneos-squash/apple-touch-icon.png"/>
-<title>Torneos Squash Popayán by ManuSquash · v16.1</title>
+<title>Torneos Squash Popayán by ManuSquash · v16.2</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -480,6 +480,15 @@ body:has(.ovl) .pg-top-bar,
 .my-row:hover{border-color:var(--ac)}
 .wa-row{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .wa-row.sent{border-color:rgba(0,230,118,.35);background:rgba(0,230,118,.04)}
+.fin-banner{border:1.5px solid rgba(255,208,0,.65);background:linear-gradient(135deg,rgba(255,208,0,.13),rgba(0,230,118,.08));border-radius:10px;padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag.gd{border-color:rgba(255,208,0,.55);color:var(--gd);background:rgba(255,208,0,.1)}
+.ev-item.fin{border-color:rgba(255,208,0,.4)}
+.sum-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.sum-stat{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:8px 6px;text-align:center}
+.sum-val{font-family:'Bebas Neue',sans-serif;font-size:24px;line-height:1.1;color:var(--ac)}
+.sum-lbl{font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.6px;font-family:'Barlow Condensed',sans-serif}
+.sum-cat{background:var(--s2);border:1px solid var(--bd);border-radius:9px;padding:10px 12px;margin-bottom:9px}
+@media(max-width:520px){.sum-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -495,7 +504,7 @@ body:has(.ovl) .pg-top-bar,
 var FB={apiKey:"AIzaSyD98yDnsc9WmkFCCT8y2rlR3_g0ceWNq4Q",databaseURL:"https://squashpopayan-65e33-default-rtdb.firebaseio.com",projectId:"squashpopayan-65e33"};
 var PRIMARY_ROOM_ID="principal",PRIMARY_DB_PATH="torneo_v12",HUB_PATH="torneo_v12_hub",FOTO_ROOT_PATH="torneo_v12_fotos";
 var DB_PATH=PRIMARY_DB_PATH; // conserva el torneo principal en línea sin pérdida de datos
-var APP_VERSION="v16.1";
+var APP_VERSION="v16.2";
 var PUBLIC_EVENT_URL="https://www.physicsailab.com/material/1_cursos/torneos/dist/torneos-squash-popayan-v15.html";
 var LOGO="__LOGO__";
 var PDF_LOGO="__PDF_LOGO__";
@@ -556,11 +565,13 @@ function creatorRoomIds(cr){if(!cr||!isObj(cr.eventIds))return[];return Object.k
 function creatorHasRoom(cr,roomId){return!!(cr&&cr.active!==false&&isObj(cr.eventIds)&&cr.eventIds[roomId]);}
 function canManageRoom(roomId){if(OWNER)return true;if(!CREATOR_ID||!HUB||!HUB.creators)return false;return creatorHasRoom(HUB.creators[CREATOR_ID],roomId||ROOM_ID);}
 function recomputeAdmin(){ADMIN=!!(OWNER||(CREATOR_ID&&(!HUB_LOADED||(HUB&&HUB.creators&&creatorHasRoom(HUB.creators[CREATOR_ID],ROOM_ID)))));}
-function canScore(){return ADMIN||JUDGE;}
+function isEventFinished(st){var s=st||ST;return!!(s&&s.finalized&&s.finalized.at);}
+function canEdit(){return ADMIN&&!isEventFinished();}
+function canScore(){return(ADMIN||JUDGE)&&!isEventFinished();}
 function roleName(){return OWNER?"Dueño":(CREATOR_ID?(CREATOR_NAME||"Creador"):(JUDGE_NAME||"Juez"));}
 
 function defaultCategory(id,name){return{id:id,name:name||("Categoría "+String.fromCharCode(65+(id%26))),color:id%CAT_COLORS.length,players:[],groups:[],matches:[],knockout:null,startTime:"08:00"};}
-function initState(){return{appVersion:APP_VERSION,courts:1,scoringMode:"bo3",pointsPerGame:11,slotMinutes:30,restMinutes:15,judgeCode:DEFAULT_JUDGE_CODE,judgesEnabled:true,event:null,eventRegs:{},categories:[0,1,2,3,4].map(function(i){return defaultCategory(i);})};}
+function initState(){return{appVersion:APP_VERSION,courts:1,scoringMode:"bo3",pointsPerGame:11,slotMinutes:30,restMinutes:15,judgeCode:DEFAULT_JUDGE_CODE,judgesEnabled:true,event:null,finalized:null,eventRegs:{},categories:[0,1,2,3,4].map(function(i){return defaultCategory(i);})};}
 function newMatch(o){return Object.assign({id:uid("m"),catId:0,phase:"group",p1:null,p2:null,p1Name:null,p2Name:null,games:[],winner:null,status:"pending",startTime:"",court:1,slog:[],scoreMeta:null,fixed:false,ts:0,ref:null,by:null},o);}
 
 // ── NORMALIZACIÓN (Firebase borra nulos y arreglos vacíos, y puede devolver arreglos como objetos) ──
@@ -621,6 +632,11 @@ function inferKOSlots(ms){
   for(var r=0,cnt=size/2;cnt>=1;r++,cnt/=2)for(var i=0;i<cnt;i++,k++){var m=order[k].m;if(m.koRound!==null&&(m.koRound!==r||m.koSlot!==i))return;plan.push([m,r,i]);}
   plan.forEach(function(x){if(x[0].koRound===null){x[0].koRound=x[1];x[0].koSlot=x[2];_anom=true;}});
 }
+function normalizeFinalized(raw){
+  if(!isObj(raw))return null;
+  var at=toInt(raw.at);if(!at)return null;
+  return{at:at,by:String(raw.by||"").trim().slice(0,40),closedMatches:Math.max(0,toInt(raw.closedMatches))};
+}
 function normalizeEvent(raw){
   if(!isObj(raw))return null;
   var id=String(raw.id||"").trim();if(!id)return null;
@@ -672,15 +688,17 @@ function normalizeHub(raw){
         date:String(e.date||"").trim().slice(0,60),
         place:String(e.place||"").trim().slice(0,60),
         note:String(e.note||"").trim().slice(0,220),
-        open:e.open!==false,
+        open:e.open!==false&&!e.finished,
         active:e.active!==false,
+        finished:!!e.finished,
+        finishedAt:toInt(e.finishedAt),
         dbPath:id===PRIMARY_ROOM_ID?PRIMARY_DB_PATH:String(e.dbPath||("torneo_v12_room_"+id)),
         createdAt:toInt(e.createdAt)
       };
     });
   }
   if(!evs[PRIMARY_ROOM_ID]){
-    var pe=ROOM_ID===PRIMARY_ROOM_ID&&ST&&ST.event?ST.event:null;
+    var pe=ROOM_ID===PRIMARY_ROOM_ID&&ST&&ST.event?ST.event:null,pf=ROOM_ID===PRIMARY_ROOM_ID&&ST&&ST.finalized?ST.finalized:null;
     evs[PRIMARY_ROOM_ID]={
       id:PRIMARY_ROOM_ID,
       eventId:pe?pe.id:null,
@@ -688,8 +706,10 @@ function normalizeHub(raw){
       date:pe&&pe.date?pe.date:"",
       place:pe&&pe.place?pe.place:"",
       note:pe&&pe.note?pe.note:"",
-      open:pe?pe.open!==false:false,
+      open:pe&&!pf?pe.open!==false:false,
       active:!!(pe&&pe.active),
+      finished:!!(pf&&pf.at),
+      finishedAt:pf?pf.at:0,
       dbPath:PRIMARY_DB_PATH,
       createdAt:pe?pe.createdAt:0
     };
@@ -718,6 +738,7 @@ function normalizeState(raw,fromDb){
   o.judgeCode=s.judgeCode?String(s.judgeCode):DEFAULT_JUDGE_CODE;
   o.judgesEnabled=s.judgesEnabled!==false;
   o.event=normalizeEvent(s.event);
+  o.finalized=normalizeFinalized(s.finalized);
   o.eventRegs=normalizeEventRegs(s.eventRegs);
   var rc=toArr(s.categories),cats=[];
   for(var i=0;i<rc.length;i++){if(isObj(rc[i]))cats.push(normalizeCategory(rc[i],i));else _anom=true;}
@@ -766,8 +787,9 @@ function canWrite(){
   if(!LOADED||FROM_CACHE){toast("Todavía se están cargando los datos en línea. Intenta de nuevo en unos segundos.","warn");return false;}
   return true;
 }
-function persist(ns,okMsg){
+function persist(ns,okMsg,opts){
   if(!canWrite())return false;
+  if(!(opts&&opts.bypassLock)&&isEventFinished()){toast("Este evento ya finalizó y está bloqueado (solo lectura).","warn");return false;}
   ns=normalizeState(clean(ns),false);
   var full=DB_EMPTY||NEED_FULL,up=full?null:computeUpdates(ST,ns),old=ST,p=null;
   ST=ns;
@@ -778,8 +800,9 @@ function persist(ns,okMsg){
   if(p)trackWrite(p,okMsg);else if(okMsg)toast(okMsg,"ok");
   return true;
 }
-function replaceAll(raw,okMsg){
+function replaceAll(raw,okMsg,opts){
   if(!canWrite())return;
+  if(!(opts&&opts.bypassLock)&&isEventFinished()){toast("Este evento ya finalizó y está bloqueado (solo lectura).","warn");return;}
   var ns=normalizeState(clean(raw),false),old=ST,p;ST=ns;
   try{p=DB.set(clean(ns));}catch(e){console.error(e);ST=old;rerender();toast("No se pudo guardar: "+((e&&e.message)||e),"err");return;}
   DB_EMPTY=false;NEED_FULL=false;cacheState();
@@ -989,7 +1012,7 @@ function takeSnapshot(label){
 }
 function countPM(s){var p=0,m=0;s.categories.forEach(function(c){p+=c.players.length;m+=c.matches.length;});return{p:p,m:m};}
 function restoreSnapshot(i){
-  var s=getSnaps()[i];if(!s||!ADMIN)return;var n=countPM(normalizeState(s.st,false));
+  if(!s||!canEdit())return;var n=countPM(normalizeState(s.st,false));
   askConfirm({title:"Restaurar copia",danger:true,typed:"RESTAURAR",okText:"Restaurar",text:"Se reemplazará TODO el torneo en línea por la copia «"+s.label+"» ("+fmtDate(s.ts)+"): "+n.p+" jugadores, "+n.m+" partidos.\nLos cambios hechos después se perderán.",onOk:function(){takeSnapshot("Antes de restaurar una copia");UI_STATE.showBackup=false;replaceAll(s.st,"Copia restaurada");}});
 }
 function saveBase64Native(filename,mime,b64,okMsg){
@@ -1016,7 +1039,7 @@ function exportBackup(){
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);toast("Respaldo descargado","ok");
 }
 function importBackup(file){
-  if(!file||!ADMIN)return;var r=new FileReader();
+  if(!file||!canEdit())return;var r=new FileReader();
   r.onload=function(){try{
     var d=JSON.parse(r.result),st=d&&d.state?d.state:d;if(!st||!st.categories)throw new Error("el archivo no contiene un torneo");
     var ns=normalizeState(st,false),n=countPM(ns);
@@ -1121,7 +1144,7 @@ function findHubRoomByEventId(id){
 }
 function syncRoomEventMetaToHub(){
   if(!HUB_REF||!FB_OK||!ADMIN||!ST)return;
-  var ev=ST.event,curMeta=HUB&&HUB.events&&HUB.events[ROOM_ID];
+  var ev=ST.event,curMeta=HUB&&HUB.events&&HUB.events[ROOM_ID],fin=isEventFinished(ST);
   var next={
     id:ROOM_ID,
     eventId:ev&&ev.active?ev.id:(ROOM_ID===PRIMARY_ROOM_ID?null:ROOM_ID),
@@ -1129,8 +1152,10 @@ function syncRoomEventMetaToHub(){
     date:ev&&ev.active?(ev.date||""):(curMeta&&curMeta.date)||"",
     place:ev&&ev.active?(ev.place||""):(curMeta&&curMeta.place)||"",
     note:ev&&ev.active?(ev.note||""):(curMeta&&curMeta.note)||"",
-    open:ev&&ev.active?ev.open!==false:false,
+    open:ev&&ev.active&&!fin?ev.open!==false:false,
     active:ROOM_ID===PRIMARY_ROOM_ID?!!(ev&&ev.active):true,
+    finished:fin,
+    finishedAt:fin&&ST.finalized?ST.finalized.at:0,
     dbPath:DB_PATH,
     createdAt:(ev&&ev.createdAt)||(curMeta&&curMeta.createdAt)||0
   };
@@ -1162,7 +1187,7 @@ function switchRoom(nextRoomId,opts){
   ROOM_ID=ev.id;DB_PATH=ev.dbPath||PRIMARY_DB_PATH;
   LOADED=false;FROM_CACHE=false;DB_EMPTY=false;NEED_FULL=false;IMPORT_LOCK=false;FOTOS={group:null,matches:{}};ACTIVEC=0;
   ["manualMatchId","schedMatchId","confirm","prompt","playerCard","imgPreview"].forEach(function(k){UI_STATE[k]=null;});
-  ["showKO","showSetup","showBackup","showResched","showEvent","showEventsHub","showCreators","eRegDone","eRegBusy"].forEach(function(k){UI_STATE[k]=false;});
+  ["showKO","showSetup","showBackup","showResched","showEvent","showEventsHub","showCreators","showEventSummary","eRegDone","eRegBusy"].forEach(function(k){UI_STATE[k]=false;});
   if(!opts.keepEventReg){UI_STATE.showEventReg=false;UI_STATE.eRegErr="";}
   recomputeAdmin();
   if(opts.view)VIEW=opts.view;else VIEW=ADMIN?"register":"schedule";
@@ -1202,13 +1227,13 @@ function pickPhoto(useCamera,onUrl){
   fi.click();
 }
 function saveGroupPhoto(dataUrl){
-  if(!ADMIN||!FOTO_REF||!FB_OK){toast("Necesitas conexión para guardar fotos.","warn");return;}
+  if(!canEdit()||!FOTO_REF||!FB_OK){toast(isEventFinished()?"Evento finalizado: no se puede editar.":"Necesitas conexión para guardar fotos.","warn");return;}
   var rec={dataUrl:dataUrl,ts:Date.now(),by:roleName()};
   FOTOS=Object.assign({},FOTOS,{group:rec});render();
   trackWrite(FOTO_REF.child("group").set(rec),"Foto oficial de participantes guardada");
 }
 function clearGroupPhoto(){
-  if(!ADMIN||!FOTO_REF||!FB_OK)return;
+  if(!canEdit()||!FOTO_REF||!FB_OK)return;
   askConfirm({title:"Quitar foto del torneo",danger:true,okText:"Quitar",text:"Se eliminará la foto de participantes de este evento.",onOk:function(){
     FOTOS=Object.assign({},FOTOS,{group:null});render();
     trackWrite(FOTO_REF.child("group").set(null),"Foto eliminada");
@@ -1450,7 +1475,7 @@ function renderScore(){
   else if(m.status==="playing"){var lv=el("span",{cls:"live"});lv.textContent="En vivo";hdr.appendChild(lv);}
   sapp.appendChild(hdr);
   var body=el("div",{cls:"sbody","data-scroll":"sbody"});
-  if(!canScore()){var ro=el("div",{cls:"banner info",style:"margin:0;text-align:center"});ro.innerHTML='<b class="fbc" style="letter-spacing:1px">👁 MODO ESPECTADOR</b><br><span style="color:var(--mu)">El marcador se actualiza solo mientras el juez lo lleva.</span>';body.appendChild(ro);}
+  if(!canScore()){var ro=el("div",{cls:"banner "+(isEventFinished()?"warn":"info"),style:"margin:0;text-align:center"});ro.innerHTML=isEventFinished()?'<b class="fbc" style="letter-spacing:1px">🔒 EVENTO FINALIZADO — SOLO LECTURA</b><br><span style="color:var(--mu)">Este evento ya finalizó y no permite modificar marcadores.</span>':'<b class="fbc" style="letter-spacing:1px">👁 MODO ESPECTADOR</b><br><span style="color:var(--mu)">El marcador se actualiza solo mientras el juez lo lleva.</span>';body.appendChild(ro);}
   if(canScore()&&s.locked){var lb=el("div",{cls:"banner warn",style:"margin:0"});lb.innerHTML='🔒 Este partido lo está arbitrando <b>'+escH(m.ref||"otro juez")+'</b> desde otro dispositivo. Verás el marcador en vivo.';var lr=el("div",{cls:"row2"});lr.appendChild(btn("bgd bsm","Tomar control",scTakeControl));lb.appendChild(lr);body.appendChild(lb);}
   if(s.conflict){var cb=el("div",{cls:"banner err",style:"margin:0"});cb.innerHTML='⚠ <b>'+escH(s.conflict.by)+'</b> modificó este partido desde otro dispositivo. ¿Qué versión quieres conservar?';var cr=el("div",{cls:"row2"});cr.appendChild(btn("bg2 bsm","Ver la otra versión",function(){scResolveConflict(false);}));cr.appendChild(btn("bd2 bsm","Mantener la mía",function(){scResolveConflict(true);}));cb.appendChild(cr);body.appendChild(cb);}
   if(s.phase==="pickServer"&&edit){
@@ -1541,7 +1566,7 @@ function scoreZone(player,score,color,tappable,mWin){
 // ══════════════════════════════════════════════════════════════
 // VISTA PRINCIPAL
 // ══════════════════════════════════════════════════════════════
-var UI_STATE={nGroups:2,nAdv:2,gFilter:"all",schedSearch:"",pName:"",pPhone:"",pLevel:5,showAdmin:false,showJudge:false,showKO:false,showSetup:false,showBackup:false,showResched:false,showEvent:false,showEventsHub:false,showCreators:false,showMyBracket:false,showWaDispatch:false,mySearch:"",waSearch:"",waFilter:"all",hideMyBanner:false,eventModalMode:"cur",editCreatorId:null,showEventReg:false,adminErr:"",judgeErr:"",koErr:"",manualMatchId:null,manualErr:"",schedMatchId:null,editPlayer:null,playerCard:null,imgPreview:null,confirm:null,prompt:null,promptErr:"",search:"",genFilter:"all",bulk:false,focusNext:null,eRegCatId:null,eRegName:"",eRegPhone:"",eRegLevel:5,eRegErr:"",eRegDone:null,eRegBusy:false,showManualGuide:false};
+var UI_STATE={nGroups:2,nAdv:2,gFilter:"all",schedSearch:"",pName:"",pPhone:"",pLevel:5,showAdmin:false,showJudge:false,showKO:false,showSetup:false,showBackup:false,showResched:false,showEvent:false,showEventsHub:false,showCreators:false,showMyBracket:false,showWaDispatch:false,showEventSummary:false,mySearch:"",waSearch:"",waFilter:"all",hideMyBanner:false,eventModalMode:"cur",editCreatorId:null,showEventReg:false,adminErr:"",judgeErr:"",koErr:"",manualMatchId:null,manualErr:"",schedMatchId:null,editPlayer:null,playerCard:null,imgPreview:null,confirm:null,prompt:null,promptErr:"",search:"",genFilter:"all",bulk:false,focusNext:null,eRegCatId:null,eRegName:"",eRegPhone:"",eRegLevel:5,eRegErr:"",eRegDone:null,eRegBusy:false,showManualGuide:false};
 
 function render(){
   if(SC.match){renderScore();return;}
@@ -1644,17 +1669,23 @@ function getWaSentMap(){try{var o=JSON.parse(lsGet(waSentKey())||"{}");return is
 function markWaSent(name){var nn=normName(name);if(!nn)return;var m=getWaSentMap();m[nn]=Date.now();lsSet(waSentKey(),JSON.stringify(m));}
 function resetWaSent(){lsDel(waSentKey());}
 function renderEventBar(app){
-  var evs=hubEventsList(),gp=FOTOS&&FOTOS.group&&FOTOS.group.dataUrl,anyP=hasAnyPlayers(),anyM=hasAnyMatches();
-  if(evs.length<=1&&!OWNER&&!CREATOR_ID&&!gp&&!anyP)return;
+  var evs=hubEventsList(),gp=FOTOS&&FOTOS.group&&FOTOS.group.dataUrl,anyP=hasAnyPlayers(),anyM=hasAnyMatches(),fin=isEventFinished();
+  if(evs.length<=1&&!OWNER&&!CREATOR_ID&&!gp&&!anyP&&!fin)return;
   var bar=el("div",{cls:"ev-bar"}),left=el("div",{cls:"row2",style:"gap:6px;flex:1;min-width:0"});
   var sw=el("button",{cls:"ev-switch",type:"button"});
   sw.innerHTML='<b>EVENTO</b> <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px">'+escH(roomDisplayTitle(ROOM_ID))+'</span> <span style="color:var(--ac)">'+(evs.length>1?"("+evs.length+") ▾":"▾")+'</span>';
   sw.addEventListener("click",function(){UI_STATE.showEventsHub=true;render();});
   left.appendChild(sw);
-  if(CREATOR_ID&&!ADMIN){var ro=el("span",{cls:"tag rd"});ro.textContent="Solo lectura";left.appendChild(ro);}
+  if(fin){var ft=el("span",{cls:"tag gd"});ft.textContent="🏁 Finalizado";left.appendChild(ft);}
+  else if(CREATOR_ID&&!ADMIN){var ro=el("span",{cls:"tag rd"});ro.textContent="Solo lectura";left.appendChild(ro);}
   bar.appendChild(left);
   var right=el("div",{cls:"row2",style:"gap:5px"});
   if(anyP)right.appendChild(btn("ba bsm","👤 Mi Cuadro",function(){UI_STATE.showMyBracket=true;UI_STATE.mySearch="";UI_STATE.focusNext="my-search";render();}));
+  if(fin)right.appendChild(btn("bgn bsm","🏆 Resumen",function(){UI_STATE.showEventSummary=true;render();}));
+  else if(canEdit()&&(anyP||anyM)){
+    right.appendChild(btn("bd2 bsm","🏁 Finalizar evento",doFinishEvent));
+    if(anyM)right.appendChild(btn("bg2 bsm","📊 Resumen",function(){UI_STATE.showEventSummary=true;render();}));
+  }
   if(ADMIN&&anyM)right.appendChild(btn("bwa bsm","💬 Envíos WA",function(){UI_STATE.showWaDispatch=true;render();}));
   if(gp)right.appendChild(btn("bg2 bsm","📸 Foto",function(){openImgModal("Participantes · "+roomDisplayTitle(ROOM_ID),"foto-torneo-"+ROOM_ID+".jpg",gp);}));
   if(OWNER){
@@ -1676,8 +1707,18 @@ function renderBanners(main){
   else if(FROM_CACHE){b=el("div",{cls:"banner warn"});b.textContent="Mostrando la última copia guardada en este dispositivo mientras se conecta con el torneo en línea…";}
   else if(LOADED&&!CONNECTED){b=el("div",{cls:"banner warn"});b.textContent="Sin conexión a internet. Puedes seguir trabajando: los cambios se enviarán solos al reconectar (no cierres ni recargues la página).";}
   if(b)main.appendChild(b);
-  var ev=ST&&ST.event;
-  if(ev&&ev.active&&(ev.open||ADMIN)){
+  var ev=ST&&ST.event,fin=isEventFinished();
+  if(fin&&ST.finalized){
+    var fb=el("div",{cls:"fin-banner"}),fLeft=el("div",{style:"flex:1;min-width:210px"});
+    fLeft.innerHTML='<div class="fbc" style="font-size:15px;font-weight:700;color:var(--gd);letter-spacing:.7px">🏁 EVENTO FINALIZADO · '+escH(roomDisplayTitle(ROOM_ID))+'</div>'
+      +'<div style="font-size:11px;color:var(--tx);margin-top:2px;line-height:1.4">Cerrado el '+escH(fmtDate(ST.finalized.at))+(ST.finalized.by?' por <b>'+escH(ST.finalized.by)+'</b>':'')+' · Todo quedó bloqueado en solo lectura.</div>';
+    fb.appendChild(fLeft);
+    var fActs=el("div",{cls:"row2"});
+    fActs.appendChild(btn("bgn bsm","📊 Ver resumen completo",function(){UI_STATE.showEventSummary=true;render();}));
+    fActs.appendChild(btn("bsm pdf-btn","📄 PDF Resumen",function(){exportReport("summary");}));
+    fb.appendChild(fActs);main.appendChild(fb);
+  }
+  if(!fin&&ev&&ev.active&&(ev.open||ADMIN)){
     var openCats=eventOpenCategories(ST),regs=eventRegistrationsFor(ST),ec=el("div",{cls:"ev-card"}),left=el("div",{style:"flex:1;min-width:210px"});
     var badge=ev.open?'<span class="tag q" style="margin-right:6px">Inscripciones abiertas</span>':'<span class="tag rd" style="margin-right:6px">Inscripciones cerradas</span>';
     left.innerHTML='<div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-bottom:4px">'+badge+'<span class="fbc" style="font-size:15px;font-weight:700;letter-spacing:.8px;color:var(--tx)">📣 '+escH(ev.title)+'</span></div>'
@@ -1685,7 +1726,7 @@ function renderBanners(main){
     ec.appendChild(left);
     var acts=el("div",{cls:"row2"});
     if(ev.open&&openCats.length)acts.appendChild(btn("ba bsm","✍ Inscribirme",function(){openEventRegModal();}));
-    if(ADMIN)acts.appendChild(btn("bg2 bsm","📣 Gestionar evento",function(){UI_STATE.eventModalMode="cur";UI_STATE.showEvent=true;render();}));
+    if(canEdit())acts.appendChild(btn("bg2 bsm","📣 Gestionar evento",function(){UI_STATE.eventModalMode="cur";UI_STATE.showEvent=true;render();}));
     ec.appendChild(acts);
     main.appendChild(ec);
   }
@@ -1722,18 +1763,19 @@ function renderModals(main,c,ccolor){
   if(UI_STATE.showEventsHub)main.appendChild(modalEventsHub());
   if(UI_STATE.showCreators&&isOwner())main.appendChild(modalCreators());
   if(UI_STATE.showMyBracket)main.appendChild(modalMyBracket());
+  if(UI_STATE.showEventSummary)main.appendChild(modalEventSummary());
   if(UI_STATE.showWaDispatch&&ADMIN)main.appendChild(modalWhatsAppDispatch());
-  if(UI_STATE.showSetup&&ADMIN)main.appendChild(modalSetup());
+  if(UI_STATE.showSetup&&canEdit())main.appendChild(modalSetup());
   if(UI_STATE.showBackup&&ADMIN)main.appendChild(modalBackup());
-  if(UI_STATE.showResched&&ADMIN)main.appendChild(modalResched());
-  if(UI_STATE.showKO&&ADMIN)main.appendChild(modalKO(c));
-  if(UI_STATE.showEvent&&ADMIN)main.appendChild(modalEvent());
+  if(UI_STATE.showResched&&canEdit())main.appendChild(modalResched());
+  if(UI_STATE.showKO&&canEdit())main.appendChild(modalKO(c));
+  if(UI_STATE.showEvent&&(canEdit()||(UI_STATE.eventModalMode==="new"&&isOwner())))main.appendChild(modalEvent());
   if(UI_STATE.showEventReg)main.appendChild(modalEventReg());
-  if(UI_STATE.editPlayer&&ADMIN)main.appendChild(modalEditPlayer()||document.createTextNode(""));
+  if(UI_STATE.editPlayer&&canEdit())main.appendChild(modalEditPlayer()||document.createTextNode(""));
   if(UI_STATE.playerCard)main.appendChild(modalPlayerSchedule()||document.createTextNode(""));
   if(UI_STATE.imgPreview)main.appendChild(modalImgPreview());
-  if(UI_STATE.manualMatchId)main.appendChild(modalManual()||document.createTextNode(""));
-  if(UI_STATE.schedMatchId&&ADMIN)main.appendChild(modalSched()||document.createTextNode(""));
+  if(UI_STATE.manualMatchId&&canScore())main.appendChild(modalManual()||document.createTextNode(""));
+  if(UI_STATE.schedMatchId&&canEdit())main.appendChild(modalSched()||document.createTextNode(""));
   renderPrompt(main);renderConfirm(main);
 }
 function eventOpenCategories(state){
@@ -1870,8 +1912,13 @@ function modalEvent(){
     var cnt=el("span",{cls:"sub"});cnt.textContent=regs.length+" inscripción"+(regs.length===1?"":"es")+" recibida"+(regs.length===1?"":"s")+" en línea";stRow.appendChild(cnt);
     var pv=el("div",{cls:"row2"});
     pv.appendChild(btn("bg2 bsm","👁 Ver formulario",function(){UI_STATE.showEvent=false;openEventRegModal();}));
-    pv.appendChild(btn("bd2 bsm","Finalizar inscripciones",doCloseEvent));
+    pv.appendChild(btn("bg2 bsm","Cerrar inscripciones",doCloseEvent));
     stRow.appendChild(pv);card.appendChild(stRow);
+    if(canEdit()&&(hasAnyPlayers()||hasAnyMatches())){
+      var frEv=el("div",{cls:"row2",style:"justify-content:flex-end;margin-top:8px"});
+      frEv.appendChild(btn("bd2 bsm","🏁 Finalizar evento y generar resumen",doFinishEvent));
+      card.appendChild(frEv);
+    }
   }
   o.appendChild(card);return o;
 }
@@ -1888,7 +1935,7 @@ function modalEventsHub(){
   var list=el("div",{cls:"ev-list"});
   evs.forEach(function(ev){
     var isCur=ev.id===ROOM_ID,canAdm=isOwner()||(CREATOR_ID&&creatorHasRoom(HUB.creators[CREATOR_ID],ev.id));
-    var box=el("div",{cls:"ev-item"+(isCur?" cur":"")});
+    var box=el("div",{cls:"ev-item"+(isCur?" cur":"")+(ev.finished?" fin":"")});
     var h=el("div",{style:"display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap"});
     var tt=el("div",{style:"flex:1;min-width:170px"});
     tt.innerHTML='<div style="font-weight:700;font-size:14px;color:'+(isCur?"var(--ac)":"var(--tx)")+'">'+escH(roomDisplayTitle(ev.id))+'</div>'
@@ -1896,7 +1943,7 @@ function modalEventsHub(){
     h.appendChild(tt);
     var tags=el("div",{cls:"row2",style:"gap:4px"});
     if(isCur){var tg0=el("span",{cls:"tag q"});tg0.textContent="Actual";tags.appendChild(tg0);}
-    var tg1=el("span",{cls:"tag"+(ev.open?" ev":"")});tg1.textContent=ev.open?"Inscripción abierta":(ev.active?"En curso":"Torneo");tags.appendChild(tg1);
+    var tg1=el("span",{cls:"tag"+(ev.finished?" gd":(ev.open?" ev":""))});tg1.textContent=ev.finished?"🏁 Finalizado":(ev.open?"Inscripción abierta":(ev.active?"En curso":"Torneo"));tags.appendChild(tg1);
     if(CREATOR_ID&&!canAdm){var tg2=el("span",{cls:"tag rd"});tg2.textContent="Solo lectura";tags.appendChild(tg2);}
     h.appendChild(tags);box.appendChild(h);
     var acts=el("div",{cls:"row2",style:"justify-content:flex-end"});
@@ -1977,13 +2024,15 @@ function modalEventReg(){
     meta.innerHTML=(ev.date||ev.place?'<strong style="color:var(--tx)">'+escH([ev.date,ev.place].filter(Boolean).join(" · "))+'</strong>':'')+(ev.note?'<div style="margin-top:2px">'+escH(ev.note)+'</div>':'');
     card.appendChild(meta);
   }
-  if(!ev||!ev.active||!ev.open||!openCats.length){
+  var fin=isEventFinished();
+  if(fin||!ev||!ev.active||!ev.open||!openCats.length){
     var closed=el("div",{cls:"banner warn"});
-    closed.textContent=!ev||!ev.active?"Este evento ya finalizó o no está activo en este momento.":(!ev.open?"Las inscripciones para este evento están cerradas.":"Todas las categorías de este evento ya cerraron inscripciones.");
+    closed.textContent=fin?"Este evento ya finalizó y quedó bloqueado en modo solo lectura.":(!ev||!ev.active?"Este evento ya finalizó o no está activo en este momento.":(!ev.open?"Las inscripciones para este evento están cerradas.":"Todas las categorías de este evento ya cerraron inscripciones."));
     card.appendChild(closed);
     var cr=el("div",{cls:"row2"});
-    if(hasAnyPlayers())cr.appendChild(btn("bgn","👤 Ver mi cuadro / partidos",function(){UI_STATE.showEventReg=false;UI_STATE.showMyBracket=true;render();}));
-    cr.appendChild(btn("ba","Ver torneo",function(){UI_STATE.showEventReg=false;render();}));
+    if(fin)cr.appendChild(btn("bgn","🏆 Ver resumen final",function(){UI_STATE.showEventReg=false;UI_STATE.showEventSummary=true;render();}));
+    if(hasAnyPlayers())cr.appendChild(btn(fin?"bg2":"bgn","👤 Ver mi cuadro / partidos",function(){UI_STATE.showEventReg=false;UI_STATE.showMyBracket=true;render();}));
+    cr.appendChild(btn(fin?"bg2":"ba","Ver torneo",function(){UI_STATE.showEventReg=false;render();}));
     card.appendChild(cr);o.appendChild(card);return o;
   }
   if(!openCats.some(function(x){return x.id===UI_STATE.eRegCatId;}))UI_STATE.eRegCatId=openCats[0].id;
@@ -2094,16 +2143,20 @@ function modalSetup(){
   card.appendChild(col);o.appendChild(card);return o;
 }
 function modalBackup(){
+  var locked=isEventFinished();
   var o=overlay("",function(){UI_STATE.showBackup=false;render();}),card=el("div",{cls:"card modal",style:"width:min(420px,95vw)"});
   var t=el("div",{cls:"ct"});t.textContent="💾 Respaldo del torneo";card.appendChild(t);
-  var d=el("div",{style:"font-size:12px;color:var(--mu);line-height:1.5;margin-bottom:10px"});d.textContent="Descarga una copia completa (jugadores, horarios, resultados) antes y durante el torneo. Si algo sale mal, puedes restaurarla.";card.appendChild(d);
+  var d=el("div",{style:"font-size:12px;color:var(--mu);line-height:1.5;margin-bottom:10px"});d.textContent=locked?"Este evento está finalizado. Puedes descargar una copia de respaldo en JSON, pero la restauración está bloqueada.":"Descarga una copia completa (jugadores, horarios, resultados) antes y durante el torneo. Si algo sale mal, puedes restaurarla.";card.appendChild(d);
   var r=el("div",{cls:"row2",style:"margin-bottom:12px"});r.appendChild(btn("bgn","⬇ Descargar respaldo",exportBackup));
-  var fi=el("input",{type:"file",accept:".json,application/json,*/*",style:"display:none",id:"import-file"});fi.addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";importBackup(f);});
-  r.appendChild(btn("bg2","⬆ Importar respaldo",function(){fi.click();}));r.appendChild(fi);card.appendChild(r);
+  if(!locked){
+    var fi=el("input",{type:"file",accept:".json,application/json,*/*",style:"display:none",id:"import-file"});fi.addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";importBackup(f);});
+    r.appendChild(btn("bg2","⬆ Importar respaldo",function(){fi.click();}));r.appendChild(fi);
+  }
+  card.appendChild(r);
   card.appendChild(lbl("Copias automáticas en este dispositivo"));
   var sn=getSnaps();
   if(!sn.length){var e=el("div",{cls:"sub",style:"margin-bottom:8px"});e.textContent="Aún no hay copias. Se crean solas antes de cada acción importante (crear grupos, playoffs, reinicios…).";card.appendChild(e);}
-  sn.forEach(function(s,i){var row=el("div",{cls:"snap"}),tx=el("div");tx.innerHTML='<b>'+escH(s.label)+'</b><div class="sub">'+escH(fmtDate(s.ts))+'</div>';row.appendChild(tx);row.appendChild(btn("bg2 bsm","Restaurar",function(){restoreSnapshot(i);}));card.appendChild(row);});
+  sn.forEach(function(s,i){var row=el("div",{cls:"snap"}),tx=el("div");tx.innerHTML='<b>'+escH(s.label)+'</b><div class="sub">'+escH(fmtDate(s.ts))+'</div>';row.appendChild(tx);if(!locked)row.appendChild(btn("bg2 bsm","Restaurar",function(){restoreSnapshot(i);}));card.appendChild(row);});
   var n=el("div",{cls:"sub",style:"margin-top:6px;line-height:1.4"});n.textContent="Las copias automáticas no incluyen el registro punto a punto, solo marcadores y resultados.";card.appendChild(n);
   var cr=el("div",{cls:"row2",style:"justify-content:flex-end;margin-top:10px"});cr.appendChild(btn("bg2","Cerrar",function(){UI_STATE.showBackup=false;render();}));card.appendChild(cr);
   o.appendChild(card);return o;
@@ -2268,7 +2321,7 @@ function modalPlayerSchedule(){
       render();
     }));
   }
-  if(ADMIN&&c){
+  if(canEdit()&&c){
     quickRow.appendChild(btn("bg2 bsm",p.phone?"✎ Editar nombre / WhatsApp":"+ Agregar WhatsApp",function(){UI_STATE.playerCard=null;UI_STATE.editPlayer={catId:c.id,playerId:p.id};UI_STATE.focusNext="ep-phone";render();}));
   }
   if(quickRow.childNodes.length)card.appendChild(quickRow);
@@ -2354,7 +2407,7 @@ function renderWaDispatchList(box,cntEl){
     var bSend=btn(isS?"bg2 bsm":"bwa bsm",isS?"✓ Reenviar":"💬 Enviar",function(){markWaSent(p.name);openPlayerWhatsApp(p,cat);renderWaDispatchList(box,cntEl);});
     acts.appendChild(bSend);
     acts.appendChild(btn("ba bsm","🖼 PNG",function(){exportPlayerScheduleCard(p,cat);}));
-    acts.appendChild(btn("bg2 bsm","✎",function(){UI_STATE.showWaDispatch=false;UI_STATE.editPlayer={catId:p.catId,playerId:p.id,returnWa:true};UI_STATE.focusNext="ep-phone";render();}));
+    if(canEdit())acts.appendChild(btn("bg2 bsm","✎",function(){UI_STATE.showWaDispatch=false;UI_STATE.editPlayer={catId:p.catId,playerId:p.id,returnWa:true};UI_STATE.focusNext="ep-phone";render();}));
     row.appendChild(acts);box.appendChild(row);
   });
 }
@@ -2381,6 +2434,189 @@ function modalWhatsAppDispatch(){
   ft.appendChild(btn("bg2 bsm","↺ Reiniciar marcas",function(){resetWaSent();render();toast("Marcas de envío reiniciadas","ok");}));
   ft.appendChild(btn("bg2","Cerrar",function(){UI_STATE.showWaDispatch=false;render();}));
   card.appendChild(ft);o.appendChild(card);return o;
+}
+function buildEventSummary(state,titleOverride){
+  var st=state||ST,cats=[],totals={categoriesCount:0,playersCount:0,totalMatches:0,playedMatches:0,woMatches:0,unplayedMatches:0,pendingMatches:0,totalGames:0,totalPoints:0};
+  if(!st)return{title:titleOverride||"Torneo",date:"",place:"",finished:false,finalized:null,totals:totals,categories:[]};
+  var ev=st.event;
+  totals.playersCount=collectUniqueEventPlayers(st).length;
+  (st.categories||[]).forEach(function(c,ci){
+    var ms=(c.matches||[]).filter(function(m){return m.status!=="bye"&&m.status!=="empty";});
+    if(!(c.players&&c.players.length)&&!ms.length)return;
+    var played=0,wo=0,unp=0,pend=0,gCnt=0,pSum=0;
+    ms.forEach(function(m){
+      if(isDone(m)){played++;if(m.status==="wo")wo++;}
+      else if(isUnplayed(m))unp++;
+      else pend++;
+      (m.games||[]).forEach(function(g){
+        if(g&&(g.s1||g.s2||g.winner)){gCnt++;pSum+=(toInt(g.s1)+toInt(g.s2));}
+      });
+    });
+    var groups=(c.groups||[]).map(function(g){
+      var gs=groupStandings(g.players,c.matches||[]);
+      var gm=(c.matches||[]).filter(function(m){return m.phase==="group"&&m.groupId===g.id;});
+      return{id:g.id,standings:gs,played:gm.filter(isDone).length,unplayed:gm.filter(isUnplayed).length,total:gm.length};
+    });
+    var koMatches=(c.matches||[]).filter(function(m){return m.phase==="knockout"&&m.status!=="empty";}).slice().sort(function(a,b){return(a.koRound||0)-(b.koRound||0)||(a.koSlot||0)-(b.koSlot||0);});
+    var ch=champion(c);
+    var catInfo={cat:c,color:catColor(c,ci),playersCount:(c.players||[]).length,champion:ch,groups:groups,koMatches:koMatches,allMatches:sortMatches(ms),played:played,wo:wo,unplayed:unp,pending:pend,totalMatches:ms.length,gamesCount:gCnt,pointsSum:pSum};
+    cats.push(catInfo);
+    totals.categoriesCount++;totals.totalMatches+=ms.length;totals.playedMatches+=played;totals.woMatches+=wo;totals.unplayedMatches+=unp;totals.pendingMatches+=pend;totals.totalGames+=gCnt;totals.totalPoints+=pSum;
+  });
+  return{
+    title:titleOverride||roomDisplayTitle(ROOM_ID),
+    date:ev&&ev.active?(ev.date||""):"",
+    place:ev&&ev.active?(ev.place||""):"",
+    finished:isEventFinished(st),
+    finalized:st.finalized||null,
+    courts:st.courts||1,
+    scoringMode:st.scoringMode||"bo3",
+    pointsPerGame:st.pointsPerGame||11,
+    totals:totals,
+    categories:cats
+  };
+}
+function eventSummaryText(sum){
+  var t=sum.totals,lines=[];
+  lines.push((sum.finished?"🏁 *RESUMEN FINAL · ":"📊 *RESUMEN DEL EVENTO · ")+sum.title+"*");
+  if(sum.date||sum.place)lines.push("📅 "+[sum.date,sum.place].filter(Boolean).join(" · "));
+  if(sum.finished&&sum.finalized)lines.push("🔒 Finalizado el "+fmtDate(sum.finalized.at)+(sum.finalized.by?" por "+sum.finalized.by:""));
+  lines.push("");
+  lines.push("👥 *"+t.playersCount+"* jugador"+(t.playersCount===1?"":"es")+" · 🎾 *"+t.playedMatches+"/"+t.totalMatches+"* partidos jugados"+(t.unplayedMatches?" ("+t.unplayedMatches+" sin jugar)":"")+" · 🎯 *"+t.totalGames+"* games ("+t.totalPoints+" pts)");
+  sum.categories.forEach(function(cs){
+    lines.push("");
+    lines.push("🏆 *"+cs.cat.name+"* ("+cs.playersCount+" jug · "+cs.played+"/"+cs.totalMatches+" part)");
+    if(cs.champion){
+      lines.push("  🥇 Campeón: *"+cs.champion.name+"*"+(cs.champion.runner?" · 🥈 Subcampeón: "+cs.champion.runner:"")+(cs.champion.final&&cs.champion.final.games.length?" ("+matchScoreText(cs.champion.final)+")":""));
+    }else if(cs.groups.length){
+      cs.groups.forEach(function(g){
+        var top=g.standings[0];
+        if(top)lines.push("  🥇 Grupo "+g.id+": *"+top.name+"* ("+top.w+"G-"+top.l+"P · dif "+(top.pf-top.pa>=0?"+":"")+(top.pf-top.pa)+")");
+      });
+    }
+  });
+  var linkId=ROOM_ID===PRIMARY_ROOM_ID?(ST&&ST.event&&ST.event.active?ST.event.id:""):ROOM_ID;
+  if(linkId){lines.push("");lines.push("🔗 "+getEventUrl(linkId));}
+  lines.push("Torneos Squash Popayán · by ManuSquash");
+  return lines.join("\n");
+}
+function modalEventSummary(){
+  var sum=buildEventSummary(ST),t=sum.totals,gp=FOTOS&&FOTOS.group&&FOTOS.group.dataUrl;
+  var o=overlay("",function(){UI_STATE.showEventSummary=false;render();}),card=el("div",{cls:"card modal",style:"width:min(540px,96vw)","data-scroll":"evsum"});
+  var top=el("div",{style:"display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px"});
+  var tl=el("div",{style:"min-width:0;flex:1"});
+  var hTitle=el("div",{cls:"ct",style:"margin:0;color:"+(sum.finished?"var(--gd)":"var(--ac)")});
+  hTitle.textContent=sum.finished?"🏁 Resumen final del evento":"📊 Resumen del evento";
+  tl.appendChild(hTitle);
+  var subTxt=[sum.title,sum.date,sum.place].filter(Boolean).join(" · ");
+  var sub=el("div",{style:"font-size:12px;color:var(--mu);margin-top:2px;line-height:1.4"});
+  sub.textContent=subTxt+(sum.finished&&sum.finalized?" · Finalizado el "+fmtDate(sum.finalized.at)+(sum.finalized.by?" ("+sum.finalized.by+")":""):"");
+  tl.appendChild(sub);top.appendChild(tl);
+  var tr=el("div",{cls:"row2",style:"gap:5px;flex-shrink:0"});
+  if(sum.finished){var bg=el("span",{cls:"tag gd"});bg.textContent="🔒 Solo lectura";tr.appendChild(bg);}
+  tr.appendChild(btn("bg2 bsm","✕",function(){UI_STATE.showEventSummary=false;render();}));
+  top.appendChild(tr);card.appendChild(top);
+
+  if(gp){
+    var gb=el("div",{cls:"photo-box",style:"margin-bottom:10px"});
+    var im=el("img",{cls:"photo-thumb",src:gp,alt:"Foto oficial del evento"});
+    im.addEventListener("click",function(){openImgModal("Foto oficial · "+sum.title,"foto-torneo-"+ROOM_ID+".jpg",gp);});
+    gb.appendChild(im);
+    var gt=el("div",{style:"flex:1;min-width:140px;font-size:11px;color:var(--mu)"});
+    gt.innerHTML='<b style="color:var(--tx)">📸 Foto oficial de participantes</b><br>Toca la imagen para ampliar o guardar.';
+    gb.appendChild(gt);card.appendChild(gb);
+  }
+
+  var grid=el("div",{cls:"sum-grid"});
+  [
+    {v:t.playersCount,l:"Jugadores",c:"var(--ac)"},
+    {v:t.playedMatches+"/"+t.totalMatches,l:"Partidos",c:"var(--gn)"},
+    {v:t.totalGames,l:"Games",c:"var(--gd)"},
+    {v:t.totalPoints,l:"Puntos",c:"var(--a2)"}
+  ].forEach(function(k){
+    var box=el("div",{cls:"sum-stat"});
+    box.innerHTML='<div class="sum-val" style="color:'+k.c+'">'+escH(String(k.v))+'</div><div class="sum-lbl">'+k.l+'</div>';
+    grid.appendChild(box);
+  });
+  card.appendChild(grid);
+  if(t.unplayedMatches||t.pendingMatches){
+    var nt=el("div",{cls:"banner "+(t.pendingMatches?"warn":"info"),style:"font-size:11px"});
+    nt.textContent=(t.pendingMatches?t.pendingMatches+" partido(s) aún pendiente(s). ":"")+(t.unplayedMatches?t.unplayedMatches+" partido(s) cerrado(s) por falta de tiempo sin sumar puntos (0 pts).":"");
+    card.appendChild(nt);
+  }
+
+  if(!sum.categories.length){
+    var em=el("div",{style:"text-align:center;padding:20px;color:var(--mu);font-size:13px"});
+    em.textContent="Este evento todavía no tiene jugadores ni partidos registrados.";card.appendChild(em);
+  }else{
+    sum.categories.forEach(function(cs){
+      var box=el("div",{cls:"sum-cat",style:"border-color:"+cs.color+"55"});
+      var ch=el("div",{style:"display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px"});
+      var ct=el("div",{cls:"fbc",style:"font-size:16px;font-weight:700;color:"+cs.color});ct.textContent=cs.cat.name;ch.appendChild(ct);
+      var cm=el("span",{cls:"tag"});cm.textContent=cs.playersCount+" jug · "+cs.played+"/"+cs.totalMatches+" jugados"+(cs.unplayed?" · "+cs.unplayed+" sin jugar":"");ch.appendChild(cm);
+      box.appendChild(ch);
+      if(cs.champion){
+        var cb=el("div",{cls:"champ",style:"margin:0 0 8px;padding:9px 11px"});
+        cb.innerHTML='<div class="fbc" style="font-size:10px;letter-spacing:1.6px;color:var(--mu)">🥇 CAMPEÓN DE CATEGORÍA</div>'
+          +'<div style="font-family:\'Bebas Neue\',sans-serif;font-size:22px;color:var(--gd);line-height:1.1">'+escH(cs.champion.name)+'</div>'
+          +(cs.champion.runner?'<div class="sub">🥈 Subcampeón: '+escH(cs.champion.runner)+(cs.champion.final&&cs.champion.final.games.length?' · Final '+escH(matchScoreText(cs.champion.final)):'')+'</div>':'');
+        box.appendChild(cb);
+      }else if(cs.groups.length){
+        var lr=el("div",{style:"font-size:12px;margin-bottom:6px;line-height:1.5;color:var(--tx)"});
+        lr.innerHTML=cs.groups.map(function(g){var top=g.standings[0];return top?'<span style="display:inline-block;margin-right:10px">🥇 <b>Grupo '+g.id+':</b> '+escH(top.name)+' <span class="sub">('+top.w+'G-'+top.l+'P)</span></span>':'';}).filter(Boolean).join("");
+        if(lr.innerHTML)box.appendChild(lr);
+      }
+      cs.groups.forEach(function(g){
+        var gt=el("div",{cls:"sub",style:"margin:6px 0 4px;font-weight:700;color:var(--tx)"});
+        gt.textContent="Grupo "+g.id+" · "+g.played+"/"+g.total+" jugados"+(g.unplayed?" ("+g.unplayed+" sin jugar)":"");
+        box.appendChild(gt);
+        var sw=el("div",{cls:"sw"}),tbl=el("table",{cls:"st"});
+        tbl.innerHTML='<thead><tr><th>#</th><th>Jugador</th><th>PG</th><th>PP</th><th>GG</th><th>GP</th><th>DIF</th></tr></thead>';
+        var tb=el("tbody");
+        g.standings.forEach(function(r,idx){
+          var d=r.pf-r.pa,tr=el("tr",{cls:idx===0?"q":""});
+          tr.innerHTML='<td><b>'+(idx+1)+'</b></td><td>'+escH(r.name)+(r.withdrawn?' <span class="tag rd">ret</span>':'')+'</td><td class="tw">'+r.w+'</td><td class="tl">'+r.l+'</td><td class="tac">'+r.sw+'</td><td class="tl">'+r.sl+'</td><td class="'+(d>=0?"tg":"tl")+'">'+(d>0?"+":"")+d+'</td>';
+          tb.appendChild(tr);
+        });
+        tbl.appendChild(tb);sw.appendChild(tbl);box.appendChild(sw);
+      });
+      if(cs.koMatches.length){
+        var kt=el("div",{cls:"sub",style:"margin:8px 0 4px;font-weight:700;color:var(--tx)"});kt.textContent="🏆 Cuadro de Playoffs";box.appendChild(kt);
+        cs.koMatches.forEach(function(m){
+          var r=el("div",{style:"font-size:11px;padding:4px 6px;background:var(--s1);border-radius:5px;margin-bottom:3px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"});
+          var sc=m.status==="bye"?"Pase directo":(isDone(m)?matchScoreText(m):(isUnplayed(m)?"No jugado (0 pts)":"Pendiente"));
+          r.innerHTML='<span><b style="color:var(--gd)">'+escH(m.roundName||"")+'</b> · '+escH(m.p1Name||"Por definir")+' vs '+escH(m.p2Name||(m.status==="bye"?"—":"Por definir"))+'</span><span style="color:'+(isDone(m)?"var(--gn)":"var(--mu)")+'">'+escH(sc)+(isResolved(m)&&winnerName(m)?' · ✓ '+escH(winnerName(m)):'')+'</span>';
+          box.appendChild(r);
+        });
+      }
+      if(cs.allMatches.length){
+        var det=el("details",{style:"margin-top:6px"}),sm=el("summary",{style:"cursor:pointer;font-size:11px;color:var(--ac);font-weight:600;padding:3px 0"});
+        sm.textContent="Ver todos los partidos ("+cs.allMatches.length+")";det.appendChild(sm);
+        cs.allMatches.forEach(function(m){
+          var mr=el("div",{style:"font-size:11px;padding:5px 7px;border-radius:5px;background:var(--s1);margin-top:3px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;cursor:pointer"});
+          var sc=isDone(m)?matchScoreText(m):(isUnplayed(m)?"No jugado (0 pts)":(m.status==="playing"?"En juego · "+liveText(m):"Pendiente"));
+          mr.innerHTML='<span><b>'+escH(m.startTime||"--:--")+'</b> C'+(m.court||1)+' · '+escH(phaseTag(m))+' · '+escH(m.p1Name||"?")+' vs '+escH(m.p2Name||"?")+'</span><span style="color:'+(isDone(m)?"var(--gn)":(isUnplayed(m)?"var(--gd)":"var(--mu)"))+'">'+escH(sc)+'</span>';
+          mr.addEventListener("click",function(){UI_STATE.showEventSummary=false;scOpen(m.id);});
+          det.appendChild(mr);
+        });
+        box.appendChild(det);
+      }
+      card.appendChild(box);
+    });
+  }
+
+  var acts=el("div",{cls:"row2",style:"margin-top:10px"});
+  var bPdf=btn("bgn","📄 PDF Resumen completo",function(){exportReport("summary");});bPdf.style.flex="2";acts.appendChild(bPdf);
+  acts.appendChild(btn("bwa","💬 WhatsApp",function(){
+    var txt=eventSummaryText(sum);
+    copyText(txt,"Resumen copiado y abriendo WhatsApp");
+    try{window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank");}catch(e){}
+  }));
+  acts.appendChild(btn("ba","📋 Copiar",function(){copyText(eventSummaryText(sum),"Resumen completo copiado");}));
+  card.appendChild(acts);
+  var fr=el("div",{cls:"row2",style:"justify-content:flex-end;margin-top:8px"});
+  fr.appendChild(btn("bg2","Cerrar",function(){UI_STATE.showEventSummary=false;render();}));
+  card.appendChild(fr);o.appendChild(card);return o;
 }
 function modalImgPreview(){
   var ip=UI_STATE.imgPreview;if(!ip)return null;
@@ -2445,7 +2681,7 @@ function matchRow(m,c,ci,opts){
   else if(ready){ma.className="fbc";ma.style.cssText="font-size:10px;color:"+(playing?"#ff6b6b":col)+";letter-spacing:1px";ma.textContent=playing?"VER ▶":(canScore()?"JUGAR ▶":"VER ▶");}
   acts.appendChild(ma);
   if(done||(m.games&&m.games.length)){var pb=el("button",{cls:"mini-result mini-psa",title:"Exportar imagen marcador PSA Oficial"});pb.textContent="📸";pb.addEventListener("click",function(e){e.stopPropagation();exportPSACard(m,c);});acts.appendChild(pb);}
-  if(ADMIN&&m.status!=="bye"){var sb=el("button",{cls:"mini-result mini-sched",title:"Cambiar hora o cancha"});sb.textContent="🕒";sb.addEventListener("click",function(e){e.stopPropagation();UI_STATE.schedMatchId=m.id;UI_STATE.focusNext="sched-time";render();});acts.appendChild(sb);}
+  if(canEdit()&&m.status!=="bye"){var sb=el("button",{cls:"mini-result mini-sched",title:"Cambiar hora o cancha"});sb.textContent="🕒";sb.addEventListener("click",function(e){e.stopPropagation();UI_STATE.schedMatchId=m.id;UI_STATE.focusNext="sched-time";render();});acts.appendChild(sb);}
   if(canScore()&&ready){var rb=el("button",{cls:"mini-result",title:"Ingresar o corregir el resultado final"});rb.innerHTML='<span>✎</span> <span class="label">Resultado</span>';rb.addEventListener("click",function(e){e.stopPropagation();UI_STATE.manualMatchId=m.id;UI_STATE.manualErr="";render();});acts.appendChild(rb);}
   mr.appendChild(acts);return mr;
 }
@@ -2458,41 +2694,49 @@ function emptyCard(c,ccolor,txt){
 
 // ── VISTA: JUGADORES (admin) ──────────────────────────────────
 function viewRegister(main,c,ccolor){
-  var players=c.players,locked=c.groups.length>0||c.matches.length>0;
+  var players=c.players,locked=c.groups.length>0||c.matches.length>0,fin=isEventFinished(),editable=canEdit();
   var rc=el("div",{cls:"card",style:"border-color:"+ccolor});
   var top=el("div",{style:"display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px;flex-wrap:wrap"});
   var tt=el("div",{cls:"ct",style:"margin:0;color:"+ccolor});tt.textContent="Inscritos — "+c.name;top.appendChild(tt);
   var tb=el("div",{cls:"row2"});
-  tb.appendChild(btn(ST.event&&ST.event.active?"ba bsm":"bg2 bsm",ST.event&&ST.event.active?"📣 Evento activo":"📣 Crear evento",function(){UI_STATE.eventModalMode="cur";UI_STATE.showEvent=true;render();}));
+  if(editable)tb.appendChild(btn(ST.event&&ST.event.active?"ba bsm":"bg2 bsm",ST.event&&ST.event.active?"📣 Evento activo":"📣 Crear evento",function(){UI_STATE.eventModalMode="cur";UI_STATE.showEvent=true;render();}));
+  else tb.appendChild(btn("bgn bsm","📊 Resumen final",function(){UI_STATE.showEventSummary=true;render();}));
   if(isOwner())tb.appendChild(btn("bg2 bsm","📅 Eventos",function(){UI_STATE.showEventsHub=true;render();}));
-  tb.appendChild(btn("bg2 bsm","⚙ Config",function(){UI_STATE.showSetup=true;render();}));
+  if(editable)tb.appendChild(btn("bg2 bsm","⚙ Config",function(){UI_STATE.showSetup=true;render();}));
   tb.appendChild(btn("bg2 bsm","💾 Respaldo",function(){UI_STATE.showBackup=true;render();}));
   top.appendChild(tb);rc.appendChild(top);
-  var code=el("div",{cls:"banner info",style:"display:flex;justify-content:space-between;align-items:center;gap:8px"});code.innerHTML='<span>Código de jueces '+(ST.judgesEnabled?"":"<b style='color:var(--rd)'>(desactivado)</b>")+'<br><span class="sub">Cámbialo en ⚙ Config</span></span><span class="code-box">'+escH(ST.judgeCode)+'</span>';rc.appendChild(code);
+  var code=el("div",{cls:"banner info",style:"display:flex;justify-content:space-between;align-items:center;gap:8px"});code.innerHTML='<span>Código de jueces '+(fin?"(bloqueado por evento finalizado)":(ST.judgesEnabled?"":"<b style='color:var(--rd)'>(desactivado)</b>"))+'<br><span class="sub">'+(fin?'Modo solo lectura':'Cámbialo en ⚙ Config')+'</span></span><span class="code-box">'+escH(ST.judgeCode)+'</span>';rc.appendChild(code);
   var gp=FOTOS&&FOTOS.group&&FOTOS.group.dataUrl;
-  var gbx=el("div",{cls:"photo-box",style:"margin-bottom:10px"});
-  if(gp){
-    var gth=el("img",{cls:"photo-thumb",src:gp,alt:"Foto oficial del torneo"});
-    gth.addEventListener("click",function(){openImgModal("Foto oficial · "+roomDisplayTitle(ROOM_ID),"foto-torneo-"+ROOM_ID+".jpg",gp);});
-    gbx.appendChild(gth);
+  if(gp||editable){
+    var gbx=el("div",{cls:"photo-box",style:"margin-bottom:10px"});
+    if(gp){
+      var gth=el("img",{cls:"photo-thumb",src:gp,alt:"Foto oficial del torneo"});
+      gth.addEventListener("click",function(){openImgModal("Foto oficial · "+roomDisplayTitle(ROOM_ID),"foto-torneo-"+ROOM_ID+".jpg",gp);});
+      gbx.appendChild(gth);
+    }
+    var gpt=el("div",{style:"flex:1;min-width:140px;font-size:11px;color:var(--mu);line-height:1.35"});
+    gpt.innerHTML='<b style="color:var(--tx)">📸 FOTO GRUPAL DE PARTICIPANTES</b><br>'+(gp?"Visible en el torneo y en el resumen oficial.":"Toma o sube la foto de todos los participantes del torneo.");
+    gbx.appendChild(gpt);
+    if(editable){
+      var gpb=el("div",{cls:"row2"});
+      gpb.appendChild(btn("bg2 bsm","📷 Tomar",function(){pickPhoto(true,saveGroupPhoto);}));
+      gpb.appendChild(btn("bg2 bsm","🖼 Subir",function(){pickPhoto(false,saveGroupPhoto);}));
+      if(gp)gpb.appendChild(btn("bd2 bsm","🗑",clearGroupPhoto));
+      gbx.appendChild(gpb);
+    }
+    rc.appendChild(gbx);
   }
-  var gpt=el("div",{style:"flex:1;min-width:140px;font-size:11px;color:var(--mu);line-height:1.35"});
-  gpt.innerHTML='<b style="color:var(--tx)">📸 FOTO GRUPAL DE PARTICIPANTES</b><br>'+(gp?"Visible en el torneo y lista para compartir o usar como fondo de respaldo.":"Toma o sube la foto de todos los participantes del torneo.");
-  gbx.appendChild(gpt);
-  var gpb=el("div",{cls:"row2"});
-  gpb.appendChild(btn("bg2 bsm","📷 Tomar",function(){pickPhoto(true,saveGroupPhoto);}));
-  gpb.appendChild(btn("bg2 bsm","🖼 Subir",function(){pickPhoto(false,saveGroupPhoto);}));
-  if(gp)gpb.appendChild(btn("bd2 bsm","🗑",clearGroupPhoto));
-  gbx.appendChild(gpb);rc.appendChild(gbx);
   var pendingLocked=eventRegistrationsFor(ST,c.id).filter(function(r){return!r.imported;});
-  if(locked&&pendingLocked.length){
+  if((locked||fin)&&pendingLocked.length&&editable){
     var plb=el("div",{cls:"banner warn"});
     plb.innerHTML='<b>'+pendingLocked.length+' inscripción(es) en línea llegaron después de crear los grupos:</b> '+pendingLocked.map(function(r){return escH(r.name)+' (N'+r.level+')';}).join(', ');
     var plr=el("div",{cls:"row2"});
     plr.appendChild(btn("bg2 bsm","Descartar avisos",function(){doDismissEventReg(pendingLocked.map(function(r){return r.id;}));}));
     plb.appendChild(plr);rc.appendChild(plb);
   }
-  if(locked){
+  if(fin){
+    var flb=el("div",{cls:"banner warn",style:"margin-bottom:0"});flb.textContent="Este evento está finalizado y bloqueado en solo lectura. Nadie puede agregar jugadores, cambiar niveles ni modificar partidos.";rc.appendChild(flb);
+  }else if(locked){
     var lb=el("div",{cls:"banner warn",style:"margin-bottom:0"});lb.textContent=c.knockout&&c.knockout.direct?"Esta categoría ya tiene un cuadro de eliminación. Para cambiar jugadores usa «Deshacer cuadro» (se pierden los resultados de esta categoría).":"Esta categoría ya tiene grupos. Puedes editar nombre/WhatsApp (✎), enviar cuadro individual (📲) o retirar jugadores. Para agregar o quitar inscritos usa «Deshacer grupos».";rc.appendChild(lb);
   }else{
     var col=el("div",{cls:"col2"});
@@ -2527,38 +2771,51 @@ function viewRegister(main,c,ccolor){
     var ptt=el("div",{cls:"ct",style:"margin:0"});ptt.textContent=players.length+" jugador"+(players.length>1?"es":"");pt.appendChild(ptt);if(c.matches.length)pt.appendChild(btn("bwa bsm","💬 Envíos WA",function(){UI_STATE.showWaDispatch=true;render();}));pc.appendChild(pt);
     var cross={};ST.categories.forEach(function(x,i){if(i===ACTIVEC)return;x.players.forEach(function(p){(cross[normName(p.name)]=cross[normName(p.name)]||[]).push(x.name);});});
     players.forEach(function(p){
-      var pr=el("div",{cls:"pr"}),lb2=el("div",{cls:"lb2",style:locked?"":"cursor:pointer",title:locked?"Nivel":"Cambiar nivel"});lb2.textContent=p.level;if(!locked)lb2.addEventListener("click",function(){askPrompt({title:"Nivel de "+p.name,label:"Nivel de 1 (principiante) a 10 (experto)",value:String(p.level),okText:"Guardar",onOk:function(v){var n=parseInt(v,10);if(!(n>=1&&n<=10))return"Escribe un número de 1 a 10.";doSetLevel(p.id,n);return true;}});});pr.appendChild(lb2);
+      var pr=el("div",{cls:"pr"}),lb2=el("div",{cls:"lb2",style:(locked||!editable)?"":"cursor:pointer",title:(locked||!editable)?"Nivel":"Cambiar nivel"});lb2.textContent=p.level;if(!locked&&editable)lb2.addEventListener("click",function(){askPrompt({title:"Nivel de "+p.name,label:"Nivel de 1 (principiante) a 10 (experto)",value:String(p.level),okText:"Guardar",onOk:function(v){var n=parseInt(v,10);if(!(n>=1&&n<=10))return"Escribe un número de 1 a 10.";doSetLevel(p.id,n);return true;}});});pr.appendChild(lb2);
       var pn=el("div",{cls:"pn"+(p.withdrawn?" wd":"")});pn.textContent=p.name;pr.appendChild(pn);
       if(p.viaEvent){var tev=el("span",{cls:"tag ev"});tev.textContent="Evento";pr.appendChild(tev);}
       if(p.phone){var twa=el("span",{cls:"tag wa",title:"WhatsApp: "+p.phone});twa.textContent="WA";pr.appendChild(twa);}
       if(p.withdrawn){var tg=el("span",{cls:"tag rd"});tg.textContent="retirado";pr.appendChild(tg);}
       var cx=cross[normName(p.name)];if(cx){var tg2=el("span",{cls:"tag",title:"También inscrito en: "+cx.join(", ")});tg2.textContent="+"+cx.length+" cat";pr.appendChild(tg2);}
-      var dots=el("div",{cls:"dots"+(locked?"":" ed")});for(var i=1;i<=10;i++)(function(lv){var d=el("i",{cls:lv<=p.level?"on":""});if(!locked){d.title="Nivel "+lv;d.addEventListener("click",function(){doSetLevel(p.id,lv);});}dots.appendChild(d);})(i);pr.appendChild(dots);
+      var dots=el("div",{cls:"dots"+((locked||!editable)?"":" ed")});for(var i=1;i<=10;i++)(function(lv){var d=el("i",{cls:lv<=p.level?"on":""});if(!locked&&editable){d.title="Nivel "+lv;d.addEventListener("click",function(){doSetLevel(p.id,lv);});}dots.appendChild(d);})(i);pr.appendChild(dots);
       if(c.matches.length){var wb=el("button",{cls:"icon-btn",title:"Ver cuadro individual y enviar por WhatsApp"});wb.textContent="📲";wb.addEventListener("click",function(){openPlayerCard(p,c.id);});pr.appendChild(wb);}
-      var ed=el("button",{cls:"icon-btn",title:"Editar nombre / WhatsApp"});ed.textContent="✎";ed.addEventListener("click",function(){doRenamePlayer(p.id);});pr.appendChild(ed);
-      if(!locked){var del=el("button",{cls:"icon-btn dg",title:"Quitar"});del.textContent="✕";del.addEventListener("click",function(){doRemovePlayer(p.id);});pr.appendChild(del);}
-      else if(!p.withdrawn&&c.groups.length){var wd=el("button",{cls:"icon-btn dg",title:"Retirar del torneo: pierde por W.O. sus partidos pendientes"});wd.textContent="Retirar";wd.addEventListener("click",function(){doWithdrawPlayer(p.id);});pr.appendChild(wd);}
+      if(editable){
+        var ed=el("button",{cls:"icon-btn",title:"Editar nombre / WhatsApp"});ed.textContent="✎";ed.addEventListener("click",function(){doRenamePlayer(p.id);});pr.appendChild(ed);
+        if(!locked){var del=el("button",{cls:"icon-btn dg",title:"Quitar"});del.textContent="✕";del.addEventListener("click",function(){doRemovePlayer(p.id);});pr.appendChild(del);}
+        else if(!p.withdrawn&&c.groups.length){var wd=el("button",{cls:"icon-btn dg",title:"Retirar del torneo: pierde por W.O. sus partidos pendientes"});wd.textContent="Retirar";wd.addEventListener("click",function(){doWithdrawPlayer(p.id);});pr.appendChild(wd);}
+      }
       pc.appendChild(pr);
     });
     pc.appendChild(el("div",{cls:"hr2"}));
     var fr=el("div",{cls:"row2 reg-bar",style:"align-items:flex-end"});
-    var tg3=el("div");tg3.appendChild(lbl("Hora de inicio","margin-top:0"));var ti=el("input",{cls:"inp",type:"time",style:"width:118px",id:"cat-time"});ti.value=c.startTime;ti.addEventListener("change",function(){doSaveCatTime(this.value);});tg3.appendChild(ti);fr.appendChild(tg3);
-    if(!locked){
-      var mg=maxGroupsFor(players.length);if(UI_STATE.nGroups>mg)UI_STATE.nGroups=mg;if(UI_STATE.nGroups<1)UI_STATE.nGroups=1;
-      var gg=el("div");gg.appendChild(lbl("Grupos","margin-top:0"));var go=[];for(var n=1;n<=mg;n++){var per=Math.floor(players.length/n),ex=players.length%n;go.push({v:n,t:n+" ("+(ex?per+"–"+(per+1):per)+" c/u)"});}
-      var gs=selectEl("grp-sel",go,UI_STATE.nGroups);gs.removeAttribute("data-keep");gs.style.width="128px";gs.addEventListener("change",function(){UI_STATE.nGroups=Number(this.value);});gg.appendChild(gs);fr.appendChild(gg);
-      var cg=btn("bo","Crear grupos →",doCreateGroups);cg.disabled=players.length<2;fr.appendChild(cg);
-      var dk=btn("bgd","Eliminación directa →",doDirectKO);dk.disabled=players.length<2;fr.appendChild(dk);
-    }else{
-      fr.appendChild(btn("bg2",c.knockout&&c.knockout.direct&&!c.groups.length?"↺ Deshacer cuadro":"↺ Deshacer grupos",doUndoGroups));
+    var tg3=el("div");tg3.appendChild(lbl("Hora de inicio","margin-top:0"));var ti=el("input",{cls:"inp",type:"time",style:"width:118px",id:"cat-time"});ti.value=c.startTime;ti.disabled=!editable;if(editable)ti.addEventListener("change",function(){doSaveCatTime(this.value);});tg3.appendChild(ti);fr.appendChild(tg3);
+    if(editable){
+      if(!locked){
+        var mg=maxGroupsFor(players.length);if(UI_STATE.nGroups>mg)UI_STATE.nGroups=mg;if(UI_STATE.nGroups<1)UI_STATE.nGroups=1;
+        var gg=el("div");gg.appendChild(lbl("Grupos","margin-top:0"));var go=[];for(var n=1;n<=mg;n++){var per=Math.floor(players.length/n),ex=players.length%n;go.push({v:n,t:n+" ("+(ex?per+"–"+(per+1):per)+" c/u)"});}
+        var gs=selectEl("grp-sel",go,UI_STATE.nGroups);gs.removeAttribute("data-keep");gs.style.width="128px";gs.addEventListener("change",function(){UI_STATE.nGroups=Number(this.value);});gg.appendChild(gs);fr.appendChild(gg);
+        var cg=btn("bo","Crear grupos →",doCreateGroups);cg.disabled=players.length<2;fr.appendChild(cg);
+        var dk=btn("bgd","Eliminación directa →",doDirectKO);dk.disabled=players.length<2;fr.appendChild(dk);
+      }else{
+        fr.appendChild(btn("bg2",c.knockout&&c.knockout.direct&&!c.groups.length?"↺ Deshacer cuadro":"↺ Deshacer grupos",doUndoGroups));
+      }
     }
     pc.appendChild(fr);
-    if(!locked&&players.length>=2){var hint=el("div",{cls:"sub",style:"margin-top:8px;line-height:1.4"});hint.textContent="Recomendado: grupos de 3 a 5 jugadores. Los grupos se equilibran por nivel y los horarios evitan cruces entre categorías y canchas.";pc.appendChild(hint);}
+    if(editable&&!locked&&players.length>=2){var hint=el("div",{cls:"sub",style:"margin-top:8px;line-height:1.4"});hint.textContent="Recomendado: grupos de 3 a 5 jugadores. Los grupos se equilibran por nivel y los horarios evitan cruces entre categorías y canchas.";pc.appendChild(hint);}
     main.appendChild(pc);
   }
-  var zc=el("div",{cls:"card",style:"border-color:rgba(255,58,58,.3)"}),zr=el("div",{cls:"row2",style:"justify-content:space-between"});
-  var zt=el("div");zt.innerHTML='<div class="fbc" style="font-weight:700;letter-spacing:1px">ZONA ADMIN</div><div style="font-size:10px;color:var(--mu)">Antes de reiniciar se guarda una copia automática</div>';zr.appendChild(zt);
-  var zb=el("div",{cls:"row2"});zb.appendChild(btn("bd2 bsm","⚠ Reiniciar categoría",doResetCat));zb.appendChild(btn("bd2 bsm","⚠ Reiniciar todo",doResetAll));zr.appendChild(zb);zc.appendChild(zr);main.appendChild(zc);
+  var zc=el("div",{cls:"card",style:"border-color:"+(fin?"rgba(255,208,0,.35)":"rgba(255,58,58,.3)")}),zr=el("div",{cls:"row2",style:"justify-content:space-between"});
+  var zt=el("div");zt.innerHTML='<div class="fbc" style="font-weight:700;letter-spacing:1px">'+(fin?"🔒 EVENTO FINALIZADO (ZONA ADMIN)":"ZONA ADMIN")+'</div><div style="font-size:10px;color:var(--mu)">'+(fin?"Todo quedó bloqueado en solo lectura para proteger resultados y horarios.":"Finaliza el evento para bloquear cambios o reinicia si vas a comenzar otro.")+'</div>';zr.appendChild(zt);
+  var zb=el("div",{cls:"row2"});
+  if(fin){
+    zb.appendChild(btn("bgn bsm","📊 Ver resumen completo",function(){UI_STATE.showEventSummary=true;render();}));
+    if(isOwner())zb.appendChild(btn("bg2 bsm","🔓 Reabrir evento",doReopenEvent));
+  }else{
+    if(hasAnyPlayers()||hasAnyMatches())zb.appendChild(btn("ba bsm","🏁 Finalizar evento",doFinishEvent));
+    zb.appendChild(btn("bd2 bsm","⚠ Reiniciar categoría",doResetCat));
+    zb.appendChild(btn("bd2 bsm","⚠ Reiniciar todo",doResetAll));
+  }
+  zr.appendChild(zb);zc.appendChild(zr);main.appendChild(zc);
 }
 
 // ── VISTA: GRUPOS ─────────────────────────────────────────────
@@ -2633,7 +2890,7 @@ function viewSchedule(main,c,ccolor){
   var pbs=el("div",{cls:"row2"});pbs.appendChild(btn("ba bsm","👤 Mi Cuadro",function(){UI_STATE.showMyBracket=true;UI_STATE.mySearch="";UI_STATE.focusNext="my-search";render();}));pbs.appendChild(btn("bsm pdf-btn","📄 Cronograma",function(){exportReport("schedule");}));pbs.appendChild(btn("bsm pdf-btn","📄 Resultados",function(){exportReport("results");}));pr.appendChild(pbs);card.appendChild(pr);
   renderScheduleResults(resBox,c,ccolor);
   card.appendChild(resBox);
-  if(ADMIN){
+  if(canEdit()){
     var ab=el("div",{style:"margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center"});
     ab.appendChild(btn("bg2 bsm","🔄 Recalcular horarios",function(){UI_STATE.showResched=true;render();}));
     var openCount=c.matches.filter(function(m){return m.status==="pending"||m.status==="waiting"||m.status==="playing";}).length;
@@ -2664,7 +2921,7 @@ function viewStandings(main,c,ccolor){
     main.appendChild(card);
   });
   var gm=c.matches.filter(function(m){return m.phase==="group";}),openG=gm.filter(function(m){return!isClosed(m);}).length;
-  if(ADMIN&&!c.knockout&&gm.length){
+  if(canEdit()&&!c.knockout&&gm.length){
     var w=el("div",{cls:"row2",style:"justify-content:center;gap:8px"});
     if(openG===0)w.appendChild(btn("bgd","🏆 Generar playoffs",function(){UI_STATE.showKO=true;UI_STATE.koErr="";render();}));
     else{
@@ -2703,7 +2960,7 @@ function viewKO(main,c,ccolor){
     });
     scroll.appendChild(stage);card.appendChild(scroll);requestAnimationFrame(function(){drawBracketConnections(stage);});
   }
-  if(ADMIN&&c.knockout){
+  if(canEdit()&&c.knockout){
     var ar=el("div",{cls:"row2",style:"justify-content:center;margin-top:8px"});
     var openKo=c.matches.filter(function(m){return m.phase==="knockout"&&(m.status==="pending"||m.status==="waiting"||m.status==="playing");}).length;
     ar.appendChild(btn("bg2 bsm","🔄 Recalcular horarios",function(){UI_STATE.showResched=true;render();}));
@@ -2711,6 +2968,11 @@ function viewKO(main,c,ccolor){
     ar.appendChild(btn("bsm pdf-btn","📄 PDF Resultados",function(){exportReport("results");}));
     ar.appendChild(btn("bd2 bsm",c.knockout.direct&&!c.groups.length?"↺ Deshacer cuadro":"Eliminar playoffs",c.knockout.direct&&!c.groups.length?doUndoGroups:doDeleteKO));
     card.appendChild(ar);
+  }else if(isEventFinished()&&c.knockout){
+    var ar2=el("div",{cls:"row2",style:"justify-content:center;margin-top:8px"});
+    ar2.appendChild(btn("bgn bsm","🏆 Ver resumen completo",function(){UI_STATE.showEventSummary=true;render();}));
+    ar2.appendChild(btn("bsm pdf-btn","📄 PDF Resumen",function(){exportReport("summary");}));
+    card.appendChild(ar2);
   }
   main.appendChild(card);
 }
@@ -2771,7 +3033,7 @@ function viewGeneral(main){
   }
   var card=el("div",{cls:"card"}),top=el("div",{style:"display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"});
   var t=el("div",{cls:"ct",style:"margin:0"});t.textContent="Tabla general · "+roomDisplayTitle(ROOM_ID);top.appendChild(t);
-  var pr=el("div",{cls:"row2"});pr.appendChild(btn("bsm pdf-btn","📄 Cronograma",function(){exportReport("schedule");}));pr.appendChild(btn("bsm pdf-btn","📄 Resultados",function(){exportReport("results");}));top.appendChild(pr);card.appendChild(top);
+  var pr=el("div",{cls:"row2"});pr.appendChild(btn("ba bsm","📊 Resumen",function(){UI_STATE.showEventSummary=true;render();}));pr.appendChild(btn("bsm pdf-btn","📄 Cronograma",function(){exportReport("schedule");}));pr.appendChild(btn("bsm pdf-btn","📄 Resultados",function(){exportReport("results");}));top.appendChild(pr);card.appendChild(top);
   var resBox=el("div",{id:"gen-results"});
   var si=el("input",{cls:"inp",id:"gen-search",placeholder:"🔎 Buscar jugador (ver pendientes) o categoría…",autocomplete:"off",style:"margin-bottom:8px"});si.value=UI_STATE.search;
   si.addEventListener("input",function(){UI_STATE.search=this.value;renderGeneralResults(resBox);});
@@ -2779,13 +3041,19 @@ function viewGeneral(main){
   var chips=el("div",{cls:"chips",style:"margin-bottom:8px"});[{v:"all",t:"Todos"},{v:"live",t:"En juego"},{v:"pend",t:"Pendientes"},{v:"done",t:"Terminados"}].forEach(function(o){var b=el("button",{cls:"chip"+(UI_STATE.genFilter===o.v?" on":"")});b.textContent=o.t;b.addEventListener("click",function(){UI_STATE.genFilter=o.v;render();});chips.appendChild(b);});card.appendChild(chips);
   renderGeneralResults(resBox);
   card.appendChild(resBox);
-  if(ADMIN){
+  if(canEdit()){
     var openAll=0;ST.categories.forEach(function(c){c.matches.forEach(function(m){if(m.status==="pending"||m.status==="waiting"||m.status==="playing")openAll++;});});
-    if(openAll>0){
+    if(openAll>0||hasAnyPlayers()||hasAnyMatches()){
       var xr=el("div",{cls:"row2",style:"justify-content:center;margin-top:10px"});
-      xr.appendChild(btn("bd2 bsm","⏱ Finalizar todo el torneo por tiempo ("+openAll+" pendientes · 0 pts)",function(){doCloseByTime({phase:"all",allCats:true});}));
+      if(openAll>0)xr.appendChild(btn("bd2 bsm","⏱ Cerrar pendientes por tiempo ("+openAll+")",function(){doCloseByTime({phase:"all",allCats:true});}));
+      xr.appendChild(btn("bgn bsm","🏁 Finalizar evento y generar resumen",doFinishEvent));
       card.appendChild(xr);
     }
+  }else if(isEventFinished()){
+    var frg=el("div",{cls:"row2",style:"justify-content:center;margin-top:10px"});
+    frg.appendChild(btn("bgn bsm","📊 Ver resumen completo",function(){UI_STATE.showEventSummary=true;render();}));
+    frg.appendChild(btn("bsm pdf-btn","📄 PDF Resumen completo",function(){exportReport("summary");}));
+    card.appendChild(frg);
   }
   main.appendChild(card);
 }
@@ -2794,6 +3062,7 @@ function viewGeneral(main){
 // ACCIONES
 // ══════════════════════════════════════════════════════════════
 function writeMatch(updated,okMsg){
+  if(!canScore()){toast("Este evento ya finalizó y está bloqueado.","warn");return false;}
   var f=findMatchById(updated.id);if(!f){toast("No se encontró el partido (¿se reinició la categoría?).","err");return false;}
   var c=f.cat,info={reset:0},nm=c.matches.map(function(m){return m.id===updated.id?updated:m;});
   if(updated.phase==="knockout")nm=progressKO(nm,info);
@@ -2825,23 +3094,23 @@ function doManualWO(id,player){
   askConfirm({title:"W.O. / Retiro",danger:true,okText:"Confirmar W.O.",text:"Se dará el partido por ganado a "+name+" ("+matchCfg(m).needed+" game"+(matchCfg(m).needed>1?"s":"")+" a "+matchCfg(m).pts+"-0).",onOk:function(){UI_STATE.manualMatchId=null;writeMatch(buildWO(m,player,[],matchCfg(m)),"W.O. registrado · gana "+name);}});
 }
 function doClearResult(id){
-  var f=findMatchById(id);if(!f||!ADMIN)return;var m=f.match;
+  var f=findMatchById(id);if(!f||!canEdit())return;var m=f.match;
   askConfirm({title:"Borrar resultado",danger:true,okText:"Borrar",text:"El partido "+m.p1Name+" vs "+m.p2Name+" volverá a quedar pendiente."+(m.phase==="knockout"?"\nLos partidos siguientes del cuadro que dependan de él también se reiniciarán.":""),onOk:function(){
     UI_STATE.manualMatchId=null;writeMatch(Object.assign({},m,{games:[],winner:null,status:"pending",slog:[],scoreMeta:null,ref:null,by:DEVICE_ID,ts:Date.now()}),"Resultado borrado");}});
 }
 function doSaveSched(){
-  var f=findMatchById(UI_STATE.schedMatchId);if(!f||!ADMIN)return;
+  var f=findMatchById(UI_STATE.schedMatchId);if(!f||!canEdit())return;
   var tv=document.getElementById("sched-time"),cv=document.getElementById("sched-court"),fx=document.getElementById("sched-fixed");
   if(!tv||!/^\d{1,2}:\d{2}$/.test(tv.value)){toast("Escribe una hora válida.","warn");return;}
   var upd=Object.assign({},f.match,{startTime:padTime(tv.value),court:clampInt(cv&&cv.value,1,ST.courts,1),fixed:!!(fx&&fx.checked)});
   UI_STATE.schedMatchId=null;writeMatch(upd,"Horario actualizado: "+upd.startTime+" · cancha "+upd.court);
 }
 function doReschedule(fromMin){
-  if(!ADMIN)return;UI_STATE.showResched=false;takeSnapshot("Antes de recalcular horarios");
+  if(!canEdit())return;UI_STATE.showResched=false;takeSnapshot("Antes de recalcular horarios");
   persist(scheduleAll(ST,{fromMin:fromMin}),"Horarios recalculados"+(fromMin!==null?" desde las "+minToTime(fromMin):""));
 }
 function doAddPlayer(){
-  if(!ADMIN)return;var c=cur();if(c.groups.length||c.matches.length)return;
+  if(!canEdit())return;var c=cur();if(c.groups.length||c.matches.length)return;
   var inp=document.getElementById("pname-inp"),name=String(inp?inp.value:UI_STATE.pName).trim().replace(/\s+/g," ").slice(0,40);
   var pinp=document.getElementById("pphone-inp"),phone=cleanPhone(pinp?pinp.value:UI_STATE.pPhone);
   if(!name){toast("Escribe el nombre del jugador.","warn");UI_STATE.focusNext="pname-inp";render();return;}
@@ -2852,7 +3121,7 @@ function doAddPlayer(){
   persist(replaceCat(ST,ACTIVEC,Object.assign({},c,{players:c.players.concat([{id:uid("p"),name:name,level:UI_STATE.pLevel,phone:phone,withdrawn:false}])})));
 }
 function doBulkAdd(){
-  if(!ADMIN)return;var c=cur();if(c.groups.length||c.matches.length)return;var ta=document.getElementById("bulk-inp");if(!ta)return;
+  if(!canEdit())return;var c=cur();if(c.groups.length||c.matches.length)return;var ta=document.getElementById("bulk-inp");if(!ta)return;
   var have={},add=[],skip=0;c.players.forEach(function(p){have[normName(p.name)]=1;});
   ta.value.split(/\r?\n/).forEach(function(line){
     var s=line.trim();if(!s)return;
@@ -2874,14 +3143,14 @@ function doBulkAdd(){
   ta.value="";UI_STATE.bulk=false;
   persist(replaceCat(ST,ACTIVEC,Object.assign({},c,{players:c.players.concat(add)})),add.length+" jugador(es) agregados"+(skip?" · "+skip+" repetido(s) omitido(s)":""));
 }
-function doRemovePlayer(id){if(!ADMIN)return;var c=cur();if(c.groups.length||c.matches.length)return;persist(replaceCat(ST,ACTIVEC,Object.assign({},c,{players:c.players.filter(function(p){return p.id!==id;})})));}
-function doSetLevel(id,lv){if(!ADMIN)return;var c=cur();if(c.groups.length||c.matches.length)return;persist(replaceCat(ST,ACTIVEC,Object.assign({},c,{players:c.players.map(function(p){return p.id===id?Object.assign({},p,{level:lv}):p;})})));}
+function doRemovePlayer(id){if(!canEdit())return;var c=cur();if(c.groups.length||c.matches.length)return;persist(replaceCat(ST,ACTIVEC,Object.assign({},c,{players:c.players.filter(function(p){return p.id!==id;})})));}
+function doSetLevel(id,lv){if(!canEdit())return;var c=cur();if(c.groups.length||c.matches.length)return;persist(replaceCat(ST,ACTIVEC,Object.assign({},c,{players:c.players.map(function(p){return p.id===id?Object.assign({},p,{level:lv}):p;})})));}
 function doRenamePlayer(id){
-  if(!ADMIN)return;var c=cur(),p=c.players.filter(function(x){return x.id===id;})[0];if(!p)return;
+  if(!canEdit())return;var c=cur(),p=c.players.filter(function(x){return x.id===id;})[0];if(!p)return;
   UI_STATE.editPlayer={catId:c.id,playerId:p.id};UI_STATE.focusNext="ep-name";render();
 }
 function doSaveEditPlayer(){
-  if(!ADMIN||!UI_STATE.editPlayer)return;
+  if(!canEdit()||!UI_STATE.editPlayer)return;
   var ep=UI_STATE.editPlayer,ci=catIndexById(ep.catId),c=ci>=0?ST.categories[ci]:null;if(!c){UI_STATE.editPlayer=null;render();return;}
   var ni=document.getElementById("ep-name"),pi=document.getElementById("ep-phone");
   var name=String(ni?ni.value:"").trim().replace(/\s+/g," ").slice(0,40),phone=cleanPhone(pi?pi.value:"");
@@ -2895,7 +3164,7 @@ function doSaveEditPlayer(){
   persist(replaceCat(ST,ci,nc),"Datos del jugador actualizados");
 }
 function doWithdrawPlayer(id){
-  if(!ADMIN)return;var c=cur(),p=c.players.filter(function(x){return x.id===id;})[0];if(!p)return;
+  if(!canEdit())return;var c=cur(),p=c.players.filter(function(x){return x.id===id;})[0];if(!p)return;
   var pend=c.matches.filter(function(m){return(m.p1===id||m.p2===id)&&m.p1&&m.p2&&(m.status==="pending"||m.status==="playing");});
   askConfirm({title:"Retirar jugador",danger:true,okText:"Retirar",text:p.name+" quedará retirado de "+c.name+".\nSus "+pend.length+" partido(s) pendiente(s) se darán por W.O. a su rival. Los resultados ya jugados se conservan.",onOk:function(){
     takeSnapshot("Antes de retirar a "+p.name);var c2=cur(),info={reset:0};
@@ -2905,20 +3174,20 @@ function doWithdrawPlayer(id){
     persist(replaceCat(ST,ACTIVEC,Object.assign({},c2,{players:c2.players.map(wd),groups:c2.groups.map(function(g){return Object.assign({},g,{players:g.players.map(wd)});}),matches:nm})),p.name+" retirado");}});
 }
 function doSaveCatTime(val){
-  if(!ADMIN||!/^\d{1,2}:\d{2}$/.test(val||""))return;var c=cur();
+  if(!canEdit()||!/^\d{1,2}:\d{2}$/.test(val||""))return;var c=cur();
   var ns=replaceCat(ST,ACTIVEC,Object.assign({},c,{startTime:padTime(val)}));
   if(c.matches.length)ns=scheduleAll(ns);
   persist(ns,c.matches.length?"Hora de inicio cambiada y horarios recalculados":"Hora de inicio: "+padTime(val));
 }
 function doCreateGroups(){
-  if(!ADMIN)return;var c=cur(),ps=c.players;if(ps.length<2||c.groups.length||c.matches.length)return;
+  if(!canEdit())return;var c=cur(),ps=c.players;if(ps.length<2||c.groups.length||c.matches.length)return;
   var n=Math.max(1,Math.min(UI_STATE.nGroups,maxGroupsFor(ps.length)));
   takeSnapshot("Antes de crear grupos · "+c.name);
   var g=balanceGroups(ps,n),m=roundRobin(g,c.id),ns=scheduleAll(replaceCat(ST,ACTIVEC,Object.assign({},c,{groups:g,matches:m,knockout:null})));
   VIEW="groups";persist(ns,g.length+" grupo(s) y "+m.length+" partidos creados con horario");
 }
 function doDirectKO(){
-  if(!ADMIN)return;var c=cur();if(c.players.length<2||c.groups.length||c.matches.length)return;
+  if(!canEdit())return;var c=cur();if(c.players.length<2||c.groups.length||c.matches.length)return;
   var n=c.players.length,size=2;while(size<n)size*=2;
   askConfirm({title:"Eliminación directa",okText:"Crear cuadro",text:"Se creará un cuadro de "+size+" para "+n+" jugadores, sembrados por nivel."+(size-n?"\nLos "+(size-n)+" de mayor nivel reciben pase directo a la segunda ronda.":""),onOk:function(){
     var c2=cur();takeSnapshot("Antes de crear cuadro · "+c2.name);
@@ -2927,13 +3196,13 @@ function doDirectKO(){
     VIEW="knockout";persist(ns,"Cuadro de eliminación creado");}});
 }
 function doUndoGroups(){
-  if(!ADMIN)return;var c=cur(),played=c.matches.filter(function(m){return isDone(m)||m.status==="playing";}).length;
+  if(!canEdit())return;var c=cur(),played=c.matches.filter(function(m){return isDone(m)||m.status==="playing";}).length;
   askConfirm({title:c.groups.length?"Deshacer grupos":"Deshacer cuadro",danger:played>0,typed:played?"BORRAR":null,okText:"Deshacer",text:"Se eliminarán los grupos, el cuadro y los "+c.matches.length+" partidos de "+c.name+(played?", incluidos "+played+" con resultado":"")+".\nLos jugadores inscritos se conservan.",onOk:function(){
     var c2=cur();takeSnapshot("Antes de deshacer grupos · "+c2.name);VIEW="register";
     persist(replaceCat(ST,ACTIVEC,Object.assign({},c2,{groups:[],matches:[],knockout:null,players:c2.players.map(function(p){return Object.assign({},p,{withdrawn:false});})})),"Listo: puedes editar los inscritos");}});
 }
 function doBuildKO(){
-  if(!ADMIN)return;var c=cur(),gm=c.matches.filter(function(m){return m.phase==="group";});
+  if(!canEdit())return;var c=cur(),gm=c.matches.filter(function(m){return m.phase==="group";});
   if(!gm.length||gm.some(function(m){return!isClosed(m);})){UI_STATE.koErr="Primero deben terminar o cerrarse por tiempo los partidos de grupos.";render();return;}
   if(c.knockout){UI_STATE.koErr="Esta categoría ya tiene playoffs.";render();return;}
   var minG=Math.min.apply(null,c.groups.map(function(g){return g.players.length;})),nAdv=Math.max(1,Math.min(UI_STATE.nAdv,minG,4)),seeds=qualifiers(c,nAdv);
@@ -2943,13 +3212,13 @@ function doBuildKO(){
   UI_STATE.showKO=false;UI_STATE.koErr="";VIEW="knockout";persist(scheduleAll(replaceCat(ST,ACTIVEC,nc)),"Playoffs generados con horario");
 }
 function doMarkSingleUnplayed(id){
-  var f=findMatchById(id);if(!f||!ADMIN)return;var m=f.match;
+  var f=findMatchById(id);if(!f||!canEdit())return;var m=f.match;
   askConfirm({title:"Cerrar partido sin jugar",danger:true,okText:"Cerrar sin puntos",text:"El partido "+m.p1Name+" vs "+m.p2Name+" quedará como No jugado.\nNingún jugador sumará puntos ni games.",onOk:function(){
     UI_STATE.manualMatchId=null;writeMatch(markUnplayedMatch(m),"Partido cerrado por tiempo (0 pts)");
   }});
 }
 function doCloseByTime(opts){
-  if(!ADMIN)return;
+  if(!canEdit())return;
   opts=opts||{};var phase=opts.phase||"all",allCats=!!opts.allCats,ci=typeof opts.catIndex==="number"?opts.catIndex:ACTIVEC;
   var targets=allCats?ST.categories:[ST.categories[ci]];
   var pendCnt=0,playCnt=0;
@@ -2975,26 +3244,26 @@ function doCloseByTime(opts){
   }});
 }
 function doDeleteKO(){
-  if(!ADMIN)return;var c=cur(),played=c.matches.filter(function(m){return m.phase==="knockout"&&(isDone(m)||m.status==="playing");}).length;
+  if(!canEdit())return;var c=cur(),played=c.matches.filter(function(m){return m.phase==="knockout"&&(isDone(m)||m.status==="playing");}).length;
   askConfirm({title:"Eliminar playoffs",danger:true,typed:played?"BORRAR":null,okText:"Eliminar",text:"Se borrará el cuadro de "+c.name+(played?" con "+played+" partido(s) ya jugados":"")+". La fase de grupos se conserva y podrás generarlo de nuevo.",onOk:function(){
     var c2=cur();takeSnapshot("Antes de eliminar playoffs · "+c2.name);VIEW="standings";
     persist(replaceCat(ST,ACTIVEC,Object.assign({},c2,{knockout:null,matches:c2.matches.filter(function(m){return m.phase!=="knockout";})})),"Playoffs eliminados");}});
 }
 function doResetCat(){
-  if(!ADMIN)return;var c=cur();
+  if(!canEdit())return;var c=cur();
   askConfirm({title:"Reiniciar categoría",danger:true,typed:"BORRAR",okText:"Reiniciar",text:"Se borrarán TODOS los jugadores, grupos, partidos y resultados de "+c.name+".\nSe guardará una copia automática en este dispositivo.",onOk:function(){
     var c2=cur();takeSnapshot("Antes de reiniciar "+c2.name);var d=defaultCategory(c2.id,c2.name);d.color=c2.color;d.startTime=c2.startTime;VIEW="register";
     persist(replaceCat(ST,ACTIVEC,d),c2.name+" reiniciada");}});
 }
 function doResetAll(){
-  if(!ADMIN)return;
+  if(!canEdit())return;
   askConfirm({title:"Reiniciar TODO el torneo",danger:true,typed:"BORRAR",okText:"Reiniciar todo",text:"Se borrarán todas las categorías, jugadores, horarios y resultados.\nSe conservan la configuración (canchas, modalidad, código de jueces).\nSe guardará una copia automática en este dispositivo.",onOk:function(){
     takeSnapshot("Antes de reiniciar todo el torneo");var ns=initState();
     ["courts","scoringMode","pointsPerGame","slotMinutes","restMinutes","judgeCode","judgesEnabled"].forEach(function(k){ns[k]=ST[k];});
     ACTIVEC=0;VIEW="register";replaceAll(ns,"Torneo reiniciado");}});
 }
 function doSaveSetup(){
-  if(!ADMIN)return;
+  if(!canEdit())return;
   function v(id){var e=document.getElementById(id);return e?e.value:null;}
   var code=String(v("cfg-jcode")||"").trim();
   if(code.length<4||code.length>20||/\s/.test(code)){toast("El código de jueces debe tener entre 4 y 20 caracteres, sin espacios.","warn");return;}
@@ -3012,19 +3281,19 @@ function doSaveSetup(){
   if(persist(ns,"Configuración guardada"+(codeChanged?" · código de jueces: "+code:""))&&schedChanged&&hasAnyMatches()){UI_STATE.showResched=true;render();}
 }
 function doAddCategory(){
-  if(!ADMIN)return;if(ST.categories.length>=MAX_CATS){toast("Máximo "+MAX_CATS+" categorías.","warn");return;}
+  if(!canEdit())return;if(ST.categories.length>=MAX_CATS){toast("Máximo "+MAX_CATS+" categorías.","warn");return;}
   var id=nextCatIdIn(ST.categories),d=defaultCategory(id,"Categoría "+String.fromCharCode(65+ST.categories.length));d.color=ST.categories.length%CAT_COLORS.length;
   persist(Object.assign({},ST,{categories:ST.categories.concat([d])}),"Categoría añadida");
 }
 function doDeleteCategory(id){
-  if(!ADMIN)return;var i=catIndexById(id),c=ST.categories[i];if(!c||c.players.length||c.matches.length||ST.categories.length<=1)return;
+  if(!canEdit())return;var i=catIndexById(id),c=ST.categories[i];if(!c||c.players.length||c.matches.length||ST.categories.length<=1)return;
   askConfirm({title:"Eliminar categoría",danger:true,okText:"Eliminar",text:"Se eliminará «"+c.name+"» (está vacía).",onOk:function(){
     var j=catIndexById(id);if(j<0)return;var cats=ST.categories.filter(function(x){return x.id!==id;});if(ACTIVEC>=j&&ACTIVEC>0)ACTIVEC--;
     persist(Object.assign({},ST,{categories:cats}),"Categoría eliminada");}});
 }
 function planEventImports(state){
   var ev=state&&state.event,regs=state&&state.eventRegs||{};
-  if(!ev||!ev.active)return{nextState:state,updates:{},addedCount:0};
+  if(!ev||!ev.active||isEventFinished(state))return{nextState:state,updates:{},addedCount:0};
   var cats=state.categories.map(function(c){return Object.assign({},c,{players:c.players.slice()});});
   var nextRegs=Object.assign({},regs),updates={},touchedCat={},addedCount=0;
   Object.keys(regs).sort(function(a,b){return(regs[a].ts||0)-(regs[b].ts||0);}).forEach(function(k){
@@ -3084,6 +3353,7 @@ function doSaveEvent(){
     },function(e){toast("No se pudo crear el evento: "+((e&&e.message)||e),"err");});
     return;
   }
+  if(!(UI_STATE.eventModalMode==="new"&&isOwner())&&!canEdit()){toast("Este evento ya finalizó y no se puede editar.","warn");return;}
   var catIds=[];
   ST.categories.forEach(function(c){
     var cb=document.getElementById("ev-cat-"+c.id);
@@ -3100,11 +3370,57 @@ function doSaveEvent(){
   setTimeout(syncRoomEventMetaToHub,0);
 }
 function doCloseEvent(){
-  if(!ADMIN||!ST.event)return;
-  askConfirm({title:"Finalizar inscripciones del evento",danger:true,okText:"Finalizar",text:"Se cerrará el formulario público de «"+ST.event.title+"».\nTodos los jugadores ya inscritos se conservan en sus categorías.",onOk:function(){
+  if(!canEdit()||!ST.event)return;
+  askConfirm({title:"Cerrar formulario de inscripciones",danger:true,okText:"Cerrar inscripciones",text:"Se cerrará el formulario público de «"+ST.event.title+"».\nLos jugadores ya inscritos se conservan y el torneo puede continuar.",onOk:function(){
     UI_STATE.showEvent=false;
-    persist(Object.assign({},ST,{event:null,eventRegs:{}}),"Inscripciones finalizadas");
+    persist(Object.assign({},ST,{event:Object.assign({},ST.event,{open:false})}),"Inscripciones cerradas");
     setTimeout(syncRoomEventMetaToHub,0);
+  }});
+}
+function countOpenMatches(st){
+  var s=st||ST,open=0,play=0;if(!s||!s.categories)return{open:0,playing:0};
+  s.categories.forEach(function(c){(c.matches||[]).forEach(function(m){
+    if(m.status==="bye"||m.status==="empty")return;
+    if(m.status==="pending"||m.status==="waiting")open++;
+    else if(m.status==="playing")play++;
+  });});
+  return{open:open+play,playing:play};
+}
+function finalizeEventState(state,byName){
+  var st=normalizeState(clean(state),false),closedTotal=0;
+  var cats=st.categories.map(function(c){
+    var res=closeMatchesInCat(c,{phase:"all",includePlaying:true});
+    closedTotal+=res.closedCount;return res.cat;
+  });
+  var nextEv=st.event?Object.assign({},st.event,{open:false}):null;
+  var fin={at:Date.now(),by:String(byName||"Admin").trim().slice(0,40),closedMatches:closedTotal};
+  return Object.assign({},st,{categories:cats,event:nextEv,finalized:fin});
+}
+function doFinishEvent(){
+  if(!ADMIN||!ST||isEventFinished())return;
+  var oc=countOpenMatches(ST),evTitle=roomDisplayTitle(ROOM_ID);
+  var msg="Al finalizar «"+evTitle+"»:\n• Todo quedará bloqueado en modo solo lectura (nadie podrá modificar resultados, horarios, jugadores ni fotos).\n• Se cerrarán las inscripciones en línea y se generará el resumen completo del evento.";
+  if(oc.open>0)msg="Aún hay "+oc.open+" partido(s) sin terminar"+(oc.playing?" ("+oc.playing+" en juego)":"")+": se cerrarán automáticamente como «No jugado» (0 puntos).\n\n"+msg;
+  askConfirm({title:"Finalizar evento definitivamente",danger:true,okText:"🏁 Finalizar evento",text:msg,onOk:function(){
+    if(!ST||isEventFinished())return;
+    takeSnapshot("Antes de finalizar evento");
+    var next=finalizeEventState(ST,roleName());
+    ["showSetup","showKO","showResched","showEvent","showEventsHub","showCreators"].forEach(function(k){UI_STATE[k]=false;});
+    ["manualMatchId","schedMatchId","editPlayer"].forEach(function(k){UI_STATE[k]=null;});
+    if(persist(next,"Evento finalizado y bloqueado",{bypassLock:true})){
+      UI_STATE.showEventSummary=true;
+      rerender();
+      setTimeout(syncRoomEventMetaToHub,0);
+    }
+  }});
+}
+function doReopenEvent(){
+  if(!isOwner()||!isEventFinished())return;
+  askConfirm({title:"Reabrir evento finalizado",danger:true,typed:"REABRIR",okText:"Reabrir evento",text:"Solo el dueño puede desbloquear un evento finalizado.\nSe habilitarán de nuevo las ediciones de partidos, horarios y jugadores (las inscripciones en línea siguen cerradas salvo que las abras en Gestionar evento).",onOk:function(){
+    takeSnapshot("Antes de reabrir evento");
+    if(persist(Object.assign({},ST,{finalized:null}),"Evento reabierto por el dueño",{bypassLock:true})){
+      setTimeout(syncRoomEventMetaToHub,0);
+    }
   }});
 }
 function doDeleteEventRoom(roomId){
@@ -3161,12 +3477,13 @@ function doDeleteCreator(cid){
   }});
 }
 function doDismissEventReg(ids){
-  if(!ADMIN||!canWrite())return;
+  if(!canEdit()||!canWrite())return;
   var next=Object.assign({},ST.eventRegs);
   ids.forEach(function(id){if(next[id])next[id]=Object.assign({},next[id],{dismissed:true});});
   persist(Object.assign({},ST,{eventRegs:next}),"Avisos descartados");
 }
 function doSelfRegister(){
+  if(isEventFinished(ST)){UI_STATE.eRegErr="Este evento ya finalizó.";render();return;}
   var ev=ST&&ST.event;
   if(!ev||!ev.active||!ev.open){UI_STATE.eRegErr="Las inscripciones están cerradas.";render();return;}
   if(!DB||!FB_OK||!LOADED||FROM_CACHE||!CONNECTED){UI_STATE.eRegErr="Necesitas conexión a internet para enviar tu inscripción en línea.";render();return;}
@@ -3382,7 +3699,7 @@ function scheduleReport(){
       rows:rows.map(function(r,i){var t=r.time||"--",nb=t!==prev;if(nb){band=!band;prev=t;}
         return{bar:r.color,band:band,sep:nb&&i>0,cells:[{t:t,b:true,s:13},"C"+r.court,{t:r.cat,dot:r.color},r.ko>=0?{t:r.phase,b:true,fill:PDF_YE}:r.phase,r.match,r.score?(r.unplayed?{t:r.score,fill:PDF_YE}:{t:r.score,b:true,fill:PDF_GREEN}):null]};})}]};
 }
-function resultsReport(){
+function resultsReport(silent){
   var sections=[];
   ST.categories.forEach(function(c,ci){
     if(!c.matches.length)return;var first=true,col=catColor(c,ci);
@@ -3395,12 +3712,38 @@ function resultsReport(){
         rows.push({fill:ri===last?PDF_YE:null,cells:[{t:m.roundName||"",b:true},(m.p1Name||"Por definir")+"  vs  "+(m.p2Name||(m.status==="bye"?"-":"Por definir")),resCell,isResolved(m)?{t:winnerName(m)||"",b:true}:""]});});});
       var ch=champion(c);sections.push({color:col,heading:first?c.name:null,sub:"Playoffs",champ:ch?{name:ch.name,runner:ch.runner||""}:null,rh:9.5,cols:[{t:"RONDA",w:27},{t:"PARTIDO",w:79},{t:"RESULTADO",w:40},{t:"GANADOR",w:40}],rows:rows});first=false;}
   });
-  if(!sections.length){toast("Aún no hay resultados para exportar.","warn");return null;}
+  if(!sections.length){if(!silent)toast("Aún no hay resultados para exportar.","warn");return null;}
   return{title:"TORNEOS SQUASH POPAYÁN",kind:"CLASIFICACIÓN Y RESULTADOS · "+roomDisplayTitle(ROOM_ID).toUpperCase(),sub:"Generado el "+reportDate(),orient:"portrait",file:"resultados-torneos-squash-popayan.pdf",
     legend:"PJ jugados · PG ganados · PP perdidos · GG/GP games ganados/perdidos · PR/PC puntos a favor/en contra · DIF diferencia de puntos (partidos no jugados suman 0)",sections:sections};
 }
+function summaryReport(){
+  var sum=buildEventSummary(ST),t=sum.totals;
+  if(!sum.categories.length){toast("Aún no hay jugadores o partidos para resumir.","warn");return null;}
+  var ovRows=sum.categories.map(function(cs){
+    var chTxt=cs.champion?cs.champion.name:(cs.groups.length&&cs.groups[0].standings[0]?("G1: "+cs.groups[0].standings[0].name):"-");
+    var subTxt=cs.champion?(cs.champion.runner?(cs.champion.runner+(cs.champion.final&&cs.champion.final.games.length?" ("+matchScoreText(cs.champion.final)+")":"")):"-")
+      :(cs.groups.length>1&&cs.groups[1].standings[0]?("G2: "+cs.groups[1].standings[0].name):"-");
+    return{bar:cs.color,cells:[{t:cs.cat.name,dot:cs.color,b:true},cs.playersCount,cs.played+"/"+cs.totalMatches,{t:chTxt,b:true,fill:cs.champion?PDF_YE:null},subTxt]};
+  });
+  var sections=[{color:PDF_BLUE,heading:"RESUMEN GENERAL Y CUADRO DE HONOR",sub:sum.finished&&sum.finalized?("Evento finalizado el "+fmtDate(sum.finalized.at)+(sum.finalized.by?" por "+sum.finalized.by:"")):"Estado actual del torneo",rh:9.5,
+    cols:[{t:"CATEGORÍA",w:44},{t:"JUG.",w:14},{t:"PART.",w:20},{t:"CAMPEÓN / LÍDER",w:58},{t:"SUBCAMPEÓN / FINAL",w:50}],
+    rows:ovRows}];
+  var res=resultsReport(true);
+  if(res&&res.sections)sections=sections.concat(res.sections);
+  var schRows=collectScheduleRows();
+  if(schRows.length){
+    sections.push({color:PDF_OR,heading:"CRONOGRAMA Y MARCADORES",sub:schRows.length+" partidos registrados",rh:8.8,
+      cols:[{t:"HORA",w:15},{t:"C",w:9},{t:"CATEGORÍA",w:34},{t:"FASE",w:24},{t:"PARTIDO",w:66},{t:"MARCADOR",w:38}],
+      rows:schRows.map(function(r,i){
+        return{bar:r.color,band:i%2===1,cells:[{t:r.time||"--",b:true},"C"+r.court,{t:r.cat,dot:r.color},r.phase,r.match,r.score?(r.unplayed?{t:r.score,fill:PDF_YE}:{t:r.score,b:true,fill:PDF_GREEN}):"Pendiente"]};
+      })});
+  }
+  return{title:"TORNEOS SQUASH POPAYÁN",kind:(sum.finished?"RESUMEN FINAL · ":"RESUMEN · ")+sum.title.toUpperCase(),sub:"Generado el "+reportDate(),orient:"portrait",file:"resumen-evento-torneos-squash-popayan.pdf",
+    info:t.playersCount+" jugadores · "+t.playedMatches+"/"+t.totalMatches+" partidos · "+t.totalGames+" games · "+t.totalPoints+" puntos",
+    legend:"PJ jugados · PG ganados · PP perdidos · GG/GP games ganados/perdidos · DIF diferencia de puntos (partidos cerrados por tiempo suman 0)",sections:sections};
+}
 function exportReport(kind){
-  var rep=kind==="results"?resultsReport():scheduleReport();if(!rep)return;
+  var rep=kind==="summary"?summaryReport():(kind==="results"?resultsReport():scheduleReport());if(!rep)return;
   if(window.jspdf&&window.jspdf.jsPDF){try{makePdf(rep);toast("PDF descargado","ok");return;}catch(e){console.error(e);}}
   printReport(rep);
 }
@@ -3524,6 +3867,11 @@ function onDbValue(snap){
   DB_EMPTY=!raw||!toArr(raw.categories).some(isObj);
   LOADED=true;FROM_CACHE=false;
   ST=normalizeState(raw,true);
+  if(isEventFinished(ST)){
+    if(SC.match&&SC.editing){SC.editing=false;SC.locked=false;stopWake();}
+    ["showSetup","showKO","showResched"].forEach(function(k){UI_STATE[k]=false;});
+    ["manualMatchId","schedMatchId","editPlayer"].forEach(function(k){UI_STATE[k]=null;});
+  }
   validateRoles();
   if(ADMIN){syncPendingEventRegs();if(HUB_LOADED)syncRoomEventMetaToHub();}
   maybeHandleUrlEvent();
@@ -3557,7 +3905,7 @@ function closeTopOverlay(){
   if(UI_STATE.confirm){closeConfirm();return true;}
   if(UI_STATE.prompt){UI_STATE.prompt=null;rerender();return true;}
   if(UI_STATE.imgPreview){UI_STATE.imgPreview=null;render();return true;}
-  var keys=["playerCard","editPlayer","manualMatchId","schedMatchId"],flags=["showKO","showResched","showBackup","showSetup","showEvent","showEventsHub","showCreators","showMyBracket","showWaDispatch","showEventReg","showAdmin","showJudge"],hit=false;
+  var keys=["playerCard","editPlayer","manualMatchId","schedMatchId"],flags=["showKO","showResched","showBackup","showSetup","showEvent","showEventsHub","showCreators","showMyBracket","showWaDispatch","showEventSummary","showEventReg","showAdmin","showJudge"],hit=false;
   keys.forEach(function(k){if(!hit&&UI_STATE[k]){UI_STATE[k]=null;hit=true;}});flags.forEach(function(k){if(!hit&&UI_STATE[k]){UI_STATE[k]=false;hit=true;}});
   if(hit){render();return true;}
   return false;

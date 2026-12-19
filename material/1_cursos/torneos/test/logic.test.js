@@ -401,4 +401,51 @@ test("collectUniqueEventPlayers y hasAnyPlayers consolidan jugadores y registros
   assert.strictEqual(carlos.imported, false);
   assert.strictEqual(carlos.catNames[0], "Primera");
 });
+
+test("finalizeEventState bloquea edición, cierra pendientes y arma resumen completo", () => {
+  const st = {
+    courts: 2, scoringMode: "bo3", pointsPerGame: 11, slotMinutes: 30, restMinutes: 15,
+    judgeCode: "juez2026", judgesEnabled: true,
+    event: { id: "ev-fin", title: "Copa Clausura", date: "Sab 20 Dic", place: "Club", open: true, active: true, catIds: [0] },
+    eventRegs: { "r-late": { id: "r-late", eventId: "ev-fin", catId: 0, name: "Tardío", level: 5, imported: false } },
+    categories: [{
+      id: 0, name: "Abierta", color: 0, startTime: "08:00",
+      players: [{ id: "p1", name: "Ana", level: 8 }, { id: "p2", name: "Luis", level: 7 }, { id: "p3", name: "Sara", level: 6 }],
+      groups: [{ id: 1, players: [{ id: "p1", name: "Ana", level: 8 }, { id: "p2", name: "Luis", level: 7 }, { id: "p3", name: "Sara", level: 6 }] }],
+      matches: [
+        { id: "m1", catId: 0, phase: "group", groupId: 1, p1: "p1", p2: "p2", p1Name: "Ana", p2Name: "Luis", status: "done", winner: "p1", games: [{ s1: 11, s2: 6, winner: 1 }, { s1: 11, s2: 8, winner: 1 }] },
+        { id: "m2", catId: 0, phase: "group", groupId: 1, p1: "p1", p2: "p3", p1Name: "Ana", p2Name: "Sara", status: "pending", games: [], winner: null },
+        { id: "m3", catId: 0, phase: "group", groupId: 1, p1: "p2", p2: "p3", p1Name: "Luis", p2Name: "Sara", status: "playing", games: [{ s1: 7, s2: 4, winner: null }], winner: null },
+        { id: "ko1", catId: 0, phase: "knockout", koRound: 0, koSlot: 0, roundName: "Final", p1: "p1", p2: "p2", p1Name: "Ana", p2Name: "Luis", status: "done", winner: "p1", games: [{ s1: 11, s2: 9, winner: 1 }, { s1: 11, s2: 5, winner: 1 }] }
+      ],
+      knockout: { roundNames: ["Final"], nAdv: 2, direct: false }
+    }]
+  };
+  assert.strictEqual(T.isEventFinished(st), false);
+  const fin = T.finalizeEventState(st, "Dueño");
+  assert.strictEqual(T.isEventFinished(fin), true);
+  assert.strictEqual(fin.finalized.by, "Dueño");
+  assert.strictEqual(fin.finalized.closedMatches, 2);
+  assert.strictEqual(fin.event.open, false);
+  assert.strictEqual(fin.event.title, "Copa Clausura");
+  assert.strictEqual(fin.categories[0].matches.find(m => m.id === "m2").status, "unplayed");
+  assert.strictEqual(fin.categories[0].matches.find(m => m.id === "m3").status, "unplayed");
+  assert.strictEqual(fin.categories[0].matches.find(m => m.id === "m1").status, "done");
+  assert.strictEqual(T.planEventImports(fin).addedCount, 0, "No importa registros tras finalizar");
+  const sum = T.buildEventSummary(fin, "Copa Clausura");
+  assert.strictEqual(sum.finished, true);
+  assert.strictEqual(sum.totals.playersCount, 4); // 3 en categoría + 1 reg no importado
+  assert.strictEqual(sum.totals.totalMatches, 4);
+  assert.strictEqual(sum.totals.playedMatches, 2);
+  assert.strictEqual(sum.totals.unplayedMatches, 2);
+  assert.strictEqual(sum.totals.pendingMatches, 0);
+  assert.strictEqual(sum.totals.totalGames, 4);
+  assert.strictEqual(sum.totals.totalPoints, (11 + 6 + 11 + 8) + (11 + 9 + 11 + 5));
+  assert.strictEqual(sum.categories[0].champion.name, "Ana");
+  assert.strictEqual(sum.categories[0].champion.runner, "Luis");
+  const txt = T.eventSummaryText(sum);
+  assert.ok(txt.includes("RESUMEN FINAL"));
+  assert.ok(txt.includes("Copa Clausura"));
+  assert.ok(txt.includes("Ana"));
+});
 console.log("\n" + n + " pruebas OK");
