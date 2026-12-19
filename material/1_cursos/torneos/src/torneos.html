@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="Torneos Squash"/>
 <link rel="apple-touch-icon" href="/torneos-squash/apple-touch-icon.png"/>
-<title>Torneos Squash Popayán by ManuSquash · v16.0</title>
+<title>Torneos Squash Popayán by ManuSquash · v16.1</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -18,7 +18,7 @@ html,body{height:100%;overflow-x:hidden}
 body{background:var(--bg);color:var(--tx);font-family:'Barlow',sans-serif;-webkit-tap-highlight-color:transparent}
 .app{min-height:100vh;display:flex;flex-direction:column}
 .hdr{background:linear-gradient(135deg,#0a1520,#0f1e30);border-bottom:1px solid var(--bd);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:90;flex-wrap:wrap;gap:6px;box-shadow:0 4px 20px rgba(0,0,0,.6)}
-.logo-t{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:2px;color:var(--ac)}
+.logo-t{font-family:'Bebas Neue',sans-serif;font-size:clamp(14px,4.1vw,17px);letter-spacing:1.8px;color:var(--ac)}
 .logo-t span{color:var(--a2)}
 .logo-s{font-size:9px;color:var(--mu);letter-spacing:1.5px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase}
 .nav{display:flex;gap:4px;flex-wrap:wrap}
@@ -377,7 +377,14 @@ html,body{
   flex-shrink:0;
 }
 .toasts{
-  bottom:max(18px, calc(12px + env(safe-area-inset-bottom)));
+  top:max(10px, env(safe-area-inset-top));
+  bottom:auto;
+}
+@media(max-width:700px){
+  .ovl{padding:max(10px, env(safe-area-inset-top)) 8px max(12px, env(safe-area-inset-bottom))}
+  .modal{width:100%!important;max-width:480px;max-height:90dvh;overscroll-behavior:contain;padding:13px 12px}
+  .player-sum .btn{width:100%}
+  .ev-bar{padding:6px 10px;gap:6px}
 }
 
 /* Pantalla del Juez / Marcador en vivo (.sapp) para móviles */
@@ -468,6 +475,11 @@ body:has(.ovl) .pg-top-bar,
 .photo-thumb{width:72px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--bd);cursor:pointer;flex-shrink:0;background:#080c12}
 .preview-img{width:100%;max-height:66vh;object-fit:contain;border-radius:8px;border:1px solid var(--bd);background:#05080d;display:block;margin:8px auto}
 .mini-psa{border-color:var(--pu);color:var(--pu);background:rgba(192,132,252,.08)}
+.my-banner{border:1.5px solid rgba(0,230,118,.6);background:linear-gradient(135deg,rgba(0,230,118,.12),rgba(0,207,255,.08));border-radius:10px;padding:11px 13px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.my-row{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;transition:border-color .15s}
+.my-row:hover{border-color:var(--ac)}
+.wa-row{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.wa-row.sent{border-color:rgba(0,230,118,.35);background:rgba(0,230,118,.04)}
 </style>
 </head>
 <body>
@@ -483,7 +495,7 @@ body:has(.ovl) .pg-top-bar,
 var FB={apiKey:"AIzaSyD98yDnsc9WmkFCCT8y2rlR3_g0ceWNq4Q",databaseURL:"https://squashpopayan-65e33-default-rtdb.firebaseio.com",projectId:"squashpopayan-65e33"};
 var PRIMARY_ROOM_ID="principal",PRIMARY_DB_PATH="torneo_v12",HUB_PATH="torneo_v12_hub",FOTO_ROOT_PATH="torneo_v12_fotos";
 var DB_PATH=PRIMARY_DB_PATH; // conserva el torneo principal en línea sin pérdida de datos
-var APP_VERSION="v16.0";
+var APP_VERSION="v16.1";
 var PUBLIC_EVENT_URL="https://www.physicsailab.com/material/1_cursos/torneos/dist/torneos-squash-popayan-v15.html";
 var LOGO="__LOGO__";
 var PDF_LOGO="__PDF_LOGO__";
@@ -1138,7 +1150,7 @@ function attachRoomListeners(roomId,dbPath){
     if(tok!==ROOM_TOKEN)return;
     var v=snap&&snap.val();
     FOTOS={group:isObj(v)&&isObj(v.group)?v.group:null,matches:isObj(v)&&isObj(v.matches)?v.matches:{}};
-    if(SC.match)renderScore();else if(!isTypingNow())render();else PENDING_REMOTE_RENDER=true;
+    if(SC.match)renderScore();else if(!isTypingNow())render();else deferRemoteRender();
   };
   FOTO_REF.on("value",FOTO_LISTENER,function(e){console.error(e);});
 }
@@ -1236,12 +1248,29 @@ function el(tag,props,children){
 function btn(cls,txt,fn,title){var b=el("button",{cls:"btn "+cls});b.textContent=txt;if(title)b.title=title;if(fn)b.addEventListener("click",fn);return b;}
 function toast(msg,type){
   var box=document.getElementById("toasts");if(!box)return;var t=document.createElement("div");t.className="toast "+(type||"");t.textContent=msg;box.appendChild(t);
-  while(box.children.length>4)box.removeChild(box.firstChild);
-  setTimeout(function(){t.style.transition="opacity .3s";t.style.opacity="0";setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},320);},type==="err"?5500:3300);
+  while(box.children.length>2)box.removeChild(box.firstChild);
+  setTimeout(function(){t.style.transition="opacity .3s";t.style.opacity="0";setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},320);},type==="err"?5000:2500);
 }
-function rerender(){PENDING_REMOTE_RENDER=false;if(SC.match)renderScore();else render();}
-function isTypingNow(){var a=document.activeElement;return!!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=="checkbox"&&a.type!=="radio");}
-var PENDING_REMOTE_RENDER=false;
+var PENDING_REMOTE_RENDER=false,LAST_INPUT_TS=0,DEFER_TIMER=null,IN_RESTORE=false;
+function markInputActive(){LAST_INPUT_TS=Date.now();}
+["input","keydown","compositionstart","compositionupdate"].forEach(function(ev){document.addEventListener(ev,function(e){if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))markInputActive();},true);});
+document.addEventListener("focusin",function(e){if(!IN_RESTORE&&e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))markInputActive();},true);
+function rerender(){PENDING_REMOTE_RENDER=false;if(DEFER_TIMER){clearTimeout(DEFER_TIMER);DEFER_TIMER=null;}if(SC.match)renderScore();else render();}
+function deferRemoteRender(){
+  PENDING_REMOTE_RENDER=true;
+  if(DEFER_TIMER)return;
+  DEFER_TIMER=setTimeout(function(){
+    DEFER_TIMER=null;
+    if(PENDING_REMOTE_RENDER&&!isTypingNow())rerender();
+    else if(PENDING_REMOTE_RENDER)deferRemoteRender();
+  },700);
+}
+function isTypingNow(){
+  var a=document.activeElement;
+  if(!a||!/^(INPUT|TEXTAREA)$/.test(a.tagName)||a.type==="checkbox"||a.type==="radio")return false;
+  if(a.value&&a.value.length>0)return true;
+  return Date.now()-LAST_INPUT_TS<2000;
+}
 function swapRoot(root,node){if(root.replaceChildren)root.replaceChildren(node);else{root.innerHTML="";root.appendChild(node);}}
 var LAST_VIEW_KEY="";
 function snapshotForm(){
@@ -1256,7 +1285,7 @@ function restoreForm(s,viewKey){
   document.querySelectorAll("[data-scroll]").forEach(function(e){var v=s.scroll[e.getAttribute("data-scroll")];if(v){e.scrollLeft=v[0];e.scrollTop=v[1];}});
   if(viewKey!==undefined){if(viewKey===LAST_VIEW_KEY)window.scrollTo(0,s.y);else window.scrollTo(0,0);LAST_VIEW_KEY=viewKey;}
   var fid=UI_STATE.focusNext||s.focus;UI_STATE.focusNext=null;
-  if(fid){var f=document.getElementById(fid);if(f){try{f.focus({preventScroll:true});}catch(e){f.focus();}if(s.sel&&fid===s.focus)try{f.setSelectionRange(s.sel[0],s.sel[1]);}catch(e){}}}
+  if(fid){var f=document.getElementById(fid);if(f){IN_RESTORE=true;try{f.focus({preventScroll:true});}catch(e){f.focus();}IN_RESTORE=false;if(s.sel&&fid===s.focus)try{f.setSelectionRange(s.sel[0],s.sel[1]);}catch(e){}}}
   syncConfirmBtn();
 }
 function overlay(cls,onClose){var o=el("div",{cls:"ovl "+(cls||"")});o.addEventListener("click",function(e){if(e.target===o)onClose();});return o;}
@@ -1512,7 +1541,7 @@ function scoreZone(player,score,color,tappable,mWin){
 // ══════════════════════════════════════════════════════════════
 // VISTA PRINCIPAL
 // ══════════════════════════════════════════════════════════════
-var UI_STATE={nGroups:2,nAdv:2,gFilter:"all",schedSearch:"",pName:"",pPhone:"",pLevel:5,showAdmin:false,showJudge:false,showKO:false,showSetup:false,showBackup:false,showResched:false,showEvent:false,showEventsHub:false,showCreators:false,eventModalMode:"cur",editCreatorId:null,showEventReg:false,adminErr:"",judgeErr:"",koErr:"",manualMatchId:null,manualErr:"",schedMatchId:null,editPlayer:null,playerCard:null,imgPreview:null,confirm:null,prompt:null,promptErr:"",search:"",genFilter:"all",bulk:false,focusNext:null,eRegCatId:null,eRegName:"",eRegPhone:"",eRegLevel:5,eRegErr:"",eRegDone:null,eRegBusy:false,showManualGuide:false};
+var UI_STATE={nGroups:2,nAdv:2,gFilter:"all",schedSearch:"",pName:"",pPhone:"",pLevel:5,showAdmin:false,showJudge:false,showKO:false,showSetup:false,showBackup:false,showResched:false,showEvent:false,showEventsHub:false,showCreators:false,showMyBracket:false,showWaDispatch:false,mySearch:"",waSearch:"",waFilter:"all",hideMyBanner:false,eventModalMode:"cur",editCreatorId:null,showEventReg:false,adminErr:"",judgeErr:"",koErr:"",manualMatchId:null,manualErr:"",schedMatchId:null,editPlayer:null,playerCard:null,imgPreview:null,confirm:null,prompt:null,promptErr:"",search:"",genFilter:"all",bulk:false,focusNext:null,eRegCatId:null,eRegName:"",eRegPhone:"",eRegLevel:5,eRegErr:"",eRegDone:null,eRegBusy:false,showManualGuide:false};
 
 function render(){
   if(SC.match){renderScore();return;}
@@ -1567,18 +1596,67 @@ function renderHeader(app,c){
   else{roleBar.appendChild(btn("bg2 bsm","⚖ Juez",function(){UI_STATE.showJudge=true;UI_STATE.judgeErr="";UI_STATE.focusNext="judge-pin";render();}));roleBar.appendChild(btn("bg2 bsm","Admin",function(){UI_STATE.showAdmin=true;UI_STATE.adminErr="";UI_STATE.focusNext="admin-pin";render();}));}
   hdr.appendChild(roleBar);app.appendChild(hdr);
 }
+function hasAnyPlayers(s){var st=s||ST;if(!st)return false;return st.categories.some(function(c){return c.players&&c.players.length>0;})||eventRegistrationsFor(st).some(function(r){return!r.imported;});}
+function collectUniqueEventPlayers(state){
+  var st=state||ST,map={},list=[];if(!st)return list;
+  st.categories.forEach(function(c){
+    (c.players||[]).forEach(function(p){
+      var nn=normName(p.name);if(!nn)return;
+      if(!map[nn]){
+        var ms=collectPlayerMatches(p.name,null,st),pend=ms.filter(function(x){return x.m.status==="pending"||x.m.status==="waiting"||x.m.status==="playing";});
+        map[nn]={id:p.id,name:p.name,level:p.level,phone:p.phone||"",catId:c.id,catNames:[c.name],cats:[c],matches:ms,pending:pend,nextMatch:pend[0]||ms[0]||null,imported:true};
+        list.push(map[nn]);
+      }else{
+        if(!map[nn].phone&&p.phone)map[nn].phone=p.phone;
+        if(map[nn].catNames.indexOf(c.name)<0){map[nn].catNames.push(c.name);map[nn].cats.push(c);}
+      }
+    });
+  });
+  eventRegistrationsFor(st).forEach(function(r){
+    if(r.imported)return;
+    var nn=normName(r.name);if(!nn||map[nn])return;
+    var c=st.categories.filter(function(x){return x.id===r.catId;})[0]||st.categories[0];
+    map[nn]={id:r.id,name:r.name,level:r.level,phone:r.phone||"",catId:c?c.id:0,catNames:[c?c.name:""],cats:c?[c]:[],matches:[],pending:[],nextMatch:null,imported:false};
+    list.push(map[nn]);
+  });
+  list.sort(function(a,b){return String(a.name).localeCompare(String(b.name));});
+  return list;
+}
+function myPlayerKey(){return"tsp_my_player_"+ROOM_ID;}
+function saveMyPlayerProfile(name,catId){
+  var cleanN=String(name||"").trim().slice(0,40);if(!cleanN)return;
+  lsSet(myPlayerKey(),JSON.stringify({name:cleanN,catId:catId===undefined?null:catId,ts:Date.now()}));
+  UI_STATE.hideMyBanner=false;
+}
+function clearMyPlayerProfile(){lsDel(myPlayerKey());}
+function getMySavedPlayer(){
+  if(!ST)return null;
+  try{
+    var d=JSON.parse(lsGet(myPlayerKey())||"null");
+    if(!d||!d.name)return null;
+    var all=collectUniqueEventPlayers(ST),nn=normName(d.name);
+    for(var i=0;i<all.length;i++)if(normName(all[i].name)===nn)return all[i];
+    return{id:"",name:d.name,level:5,phone:"",catId:d.catId||0,catNames:[],cats:[],matches:[],pending:[],nextMatch:null,imported:false};
+  }catch(e){return null;}
+}
+function waSentKey(){return"tsp_wa_sent_"+ROOM_ID;}
+function getWaSentMap(){try{var o=JSON.parse(lsGet(waSentKey())||"{}");return isObj(o)?o:{};}catch(e){return{};}}
+function markWaSent(name){var nn=normName(name);if(!nn)return;var m=getWaSentMap();m[nn]=Date.now();lsSet(waSentKey(),JSON.stringify(m));}
+function resetWaSent(){lsDel(waSentKey());}
 function renderEventBar(app){
-  var evs=hubEventsList(),gp=FOTOS&&FOTOS.group&&FOTOS.group.dataUrl;
-  if(evs.length<=1&&!OWNER&&!CREATOR_ID&&!gp)return;
+  var evs=hubEventsList(),gp=FOTOS&&FOTOS.group&&FOTOS.group.dataUrl,anyP=hasAnyPlayers(),anyM=hasAnyMatches();
+  if(evs.length<=1&&!OWNER&&!CREATOR_ID&&!gp&&!anyP)return;
   var bar=el("div",{cls:"ev-bar"}),left=el("div",{cls:"row2",style:"gap:6px;flex:1;min-width:0"});
   var sw=el("button",{cls:"ev-switch",type:"button"});
-  sw.innerHTML='<b>EVENTO</b> <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px">'+escH(roomDisplayTitle(ROOM_ID))+'</span> <span style="color:var(--ac)">'+(evs.length>1?"("+evs.length+") ▾":"▾")+'</span>';
+  sw.innerHTML='<b>EVENTO</b> <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px">'+escH(roomDisplayTitle(ROOM_ID))+'</span> <span style="color:var(--ac)">'+(evs.length>1?"("+evs.length+") ▾":"▾")+'</span>';
   sw.addEventListener("click",function(){UI_STATE.showEventsHub=true;render();});
   left.appendChild(sw);
   if(CREATOR_ID&&!ADMIN){var ro=el("span",{cls:"tag rd"});ro.textContent="Solo lectura";left.appendChild(ro);}
   bar.appendChild(left);
   var right=el("div",{cls:"row2",style:"gap:5px"});
-  if(gp)right.appendChild(btn("bg2 bsm","📸 Foto torneo",function(){openImgModal("Participantes · "+roomDisplayTitle(ROOM_ID),"foto-torneo-"+ROOM_ID+".jpg",gp);}));
+  if(anyP)right.appendChild(btn("ba bsm","👤 Mi Cuadro",function(){UI_STATE.showMyBracket=true;UI_STATE.mySearch="";UI_STATE.focusNext="my-search";render();}));
+  if(ADMIN&&anyM)right.appendChild(btn("bwa bsm","💬 Envíos WA",function(){UI_STATE.showWaDispatch=true;render();}));
+  if(gp)right.appendChild(btn("bg2 bsm","📸 Foto",function(){openImgModal("Participantes · "+roomDisplayTitle(ROOM_ID),"foto-torneo-"+ROOM_ID+".jpg",gp);}));
   if(OWNER){
     right.appendChild(btn("ba bsm","+ Nuevo evento",function(){UI_STATE.eventModalMode="new";UI_STATE.showEvent=true;render();}));
     right.appendChild(btn("bg2 bsm","👥 Creadores",function(){UI_STATE.editCreatorId=null;UI_STATE.showCreators=true;render();}));
@@ -1607,9 +1685,27 @@ function renderBanners(main){
     ec.appendChild(left);
     var acts=el("div",{cls:"row2"});
     if(ev.open&&openCats.length)acts.appendChild(btn("ba bsm","✍ Inscribirme",function(){openEventRegModal();}));
-    if(ADMIN)acts.appendChild(btn("bg2 bsm","📣 Gestionar evento",function(){UI_STATE.showEvent=true;render();}));
+    if(ADMIN)acts.appendChild(btn("bg2 bsm","📣 Gestionar evento",function(){UI_STATE.eventModalMode="cur";UI_STATE.showEvent=true;render();}));
     ec.appendChild(acts);
     main.appendChild(ec);
+  }
+  var my=getMySavedPlayer();
+  if(my&&!UI_STATE.hideMyBanner&&!ADMIN){
+    var mb=el("div",{cls:"my-banner"}),mLeft=el("div",{style:"flex:1;min-width:190px"});
+    if(my.matches.length){
+      var nm=my.nextMatch,nextTxt=nm&&nm.m?((nm.m.startTime||"Sin hora")+" · Cancha "+(nm.m.court||1)+" vs "+((normName(nm.m.p1Name)===normName(my.name)?nm.m.p2Name:nm.m.p1Name)||"Por definir")):"";
+      mLeft.innerHTML='<div class="fbc" style="font-size:15px;font-weight:700;color:var(--gn);letter-spacing:.6px">🎾 ¡Hola '+escH(my.name)+'! Tus horarios ya están listos</div>'
+        +'<div style="font-size:11px;color:var(--tx);margin-top:2px">'+(my.pending.length?my.pending.length+' partido(s) pendiente(s) · Próximo: <b>'+escH(nextTxt)+'</b>':'Todos tus partidos cerrados ('+my.matches.length+' en total)')+'</div>';
+    }else{
+      mLeft.innerHTML='<div class="fbc" style="font-size:14px;font-weight:700;color:var(--ac)">✅ Inscrito como '+escH(my.name)+'</div>'
+        +'<div style="font-size:11px;color:var(--mu);margin-top:2px">En cuanto el organizador cree los grupos y horarios verás aquí el aviso para descargar tu cuadro.</div>';
+    }
+    mb.appendChild(mLeft);
+    var mActs=el("div",{cls:"row2"});
+    if(my.matches.length)mActs.appendChild(btn("bgn bsm","👤 Ver / Descargar mi cuadro",function(){openPlayerCard(my,my.catId);}));
+    mActs.appendChild(btn("bg2 bsm","Cambiar",function(){clearMyPlayerProfile();UI_STATE.showMyBracket=true;UI_STATE.mySearch="";render();}));
+    mActs.appendChild(btn("bg2 bsm","✕",function(){UI_STATE.hideMyBanner=true;render();}));
+    mb.appendChild(mActs);main.appendChild(mb);
   }
 }
 
@@ -1625,6 +1721,8 @@ function renderModals(main,c,ccolor){
   if(UI_STATE.showJudge)main.appendChild(modalJudge());
   if(UI_STATE.showEventsHub)main.appendChild(modalEventsHub());
   if(UI_STATE.showCreators&&isOwner())main.appendChild(modalCreators());
+  if(UI_STATE.showMyBracket)main.appendChild(modalMyBracket());
+  if(UI_STATE.showWaDispatch&&ADMIN)main.appendChild(modalWhatsAppDispatch());
   if(UI_STATE.showSetup&&ADMIN)main.appendChild(modalSetup());
   if(UI_STATE.showBackup&&ADMIN)main.appendChild(modalBackup());
   if(UI_STATE.showResched&&ADMIN)main.appendChild(modalResched());
@@ -1883,8 +1981,10 @@ function modalEventReg(){
     var closed=el("div",{cls:"banner warn"});
     closed.textContent=!ev||!ev.active?"Este evento ya finalizó o no está activo en este momento.":(!ev.open?"Las inscripciones para este evento están cerradas.":"Todas las categorías de este evento ya cerraron inscripciones.");
     card.appendChild(closed);
-    card.appendChild(btn("ba","Ver torneo",function(){UI_STATE.showEventReg=false;render();}));
-    o.appendChild(card);return o;
+    var cr=el("div",{cls:"row2"});
+    if(hasAnyPlayers())cr.appendChild(btn("bgn","👤 Ver mi cuadro / partidos",function(){UI_STATE.showEventReg=false;UI_STATE.showMyBracket=true;render();}));
+    cr.appendChild(btn("ba","Ver torneo",function(){UI_STATE.showEventReg=false;render();}));
+    card.appendChild(cr);o.appendChild(card);return o;
   }
   if(!openCats.some(function(x){return x.id===UI_STATE.eRegCatId;}))UI_STATE.eRegCatId=openCats[0].id;
   var selCat=openCats.filter(function(x){return x.id===UI_STATE.eRegCatId;})[0]||openCats[0];
@@ -1893,7 +1993,8 @@ function modalEventReg(){
     var okBox=el("div",{cls:"win-banner",style:"border-color:var(--gn);margin-bottom:10px"});
     okBox.innerHTML='<div class="fbc" style="font-size:11px;letter-spacing:2px;color:var(--gn)">✅ INSCRIPCIÓN CONFIRMADA</div>'
       +'<div class="win-name" style="color:var(--tx);font-size:26px;margin:4px 0">'+escH(dn.name)+'</div>'
-      +'<div style="font-size:13px;color:var(--ac)">'+escH(dCat?dCat.name:"")+' · Nivel '+dn.level+'/10 ('+escH(dInfo.title)+')</div>';
+      +'<div style="font-size:13px;color:var(--ac)">'+escH(dCat?dCat.name:"")+' · Nivel '+dn.level+'/10 ('+escH(dInfo.title)+')</div>'
+      +'<div style="font-size:11px;color:var(--mu);margin-top:6px">Guardamos tu perfil en este dispositivo para avisarte cuando publiquen los horarios.</div>';
     card.appendChild(okBox);
     var rr=el("div",{cls:"row2"});
     var bAnother=btn("bg2","+ Inscribir otra persona",function(){UI_STATE.eRegDone=null;UI_STATE.eRegName="";UI_STATE.eRegPhone="";UI_STATE.eRegErr="";UI_STATE.focusNext="ereg-name";render();});bAnother.style.flex="1";
@@ -2084,7 +2185,8 @@ function modalEditPlayer(){
   var ep=UI_STATE.editPlayer;if(!ep)return null;
   var ci=catIndexById(ep.catId),c=ci>=0?ST.categories[ci]:null,p=c&&c.players.filter(function(x){return x.id===ep.playerId;})[0];
   if(!p){UI_STATE.editPlayer=null;return null;}
-  var o=overlay("",function(){UI_STATE.editPlayer=null;render();}),card=el("div",{cls:"card modal",style:"width:min(380px,95vw)"});
+  function closeEdit(){var ret=!!(UI_STATE.editPlayer&&UI_STATE.editPlayer.returnWa);UI_STATE.editPlayer=null;if(ret)UI_STATE.showWaDispatch=true;render();}
+  var o=overlay("",closeEdit),card=el("div",{cls:"card modal",style:"width:min(380px,95vw)"});
   var t=el("div",{cls:"ct"});t.textContent="✎ Datos del jugador";card.appendChild(t);
   card.appendChild(lbl("Nombre completo","margin-top:0"));
   var ni=el("input",{cls:"inp",id:"ep-name","data-keep":"1",maxlength:"40",autocapitalize:"words"});ni.value=p.name||"";card.appendChild(ni);
@@ -2092,15 +2194,15 @@ function modalEditPlayer(){
   var pi=el("input",{cls:"inp",type:"tel",inputmode:"tel",id:"ep-phone","data-keep":"1",maxlength:"22",placeholder:"Ej: 310 555 1234"});pi.value=p.phone||"";card.appendChild(pi);
   [ni,pi].forEach(function(inp){inp.addEventListener("keydown",function(e){if(e.key==="Enter")doSaveEditPlayer();});});
   var r=el("div",{cls:"row2",style:"justify-content:flex-end;margin-top:12px"});
-  r.appendChild(btn("bg2","Cancelar",function(){UI_STATE.editPlayer=null;render();}));
+  r.appendChild(btn("bg2","Cancelar",closeEdit));
   r.appendChild(btn("ba","Guardar",doSaveEditPlayer));
   card.appendChild(r);o.appendChild(card);return o;
 }
-function collectPlayerMatches(playerName,catId){
-  var nn=normName(playerName),out=[];
-  ST.categories.forEach(function(c,ci){
+function collectPlayerMatches(playerName,catId,state){
+  var nn=normName(playerName),out=[],st=state||ST;if(!st||!st.categories)return out;
+  st.categories.forEach(function(c,ci){
     if(catId!==undefined&&catId!==null&&c.id!==catId)return;
-    c.matches.forEach(function(m){
+    (c.matches||[]).forEach(function(m){
       if(m.status==="bye"||m.status==="empty")return;
       if(normName(m.p1Name)===nn||normName(m.p2Name)===nn)out.push({m:m,c:c,ci:ci});
     });
@@ -2155,12 +2257,21 @@ function modalPlayerSchedule(){
   top.appendChild(btn("bg2 bsm","✕",function(){UI_STATE.playerCard=null;render();}));
   card.appendChild(top);
   var sub=el("div",{style:"font-size:12px;color:var(--mu);margin-bottom:10px;line-height:1.45"});
-  sub.innerHTML='<b style="color:var(--ac)">'+escH(c?c.name:"")+'</b> · Nivel '+p.level+' · <b>'+pend.length+'</b> pendiente(s) de '+items.length+' partido(s)'+(p.phone?'<br>📱 WhatsApp: <b style="color:#25d366">'+escH(p.phone)+'</b>':'<br><span style="color:var(--mu)">Sin teléfono registrado (puedes copiar o elegir contacto en WhatsApp)</span>');
+  sub.innerHTML='<b style="color:var(--ac)">'+escH(c?c.name:"")+'</b> · Nivel '+p.level+' · <b>'+pend.length+'</b> pendiente(s) de '+items.length+' partido(s)'+(p.phone?'<br>📱 WhatsApp: <b style="color:#25d366">'+escH(p.phone)+'</b>':'<br><span style="color:var(--mu)">Sin teléfono registrado</span>');
   card.appendChild(sub);
-  if(ADMIN&&c){
-    var eb=btn("bg2 bsm",p.phone?"✎ Editar nombre / WhatsApp":"+ Agregar WhatsApp",function(){UI_STATE.playerCard=null;UI_STATE.editPlayer={catId:c.id,playerId:p.id};UI_STATE.focusNext="ep-phone";render();});
-    eb.style.marginBottom="10px";card.appendChild(eb);
+  var savedMe=getMySavedPlayer(),isMe=savedMe&&normName(savedMe.name)===normName(p.name);
+  var quickRow=el("div",{cls:"row2",style:"margin-bottom:10px"});
+  if(!ADMIN){
+    quickRow.appendChild(btn(isMe?"bgn bsm":"bg2 bsm",isMe?"★ Guardado como mi jugador":"☆ Recordar como mi jugador aquí",function(){
+      if(isMe){clearMyPlayerProfile();toast("Perfil borrado de este celular");}
+      else{saveMyPlayerProfile(p.name,c?c.id:null);toast("Listo: este celular recordará a "+p.name,"ok");}
+      render();
+    }));
   }
+  if(ADMIN&&c){
+    quickRow.appendChild(btn("bg2 bsm",p.phone?"✎ Editar nombre / WhatsApp":"+ Agregar WhatsApp",function(){UI_STATE.playerCard=null;UI_STATE.editPlayer={catId:c.id,playerId:p.id};UI_STATE.focusNext="ep-phone";render();}));
+  }
+  if(quickRow.childNodes.length)card.appendChild(quickRow);
   if(!items.length){
     var em=el("div",{style:"text-align:center;padding:16px;color:var(--mu);font-size:12px"});em.textContent="Todavía no tiene partidos asignados.";card.appendChild(em);
   }else{
@@ -2177,10 +2288,99 @@ function modalPlayerSchedule(){
     });
   }
   var acts=el("div",{cls:"row2",style:"margin-top:12px"});
-  var bw=btn("bwa","💬 Enviar por WhatsApp",function(){openPlayerWhatsApp(p,c);});bw.style.flex="1";acts.appendChild(bw);
-  acts.appendChild(btn("ba","🖼 Cuadro PNG",function(){exportPlayerScheduleCard(p,c);}));
-  acts.appendChild(btn("bg2 bsm","📋 Copiar",function(){copyText(playerScheduleText(p,c),"Cuadro copiado");} ));
+  if(!ADMIN){
+    var bp=btn("bgn","🖼 Descargar mi cuadro (PNG)",function(){exportPlayerScheduleCard(p,c);});bp.style.flex="2";acts.appendChild(bp);
+    var bwa=btn("bwa","💬 WhatsApp",function(){openPlayerWhatsApp(Object.assign({},p,{phone:""}),c);});acts.appendChild(bwa);
+    acts.appendChild(btn("bg2 bsm","📋 Copiar",function(){copyText(playerScheduleText(p,c),"Cuadro copiado");} ));
+  }else{
+    var bw=btn("bwa","💬 Enviar por WhatsApp",function(){markWaSent(p.name);openPlayerWhatsApp(p,c);render();});bw.style.flex="1";acts.appendChild(bw);
+    acts.appendChild(btn("ba","🖼 Cuadro PNG",function(){exportPlayerScheduleCard(p,c);}));
+    acts.appendChild(btn("bg2 bsm","📋 Copiar",function(){copyText(playerScheduleText(p,c),"Cuadro copiado");} ));
+  }
   card.appendChild(acts);o.appendChild(card);return o;
+}
+function renderMyBracketList(box){
+  if(!box)return;box.innerHTML="";
+  var q=normName(UI_STATE.mySearch),all=collectUniqueEventPlayers(ST);
+  var list=q?all.filter(function(p){return normName(p.name).indexOf(q)>=0||p.catNames.some(function(n){return normName(n).indexOf(q)>=0;});}):all;
+  if(!list.length){var e=el("div",{style:"text-align:center;padding:18px;color:var(--mu);font-size:13px"});e.textContent=all.length?"No se encontró ningún jugador con ese nombre.":"Aún no hay jugadores inscritos en este evento.";box.appendChild(e);return;}
+  list.forEach(function(p){
+    var row=el("div",{cls:"my-row"}),left=el("div",{style:"min-width:0;flex:1"});
+    var nm=p.nextMatch&&p.nextMatch.m,nxTxt=nm?((nm.startTime||"Sin hora")+" · C"+(nm.court||1)+" vs "+((normName(nm.p1Name)===normName(p.name)?nm.p2Name:nm.p1Name)||"Por definir")):"";
+    left.innerHTML='<div style="font-weight:700;font-size:14px;color:var(--tx)">'+escH(p.name)+'</div>'
+      +'<div class="sub">'+escH(p.catNames.join(" · "))+(p.matches.length?' · <b>'+p.pending.length+'</b> pendiente(s)'+(nxTxt?' · Próx: '+escH(nxTxt):''):' · En espera de horarios')+'</div>';
+    row.appendChild(left);
+    var rb=el("span",{cls:"fbc",style:"color:var(--ac);font-size:11px;font-weight:700;flex-shrink:0"});rb.textContent="VER CUADRO ▶";
+    row.appendChild(rb);
+    row.addEventListener("click",function(){UI_STATE.showMyBracket=false;if(!ADMIN)saveMyPlayerProfile(p.name,p.catId);openPlayerCard(p,p.catId);});
+    box.appendChild(row);
+  });
+}
+function modalMyBracket(){
+  var o=overlay("",function(){UI_STATE.showMyBracket=false;render();}),card=el("div",{cls:"card modal",style:"width:min(460px,96vw)","data-scroll":"mybracket"});
+  var top=el("div",{style:"display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"});
+  var t=el("div",{cls:"ct",style:"margin:0"});t.textContent="👤 Mi Cuadro y Horarios";top.appendChild(t);
+  top.appendChild(btn("bg2 bsm","✕",function(){UI_STATE.showMyBracket=false;render();}));
+  card.appendChild(top);
+  var d=el("div",{style:"font-size:12px;color:var(--mu);margin-bottom:8px;line-height:1.4"});
+  d.textContent="Busca o toca tu nombre para ver tus partidos pendientes y descargar tu cuadro individual en PNG.";card.appendChild(d);
+  var listBox=el("div",{cls:"ev-list",id:"my-list"});
+  var si=el("input",{cls:"inp",id:"my-search",placeholder:"🔎 Escribe tu nombre…",autocomplete:"off",style:"margin-bottom:8px"});si.value=UI_STATE.mySearch||"";
+  si.addEventListener("input",function(){UI_STATE.mySearch=this.value;renderMyBracketList(listBox);});
+  card.appendChild(si);
+  renderMyBracketList(listBox);
+  card.appendChild(listBox);o.appendChild(card);return o;
+}
+function renderWaDispatchList(box,cntEl){
+  if(!box)return;box.innerHTML="";
+  var sentMap=getWaSentMap(),all=collectUniqueEventPlayers(ST),q=normName(UI_STATE.waSearch),wf=UI_STATE.waFilter||"all";
+  var withPhone=all.filter(function(p){return!!waDigits(p.phone);}).length,sentCnt=all.filter(function(p){return!!sentMap[normName(p.name)];}).length;
+  if(cntEl)cntEl.textContent=sentCnt+"/"+all.length+" enviados · "+withPhone+" con WhatsApp";
+  var list=all.filter(function(p){
+    if(q&&normName(p.name).indexOf(q)<0&&p.catNames.some(function(n){return normName(n).indexOf(q)>=0;})===false)return false;
+    var hasW=!!waDigits(p.phone),isS=!!sentMap[normName(p.name)];
+    if(wf==="todo"&&isS)return false;
+    if(wf==="phone"&&!hasW)return false;
+    return true;
+  });
+  if(!list.length){var e=el("div",{style:"text-align:center;padding:18px;color:var(--mu);font-size:13px"});e.textContent="No hay jugadores con este filtro.";box.appendChild(e);return;}
+  list.forEach(function(p){
+    var isS=!!sentMap[normName(p.name)],hasW=!!waDigits(p.phone),cat=p.cats[0]||ST.categories[0];
+    var row=el("div",{cls:"wa-row"+(isS?" sent":"")}),info=el("div",{style:"flex:1;min-width:155px"});
+    info.innerHTML='<div style="font-weight:700;font-size:13px;color:var(--tx)">'+escH(p.name)+(isS?' <span class="tag q">✓ Enviado</span>':'')+'</div>'
+      +'<div class="sub">'+escH(p.catNames.join(", "))+' · '+p.matches.length+' partido(s)<br>'+(hasW?'<span style="color:#25d366">📱 '+escH(p.phone)+'</span>':'<span style="color:var(--mu)">Sin WhatsApp registrado</span>')+'</div>';
+    row.appendChild(info);
+    var acts=el("div",{cls:"row2",style:"gap:5px"});
+    var bSend=btn(isS?"bg2 bsm":"bwa bsm",isS?"✓ Reenviar":"💬 Enviar",function(){markWaSent(p.name);openPlayerWhatsApp(p,cat);renderWaDispatchList(box,cntEl);});
+    acts.appendChild(bSend);
+    acts.appendChild(btn("ba bsm","🖼 PNG",function(){exportPlayerScheduleCard(p,cat);}));
+    acts.appendChild(btn("bg2 bsm","✎",function(){UI_STATE.showWaDispatch=false;UI_STATE.editPlayer={catId:p.catId,playerId:p.id,returnWa:true};UI_STATE.focusNext="ep-phone";render();}));
+    row.appendChild(acts);box.appendChild(row);
+  });
+}
+function modalWhatsAppDispatch(){
+  var o=overlay("",function(){UI_STATE.showWaDispatch=false;render();}),card=el("div",{cls:"card modal",style:"width:min(490px,96vw)","data-scroll":"wadisp"});
+  var top=el("div",{style:"display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px"});
+  var t=el("div",{cls:"ct",style:"margin:0"});t.textContent="💬 Envío rápido por WhatsApp";top.appendChild(t);
+  top.appendChild(btn("bg2 bsm","✕",function(){UI_STATE.showWaDispatch=false;render();}));
+  card.appendChild(top);
+  var cntEl=el("div",{cls:"sub",style:"margin-bottom:8px"});card.appendChild(cntEl);
+  var listBox=el("div",{cls:"ev-list",id:"wa-list"});
+  var si=el("input",{cls:"inp",id:"wa-search",placeholder:"🔎 Filtrar jugador…",autocomplete:"off",style:"margin-bottom:8px"});si.value=UI_STATE.waSearch||"";
+  si.addEventListener("input",function(){UI_STATE.waSearch=this.value;renderWaDispatchList(listBox,cntEl);});
+  card.appendChild(si);
+  var chips=el("div",{cls:"chips",style:"margin-bottom:8px"});
+  [{v:"all",t:"Todos"},{v:"todo",t:"Por enviar"},{v:"phone",t:"Con WhatsApp"}].forEach(function(ch){
+    var b=el("button",{cls:"chip"+(UI_STATE.waFilter===ch.v?" on":"")});b.textContent=ch.t;
+    b.addEventListener("click",function(){UI_STATE.waFilter=ch.v;render();});chips.appendChild(b);
+  });
+  card.appendChild(chips);
+  renderWaDispatchList(listBox,cntEl);
+  card.appendChild(listBox);
+  var ft=el("div",{cls:"row2",style:"justify-content:space-between;margin-top:12px"});
+  ft.appendChild(btn("bg2 bsm","↺ Reiniciar marcas",function(){resetWaSent();render();toast("Marcas de envío reiniciadas","ok");}));
+  ft.appendChild(btn("bg2","Cerrar",function(){UI_STATE.showWaDispatch=false;render();}));
+  card.appendChild(ft);o.appendChild(card);return o;
 }
 function modalImgPreview(){
   var ip=UI_STATE.imgPreview;if(!ip)return null;
@@ -2324,7 +2524,7 @@ function viewRegister(main,c,ccolor){
   main.appendChild(rc);
   if(players.length){
     var pc=el("div",{cls:"card"}),pt=el("div",{cls:"row2",style:"justify-content:space-between;margin-bottom:8px"});
-    var ptt=el("div",{cls:"ct",style:"margin:0"});ptt.textContent=players.length+" jugador"+(players.length>1?"es":"");pt.appendChild(ptt);pc.appendChild(pt);
+    var ptt=el("div",{cls:"ct",style:"margin:0"});ptt.textContent=players.length+" jugador"+(players.length>1?"es":"");pt.appendChild(ptt);if(c.matches.length)pt.appendChild(btn("bwa bsm","💬 Envíos WA",function(){UI_STATE.showWaDispatch=true;render();}));pc.appendChild(pt);
     var cross={};ST.categories.forEach(function(x,i){if(i===ACTIVEC)return;x.players.forEach(function(p){(cross[normName(p.name)]=cross[normName(p.name)]||[]).push(x.name);});});
     players.forEach(function(p){
       var pr=el("div",{cls:"pr"}),lb2=el("div",{cls:"lb2",style:locked?"":"cursor:pointer",title:locked?"Nivel":"Cambiar nivel"});lb2.textContent=p.level;if(!locked)lb2.addEventListener("click",function(){askPrompt({title:"Nivel de "+p.name,label:"Nivel de 1 (principiante) a 10 (experto)",value:String(p.level),okText:"Guardar",onOk:function(v){var n=parseInt(v,10);if(!(n>=1&&n<=10))return"Escribe un número de 1 a 10.";doSetLevel(p.id,n);return true;}});});pr.appendChild(lb2);
@@ -2365,7 +2565,10 @@ function viewRegister(main,c,ccolor){
 function viewGroups(main,c,ccolor){
   if(!c.groups.length){main.appendChild(emptyCard(c,ccolor,c.knockout?"Esta categoría se juega por eliminación directa (sin grupos).":null));return;}
   var gc=el("div",{cls:"card"}),top=el("div",{style:"display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px;flex-wrap:wrap"});
-  var t=el("div",{cls:"ct",style:"margin:0"});t.textContent="Grupos — "+c.name;top.appendChild(t);top.appendChild(btn("ba bsm","Ver partidos →",function(){VIEW="schedule";render();}));gc.appendChild(top);
+  var t=el("div",{cls:"ct",style:"margin:0"});t.textContent="Grupos — "+c.name;top.appendChild(t);
+  var gtbs=el("div",{cls:"row2"});
+  if(ADMIN&&c.matches.length)gtbs.appendChild(btn("bwa bsm","💬 Envíos WA",function(){UI_STATE.showWaDispatch=true;render();}));
+  gtbs.appendChild(btn("ba bsm","Ver partidos →",function(){VIEW="schedule";render();}));top.appendChild(gtbs);gc.appendChild(top);
   var gh=el("div",{cls:"sub",style:"margin-bottom:8px"});gh.textContent="Toca cualquier jugador para ver su cuadro individual de partidos y enviarlo por WhatsApp.";gc.appendChild(gh);
   var grid=el("div",{cls:"gg"});
   c.groups.forEach(function(g){
@@ -2427,7 +2630,7 @@ function viewSchedule(main,c,ccolor){
   var si=el("input",{cls:"inp",id:"sched-search",placeholder:"🔎 Buscar jugador en "+c.name+"…",autocomplete:"off",style:"flex:1;min-width:190px"});si.value=UI_STATE.schedSearch||"";
   si.addEventListener("input",function(){UI_STATE.schedSearch=this.value;renderScheduleResults(resBox,c,ccolor);});
   pr.appendChild(si);
-  var pbs=el("div",{cls:"row2"});pbs.appendChild(btn("bsm pdf-btn","📄 Cronograma",function(){exportReport("schedule");}));pbs.appendChild(btn("bsm pdf-btn","📄 Resultados",function(){exportReport("results");}));pr.appendChild(pbs);card.appendChild(pr);
+  var pbs=el("div",{cls:"row2"});pbs.appendChild(btn("ba bsm","👤 Mi Cuadro",function(){UI_STATE.showMyBracket=true;UI_STATE.mySearch="";UI_STATE.focusNext="my-search";render();}));pbs.appendChild(btn("bsm pdf-btn","📄 Cronograma",function(){exportReport("schedule");}));pbs.appendChild(btn("bsm pdf-btn","📄 Resultados",function(){exportReport("results");}));pr.appendChild(pbs);card.appendChild(pr);
   renderScheduleResults(resBox,c,ccolor);
   card.appendChild(resBox);
   if(ADMIN){
@@ -2645,7 +2848,7 @@ function doAddPlayer(){
   if(c.players.some(function(p){return normName(p.name)===normName(name);})){toast("«"+name+"» ya está inscrito en "+c.name+".","warn");return;}
   var other=ST.categories.filter(function(x,i){return i!==ACTIVEC&&x.players.some(function(p){return normName(p.name)===normName(name);});}).map(function(x){return x.name;});
   if(other.length)toast(name+" también está en "+other.join(", ")+": los horarios evitarán que le crucen partidos.","ok");
-  UI_STATE.pName="";UI_STATE.pPhone="";UI_STATE.focusNext="pname-inp";
+  UI_STATE.pName="";UI_STATE.pPhone="";UI_STATE.focusNext="pname-inp";LAST_INPUT_TS=0;
   persist(replaceCat(ST,ACTIVEC,Object.assign({},c,{players:c.players.concat([{id:uid("p"),name:name,level:UI_STATE.pLevel,phone:phone,withdrawn:false}])})));
 }
 function doBulkAdd(){
@@ -2686,7 +2889,9 @@ function doSaveEditPlayer(){
   if(c.players.some(function(x){return x.id!==ep.playerId&&normName(x.name)===normName(name);})){toast("Ya hay otro jugador con ese nombre en "+c.name+".","warn");return;}
   function updP(x){return x.id===ep.playerId?Object.assign({},x,{name:name,phone:phone}):x;}
   var nc=Object.assign({},c,{players:c.players.map(updP),groups:c.groups.map(function(g){return Object.assign({},g,{players:g.players.map(updP)});}),matches:c.matches.map(function(m){var o=m;if(m.p1===ep.playerId)o=Object.assign({},o,{p1Name:name});if(m.p2===ep.playerId)o=Object.assign({},o,{p2Name:name});return o;})});
+  var ret=!!ep.returnWa;
   UI_STATE.editPlayer=null;
+  if(ret)UI_STATE.showWaDispatch=true;
   persist(replaceCat(ST,ci,nc),"Datos del jugador actualizados");
 }
 function doWithdrawPlayer(id){
@@ -2979,6 +3184,7 @@ function doSelfRegister(){
   UI_STATE.eRegBusy=true;UI_STATE.eRegErr="";render();
   try{
     DB.child("eventRegs/"+reg.id).set(clean(reg)).then(function(){
+      saveMyPlayerProfile(reg.name,c.id);
       UI_STATE.eRegBusy=false;UI_STATE.eRegDone=reg;UI_STATE.eRegName="";UI_STATE.eRegPhone="";
       if(ADMIN)syncPendingEventRegs();
       toast("¡Inscripción enviada!","ok");render();
@@ -3324,7 +3530,7 @@ function onDbValue(snap){
   if(SC.match)syncScoreFromRemote();
   if(ACTIVEC>=ST.categories.length)ACTIVEC=0;
   cacheState();
-  if(isTypingNow()&&!URL_EVENT_ID){PENDING_REMOTE_RENDER=true;updateSyncUI();return;}
+  if(isTypingNow()&&!URL_EVENT_ID){deferRemoteRender();updateSyncUI();return;}
   rerender();updateSyncUI();
 }
 document.addEventListener("focusout",function(){
@@ -3351,7 +3557,7 @@ function closeTopOverlay(){
   if(UI_STATE.confirm){closeConfirm();return true;}
   if(UI_STATE.prompt){UI_STATE.prompt=null;rerender();return true;}
   if(UI_STATE.imgPreview){UI_STATE.imgPreview=null;render();return true;}
-  var keys=["playerCard","editPlayer","manualMatchId","schedMatchId"],flags=["showKO","showResched","showBackup","showSetup","showEvent","showEventsHub","showCreators","showEventReg","showAdmin","showJudge"],hit=false;
+  var keys=["playerCard","editPlayer","manualMatchId","schedMatchId"],flags=["showKO","showResched","showBackup","showSetup","showEvent","showEventsHub","showCreators","showMyBracket","showWaDispatch","showEventReg","showAdmin","showJudge"],hit=false;
   keys.forEach(function(k){if(!hit&&UI_STATE[k]){UI_STATE[k]=null;hit=true;}});flags.forEach(function(k){if(!hit&&UI_STATE[k]){UI_STATE[k]=false;hit=true;}});
   if(hit){render();return true;}
   return false;

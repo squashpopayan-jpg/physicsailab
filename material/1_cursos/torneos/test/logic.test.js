@@ -360,4 +360,45 @@ test("multi-evento hub y permisos de creadores delegados", () => {
   assert.strictEqual(T.creatorHasRoom(hub.creators["cr-1"], "principal"), false);
   assert.strictEqual(T.creatorHasRoom(hub.creators["cr-off"], "ev-norte"), false);
 });
+
+test("collectUniqueEventPlayers y hasAnyPlayers consolidan jugadores y registros", () => {
+  const empty = { event: { id: "ev1" }, categories: [{ id: 0, name: "Cat A", players: [], matches: [] }], eventRegs: {} };
+  assert.strictEqual(T.hasAnyPlayers(empty), false);
+  assert.strictEqual(T.collectUniqueEventPlayers(empty).length, 0);
+  const onlyReg = { event: { id: "ev1" }, categories: [{ id: 0, name: "Cat A", players: [], matches: [] }], eventRegs: { "r1": { id: "r1", eventId: "ev1", name: "Carlos", level: 5, catId: 0, imported: false } } };
+  assert.strictEqual(T.hasAnyPlayers(onlyReg), true);
+  assert.strictEqual(T.hasAnyPlayers({ event: { id: "ev1" }, categories: [{ id: 0, name: "Cat A", players: [], matches: [] }], eventRegs: { "r1": { id: "r1", eventId: "ev1", name: "X", dismissed: true } } }), false);
+  const st = {
+    event: { id: "ev1" },
+    categories: [
+      {
+        id: 0, name: "Primera",
+        players: [{ id: "p1", name: "Ana Perez", level: 8, phone: "" }, { id: "p2", name: "Luis", level: 7, phone: "3105551111" }],
+        matches: [{ id: "m1", p1: "p1", p2: "p2", p1Name: "Ana Perez", p2Name: "Luis", status: "pending", startTime: "09:00", court: 1 }]
+      },
+      {
+        id: 1, name: "Dobles",
+        players: [{ id: "p3", name: "ana  perez", level: 8, phone: "300 444 9988" }],
+        matches: []
+      }
+    ],
+    eventRegs: {
+      "r1": { id: "r1", eventId: "ev1", name: "Carlos", level: 5, phone: "3112223344", catId: 0, imported: false },
+      "r2": { id: "r2", eventId: "ev1", name: "Luis", level: 7, phone: "", catId: 0, imported: true }
+    }
+  };
+  assert.strictEqual(T.hasAnyPlayers(st), true);
+  const list = T.collectUniqueEventPlayers(st);
+  assert.strictEqual(list.length, 3);
+  const ana = list.find(x => x.name === "Ana Perez");
+  assert.ok(ana);
+  assert.strictEqual(ana.phone, "300 444 9988");
+  assert.deepStrictEqual(ana.catNames, ["Primera", "Dobles"]);
+  assert.strictEqual(ana.matches.length, 1);
+  assert.strictEqual(ana.imported, true);
+  const carlos = list.find(x => x.name === "Carlos");
+  assert.ok(carlos);
+  assert.strictEqual(carlos.imported, false);
+  assert.strictEqual(carlos.catNames[0], "Primera");
+});
 console.log("\n" + n + " pruebas OK");
