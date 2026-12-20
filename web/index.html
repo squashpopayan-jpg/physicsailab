@@ -26,7 +26,7 @@
             function forwardIfNeeded() {
                 var h = window.location.hash || '';
                 var s = window.location.search || '';
-                var hasQuery = /[?&](quiz|pin|buy|id|filter|game|q|open)=/i.test(s);
+                var hasQuery = /[?&](quiz|pin|buy|id|filter|game|q|open|mundo)=/i.test(s);
                 var hasRemoteHash = !!(h && !localHashes[h.toLowerCase()]);
                 if (hasQuery || hasRemoteHash) {
                     var targetHash = hasRemoteHash ? h : '#cursos';
@@ -536,6 +536,7 @@
             border: 1.5px solid color-mix(in srgb, var(--gw-color) 38%, rgba(148, 163, 184, 0.15));
             box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
             overflow: hidden;
+            cursor: pointer;
             transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.24s ease;
         }
 
@@ -625,13 +626,25 @@
         }
 
         .gw-mini-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
             font-size: 0.73rem;
             font-weight: 700;
             color: #e2e8f0;
-            background: rgba(30, 41, 59, 0.72);
-            border: 1px solid rgba(148, 163, 184, 0.22);
-            padding: 0.22rem 0.58rem;
+            text-decoration: none;
+            background: rgba(30, 41, 59, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.26);
+            padding: 0.26rem 0.62rem;
             border-radius: 8px;
+            transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+        }
+
+        .gw-mini-chip:hover {
+            border-color: var(--gw-color);
+            background: color-mix(in srgb, var(--gw-color) 20%, rgba(15, 23, 42, 0.95));
+            color: #fff;
+            transform: translateY(-1px);
         }
 
         .gw-actions {
@@ -984,9 +997,9 @@
                 </div>
             </a>
             <nav class="top-actions" aria-label="Destinos principales">
-                <a href="#destino-cursos" onclick="focusWorld('all', 'destino-cursos')" class="top-btn pill-cursos hide-sm">🎓 Cursos &amp; Labs</a>
-                <a href="#destino-squash" onclick="focusWorld('all', 'destino-squash')" class="top-btn pill-squash hide-sm">🎾 Squash</a>
-                <a href="#destino-otros" onclick="focusWorld('all', 'destino-otros')" class="top-btn pill-otros hide-sm">🕹️ Juegos &amp; Más</a>
+                <a href="#destino-cursos" onclick="focusWorld('cursos', 'destino-cursos'); return false;" class="top-btn pill-cursos hide-sm">🎓 Cursos &amp; Labs</a>
+                <a href="#destino-squash" onclick="focusWorld('squash', 'destino-squash'); return false;" class="top-btn pill-squash hide-sm">🎾 Squash</a>
+                <a href="#destino-otros" onclick="focusWorld('otros', 'destino-otros'); return false;" class="top-btn pill-otros hide-sm">🕹️ Juegos &amp; Más</a>
                 <a href="/plataforma.html?open=profile" class="top-btn accent">👤 Mi Espacio</a>
                 <a href="/admin.html" class="top-btn docente">🔐 Docente</a>
             </nav>
@@ -1042,7 +1055,10 @@
 
             <div class="gateways-grid">
                 <!-- PORTAL 1: TODO LO DE CURSOS -->
-                <article class="gateway-card" style="--gw-color: #38bdf8; --gw-color-2: #818cf8;">
+                <article class="gateway-card" role="link" tabindex="0" data-href="/plataforma.html?mundo=cursos#cursos"
+                         onclick="openGatewayCard(event, '/plataforma.html?mundo=cursos#cursos')"
+                         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='/plataforma.html?mundo=cursos#cursos';}"
+                         style="--gw-color: #38bdf8; --gw-color-2: #818cf8;">
                     <div class="gw-top">
                         <span class="gw-icon-wrap">🎓</span>
                         <span class="gw-step-tag">1 · Cursos &amp; Labs</span>
@@ -1051,20 +1067,23 @@
                         <h2>Cursos, Laboratorios &amp; Evaluación</h2>
                         <p>Todo el ecosistema académico: tratados universitarios interactivos, bancos de laboratorio 100 % gratuitos, Física KIDS, pruebas diagnósticas y quizzes con PIN.</p>
                         <div class="gw-mini-list">
-                            <span class="gw-mini-chip">📚 47 Cursos &amp; Labs</span>
-                            <span class="gw-mini-chip">🎁 12 Gratis</span>
-                            <span class="gw-mini-chip">🏛️ 42 Bancos Diagnósticos</span>
-                            <span class="gw-mini-chip">📝 Quizzes PIN</span>
+                            <a href="/plataforma.html?mundo=cursos#cursos" class="gw-mini-chip" onclick="event.stopPropagation()">📚 47 Cursos &amp; Labs</a>
+                            <a href="/plataforma.html?mundo=cursos&filter=gratis#cursos" class="gw-mini-chip" onclick="event.stopPropagation()">🎁 12 Gratis</a>
+                            <a href="/material/1_cursos/diagnosticas/dist/public/index.html" target="_blank" rel="noopener noreferrer" class="gw-mini-chip" onclick="event.stopPropagation()">🏛️ 42 Bancos Diagnósticos ↗</a>
+                            <a href="/plataforma.html?mundo=cursos#quizzes" class="gw-mini-chip" onclick="event.stopPropagation()">📝 Quizzes PIN</a>
                         </div>
                     </div>
                     <div class="gw-actions">
-                        <a href="/plataforma.html#cursos" class="gw-primary-btn">Ir al Catálogo de Cursos →</a>
-                        <a href="#destino-cursos" onclick="focusWorld('all', 'destino-cursos')" class="gw-secondary-btn">Ver desglose ↓</a>
+                        <a href="/plataforma.html?mundo=cursos#cursos" class="gw-primary-btn" onclick="event.stopPropagation()">Ir al Catálogo de Cursos →</a>
+                        <button type="button" onclick="event.stopPropagation(); focusWorld('cursos', 'destino-cursos');" class="gw-secondary-btn">Ver grupos aquí ↓</button>
                     </div>
                 </article>
 
                 <!-- PORTAL 2: TODO LO DE SQUASH -->
-                <article class="gateway-card" style="--gw-color: #10b981; --gw-color-2: #a3e635;">
+                <article class="gateway-card" role="link" tabindex="0" data-href="/plataforma.html?mundo=squash&filter=squash#cursos"
+                         onclick="openGatewayCard(event, '/plataforma.html?mundo=squash&filter=squash#cursos')"
+                         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='/plataforma.html?mundo=squash&filter=squash#cursos';}"
+                         style="--gw-color: #10b981; --gw-color-2: #a3e635;">
                     <div class="gw-top">
                         <span class="gw-icon-wrap">🎾</span>
                         <span class="gw-step-tag">2 · Mundo Squash</span>
@@ -1073,20 +1092,23 @@
                         <h2>Universo Squash &amp; Biomecánica</h2>
                         <p>Todo sobre squash en un solo lugar: fábrica 3D gratuita de raquetas, bolas y cuerdas, simulador 3D en cancha, arbitraje oficial WSF, torneos, hardware, trivia y artículos.</p>
                         <div class="gw-mini-list">
-                            <span class="gw-mini-chip">🏸 Fábrica 3D Gratis</span>
-                            <span class="gw-mini-chip">🎮 Simulador 3D</span>
-                            <span class="gw-mini-chip">⚖️ Arbitraje WSF</span>
-                            <span class="gw-mini-chip">💡 Pods Faro &amp; Lanzapelotas</span>
+                            <a href="/material/1_cursos/fabrica/dist/index.html" target="_blank" rel="noopener noreferrer" class="gw-mini-chip" onclick="event.stopPropagation()">🏸 Fábrica 3D Gratis ↗</a>
+                            <a href="/material/1_cursos/squash_sim/dist/index.html" target="_blank" rel="noopener noreferrer" class="gw-mini-chip" onclick="event.stopPropagation()">🎮 Simulador 3D ↗</a>
+                            <a href="/material/1_cursos/manu_squash_arbitraje/index.html" target="_blank" rel="noopener noreferrer" class="gw-mini-chip" onclick="event.stopPropagation()">⚖️ Arbitraje WSF ↗</a>
+                            <a href="/plataforma.html?mundo=squash&filter=squash#cursos" class="gw-mini-chip" onclick="event.stopPropagation()">💡 Pods Faro &amp; Lanzapelotas</a>
                         </div>
                     </div>
                     <div class="gw-actions">
-                        <a href="/plataforma.html?filter=squash#cursos" class="gw-primary-btn">Entrar a Mundo Squash →</a>
-                        <a href="#destino-squash" onclick="focusWorld('all', 'destino-squash')" class="gw-secondary-btn">Ver todo Squash ↓</a>
+                        <a href="/plataforma.html?mundo=squash&filter=squash#cursos" class="gw-primary-btn" onclick="event.stopPropagation()">Entrar a Mundo Squash →</a>
+                        <button type="button" onclick="event.stopPropagation(); focusWorld('squash', 'destino-squash');" class="gw-secondary-btn">Ver grupos aquí ↓</button>
                     </div>
                 </article>
 
                 <!-- PORTAL 3: TODO LO DEMÁS -->
-                <article class="gateway-card" style="--gw-color: #c084fc; --gw-color-2: #fbbf24;">
+                <article class="gateway-card" role="link" tabindex="0" data-href="/plataforma.html?mundo=otros#juegos"
+                         onclick="openGatewayCard(event, '/plataforma.html?mundo=otros#juegos')"
+                         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='/plataforma.html?mundo=otros#juegos';}"
+                         style="--gw-color: #c084fc; --gw-color-2: #fbbf24;">
                     <div class="gw-top">
                         <span class="gw-icon-wrap">🕹️</span>
                         <span class="gw-step-tag">3 · Juegos &amp; Divulgación</span>
@@ -1095,15 +1117,15 @@
                         <h2>Juegos Físicos, Trivias &amp; Cultura</h2>
                         <p>Todo para aprender divirtiéndote gratis: Billar con Física 3D, Máquina de Goldberg, 5 juegos arcade, Grandes Trivias de 1.500 preguntas, 56 cómics PDF y 6 podcasts.</p>
                         <div class="gw-mini-list">
-                            <span class="gw-mini-chip">🎱 Billar 3D Gratis</span>
-                            <span class="gw-mini-chip">👾 7 Juegos</span>
-                            <span class="gw-mini-chip">🎯 1.500 Preg. Trivia</span>
-                            <span class="gw-mini-chip">🎨 56 Cómics &amp; Podcasts</span>
+                            <a href="/juegos/billar/index.html" target="_blank" rel="noopener noreferrer" class="gw-mini-chip" onclick="event.stopPropagation()">🎱 Billar 3D Gratis ↗</a>
+                            <a href="/plataforma.html?mundo=otros#juegos" class="gw-mini-chip" onclick="event.stopPropagation()">👾 7 Juegos</a>
+                            <a href="/trivia.html" target="_blank" rel="noopener noreferrer" class="gw-mini-chip" onclick="event.stopPropagation()">🎯 1.500 Preg. Trivia ↗</a>
+                            <a href="/plataforma.html?mundo=otros#comics" class="gw-mini-chip" onclick="event.stopPropagation()">🎨 56 Cómics &amp; Podcasts</a>
                         </div>
                     </div>
                     <div class="gw-actions">
-                        <a href="/plataforma.html#juegos" class="gw-primary-btn">Explorar Juegos &amp; Más →</a>
-                        <a href="#destino-otros" onclick="focusWorld('all', 'destino-otros')" class="gw-secondary-btn">Ver secciones ↓</a>
+                        <a href="/plataforma.html?mundo=otros#juegos" class="gw-primary-btn" onclick="event.stopPropagation()">Explorar Juegos &amp; Más →</a>
+                        <button type="button" onclick="event.stopPropagation(); focusWorld('otros', 'destino-otros');" class="gw-secondary-btn">Ver grupos aquí ↓</button>
                     </div>
                 </article>
             </div>
@@ -1120,8 +1142,8 @@
                     <p>Desde física para niños hasta mecánica cuántica, electrónica SPICE, inteligencia artificial y evaluación institucional. Tarifas a mitad de precio (desde $25.000 COP) con pago seguro Wompi / PSE / Nequi y 12 cursos/labs 100 % gratuitos.</p>
                 </div>
                 <div class="world-cta-group">
-                    <a href="/plataforma.html#cursos" class="world-main-link">📚 Ver Todos los Cursos →</a>
-                    <a href="/plataforma.html?filter=gratis#cursos" class="world-alt-link">🎁 Ver Gratis &amp; Liberados</a>
+                    <a href="/plataforma.html?mundo=cursos#cursos" class="world-main-link">📚 Ver Todos los Cursos →</a>
+                    <a href="/plataforma.html?mundo=cursos&filter=gratis#cursos" class="world-alt-link">🎁 Ver Gratis &amp; Liberados</a>
                     <a href="/plataforma.html?open=profile" class="world-alt-link">🔑 Ingresar Clave</a>
                 </div>
             </div>
@@ -1138,7 +1160,7 @@
                         <p>Mecánica Clásica, Estática, Ondas, Electromagnetismo, Termodinámica, Óptica, Fluidos, Fisicoquímica y <strong>La Fórmula por Dentro (Deducciones)</strong>.</p>
                     </div>
                     <div class="sub-links">
-                        <a href="/plataforma.html?filter=fundamental#cursos" class="sub-btn primary">Ruta Clásica →</a>
+                        <a href="/plataforma.html?mundo=cursos&filter=fundamental#cursos" class="sub-btn primary">Ruta Clásica →</a>
                         <a href="/material/1_cursos/deducciones/dist/index.html" target="_blank" rel="noopener noreferrer" class="sub-btn">📐 Deducciones ↗</a>
                         <a href="/material/1_cursos/historia/dist/index.html" target="_blank" rel="noopener noreferrer" class="sub-btn">📖 Historia (Gratis) ↗</a>
                     </div>
@@ -1155,7 +1177,7 @@
                         <p>Bancos con 24 puestos y toma real de datos: Mecánica Avanzada, Fluidos y Calor, Calibrador Vernier, Riel 3D, Venturi, Péndulo, Transformadores y ESP32.</p>
                     </div>
                     <div class="sub-links">
-                        <a href="/plataforma.html?filter=labs#cursos" class="sub-btn primary">Todos los Labs →</a>
+                        <a href="/plataforma.html?mundo=cursos&filter=labs#cursos" class="sub-btn primary">Todos los Labs →</a>
                         <a href="/material/1_cursos/mavanzada/dist/index.html" target="_blank" rel="noopener noreferrer" class="sub-btn">⚙️ Mec. Avanzada ↗</a>
                         <a href="/material/1_cursos/labfluidos/dist/index.html" target="_blank" rel="noopener noreferrer" class="sub-btn">🌊 Fluidos ↗</a>
                         <a href="/material/1_cursos/calibre/dist/index.html" target="_blank" rel="noopener noreferrer" class="sub-btn">📏 Vernier ↗</a>
@@ -1173,8 +1195,8 @@
                         <p>Cuántica Interactiva, De la Cuántica al Nanoporo, Física Moderna, Estado Sólido, Protoboard SPICE, Arduino, RETIE, Lab. de Bolsillo (57 caps) y <strong>PLN / LLMs</strong>.</p>
                     </div>
                     <div class="sub-links">
-                        <a href="/plataforma.html?filter=avanzada#cursos" class="sub-btn primary">Cuántica &amp; Moderna →</a>
-                        <a href="/plataforma.html?filter=aplicada#cursos" class="sub-btn">🤖 IA &amp; Aplicada →</a>
+                        <a href="/plataforma.html?mundo=cursos&filter=avanzada#cursos" class="sub-btn primary">Cuántica &amp; Moderna →</a>
+                        <a href="/plataforma.html?mundo=cursos&filter=aplicada#cursos" class="sub-btn">🤖 IA &amp; Aplicada →</a>
                         <a href="/material/1_cursos/laboratorio/dist/index.html" target="_blank" rel="noopener noreferrer" class="sub-btn">🔬 Lab. Bolsillo ↗</a>
                     </div>
                 </article>
@@ -1192,7 +1214,7 @@
                     <div class="sub-links">
                         <a href="/material/1_cursos/kids/dist/index.html" target="_blank" rel="noopener noreferrer" class="sub-btn primary">🌈 Física KIDS ↗</a>
                         <a href="/material/1_cursos/diagnosticas/dist/public/index.html" target="_blank" rel="noopener noreferrer" class="sub-btn">🏛️ Diagnósticas ↗</a>
-                        <a href="/plataforma.html#quizzes" class="sub-btn">📝 Quizzes PIN →</a>
+                        <a href="/plataforma.html?mundo=cursos#quizzes" class="sub-btn">📝 Quizzes PIN →</a>
                     </div>
                 </article>
             </div>
@@ -1209,7 +1231,7 @@
                     <p>Reunimos en un espacio exclusivo todas las herramientas desarrolladas para jugadores, entrenadores, árbitros e ingenieros del squash: materiales 3D gratuitos, simulación biomecánica, software competitivo y hardware electrónico.</p>
                 </div>
                 <div class="world-cta-group">
-                    <a href="/plataforma.html?filter=squash#cursos" class="world-main-link">🎾 Ver los 6 Cursos &amp; Apps de Squash →</a>
+                    <a href="/plataforma.html?mundo=squash&filter=squash#cursos" class="world-main-link">🎾 Ver los 6 Cursos &amp; Apps de Squash →</a>
                     <a href="/material/1_cursos/fabrica/dist/index.html" target="_blank" rel="noopener noreferrer" class="world-alt-link">🆓 Abrir Fábrica 3D Gratis ↗</a>
                 </div>
             </div>
@@ -1275,8 +1297,8 @@
                     <div class="sub-links">
                         <a href="/material/1_cursos/lanzapelotas/dist/index.html" target="_blank" rel="noopener noreferrer" class="sub-btn">🚀 Lanzapelotas ↗</a>
                         <a href="/material/1_cursos/faro/manual/dist/index.html" target="_blank" rel="noopener noreferrer" class="sub-btn">💡 Faro ToF ↗</a>
-                        <a href="/plataforma.html#trivia-squash" class="sub-btn primary">🎯 Trivia Squash →</a>
-                        <a href="/plataforma.html#articulos" class="sub-btn">📰 Artículos →</a>
+                        <a href="/plataforma.html?mundo=squash#trivia-squash" class="sub-btn primary">🎯 Trivia Squash →</a>
+                        <a href="/plataforma.html?mundo=squash#articulos" class="sub-btn">📰 Artículos →</a>
                     </div>
                 </article>
             </div>
@@ -1293,7 +1315,7 @@
                     <p>Espacio 100 % abierto y gratuito para experimentar las leyes de la física jugando, retar tu agilidad mental en los rankings mundiales y disfrutar de cómics ilustrados, podcasts en Spotify y curiosidades.</p>
                 </div>
                 <div class="world-cta-group">
-                    <a href="/plataforma.html#juegos" class="world-main-link">🕹️ Entrar a Zona Arcade →</a>
+                    <a href="/plataforma.html?mundo=otros#juegos" class="world-main-link">🕹️ Entrar a Zona Arcade →</a>
                     <a href="/juegos/billar/index.html" target="_blank" rel="noopener noreferrer" class="world-alt-link">🎱 Jugar Billar 3D Gratis ↗</a>
                 </div>
             </div>
@@ -1326,7 +1348,7 @@
                         <p>Domina la mecánica, la gravedad y el electromagnetismo en <strong>Tiro Parabólico</strong>, <strong>Gravedad Orbital</strong>, <strong>Electric Rush</strong>, <strong>Quantum Snake</strong> y <strong>Pac-Coulomb</strong>.</p>
                     </div>
                     <div class="sub-links">
-                        <a href="/plataforma.html#juegos" class="sub-btn primary">🕹️ Abrir los 5 Juegos →</a>
+                        <a href="/plataforma.html?mundo=otros#juegos" class="sub-btn primary">🕹️ Abrir los 5 Juegos →</a>
                     </div>
                 </article>
 
@@ -1342,7 +1364,7 @@
                     </div>
                     <div class="sub-links">
                         <a href="/trivia.html" target="_blank" rel="noopener noreferrer" class="sub-btn primary">🎯 Trivia Física (1.000) ↗</a>
-                        <a href="/plataforma.html#trivia-historia" class="sub-btn">📜 Trivia Historia (500) →</a>
+                        <a href="/plataforma.html?mundo=otros#trivia-historia" class="sub-btn">📜 Trivia Historia (500) →</a>
                     </div>
                 </article>
 
@@ -1357,10 +1379,10 @@
                         <p>56 cómics científicos estudiantiles en PDF, 6 canales en Spotify, 31 curiosidades cotidianas, perfil del profesor y buzón de opiniones.</p>
                     </div>
                     <div class="sub-links">
-                        <a href="/plataforma.html#comics" class="sub-btn primary">🎨 Cómics (56) →</a>
-                        <a href="/plataforma.html#podcasts" class="sub-btn">🎙️ Podcasts (6) →</a>
-                        <a href="/plataforma.html#curiosidades" class="sub-btn">💡 Curiosidades →</a>
-                        <a href="/plataforma.html#profesor" class="sub-btn">👨‍🏫 Docente →</a>
+                        <a href="/plataforma.html?mundo=otros#comics" class="sub-btn primary">🎨 Cómics (56) →</a>
+                        <a href="/plataforma.html?mundo=otros#podcasts" class="sub-btn">🎙️ Podcasts (6) →</a>
+                        <a href="/plataforma.html?mundo=otros#curiosidades" class="sub-btn">💡 Curiosidades →</a>
+                        <a href="/plataforma.html?mundo=otros#profesor" class="sub-btn">👨‍🏫 Docente →</a>
                     </div>
                 </article>
             </div>
@@ -1372,10 +1394,10 @@
                 <strong style="color:#e2e8f0;">PhysicsAILab.com</strong> · Mg. Manuel Alejandro Obando · Departamento de Física, Universidad del Cauca
             </div>
             <div class="footer-links">
-                <a href="/plataforma.html#cursos">📚 Catálogo Completo</a>
-                <a href="/plataforma.html?filter=squash#cursos">🎾 Squash</a>
-                <a href="/plataforma.html#juegos">🕹️ Juegos</a>
-                <a href="/plataforma.html#comentarios">💬 Buzón de Opiniones</a>
+                <a href="/plataforma.html?mundo=cursos#cursos">📚 Catálogo Completo</a>
+                <a href="/plataforma.html?mundo=squash&filter=squash#cursos">🎾 Squash</a>
+                <a href="/plataforma.html?mundo=otros#juegos">🕹️ Juegos</a>
+                <a href="/plataforma.html?mundo=otros#comentarios">💬 Buzón de Opiniones</a>
                 <a href="https://www.instagram.com/physicsailab/" target="_blank" rel="noopener noreferrer">📸 Instagram</a>
                 <a href="/admin.html">🔐 Administración</a>
             </div>
@@ -1385,6 +1407,11 @@
     <script src="/data.js?v=20261215"></script>
     <script>
         (function () {
+            window.openGatewayCard = function (ev, url) {
+                if (ev && ev.target && ev.target.closest('a, button')) return;
+                window.location.href = url;
+            };
+
             /* Filtro interactivo de los 3 universos en portada para navegación fluida */
             window.filterHomeWorlds = function (world) {
                 var blocks = document.querySelectorAll('.world-block');
@@ -1422,7 +1449,7 @@
             var STOP = { el:1, la:1, los:1, las:1, un:1, una:1, de:1, del:1, al:1, a:1, y:1, o:1, en:1, para:1, por:1, con:1, sin:1, sobre:1 };
             var ALIASES = {
                 diagnosticas: ['colegio', 'colegios', 'matematicas 6', 'matematicas 7', 'matematicas 8', 'matematicas 9', 'matematicas 10', 'kr20', 'formas'],
-                billar: ['carambola', 'tres bandas', 'pool'],
+                billar: ['carambola', 'tres bandas', 'pool', '100 retos', 'lecciones'],
                 calibre: ['calibrador', 'vernier', 'micrometro', 'metrologia', 'pie de rey'],
                 squash_sim: ['squash', 'biomecanica'],
                 fabrica: ['squash', 'raqueta', 'raquetas', 'bolas', 'cuerdas', 'encordado'],
@@ -1435,8 +1462,18 @@
                 esp32_display: ['esp32', 'oled', 'murcielago', 'cyd', 'hc sr04'],
                 protoboard: ['spice', 'circuitos', 'electronica'],
                 instalacion: ['retie', 'obra electrica', 'ntc 2050'],
+                deducciones: ['formula por dentro', 'deduccion', 'derivacion', 'sympy'],
+                pln: ['nlp', 'maquinas que leen', 'llm', 'transformers', 'embeddings'],
                 cuantica: ['schrodinger', 'efecto tunel'],
+                mcuantica: ['nanoporo', 'dft', 'cuantica'],
                 moderna: ['relatividad', 'einstein'],
+                fisicoquimica: ['termodinamica', 'equilibrio', 'entropia'],
+                optica: ['luz', 'snell', 'lentes', 'laser'],
+                solido: ['cristales', 'bandas', 'semiconductores'],
+                estatica: ['equilibrio', 'fuerzas', 'torques'],
+                transductores: ['sensores', 'instrumentacion'],
+                control: ['pid', 'realimentado'],
+                rozamiento: ['friccion', 'tribologia'],
                 venturi: ['bernoulli', 'fluidos'],
                 labfluidos: ['fluidos', 'viscosidad', 'arquimedes']
             };
@@ -1460,11 +1497,13 @@
                 var items = [];
                 (p.cursos || []).forEach(function (c) {
                     if (c.oculto || c.privado || c.esPrivado) return;
+                    var isFree = !!(c.esLaboratorio || c.accesoLibre || c.esCortesia || c.precioCOP === 0);
                     var extra = ALIASES[c.id] ? ALIASES[c.id].join(' ') : '';
+                    if (isFree) extra += ' gratis gratuito acceso libre';
                     items.push({
                         title: c.titulo,
                         sub: c.modulos || c.categoria || 'Curso / Laboratorio',
-                        tag: (c.esLaboratorio || c.accesoLibre || c.precioCOP === 0) ? 'Acceso Libre ↗' : 'Curso ↗',
+                        tag: isFree ? 'Acceso Libre ↗' : 'Curso ↗',
                         href: c.demoPath || ('/plataforma.html?q=' + encodeURIComponent(c.titulo) + '#cursos'),
                         external: !!c.demoPath,
                         hay: norm([c.titulo, c.categoria, c.modulos, c.descripcion, stripNums(c.temas), c.id, extra].join(' ')),

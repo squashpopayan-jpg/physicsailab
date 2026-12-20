@@ -715,6 +715,7 @@ function collectGlobalSearchCandidates() {
             icon = '🌌';
         }
 
+        const isFreeCourse = !!(c.esLaboratorio || c.accesoLibre || c.esCortesia || c.precioCOP === 0);
         candidateItems.push({
             id: c.id,
             title: c.titulo,
@@ -730,7 +731,7 @@ function collectGlobalSearchCandidates() {
             normTitle: normalizeSearchText(c.titulo || ''),
             normDesc: normalizeSearchText(c.descripcion || ''),
             normCat: normalizeSearchText(c.categoria || ''),
-            normTopics: normalizeSearchText([c.modulos || '', (c.temas || []).join(' ')].join(' ')),
+            normTopics: normalizeSearchText([c.modulos || '', stripTopicNumbering(c.temas), isFreeCourse ? 'gratis gratuito acceso libre' : ''].join(' ')),
             normId: normalizeSearchText(c.id || '').replace(/_/g, ' ')
         });
     });
@@ -979,6 +980,54 @@ if (typeof window !== 'undefined') {
     window.searchPlatformCatalog = searchPlatformCatalog;
     window.handleGlobalSearchFocus = handleGlobalSearchFocus;
     window.handleGlobalSearchKeydown = handleGlobalSearchKeydown;
+
+    window.launchTriviaWindow = function(type) {
+        const cfgMap = {
+            fisica: {
+                url: '/trivia.html',
+                nameId: 'trivia-player-name',
+                instId: 'trivia-player-inst',
+                storageKey: 'physicsailab_trivia_profile',
+                engine: window.TRIVIA_ENGINE
+            },
+            historia: {
+                url: '/trivia-historia.html',
+                nameId: 'historia-trivia-player-name',
+                instId: 'historia-trivia-player-inst',
+                storageKey: 'physicsailab_historia_profile',
+                engine: window.TRIVIA_HISTORIA_ENGINE
+            },
+            squash: {
+                url: '/trivia-squash.html',
+                nameId: 'squash-trivia-player-name',
+                instId: 'squash-trivia-player-inst',
+                storageKey: 'physicsailab_squash_trivia_profile',
+                engine: window.TRIVIA_SQUASH_ENGINE
+            }
+        };
+        const cfg = cfgMap[type] || cfgMap.fisica;
+        const nameEl = document.getElementById(cfg.nameId);
+        const instEl = document.getElementById(cfg.instId);
+        const nameVal = (nameEl && nameEl.value ? nameEl.value.trim() : '');
+        const instVal = (instEl && instEl.value ? instEl.value.trim() : '');
+        if (!nameVal) {
+            if (nameEl) {
+                nameEl.focus();
+                nameEl.style.borderColor = '#f87171';
+            }
+            alert('Por favor escribe tu nombre o apodo antes de iniciar la trivia.');
+            return;
+        }
+        if (nameEl) nameEl.style.borderColor = '';
+        try {
+            localStorage.setItem(cfg.storageKey, JSON.stringify({ name: nameVal, institution: instVal }));
+        } catch (e) {}
+        const qs = new URLSearchParams({ player: nameVal, inst: instVal, start: '1' }).toString();
+        const win = window.open(`${cfg.url}?${qs}`, '_blank', 'noopener,noreferrer');
+        if (!win && cfg.engine && typeof cfg.engine.start === 'function') {
+            cfg.engine.start(true);
+        }
+    };
 
     // Listener para cerrar dropdown al hacer clic fuera del contenedor
     document.addEventListener('click', function(e) {
@@ -9911,6 +9960,165 @@ window.renderEnrolledCourses = renderEnrolledCourses;
 
     const ALL_PAGE_SECTIONS = PAGE_CATALOG.map(p => p.id);
 
+    window.__activePlatformWorld = '';
+
+    function renderWorldContextBanners(sectionId) {
+        const w = window.__activePlatformWorld || '';
+        const cursosHero = document.querySelector('#cursos .courses-hub-hero');
+        const cursosBanner = document.getElementById('world-context-banner');
+
+        document.querySelectorAll('.world-section-strip').forEach(el => el.remove());
+
+        if (cursosHero) {
+            cursosHero.style.display = (w === 'squash') ? 'none' : '';
+        }
+
+        const pillStyle = (active, accent) => `display:inline-flex; align-items:center; gap:0.35rem; padding:0.48rem 0.85rem; border-radius:10px; font-size:0.82rem; font-weight:700; text-decoration:none; cursor:pointer; border:1px solid ${active ? accent : 'rgba(148,163,184,0.28)'}; background:${active ? accent : 'rgba(15,23,42,0.85)'}; color:${active ? '#040812' : '#f1f5f9'};`;
+
+        if (w === 'squash') {
+            const html = `
+                <div style="background:linear-gradient(135deg, rgba(6,78,59,0.55), rgba(15,23,42,0.92)); border:1.5px solid rgba(16,185,129,0.5); border-radius:18px; padding:1.25rem 1.4rem; box-shadow:0 12px 32px rgba(0,0,0,0.38);">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.85rem; margin-bottom:0.85rem;">
+                        <div>
+                            <div style="font-size:0.75rem; font-weight:800; color:#34d399; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.25rem;">🎾 Ruta Activa · Universo Squash &amp; Biomecánica</div>
+                            <h3 style="margin:0 0 0.25rem; font-size:1.35rem; color:#fff; font-weight:800;">Todo el contenido relacionado con Squash</h3>
+                            <p style="margin:0; font-size:0.86rem; color:#cbd5e1;">Cursos, simuladores 3D, arbitraje WSF, software de torneos, hardware ToF, Trivia oficial y artículos científicos.</p>
+                        </div>
+                        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                            <button type="button" onclick="applyPlatformWorld('', false); filterCoursesByHeroRoute('all');" style="padding:0.42rem 0.8rem; border-radius:9px; border:1px solid rgba(148,163,184,0.3); background:rgba(30,41,59,0.8); color:#e2e8f0; font-size:0.78rem; font-weight:700; cursor:pointer;">📚 Ver todos los cursos (47)</button>
+                            <a href="/" style="padding:0.42rem 0.8rem; border-radius:9px; border:1px solid rgba(56,189,248,0.4); background:rgba(56,189,248,0.12); color:#7dd3fc; font-size:0.78rem; font-weight:700; text-decoration:none;">🏠 Elegir otro mundo</a>
+                        </div>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+                        <button type="button" onclick="openSquashWorld()" style="${pillStyle(sectionId === 'cursos', '#34d399')}">🎾 6 Cursos &amp; Apps de Squash</button>
+                        <a href="/material/1_cursos/fabrica/dist/index.html" target="_blank" rel="noopener noreferrer" style="${pillStyle(false, '#a3e635')}">🆓 Fábrica de Squash 3D Gratis ↗</a>
+                        <button type="button" onclick="navigateToSection('trivia-squash')" style="${pillStyle(sectionId === 'trivia-squash', '#34d399')}">🎯 Gran Trivia de Squash</button>
+                        <button type="button" onclick="navigateToSection('articulos')" style="${pillStyle(sectionId === 'articulos', '#34d399')}">📰 Artículos de Biomecánica</button>
+                    </div>
+                </div>`;
+            if (cursosBanner) {
+                cursosBanner.innerHTML = html;
+                cursosBanner.style.display = (sectionId === 'cursos') ? 'block' : 'none';
+            }
+            if (sectionId === 'trivia-squash' || sectionId === 'articulos') {
+                const sec = document.getElementById(sectionId);
+                const container = sec ? (sec.querySelector('.container') || sec) : null;
+                if (container) {
+                    const strip = document.createElement('div');
+                    strip.className = 'world-section-strip';
+                    strip.style.marginBottom = '1.25rem';
+                    strip.innerHTML = html;
+                    const dvh = container.querySelector('.dedicated-view-header');
+                    if (dvh && dvh.nextSibling) container.insertBefore(strip, dvh.nextSibling);
+                    else container.prepend(strip);
+                }
+            }
+            return;
+        }
+
+        if (w === 'cursos') {
+            const html = `
+                <div style="background:linear-gradient(135deg, rgba(14,116,144,0.35), rgba(15,23,42,0.92)); border:1.5px solid rgba(56,189,248,0.45); border-radius:16px; padding:1rem 1.25rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; margin-bottom:0.65rem;">
+                        <span style="font-size:0.78rem; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:0.05em;">🎓 Espacio 1 · Cursos, Laboratorios &amp; Evaluación</span>
+                        <a href="/" style="padding:0.38rem 0.78rem; border-radius:8px; border:1px solid rgba(56,189,248,0.4); background:rgba(56,189,248,0.12); color:#7dd3fc; font-size:0.78rem; font-weight:700; text-decoration:none;">🏠 Cambiar de destino</a>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+                        <button type="button" onclick="navigateToSection('cursos'); filterCoursesByHeroRoute('all');" style="${pillStyle(sectionId === 'cursos' && currentCourseFilter === 'all', '#38bdf8')}">📚 Todos (47)</button>
+                        <button type="button" onclick="filterCoursesByHeroRoute('gratis')" style="${pillStyle(sectionId === 'cursos' && currentCourseFilter === 'gratis', '#34d399')}">🎁 12 Gratis</button>
+                        <button type="button" onclick="filterCoursesByHeroRoute('labs')" style="${pillStyle(sectionId === 'cursos' && currentCourseFilter === 'labs', '#2dd4bf')}">🧪 Labs &amp; Electrónica (16)</button>
+                        <a href="/material/1_cursos/diagnosticas/dist/public/index.html" target="_blank" rel="noopener noreferrer" style="${pillStyle(false, '#38bdf8')}">🏛️ Pruebas Diagnósticas (42 Bancos) ↗</a>
+                        <button type="button" onclick="navigateToSection('quizzes')" style="${pillStyle(sectionId === 'quizzes', '#fb7185')}">📝 Quizzes con PIN</button>
+                    </div>
+                </div>`;
+            if (cursosBanner) {
+                cursosBanner.innerHTML = sectionId === 'cursos' ? html : '';
+                cursosBanner.style.display = sectionId === 'cursos' ? 'block' : 'none';
+            }
+            if (sectionId === 'quizzes') {
+                const sec = document.getElementById('quizzes');
+                const container = sec ? (sec.querySelector('.container') || sec) : null;
+                if (container) {
+                    const strip = document.createElement('div');
+                    strip.className = 'world-section-strip';
+                    strip.style.marginBottom = '1.25rem';
+                    strip.innerHTML = html;
+                    const dvh = container.querySelector('.dedicated-view-header');
+                    if (dvh && dvh.nextSibling) container.insertBefore(strip, dvh.nextSibling);
+                    else container.prepend(strip);
+                }
+            }
+            return;
+        }
+
+        if (w === 'otros') {
+            if (cursosBanner) { cursosBanner.innerHTML = ''; cursosBanner.style.display = 'none'; }
+            const html = `
+                <div style="background:linear-gradient(135deg, rgba(109,40,217,0.35), rgba(15,23,42,0.92)); border:1.5px solid rgba(192,132,252,0.45); border-radius:16px; padding:1rem 1.25rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; margin-bottom:0.65rem;">
+                        <span style="font-size:0.78rem; font-weight:800; color:#d8b4fe; text-transform:uppercase; letter-spacing:0.05em;">🕹️ Espacio 3 · Juegos Físicos, Trivias &amp; Divulgación Abierta</span>
+                        <a href="/" style="padding:0.38rem 0.78rem; border-radius:8px; border:1px solid rgba(192,132,252,0.45); background:rgba(192,132,252,0.12); color:#e9d5ff; font-size:0.78rem; font-weight:700; text-decoration:none;">🏠 Cambiar de destino</a>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+                        <button type="button" onclick="navigateToSection('juegos')" style="${pillStyle(sectionId === 'juegos', '#c084fc')}">🕹️ Juegos &amp; Billar 3D</button>
+                        <button type="button" onclick="navigateToSection('trivia')" style="${pillStyle(sectionId === 'trivia', '#fbbf24')}">🎯 Trivia Física (1.000)</button>
+                        <button type="button" onclick="navigateToSection('trivia-historia')" style="${pillStyle(sectionId === 'trivia-historia', '#fbbf24')}">📜 Trivia Historia (500)</button>
+                        <button type="button" onclick="navigateToSection('comics')" style="${pillStyle(sectionId === 'comics', '#fbbf24')}">🎨 56 Cómics PDF</button>
+                        <button type="button" onclick="navigateToSection('podcasts')" style="${pillStyle(sectionId === 'podcasts', '#4ade80')}">🎙️ 6 Podcasts</button>
+                        <button type="button" onclick="navigateToSection('curiosidades')" style="${pillStyle(sectionId === 'curiosidades', '#38bdf8')}">💡 31 Curiosidades</button>
+                        <button type="button" onclick="navigateToSection('profesor')" style="${pillStyle(sectionId === 'profesor', '#a78bfa')}">👨‍🏫 Docente</button>
+                        <button type="button" onclick="navigateToSection('comentarios')" style="${pillStyle(sectionId === 'comentarios', '#34d399')}">💬 Opiniones</button>
+                    </div>
+                </div>`;
+            if (['juegos', 'trivia', 'trivia-historia', 'comics', 'podcasts', 'curiosidades', 'profesor', 'comentarios'].includes(sectionId)) {
+                const sec = document.getElementById(sectionId);
+                const container = sec ? (sec.querySelector('.container') || sec) : null;
+                if (container) {
+                    const strip = document.createElement('div');
+                    strip.className = 'world-section-strip';
+                    strip.style.marginBottom = '1.25rem';
+                    strip.innerHTML = html;
+                    const dvh = container.querySelector('.dedicated-view-header');
+                    if (dvh && dvh.nextSibling) container.insertBefore(strip, dvh.nextSibling);
+                    else container.prepend(strip);
+                }
+            }
+            return;
+        }
+
+        if (cursosBanner) {
+            cursosBanner.innerHTML = '';
+            cursosBanner.style.display = 'none';
+        }
+    }
+
+    window.applyPlatformWorld = function(world, autoScroll) {
+        window.__activePlatformWorld = world || '';
+        const activeSec = ALL_PAGE_SECTIONS.find(id => {
+            const el = document.getElementById(id);
+            return el && el.classList.contains('active-page-view');
+        }) || 'cursos';
+        renderWorldContextBanners(activeSec);
+        if (autoScroll && window.__activePlatformWorld) {
+            setTimeout(() => {
+                const dest = document.getElementById('world-context-banner') || document.getElementById('courses-grid');
+                if (dest && dest.offsetParent !== null) {
+                    const y = dest.getBoundingClientRect().top + window.pageYOffset - 90;
+                    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+                }
+            }, 90);
+        }
+    };
+
+    window.openSquashWorld = function() {
+        window.__activePlatformWorld = 'squash';
+        window.navigateToSection('cursos', true);
+        if (typeof window.filterCoursesByHeroRoute === 'function') {
+            window.filterCoursesByHeroRoute('squash');
+        }
+        renderWorldContextBanners('cursos');
+    };
+
     let toastTimeout = null;
     window.showExternalLinkToast = function(title, url) {
         const toast = document.getElementById('external-link-toast');
@@ -10071,6 +10279,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         }
 
         updatePageSwitcherTabs(sectionId);
+        renderWorldContextBanners(sectionId);
 
         if (pushToHistory) {
             const newHash = sectionId === 'inicio' ? '' : '#' + sectionId;
@@ -10204,17 +10413,24 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         document.body.classList.add('modular-pages');
         injectPageNavigationFooters();
         const urlParams = new URLSearchParams(window.location.search);
+        const worldParam = (urlParams.get('mundo') || '').toLowerCase();
         const filterParam = urlParams.get('filter');
         const queryParam = urlParams.get('q');
         const gameParam = urlParams.get('game');
         const openParam = urlParams.get('open');
         if (gameParam) window.__requestedPhysicsGame = gameParam;
 
+        if (worldParam === 'cursos' || worldParam === 'squash' || worldParam === 'otros') {
+            window.__activePlatformWorld = worldParam;
+        } else if (filterParam === 'squash') {
+            window.__activePlatformWorld = 'squash';
+        }
+
         const initialHash = window.location.hash.replace(/^#/, '');
         if (initialHash && (ALL_PAGE_SECTIONS.includes(initialHash) || initialHash === 'mis-cursos')) {
             window.navigateToSection(initialHash, false);
         } else if (window.location.pathname.toLowerCase().includes('plataforma')) {
-            window.navigateToSection(gameParam ? 'juegos' : 'cursos', false);
+            window.navigateToSection(gameParam ? 'juegos' : (worldParam === 'otros' ? 'juegos' : 'cursos'), false);
         } else {
             window.navigateToSection('inicio', false);
         }
@@ -10223,7 +10439,20 @@ window.renderEnrolledCourses = renderEnrolledCourses;
             setTimeout(() => {
                 const fbtn = document.querySelector(`.course-filter-btn[data-filter="${filterParam}"]`);
                 if (fbtn) fbtn.click();
-            }, 80);
+                renderWorldContextBanners(initialHash || 'cursos');
+                const wBanner = document.getElementById('world-context-banner');
+                const dest = (wBanner && wBanner.style.display !== 'none')
+                    ? wBanner
+                    : (document.getElementById('courses-container') || document.getElementById('courses-grid'));
+                if (dest && (filterParam === 'squash' || filterParam === 'gratis' || worldParam)) {
+                    const y = dest.getBoundingClientRect().top + window.pageYOffset - 92;
+                    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+                }
+            }, 90);
+        } else if (window.__activePlatformWorld) {
+            setTimeout(() => {
+                renderWorldContextBanners(initialHash || (worldParam === 'otros' ? 'juegos' : 'cursos'));
+            }, 90);
         }
         if (queryParam) {
             setTimeout(() => {
@@ -10232,7 +10461,12 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                     cinp.value = queryParam;
                     if (typeof handleCoursesSearchInput === 'function') handleCoursesSearchInput(queryParam);
                 }
-            }, 120);
+                const targetEl = document.getElementById('courses-search-status-bar') || document.getElementById('courses-grid');
+                if (targetEl) {
+                    const y = targetEl.getBoundingClientRect().top + window.pageYOffset - 120;
+                    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+                }
+            }, 130);
         }
         if (openParam === 'profile') {
             setTimeout(() => {
@@ -10362,11 +10596,14 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         });
 
         setTimeout(() => {
-            const dest = document.getElementById('courses-container') || document.getElementById('courses-grid');
+            const wBanner = document.getElementById('world-context-banner');
+            const dest = (window.__activePlatformWorld === 'squash' && wBanner && wBanner.style.display !== 'none')
+                ? wBanner
+                : (document.getElementById('courses-container') || document.getElementById('courses-grid'));
             if (dest) {
                 const yOffset = -100;
                 const y = dest.getBoundingClientRect().top + window.pageYOffset + yOffset;
-                window.scrollTo({ top: y, behavior: 'smooth' });
+                window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
             }
         }, 120);
     };
