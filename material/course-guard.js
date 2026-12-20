@@ -792,7 +792,7 @@
         }
         .pg-btn-unlock:hover { opacity: 0.9; }
 
-        /* Sección Compra / Cupones */
+        /* Sección Compra Directa */
         .pg-card-buy {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.08);
@@ -813,19 +813,6 @@
             color: #94A3B8;
             margin-bottom: 0.75rem;
             line-height: 1.4;
-        }
-        .pg-coupon-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-            background: rgba(245, 158, 11, 0.12);
-            border: 1px dashed rgba(245, 158, 11, 0.4);
-            color: #FBBF24;
-            font-size: 0.78rem;
-            font-weight: 600;
-            padding: 0.35rem 0.75rem;
-            border-radius: 8px;
-            margin-bottom: 0.85rem;
         }
         .pg-buy-actions {
             display: flex;
@@ -1139,18 +1126,15 @@
                 </div>
 
                 ${isStrictPriv ? '' : `
-                <!-- Opción 2: Adquisición / Compra con Cupones -->
+                <!-- Opción 2: Adquisición / Compra Directa -->
                 <div class="pg-card-buy">
                     <h4>🛒 Adquirir Licencia del ${buyEntityName}</h4>
-                    <div class="pg-coupon-pill">
-                        🏷️ Cupón de Descuento: <strong>Solicita tu código de 30% o 40% al Profesor</strong>
-                    </div>
-                    <p>Acceso permanente de por vida · Sin mensualidades · Certificación y soporte directo de autor (Mg. Manuel Alejandro Obando — Universidad del Cauca).</p>
+                    <p>Tarifas oficiales ya rebajadas · Acceso permanente de por vida · Sin mensualidades · Soporte directo del autor (Mg. Manuel Alejandro Obando — Universidad del Cauca).</p>
                     <div class="pg-buy-actions">
                         <a href="/plataforma.html?buy=${curCourse}#cursos" target="_blank" class="pg-btn-buy">
-                            ⚡ Comprar con Descuento en PhysicsAILab (Wompi / PSE / Nequi)
+                            💳 Comprar en PhysicsAILab (Wompi / PSE / Nequi)
                         </a>
-                        <a href="https://wa.me/573137115473?text=${encodeURIComponent('Hola profesor Manuel Alejandro Obando, deseo adquirir la licencia completa para el ' + buyEntityName + ' «' + courseTitle + '» con cupón de descuento en PhysicsAILab.com')}" target="_blank" class="pg-btn-whatsapp">
+                        <a href="https://wa.me/573137115473?text=${encodeURIComponent('Hola profesor Manuel Alejandro Obando, deseo adquirir la licencia completa para el ' + buyEntityName + ' «' + courseTitle + '» al precio oficial en PhysicsAILab.com')}" target="_blank" class="pg-btn-whatsapp">
                             💬 Consultar al Docente por WhatsApp (Nequi / Bancolombia)
                         </a>
                     </div>

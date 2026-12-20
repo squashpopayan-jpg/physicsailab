@@ -105,90 +105,6 @@ window.PLATFORM_DATA = {
             urlBase: "https://hotmart.com"
         }
     },
-    // Sistema Oficial de Cupones de Descuento (30%, 40%, etc. generables dinámicamente)
-    cuponesDescuento: [
-        {
-            codigo: "FISICA30",
-            descuentoPorcentaje: 30,
-            descripcion: "Cupón Oficial Física - 30% de Descuento",
-            cursosAplicables: "todos",
-            activo: false,
-            habilitado: false,
-            origen: "plataforma"
-        },
-        {
-            codigo: "OBANDO40",
-            descuentoPorcentaje: 40,
-            descripcion: "Beca de Descuento Obando - 40% OFF",
-            cursosAplicables: "todos",
-            activo: false,
-            habilitado: false,
-            origen: "docente"
-        },
-        {
-            codigo: "CIENCIA50",
-            descuentoPorcentaje: 50,
-            descripcion: "Media Beca Científica - 50% de Descuento",
-            cursosAplicables: "todos",
-            activo: false,
-            habilitado: false,
-            origen: "promocion"
-        },
-        {
-            codigo: "PLANCK30",
-            descuentoPorcentaje: 30,
-            descripcion: "Mentor Max Planck - 30% OFF Cuántico",
-            cursosAplicables: "todos",
-            activo: false,
-            habilitado: false,
-            origen: "mentor"
-        },
-        {
-            codigo: "EINSTEIN30",
-            descuentoPorcentaje: 30,
-            descripcion: "Mentor Max Planck - 30% OFF",
-            cursosAplicables: "todos",
-            activo: false,
-            habilitado: false,
-            origen: "mentor"
-        },
-        {
-            codigo: "FEYNMAN40",
-            descuentoPorcentaje: 40,
-            descripcion: "Mentor Richard Feynman - 40% OFF en Simulación y Física Computacional",
-            cursosAplicables: "todos",
-            activo: false,
-            habilitado: false,
-            origen: "mentor"
-        },
-        {
-            codigo: "BOHR35",
-            descuentoPorcentaje: 35,
-            descripcion: "Mentor Niels Bohr - 35% OFF Cuántico Especial",
-            cursosAplicables: "todos",
-            activo: false,
-            habilitado: false,
-            origen: "mentor"
-        },
-        {
-            codigo: "MAXWELL40",
-            descuentoPorcentaje: 40,
-            descripcion: "Mentor James Clerk Maxwell - 40% OFF en Electromagnetismo",
-            cursosAplicables: "todos",
-            activo: false,
-            habilitado: false,
-            origen: "mentor"
-        },
-        {
-            codigo: "HAWKING40",
-            descuentoPorcentaje: 40,
-            descripcion: "Mentor Stephen Hawking - 40% OFF en Astrofísica",
-            cursosAplicables: "todos",
-            activo: false,
-            habilitado: false,
-            origen: "mentor"
-        }
-    ],
 
     // Personajes Históricos de la Física (Integración Visual Dinámica sin QR)
     personajesCientificos: [
@@ -200,8 +116,6 @@ window.PLATFORM_DATA = {
             pizarra: "./assets/personajes/einstein-pizarra.png",
             frase: "«La ciencia no puede resolver el misterio final de la naturaleza porque nosotros mismos somos parte del misterio que estamos tratando de resolver.»",
             area: "Física Cuántica & Radiación de Cuerpo Negro",
-            cuponRecomendado: "PLANCK30",
-            descuentoPct: 30,
             colorTema: "#38bdf8"
         },
         {
@@ -212,8 +126,6 @@ window.PLATFORM_DATA = {
             pizarra: "./assets/personajes/feynman-pizarra.png",
             frase: "«Lo que no puedo crear, no lo entiendo. Aprende experimentando con cada simulación hasta dominar el fenómeno.»",
             area: "QED & Computación Cuántica",
-            cuponRecomendado: "FEYNMAN40",
-            descuentoPct: 40,
             colorTema: "#fb7185"
         },
         {
@@ -224,8 +136,6 @@ window.PLATFORM_DATA = {
             pizarra: "./assets/personajes/bohr-pizarra.png",
             frase: "«Cualquiera que no quede impresionado con la teoría cuántica es que no la ha entendido. Lo opuesto a una gran verdad es otra verdad.»",
             area: "Estructura Atómica & Ondas",
-            cuponRecomendado: "BOHR35",
-            descuentoPct: 35,
             colorTema: "#a78bfa"
         },
         {
@@ -236,8 +146,6 @@ window.PLATFORM_DATA = {
             pizarra: "./assets/personajes/maxwell-pizarra.png",
             frase: "«Y Dios dijo: Div D = ρ, Div B = 0, Curl E = -∂B/∂t, Curl H = J + ∂D/∂t... y se hizo la luz.»",
             area: "Campos Electromagnéticos & Óptica",
-            cuponRecomendado: "MAXWELL40",
-            descuentoPct: 40,
             colorTema: "#34d399"
         },
         {
@@ -248,8 +156,6 @@ window.PLATFORM_DATA = {
             pizarra: "./assets/personajes/hawking-pizarra.png",
             frase: "«La inteligencia es la capacidad de adaptarse al cambio. Recuerda siempre mirar a las estrellas y no a tus pies.»",
             area: "Cosmología & Gravedad Cuántica",
-            cuponRecomendado: "HAWKING40",
-            descuentoPct: 40,
             colorTema: "#fbbf24"
         }
     ],
