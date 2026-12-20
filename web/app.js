@@ -1407,32 +1407,56 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // 2. Control de Acceso Granular y Modo Administrador (Mg. Manuel Alejandro Obando)
-    // BLINDAJE DE SEGURIDAD: Previene que usuarios externos simulen ser administradores desde la consola
-    const ADMIN_AUTH_SALT = 'PHYSICSAILAB_DOCENTE_OBANDO_2026';
-    function computeAdminToken(key) {
-        const str = (key || '').trim().toUpperCase() + '::' + ADMIN_AUTH_SALT;
-        let hash = 0;
-        for (let i = 0; i < str.length; i++) {
-            hash = ((hash << 5) - hash) + str.charCodeAt(i);
-            hash |= 0;
+    // BLINDAJE DE SEGURIDAD: Validación por servidor (/api/verify-access) con token HMAC firmado; cero claves en frontend
+    const AUTH_VERIFY_ENDPOINT = '/api/verify-access';
+
+    function hasValidAdminTokenFormat(token) {
+        if (typeof token !== 'string' || !token.startsWith('v2.')) return false;
+        try {
+            const parts = token.split('.');
+            if (parts.length !== 3) return false;
+            const pad = (4 - (parts[1].length % 4)) % 4;
+            const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/') + '='.repeat(pad)));
+            return Boolean(payload && payload.role === 'admin' && typeof payload.exp === 'number' && payload.exp > Date.now());
+        } catch (e) {
+            return false;
         }
-        return 'auth_' + Math.abs(hash).toString(36) + '_' + btoa(str).slice(0, 10);
     }
-    const VALID_ADMIN_TOKENS = [
-        computeAdminToken('OBANDO-ADMIN-2026'),
-        computeAdminToken('OBANDO-MASTER-ADMIN')
-    ];
 
     function isAdmin() {
         if (localStorage.getItem('physicsailab_admin') !== 'true') return false;
-        const token = localStorage.getItem('physicsailab_admin_token');
-        if (!token || !VALID_ADMIN_TOKENS.includes(token)) {
-            // Intento no autorizado desde DevTools: limpiar inmediatamente y revocar
+        const token = localStorage.getItem('physicsailab_admin_token') || '';
+        if (!hasValidAdminTokenFormat(token)) {
             localStorage.removeItem('physicsailab_admin');
             localStorage.removeItem('physicsailab_admin_token');
             return false;
         }
         return true;
+    }
+
+    function verifyAdminSessionWithServer() {
+        if (localStorage.getItem('physicsailab_admin') !== 'true') return;
+        const token = localStorage.getItem('physicsailab_admin_token') || '';
+        if (!hasValidAdminTokenFormat(token)) {
+            isAdmin();
+            return;
+        }
+        fetch(AUTH_VERIFY_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'verify-session', token })
+        })
+            .then(r => r.ok ? r.json() : null)
+            .then(res => {
+                if (res && res.ok && res.valid === false) {
+                    localStorage.removeItem('physicsailab_admin');
+                    localStorage.removeItem('physicsailab_admin_token');
+                    localStorage.removeItem('physicsailab_unlocked_all');
+                    updateStudentBannerState();
+                    renderCourses(currentCourseFilter);
+                }
+            })
+            .catch(() => {});
     }
 
     function getUnlockedCourses() {
@@ -3242,47 +3266,14 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         window.open(waUrl, '_blank');
     };
 
-    function getCourseKeys(courseId) {
-        let keys = [];
-        try {
-            const custom = JSON.parse(localStorage.getItem('physicsailab_custom_keys') || '{}');
-            if (custom && custom[courseId] && typeof custom[courseId] === 'string') {
-                const k = custom[courseId].trim().toUpperCase();
-                if (!keys.includes(k)) keys.push(k);
-            }
-        } catch(e) {}
-        try {
-            const cloud = JSON.parse(localStorage.getItem('physicsailab_cloud_keys') || '{}');
-            if (cloud && cloud[courseId] && typeof cloud[courseId] === 'string') {
-                const k = cloud[courseId].trim().toUpperCase();
-                if (!keys.includes(k)) keys.push(k);
-            }
-        } catch(e) {}
-        try {
-            const pData = (typeof data !== 'undefined' && data) ? data : (window.PLATFORM_DATA || {});
-            if (pData && pData.clavesCursos && pData.clavesCursos[courseId]) {
-                const defKeys = Array.isArray(pData.clavesCursos[courseId]) ? pData.clavesCursos[courseId] : [pData.clavesCursos[courseId]];
-                defKeys.forEach(k => {
-                    const clean = String(k).trim().toUpperCase();
-                    if (!keys.includes(clean)) keys.push(clean);
-                });
-            }
-        } catch(e) {}
-        return keys;
-    }
+    // Las claves de cursos nunca se descargan ni almacenan para visitantes; solo el panel docente autenticado las consulta vía /api/verify-access
+    try { localStorage.removeItem('physicsailab_cloud_keys'); } catch (e) {}
+    window._adminMonthlyKeys = window._adminMonthlyKeys || {};
 
-    // Sincronizar en segundo plano las claves mensuales activas desde Firebase
-    function syncCloudCourseKeys() {
-        fetch(`${FIREBASE_BASE}/student_keys_config/monthly_keys.json`)
-            .then(r => r.json())
-            .then(data => {
-                if (data && typeof data === 'object') {
-                    localStorage.setItem('physicsailab_cloud_keys', JSON.stringify(data));
-                }
-            })
-            .catch(() => {});
+    function getCourseKeys(courseId) {
+        const k = window._adminMonthlyKeys && window._adminMonthlyKeys[courseId];
+        return (typeof k === 'string' && k.trim()) ? [k.trim().toUpperCase()] : [];
     }
-    syncCloudCourseKeys();
 
     function updateStudentBannerState() {
         const bannerContainer = document.getElementById('student-banner-container');
@@ -3371,70 +3362,80 @@ window.renderEnrolledCourses = renderEnrolledCourses;
             return;
         }
 
-        // 1. Clave de administrador
-        if (code === (data.claveAdministrador || "OBANDO-ADMIN-2026").toUpperCase() || code === "OBANDO-MASTER-ADMIN") {
-            localStorage.setItem("physicsailab_admin", "true");
-            localStorage.setItem("physicsailab_admin_token", computeAdminToken(code));
-            showToast("👑 ¡Bienvenido Mg. Manuel Alejandro Obando! Modo Administrador activado con acceso total.");
-            updateStudentBannerState();
-            renderCourses(currentCourseFilter);
-            openAdminPanel();
-            return;
-        }
+        const btn = input.nextElementSibling;
+        const prevBtnText = btn ? btn.textContent : '';
+        if (btn) { btn.disabled = true; btn.textContent = "Verificando... ⏳"; }
 
-        // 2. Verificar si es una Licencia Única de Estudiante registrada
-        const studentLic = findLicenseByCode(code);
-        if (studentLic) {
-            if (studentLic.estado === "revocado") {
-                alert(`❌ ESTE CÓDIGO HA SIDO REVOCADO\n\nEl código «${studentLic.codigo}» fue bloqueado o revocado por el docente.\nComunícate con el Mg. Manuel Alejandro Obando al WhatsApp 313 711 5473.`);
-                return;
-            }
+        fetch(AUTH_VERIFY_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'verify', code })
+        })
+            .then(r => r.json())
+            .then(res => {
+                if (btn) { btn.disabled = false; btn.textContent = prevBtnText || "Desbloquear Materia 🔓"; }
 
-            const targetCourse = (data.cursos || []).find(c => c.id === studentLic.cursoId) || { id: studentLic.cursoId, titulo: studentLic.cursoTitulo || "Materia" };
-            studentLic.usos = (studentLic.usos || 0) + 1;
-            studentLic.ultimoAcceso = new Date().toISOString();
-            studentLic.dispositivo = navigator.userAgent.slice(0, 60);
-            registerStudentLicense(studentLic);
+                if (!res || !res.valid) {
+                    if (res && res.reason === 'revoked') {
+                        alert(`❌ ESTE CÓDIGO HA SIDO REVOCADO\n\nEl código «${code}» fue bloqueado o revocado por el docente.\nComunícate con el Mg. Manuel Alejandro Obando al WhatsApp 313 711 5473.`);
+                    } else if (res && res.reason === 'expired') {
+                        alert("⏰ Esta licencia ha expirado. Comunícate con el profesor Manuel Alejandro Obando.");
+                    } else {
+                        alert("❌ Clave no válida o expirada para este periodo académico.\n\nRecuerda que cada materia tiene su propia clave independiente. Verifica con el Mg. Manuel Alejandro Obando en clase.");
+                    }
+                    return;
+                }
 
-            unlockCourse(studentLic.cursoId);
-            alert(
-                `🎉 ¡LICENCIA PERSONAL VALIDADA CON ÉXITO!\n\n` +
-                `• Materia Desbloqueada: «${targetCourse.titulo}»\n` +
-                `• Estudiante Titular: ${studentLic.estudianteNombre}\n` +
-                `• Código Único: ${studentLic.codigo}\n\n` +
-                `⚠️ AVISO IMPORTANTE: Este código es ÚNICO, PERSONAL E INTRANSFERIBLE. El sistema ha registrado la firma digital de este navegador. No lo compartas con nadie para evitar que sea revocado.`
-            );
-            showToast(`🎓 Licencia personal activa: <strong>${targetCourse.titulo}</strong> (${studentLic.estudianteNombre})`);
-            input.value = "";
-            setTimeout(() => {
-                const el = document.getElementById("mis-cursos");
-                if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-            }, 300);
-            return;
-        }
+                if (res.role === 'admin' && res.token) {
+                    localStorage.setItem("physicsailab_admin", "true");
+                    localStorage.setItem("physicsailab_admin_token", res.token);
+                    showToast("👑 ¡Bienvenido Mg. Manuel Alejandro Obando! Modo Administrador activado con acceso total.");
+                    updateStudentBannerState();
+                    renderCourses(currentCourseFilter);
+                    openAdminPanel();
+                    return;
+                }
 
-        // 3. Buscar si coincide con alguna materia específica (claves generales colectivas)
-        let matchedCourse = null;
-        for (const c of (data.cursos || [])) {
-            const keys = getCourseKeys(c.id).map(k => k.toUpperCase());
-            if (keys.includes(code)) {
-                matchedCourse = c;
-                break;
-            }
-        }
+                if (res.role === 'license' && res.license) {
+                    const studentLic = res.license;
+                    const cid = res.courseId || studentLic.cursoId;
+                    const targetCourse = (data.cursos || []).find(c => c.id === cid) || { id: cid, titulo: studentLic.cursoTitulo || "Materia" };
+                    studentLic.usos = (studentLic.usos || 0) + 1;
+                    studentLic.ultimoAcceso = new Date().toISOString();
+                    studentLic.dispositivo = navigator.userAgent.slice(0, 60);
+                    registerStudentLicense(studentLic);
+                    unlockCourse(cid);
+                    alert(
+                        `🎉 ¡LICENCIA PERSONAL VALIDADA CON ÉXITO!\n\n` +
+                        `• Materia Desbloqueada: «${targetCourse.titulo}»\n` +
+                        `• Estudiante Titular: ${studentLic.estudianteNombre || 'Estudiante'}\n` +
+                        `• Código Único: ${studentLic.codigo}\n\n` +
+                        `⚠️ AVISO IMPORTANTE: Este código es ÚNICO, PERSONAL E INTRANSFERIBLE.`
+                    );
+                    showToast(`🎓 Licencia personal activa: <strong>${targetCourse.titulo}</strong>`);
+                    input.value = "";
+                    setTimeout(() => {
+                        const el = document.getElementById("mis-cursos");
+                        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }, 300);
+                    return;
+                }
 
-        if (matchedCourse) {
-            unlockCourse(matchedCourse.id);
-            alert(`🎉 ¡Clave válida para «${matchedCourse.titulo}»!\n\nTu materia ha sido desbloqueada exitosamente para este periodo académico.`);
-            showToast(`🎓 Materia desbloqueada: <strong>${matchedCourse.titulo}</strong>`);
-            input.value = "";
-            setTimeout(() => {
-                const el = document.getElementById("mis-cursos");
-                if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-            }, 300);
-        } else {
-            alert("❌ Clave no válida o expirada para este periodo académico.\n\nRecuerda que cada materia tiene su propia clave independiente. Verifica con el Mg. Manuel Alejandro Obando en clase.");
-        }
+                const matchedCourse = (data.cursos || []).find(c => c.id === res.courseId);
+                const courseTitle = matchedCourse ? matchedCourse.titulo : res.courseId;
+                unlockCourse(res.courseId);
+                alert(`🎉 ¡Clave válida para «${courseTitle}»!\n\nTu materia ha sido desbloqueada exitosamente para este periodo académico.`);
+                showToast(`🎓 Materia desbloqueada: <strong>${courseTitle}</strong>`);
+                input.value = "";
+                setTimeout(() => {
+                    const el = document.getElementById("mis-cursos");
+                    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 300);
+            })
+            .catch(() => {
+                if (btn) { btn.disabled = false; btn.textContent = prevBtnText || "Desbloquear Materia 🔓"; }
+                alert("⚠️ No se pudo conectar con el servidor de verificación. Intenta nuevamente.");
+            });
     };
 
     // Modal para Desbloquear Curso Específico
@@ -3506,139 +3507,87 @@ window.renderEnrolledCourses = renderEnrolledCourses;
             return;
         }
 
-        // 1. Maestro Admin
-        if (code === (data.claveAdministrador || "OBANDO-ADMIN-2026").toUpperCase() || code === "OBANDO-MASTER-ADMIN") {
-            localStorage.setItem("physicsailab_admin", "true");
-            localStorage.setItem("physicsailab_admin_token", computeAdminToken(code));
-            closeCourseKeyModal();
-            showToast("👑 ¡Modo Administrador activado! Todo el contenido liberado.");
-            updateStudentBannerState();
-            renderCourses(currentCourseFilter);
-            return;
-        }
-
-        // 2. Verificar si es una Licencia Única de Estudiante registrada
-        const studentLic = findLicenseByCode(code);
-        if (studentLic) {
-            if (studentLic.estado === "revocado") {
-                if (err) { err.textContent = "❌ Este código ha sido revocado o bloqueado."; err.style.display = "block"; }
-                alert(`❌ ESTE CÓDIGO HA SIDO REVOCADO\n\nEl código «${studentLic.codigo}» fue bloqueado o revocado por el docente.\nComunícate con el Mg. Manuel Alejandro Obando al WhatsApp 313 711 5473.`);
-                return;
-            }
-
-            if (studentLic.cursoId !== courseId) {
-                const actualCourse = (data.cursos || []).find(c => c.id === studentLic.cursoId);
-                const actualTitle = actualCourse ? actualCourse.titulo : studentLic.cursoId;
-                alert(`⚠️ Este código personal corresponde a la materia «${actualTitle}», no a este curso.\n\nPor favor canjéalo en su materia respectiva.`);
-                return;
-            }
-
-            const targetCourse = (data.cursos || []).find(c => c.id === courseId) || { id: courseId, titulo: "Curso" };
-            studentLic.usos = (studentLic.usos || 0) + 1;
-            studentLic.ultimoAcceso = new Date().toISOString();
-            studentLic.dispositivo = navigator.userAgent.slice(0, 60);
-            registerStudentLicense(studentLic);
-
-            unlockCourse(courseId);
-            closeCourseKeyModal();
-            alert(
-                `🎉 ¡LICENCIA PERSONAL VALIDADA CON ÉXITO!\n\n` +
-                `• Materia Desbloqueada: «${targetCourse.titulo}»\n` +
-                `• Estudiante Titular: ${studentLic.estudianteNombre}\n` +
-                `• Código Único: ${studentLic.codigo}\n\n` +
-                `⚠️ AVISO IMPORTANTE: Este código es ÚNICO, PERSONAL E INTRANSFERIBLE. El sistema ha registrado la firma digital de este navegador. No lo compartas con nadie para evitar que sea revocado.`
-            );
-            showToast(`🎓 Licencia personal activa: <strong>${targetCourse.titulo}</strong> (${studentLic.estudianteNombre})`);
-            setTimeout(() => {
-                const el = document.getElementById("mis-cursos");
-                if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-            }, 300);
-            return;
-        }
-
-        // 3. Clave para este curso (claves generales colectivas)
-        const validKeys = getCourseKeys(courseId).map(k => k.toUpperCase());
-        if (validKeys.includes(code)) {
-            unlockCourse(courseId);
-            closeCourseKeyModal();
-            const course = (data.cursos || []).find(c => c.id === courseId);
-            const courseTitle = course ? course.titulo : "Curso";
-            alert(`🎉 ¡Excelente!\n\nEl curso «${courseTitle}» ha sido desbloqueado con éxito para este periodo.`);
-            showToast(`🎓 ¡Curso desbloqueado: <strong>${courseTitle}</strong>!`);
-            setTimeout(() => {
-                const el = document.getElementById("mis-cursos");
-                if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-            }, 300);
-            return;
-        }
-
-        // 4. Verificación en tiempo real con Firebase en la nube
         if (err) {
             err.innerHTML = `<span style="color:#38bdf8;">⏳ Verificando clave con el servidor...</span>`;
             err.style.display = "block";
         }
 
-        fetch(`${FIREBASE_BASE}/student_keys_config/monthly_keys.json`)
+        fetch(AUTH_VERIFY_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'verify', code, courseId })
+        })
             .then(r => r.json())
-            .then(cloudKeys => {
-                if (cloudKeys && typeof cloudKeys === 'object') {
-                    localStorage.setItem('physicsailab_cloud_keys', JSON.stringify(cloudKeys));
-                    const assignedKey = (cloudKeys[courseId] || '').trim().toUpperCase();
-                    if (assignedKey && assignedKey === code) {
-                        unlockCourse(courseId);
-                        closeCourseKeyModal();
-                        const course = (data.cursos || []).find(c => c.id === courseId);
-                        const courseTitle = course ? course.titulo : "Curso";
-                        alert(`🎉 ¡Excelente!\n\nEl curso «${courseTitle}» ha sido desbloqueado con éxito con la nueva clave activa.`);
-                        showToast(`🎓 ¡Curso desbloqueado: <strong>${courseTitle}</strong>!`);
-                        setTimeout(() => {
-                            const el = document.getElementById("mis-cursos");
-                            if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-                        }, 300);
-                        return;
-                    }
-
-                    // ¿Pertenece a otro curso en la nube?
-                    for (const [otherId, otherKey] of Object.entries(cloudKeys)) {
-                        if (otherId !== courseId && (otherKey || '').trim().toUpperCase() === code) {
-                            const otherC = (data.cursos || []).find(c => c.id === otherId);
-                            const otherTitle = otherC ? otherC.titulo : otherId;
-                            if (err) {
-                                err.innerHTML = `⚠️ Esta clave corresponde a <strong>«${otherTitle}»</strong>, no a este curso.<br>Puedes desbloquear ese curso desde su respectiva tarjeta.`;
-                                err.style.display = "block";
-                            }
-                            return;
+            .then(res => {
+                if (!res || !res.valid) {
+                    if (res && res.reason === 'revoked') {
+                        if (err) { err.textContent = "❌ Este código ha sido revocado o bloqueado."; err.style.display = "block"; }
+                        alert(`❌ ESTE CÓDIGO HA SIDO REVOCADO\n\nEl código «${code}» fue bloqueado por el docente.\nComunícate con el Mg. Manuel Alejandro Obando al WhatsApp 313 711 5473.`);
+                    } else if (res && res.reason === 'wrong_course' && res.otherCourseId) {
+                        const otherC = (data.cursos || []).find(c => c.id === res.otherCourseId);
+                        const otherTitle = otherC ? otherC.titulo : res.otherCourseId;
+                        if (err) {
+                            err.innerHTML = `⚠️ Esta clave corresponde a <strong>«${otherTitle}»</strong>, no a este curso.<br>Puedes desbloquear ese curso desde su respectiva tarjeta.`;
+                            err.style.display = "block";
+                        }
+                    } else if (res && res.reason === 'expired') {
+                        if (err) { err.textContent = "⏰ Esta licencia ha expirado."; err.style.display = "block"; }
+                    } else {
+                        if (err) {
+                            err.textContent = "❌ Clave no válida para este curso. Consulta con el profesor Manuel Obando en clase.";
+                            err.style.display = "block";
                         }
                     }
+                    return;
                 }
 
-                // 5. Comprobar si pertenece a otro curso en claves locales
-                let otherCourse = null;
-                for (const c of (data.cursos || [])) {
-                    if (c.id !== courseId) {
-                        const keys = getCourseKeys(c.id).map(k => k.toUpperCase());
-                        if (keys.includes(code)) {
-                            otherCourse = c;
-                            break;
-                        }
-                    }
+                if (res.role === 'admin' && res.token) {
+                    localStorage.setItem("physicsailab_admin", "true");
+                    localStorage.setItem("physicsailab_admin_token", res.token);
+                    closeCourseKeyModal();
+                    showToast("👑 ¡Modo Administrador activado! Todo el contenido liberado.");
+                    updateStudentBannerState();
+                    renderCourses(currentCourseFilter);
+                    return;
                 }
 
-                if (otherCourse) {
-                    if (err) {
-                        err.innerHTML = `⚠️ Esta clave corresponde a <strong>«${otherCourse.titulo}»</strong>, no a este curso.<br>Puedes desbloquear ese curso desde su respectiva tarjeta.`;
-                        err.style.display = "block";
-                    }
-                } else {
-                    if (err) {
-                        err.textContent = "❌ Clave no válida para este curso. Consulta con el profesor Manuel Obando en clase.";
-                        err.style.display = "block";
-                    }
+                if (res.role === 'license' && res.license) {
+                    const studentLic = res.license;
+                    const targetCourse = (data.cursos || []).find(c => c.id === courseId) || { id: courseId, titulo: "Curso" };
+                    studentLic.usos = (studentLic.usos || 0) + 1;
+                    studentLic.ultimoAcceso = new Date().toISOString();
+                    studentLic.dispositivo = navigator.userAgent.slice(0, 60);
+                    registerStudentLicense(studentLic);
+                    unlockCourse(courseId);
+                    closeCourseKeyModal();
+                    alert(
+                        `🎉 ¡LICENCIA PERSONAL VALIDADA CON ÉXITO!\n\n` +
+                        `• Materia Desbloqueada: «${targetCourse.titulo}»\n` +
+                        `• Estudiante Titular: ${studentLic.estudianteNombre || 'Estudiante'}\n` +
+                        `• Código Único: ${studentLic.codigo}`
+                    );
+                    showToast(`🎓 Licencia personal activa: <strong>${targetCourse.titulo}</strong>`);
+                    setTimeout(() => {
+                        const el = document.getElementById("mis-cursos");
+                        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }, 300);
+                    return;
                 }
+
+                unlockCourse(courseId);
+                closeCourseKeyModal();
+                const course = (data.cursos || []).find(c => c.id === courseId);
+                const courseTitle = course ? course.titulo : "Curso";
+                alert(`🎉 ¡Excelente!\n\nEl curso «${courseTitle}» ha sido desbloqueado con éxito para este periodo.`);
+                showToast(`🎓 ¡Curso desbloqueado: <strong>${courseTitle}</strong>!`);
+                setTimeout(() => {
+                    const el = document.getElementById("mis-cursos");
+                    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 300);
             })
             .catch(() => {
                 if (err) {
-                    err.textContent = "❌ Clave no válida para este curso. Consulta con el profesor Manuel Obando en clase.";
+                    err.textContent = "⚠️ Error de conexión al validar la clave. Intenta nuevamente.";
                     err.style.display = "block";
                 }
             });
@@ -3986,6 +3935,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         }
     });
     window.addEventListener('focus', syncAdminNavFromStorage);
+    verifyAdminSessionWithServer();
 
     // 4. Renderizar Canales Oficiales en Spotify (Visual Nativo y Carga Compacta Móvil)
     let spotifyExpanded = false;
@@ -5569,21 +5519,50 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         const err = document.getElementById('admin-login-error');
         if (!inp) return;
         const pass = inp.value.trim();
-
-        const masterKey = (data.claveAdministrador || 'OBANDO-ADMIN-2026').trim();
-        if (pass.toUpperCase() === masterKey.toUpperCase() || pass === 'OBANDO-MASTER-ADMIN') {
-            localStorage.setItem('physicsailab_admin', 'true');
-            localStorage.setItem('physicsailab_admin_token', computeAdminToken(pass.toUpperCase()));
-            showToast('👑 ¡Bienvenido Mg. Manuel Alejandro Obando! Sesión de Administrador iniciada.');
-            updateStudentBannerState();
-            renderCourses(currentCourseFilter);
-            renderAdminDashboardContent();
-        } else {
+        if (!pass) {
             if (err) {
-                err.textContent = '❌ Clave de docente incorrecta. Verifica e intenta de nuevo.';
+                err.textContent = '⚠️ Ingresa tu clave de docente.';
                 err.style.display = 'block';
             }
+            return;
         }
+
+        if (err) {
+            err.style.color = '#38bdf8';
+            err.textContent = '⏳ Verificando credenciales...';
+            err.style.display = 'block';
+        }
+
+        fetch(AUTH_VERIFY_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'login', code: pass })
+        })
+            .then(r => r.json())
+            .then(res => {
+                if (res && res.valid && res.token) {
+                    if (err) err.style.display = 'none';
+                    localStorage.setItem('physicsailab_admin', 'true');
+                    localStorage.setItem('physicsailab_admin_token', res.token);
+                    showToast('👑 ¡Bienvenido Mg. Manuel Alejandro Obando! Sesión de Administrador iniciada.');
+                    updateStudentBannerState();
+                    renderCourses(currentCourseFilter);
+                    renderAdminDashboardContent();
+                } else {
+                    if (err) {
+                        err.style.color = '#F87171';
+                        err.textContent = '❌ Clave de docente incorrecta. Verifica e intenta de nuevo.';
+                        err.style.display = 'block';
+                    }
+                }
+            })
+            .catch(() => {
+                if (err) {
+                    err.style.color = '#F87171';
+                    err.textContent = '⚠️ No se pudo verificar con el servidor.';
+                    err.style.display = 'block';
+                }
+            });
     };
 
     window.cerrarSesionAdmin = function() {
@@ -7439,7 +7418,28 @@ window.renderEnrolledCourses = renderEnrolledCourses;
             </div>
         `;
 
-        // Sincronizar automáticamente en segundo plano telemetría y perfiles
+        // Sincronizar automáticamente en segundo plano telemetría, claves docentes y perfiles
+        fetch(AUTH_VERIFY_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                action: 'admin-keys',
+                subAction: 'list',
+                token: localStorage.getItem('physicsailab_admin_token') || ''
+            })
+        })
+            .then(r => r.ok ? r.json() : null)
+            .then(res => {
+                if (res && res.ok && res.keys && typeof res.keys === 'object') {
+                    window._adminMonthlyKeys = res.keys;
+                    Object.entries(res.keys).forEach(([cid, keyVal]) => {
+                        const badge = document.getElementById(`key-badge-${cid}`);
+                        if (badge) badge.textContent = keyVal;
+                    });
+                }
+            })
+            .catch(() => {});
+
         fetchAdminCloudTelemetry(false);
         syncLicensesFromCloud((updated) => {
             const container = document.getElementById("admin-licenses-table-container");
@@ -7481,31 +7481,32 @@ window.renderEnrolledCourses = renderEnrolledCourses;
             return;
         }
 
-        try {
-            const custom = JSON.parse(localStorage.getItem('physicsailab_custom_keys') || '{}');
-            custom[courseId] = cleanKey;
-            localStorage.setItem('physicsailab_custom_keys', JSON.stringify(custom));
+        window._adminMonthlyKeys = window._adminMonthlyKeys || {};
+        window._adminMonthlyKeys[courseId] = cleanKey;
 
-            const cloud = JSON.parse(localStorage.getItem('physicsailab_cloud_keys') || '{}');
-            cloud[courseId] = cleanKey;
-            localStorage.setItem('physicsailab_cloud_keys', JSON.stringify(cloud));
-
-            // Sincronizar en la nube Firebase para propagar a todos los estudiantes
-            fetch(`${FIREBASE_BASE}/student_keys_config/monthly_keys/${courseId}.json`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(cleanKey)
-            }).then(() => {
-                showToast(`🔑 Clave para <strong>${courseTitle}</strong> actualizada y sincronizada en la nube a: <strong>${cleanKey}</strong>`);
-            }).catch(() => {
-                showToast(`🔑 Clave guardada localmente para <strong>${courseTitle}</strong>: <strong>${cleanKey}</strong>`);
+        fetch(AUTH_VERIFY_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                action: 'admin-keys',
+                subAction: 'set',
+                courseId,
+                key: cleanKey,
+                token: localStorage.getItem('physicsailab_admin_token') || ''
+            })
+        })
+            .then(r => r.json())
+            .then(res => {
+                if (res && res.ok) {
+                    showToast(`🔑 Clave para <strong>${courseTitle}</strong> actualizada en el servidor: <strong>${cleanKey}</strong>`);
+                } else {
+                    showToast(`⚠️ Error al guardar en el servidor para <strong>${courseTitle}</strong>.`);
+                }
+                renderAdminDashboardContent();
+            })
+            .catch(() => {
+                showToast(`⚠️ Error de conexión al actualizar clave para <strong>${courseTitle}</strong>.`);
             });
-
-            renderAdminDashboardContent();
-            renderCourses(currentCourseFilter);
-        } catch(e) {
-            alert('Error al guardar la clave.');
-        }
     };
 
     window.adminIncrementVisits = function(n = 10) {

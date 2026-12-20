@@ -922,8 +922,8 @@
                             </p>
                         </div>
                         <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                            <button type="button" class="adm-btn adm-btn-secondary" onclick="resetAllCourseKeysToDefault()" style="border-color:rgba(56,189,248,0.5); color:#38bdf8;">
-                                🔄 Claves Estándar (MECANICA-2026...)
+                            <button type="button" class="adm-btn adm-btn-secondary" onclick="regenerateAllCourseKeys()" style="border-color:rgba(56,189,248,0.5); color:#38bdf8;">
+                                🎲 Regenerar Nuevas Claves (Todas)
                             </button>
                             <button class="adm-btn adm-btn-emerald" onclick="saveCustomCourseKeys()">
                                 💾 Guardar Todas las Claves
@@ -935,7 +935,7 @@
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.25rem;">
                         <div style="position:relative; flex:1; max-width:440px;">
                             <input type="text" id="adm-courses-key-search" class="adm-input" 
-                                   placeholder="🔍 Buscar por coincidencia (ej: mecanica, optica, solido, termo, MAXI)..." 
+                                   placeholder="🔍 Buscar por coincidencia (ej: mecanica, optica, solido, termo)..." 
                                    style="width:100%; padding-right:2.4rem;" 
                                    oninput="filterCourseKeyCards(this.value)">
                             <button type="button" id="adm-clear-search-btn" onclick="clearCourseKeySearch()" 
@@ -1299,50 +1299,50 @@
     <script>
         const FIREBASE_ROOT = 'https://squashpopayan-65e33-default-rtdb.firebaseio.com';
         const FIREBASE_BASE = 'https://squashpopayan-65e33-default-rtdb.firebaseio.com/physicsailab';
-        const ADMIN_MASTER_KEY = 'OBANDO-ADMIN-2026';
+        const AUTH_VERIFY_ENDPOINT = '/api/verify-access';
 
-        // 41 cursos y Laboratorios Virtuales de la Plataforma (39 públicos + 2 privados)
+        // 41 cursos y Laboratorios Virtuales de la Plataforma (sin claves expuestas en el cliente)
         const ALL_COURSES = [
-            { id: 'mecanica', name: 'Mecánica Clásica', icon: '⚙️', defaultKey: 'MECANICA-2026', cat: 'Física Fundamental', desc: '19 capítulos, 83 simulaciones numéricas y formulario interactivo.' },
-            { id: 'deducciones', name: 'La Fórmula por Dentro: Todas las Deducciones', icon: '📐', defaultKey: 'DEDUCCIONES-2026', cat: 'Física Fundamental & Matemática', desc: '42 capítulos (12 partes), 216 deducciones paso a paso, 218 simulaciones y 8.836 pruebas SymPy/SciPy.' },
-            { id: 'materiales', name: 'Ciencia e Ingeniería de Materiales', icon: '🧱', defaultKey: 'MATERIALES-2026', cat: 'Materiales & Sólidos', desc: 'Estructuras cristalinas, defectos, diagramas de fase y tratamientos térmicos.' },
-            { id: 'transformadores', name: 'Transformadores de Potencia & Modelado', icon: '⚡', defaultKey: 'TRANSFO-2026', cat: 'Ingeniería Eléctrica', desc: 'Circuitos equivalentes, pruebas en vacío/cortocircuito y rendimiento.' },
-            { id: 'ondas', name: 'Ondas y Acústica', icon: '🌊', defaultKey: 'ONDAS-2026', cat: 'Física Fundamental', desc: 'Ecuación de onda, efecto Doppler, resonancia y acústica física.' },
-            { id: 'neuro', name: 'Neuroplasticidad & Física de Redes', icon: '🧠', defaultKey: 'RECABLEAR-2026', cat: 'Biofísica & Neurociencias', desc: 'Modelos de Hodgkin-Huxley, sinapsis y plasticidad neuronal.' },
-            { id: 'electromagnetismo', name: 'Atlas Interactivo de Electromagnetismo', icon: '🧲', defaultKey: 'ELECTRO-2026', cat: 'Física Fundamental', desc: 'Ecuaciones de Maxwell, ley de Gauss, Ampère y ondas EM.' },
-            { id: 'ml', name: 'Machine Learning & Ciencia de Datos', icon: '🤖', defaultKey: 'DATOS-IA-2026', cat: 'Inteligencia Artificial', desc: 'Regresión, clasificación, redes neuronales y optimización matemática.' },
-            { id: 'pln', name: 'Máquinas que Leen: PLN & Modelos de Lenguaje', icon: '🗣️', defaultKey: 'PLN-2026', cat: 'IA & Procesamiento del Lenguaje', desc: '37 capítulos (8 partes), 89 simulaciones en vivo, 37 programas Python, Transformers/LLMs y 689 pruebas.' },
-            { id: 'cuantica', name: 'Física Cuántica y Atómica', icon: '⚛️', defaultKey: 'CUANTICA-2026', cat: 'Física Moderna', desc: 'Ecuación de Schrödinger, efecto fotoeléctrico y barreras de potencial.' },
-            { id: 'retie', name: 'Normativa RETIE & Seguridad Eléctrica', icon: '📋', defaultKey: 'RETIE-2026', cat: 'Normativa Profesional', desc: 'Reglamento técnico de instalaciones eléctricas, puestas a tierra y distancias.' },
-            { id: 'squash_sim', name: 'Física del Deporte: Simulador 3D de Squash & Biomecánica', icon: '🎾', defaultKey: 'SQUASH-PRO-2026', cat: 'Física del Deporte', desc: '22 rutinas, atleta volumétrico 3D articulado, anatomía funcional 3D giratoria (26 músculos), ball temp/altitud y editor.' },
-            { id: 'finanzas', name: 'Cuentas Claras: Psicología & Matemática Financiera', icon: '📈', defaultKey: 'FINANZAS-2026', cat: 'Finanzas Cuantitativas', desc: 'Interés compuesto, valor del dinero en el tiempo y presupuesto base cero.' },
-            { id: 'kids', name: 'Física KIDS (Niños & Familias)', icon: '🧒', defaultKey: 'KIDS-2026', cat: 'Física KIDS (Cortesía Libre)', desc: '10 mundos, 47 capítulos interactivos, 126 juegos, 71 experimentos caseros, pasaporte y diploma oficial.' },
-            { id: 'mcuantica', name: 'Tratado de Mecánica Cuántica', icon: '🌌', defaultKey: 'MCUANTICA-2026', cat: 'Física Cuántica Moderna', desc: '36 capítulos formales, notación Dirac, perturbaciones, dispersión, qubits y problemas resueltos paso a paso.' },
-            { id: 'fisicoquimica', name: 'Tratado de Fisicoquímica', icon: '🧪', defaultKey: 'FISICOQUIMICA-2026', cat: 'Física Fundamental & Fisicoquímica', desc: '38 capítulos interactivos, 141 simulaciones, termodinámica química, electroquímica, cinética y cuántica molecular.' },
-            { id: 'termo', name: 'Termodinámica Computacional & Mecánica Estadística', icon: '🔥', defaultKey: 'TERMO-2026', cat: 'Termodinámica', desc: '25 capítulos interactivos, ciclos Otto/Diesel/Rankine y CoolProp.' },
-            { id: 'torneos', name: 'Torneos Squash Popayán (Gestión & Arbitraje)', icon: '🏆', defaultKey: 'TORNEOS-2026', cat: 'Gestión Deportiva', desc: 'PWA v15 oficial, cuadros eliminatorios, round-robin y marcador en vivo.' },
-                        { id: 'arduino', name: 'Circuitos Vivos: Arduino, ESP32 & Electrónica', icon: '⚡', defaultKey: 'ARDUINO-2026', cat: 'Electrónica & Hardware Maker', desc: '28 capítulos, 73 simuladores SPICE, protoboard interactiva, fallos de cortocircuito, UNO/ESP32 y proyectos de física.' },
-            { id: 'dispositivos', name: 'Dispositivos Activos y Pasivos: del Resistor al CI', icon: '🔌', defaultKey: 'DISPOSITIVOS-2026', cat: 'Electrónica & Hardware Maker', desc: '30 capítulos, 128 simuladores SPICE, taller interactivo de circuitos, cortocircuitos, fallas y 10 proyectos de laboratorio.' },
-            { id: 'protoboard', name: 'Protoboard: Laboratorio de Simulación', icon: '🔩', defaultKey: 'PROTOBOARD-2026', cat: 'Electrónica & Hardware Maker', desc: '22 capítulos, 3 apéndices, 62 simuladores SPICE, fallos térmicos reales, clínica de averías, 9 proyectos en casa y taller libre de 830 puntos.' },
-            { id: 'instalacion', name: 'Obra Eléctrica: Instalación Residencial (RETIE & NTC 2050)', icon: '🏠', defaultKey: 'INSTALACION-2026', cat: 'Instalaciones Eléctricas & RETIE', desc: '8 etapas de obra, cálculo de demanda, puesta a tierra Wenner, calibres, canalizaciones, tablero, cableado a color, megger y dictamen RETIE.' },
-            { id: 'laboratorio', name: 'Proyecto Laboratorio: Kits de Bajo Costo', icon: '🔬', defaultKey: 'LAB-PROYECTO-2026', cat: 'Laboratorio Virtual', desc: '38 prácticas experimentales, Phyphox, ESP32, App Inventor y LEGO.' },
-            { id: 'fluidos', name: 'Física de Fluidos: del Continuo a la Turbulencia', icon: '💧', defaultKey: 'FLUIDOS-2026', cat: 'Medios Continuos', desc: '27 capítulos, Navier-Stokes, capa límite, Moody y CFD.' },
-            { id: 'venturi', name: 'Laboratorio Virtual: Tubo de Venturi & Bernoulli', icon: '🧪', defaultKey: 'VENTURI-2026', cat: 'Laboratorio Liberado (100% Libre)', desc: 'Banco hidráulico con 24 puestos de trabajo independientes y purga. Acceso 100% libre para todos.' },
-            { id: 'pendulo', name: 'Laboratorio Virtual: Péndulo Simple & Gravedad', icon: '⏱️', defaultKey: 'PENDULO-2026', cat: 'Laboratorio Liberado (100% Libre)', desc: '24 puestos, medición de g, incertidumbres GUM y Legendre. Acceso 100% libre para todos.' },
-            { id: 'riel', name: 'Laboratorio Virtual: Riel de Aire 3D & Fotocompuertas', icon: '🏎️', defaultKey: 'RIEL-2026', cat: 'Laboratorio Liberado (100% Libre)', desc: 'Laboratorio virtual 3D en tiempo real de cinemática, dinámica de Newton y colisiones. Acceso 100% libre.' },
-            { id: 'guias', name: 'Guías y Montajes de Laboratorio de Física', icon: '📑', defaultKey: 'GUIAS-2026', cat: 'Didáctica & Maker', desc: '46 prácticas experimentales, generador en Word y NTC 4595.' },
-            { id: 'ingles', name: 'Quantum Leap English: Inglés Técnico & Científico', icon: '🇬🇧', defaultKey: 'INGLES-2026', cat: 'Habilidades Profesionales', desc: 'Niveles cuánticos A1 a C1, fonética IPA, voz pasiva y papers.' },
-            { id: 'optica', name: 'Óptica: del Rayo al Fotón', icon: '💡', defaultKey: 'OPTICA-2026', cat: 'Física Fundamental', desc: '28 capítulos, matrices ABCD, difracción, láser y fotones individuales.' },
-            { id: 'solido', name: 'Física del Estado Sólido (30 Capítulos)', icon: '💎', defaultKey: 'SOLIDO-2026', cat: 'Materia Condensada', desc: '30 capítulos, 119 simulaciones WebGL 3D, bandas, fonones y superconductividad.' },
-            { id: 'faro', name: 'Faro: Pods de Reacción, Sensores ToF & Hardware', icon: '🚨', defaultKey: 'FARO-2026', cat: 'Hardware Abierto & Deporte', desc: 'Pods ESP32-S3, manual de taller, planos A4 1:1, STLs 3D y firmware.' },
-            { id: 'diagnosticas', name: 'Servicio de Pruebas Diagnósticas (Colegios & Univ.)', icon: '📊', defaultKey: 'DIAGNOSTICAS-2026', cat: 'Evaluación Institucional', desc: '2.100 preguntas en 42 bancos (14 pruebas × formas A, B y C: colegios 6.º–11.º y universidad), supervisión en vivo e informes.' },
-            { id: 'squash_arbitraje', name: 'Manu_Squash Arbitraje (WSF & Simulador)', icon: '⚖️', defaultKey: 'ARBITRAJE-2026', cat: 'Física del Deporte & Arbitraje', desc: 'Simulador 3D/2D, árbol de interferencias WSF, reglas 1-15 y planilla de marcador en vivo.' },
-            { id: 'historia', name: 'Cómo llegamos a saber: Historia de la Física', icon: '📜', defaultKey: 'HISTORIA-2026', cat: 'Epistemología & Historia', desc: '14 capítulos interactivos, trivia histórica de 100 preguntas. (Cortesía de Bienvenida - 100% Liberado)' },
-                        { id: 'moderna', name: 'Física Moderna: Relatividad, Cuántica & Big Bang', icon: '🌌', defaultKey: 'MODERNA-2026', cat: 'Física Cuántica Moderna', desc: '28 capítulos interactivos, 95 simuladores numéricos, relatividad de Einstein, cuántica, física nuclear y cosmología.' },
-            { id: 'hbn_mc', name: 'hBN-MC: Monte Carlo Nanoporos', icon: '🔬', defaultKey: 'HBN-MC-2026', cat: 'Nanotecnología & Simulación', desc: 'Simulador Monte Carlo de nanoporos en nitruro de boro hexagonal (U. del Cauca / UFOP).' },
-            { id: 'esp32_display', name: 'Ojo de Murciélago: ESP32 con Pantalla & HC-SR04', icon: '🦇', defaultKey: 'LIBRE (Sin clave)', cat: 'Hardware & IoT (Libre)', desc: '12 capítulos, selector para 3 placas (T-Display, CYD y OLED), HC-SR04, divisor 5V/3.3V y sketches probados. Acceso 100% libre.' },
-            { id: 'resultados', name: 'Resultados de Aprendizaje (Ingeniería Física)', icon: '🎯', defaultKey: 'INGFISICA2026', cat: 'Gestión Curricular (Privado)', desc: '21 capítulos, 22 herramientas interactivas, tributación y evaluación de RA. Curso privado personal/grupo.' },
-            { id: 'pec', name: 'Tejiendo el PEC: Resguardo Nasa Novirao', icon: '🌱', defaultKey: 'LIBRE (Sin clave)', cat: 'Pedagogía Comunitaria (Privado)', desc: '19 lecciones, 47 pausas de repaso, 4 quizzes y examen final de 40 preguntas. Cartilla PEC Novirao. Acceso libre sin clave.' }
+            { id: 'mecanica', name: 'Mecánica Clásica', icon: '⚙️', cat: 'Física Fundamental', desc: '19 capítulos, 83 simulaciones numéricas y formulario interactivo.' },
+            { id: 'deducciones', name: 'La Fórmula por Dentro: Todas las Deducciones', icon: '📐', cat: 'Física Fundamental & Matemática', desc: '42 capítulos (12 partes), 216 deducciones paso a paso, 218 simulaciones y 8.836 pruebas SymPy/SciPy.' },
+            { id: 'materiales', name: 'Ciencia e Ingeniería de Materiales', icon: '🧱', cat: 'Materiales & Sólidos', desc: 'Estructuras cristalinas, defectos, diagramas de fase y tratamientos térmicos.' },
+            { id: 'transformadores', name: 'Transformadores de Potencia & Modelado', icon: '⚡', cat: 'Ingeniería Eléctrica', desc: 'Circuitos equivalentes, pruebas en vacío/cortocircuito y rendimiento.' },
+            { id: 'ondas', name: 'Ondas y Acústica', icon: '🌊', cat: 'Física Fundamental', desc: 'Ecuación de onda, efecto Doppler, resonancia y acústica física.' },
+            { id: 'neuro', name: 'Neuroplasticidad & Física de Redes', icon: '🧠', cat: 'Biofísica & Neurociencias', desc: 'Modelos de Hodgkin-Huxley, sinapsis y plasticidad neuronal.' },
+            { id: 'electromagnetismo', name: 'Atlas Interactivo de Electromagnetismo', icon: '🧲', cat: 'Física Fundamental', desc: 'Ecuaciones de Maxwell, ley de Gauss, Ampère y ondas EM.' },
+            { id: 'ml', name: 'Machine Learning & Ciencia de Datos', icon: '🤖', cat: 'Inteligencia Artificial', desc: 'Regresión, clasificación, redes neuronales y optimización matemática.' },
+            { id: 'pln', name: 'Máquinas que Leen: PLN & Modelos de Lenguaje', icon: '🗣️', cat: 'IA & Procesamiento del Lenguaje', desc: '37 capítulos (8 partes), 89 simulaciones en vivo, 37 programas Python, Transformers/LLMs y 689 pruebas.' },
+            { id: 'cuantica', name: 'Física Cuántica y Atómica', icon: '⚛️', cat: 'Física Moderna', desc: 'Ecuación de Schrödinger, efecto fotoeléctrico y barreras de potencial.' },
+            { id: 'retie', name: 'Normativa RETIE & Seguridad Eléctrica', icon: '📋', cat: 'Normativa Profesional', desc: 'Reglamento técnico de instalaciones eléctricas, puestas a tierra y distancias.' },
+            { id: 'squash_sim', name: 'Física del Deporte: Simulador 3D de Squash & Biomecánica', icon: '🎾', cat: 'Física del Deporte', desc: '22 rutinas, atleta volumétrico 3D articulado, anatomía funcional 3D giratoria (26 músculos), ball temp/altitud y editor.' },
+            { id: 'finanzas', name: 'Cuentas Claras: Psicología & Matemática Financiera', icon: '📈', cat: 'Finanzas Cuantitativas', desc: 'Interés compuesto, valor del dinero en el tiempo y presupuesto base cero.' },
+            { id: 'kids', name: 'Física KIDS (Niños & Familias)', icon: '🧒', cat: 'Física KIDS (Cortesía Libre)', desc: '10 mundos, 47 capítulos interactivos, 126 juegos, 71 experimentos caseros, pasaporte y diploma oficial.' },
+            { id: 'mcuantica', name: 'Tratado de Mecánica Cuántica', icon: '🌌', cat: 'Física Cuántica Moderna', desc: '36 capítulos formales, notación Dirac, perturbaciones, dispersión, qubits y problemas resueltos paso a paso.' },
+            { id: 'fisicoquimica', name: 'Tratado de Fisicoquímica', icon: '🧪', cat: 'Física Fundamental & Fisicoquímica', desc: '38 capítulos interactivos, 141 simulaciones, termodinámica química, electroquímica, cinética y cuántica molecular.' },
+            { id: 'termo', name: 'Termodinámica Computacional & Mecánica Estadística', icon: '🔥', cat: 'Termodinámica', desc: '25 capítulos interactivos, ciclos Otto/Diesel/Rankine y CoolProp.' },
+            { id: 'torneos', name: 'Torneos Squash Popayán (Gestión & Arbitraje)', icon: '🏆', cat: 'Gestión Deportiva', desc: 'PWA v15 oficial, cuadros eliminatorios, round-robin y marcador en vivo.' },
+            { id: 'arduino', name: 'Circuitos Vivos: Arduino, ESP32 & Electrónica', icon: '⚡', cat: 'Electrónica & Hardware Maker', desc: '28 capítulos, 73 simuladores SPICE, protoboard interactiva, fallos de cortocircuito, UNO/ESP32 y proyectos de física.' },
+            { id: 'dispositivos', name: 'Dispositivos Activos y Pasivos: del Resistor al CI', icon: '🔌', cat: 'Electrónica & Hardware Maker', desc: '30 capítulos, 128 simuladores SPICE, taller interactivo de circuitos, cortocircuitos, fallas y 10 proyectos de laboratorio.' },
+            { id: 'protoboard', name: 'Protoboard: Laboratorio de Simulación', icon: '🔩', cat: 'Electrónica & Hardware Maker', desc: '22 capítulos, 3 apéndices, 62 simuladores SPICE, fallos térmicos reales, clínica de averías, 9 proyectos en casa y taller libre de 830 puntos.' },
+            { id: 'instalacion', name: 'Obra Eléctrica: Instalación Residencial (RETIE & NTC 2050)', icon: '🏠', cat: 'Instalaciones Eléctricas & RETIE', desc: '8 etapas de obra, cálculo de demanda, puesta a tierra Wenner, calibres, canalizaciones, tablero, cableado a color, megger y dictamen RETIE.' },
+            { id: 'laboratorio', name: 'Proyecto Laboratorio: Kits de Bajo Costo', icon: '🔬', cat: 'Laboratorio Virtual', desc: '38 prácticas experimentales, Phyphox, ESP32, App Inventor y LEGO.' },
+            { id: 'fluidos', name: 'Física de Fluidos: del Continuo a la Turbulencia', icon: '💧', cat: 'Medios Continuos', desc: '27 capítulos, Navier-Stokes, capa límite, Moody y CFD.' },
+            { id: 'venturi', name: 'Laboratorio Virtual: Tubo de Venturi & Bernoulli', icon: '🧪', cat: 'Laboratorio Liberado (100% Libre)', desc: 'Banco hidráulico con 24 puestos de trabajo independientes y purga. Acceso 100% libre para todos.' },
+            { id: 'pendulo', name: 'Laboratorio Virtual: Péndulo Simple & Gravedad', icon: '⏱️', cat: 'Laboratorio Liberado (100% Libre)', desc: '24 puestos, medición de g, incertidumbres GUM y Legendre. Acceso 100% libre para todos.' },
+            { id: 'riel', name: 'Laboratorio Virtual: Riel de Aire 3D & Fotocompuertas', icon: '🏎️', cat: 'Laboratorio Liberado (100% Libre)', desc: 'Laboratorio virtual 3D en tiempo real de cinemática, dinámica de Newton y colisiones. Acceso 100% libre.' },
+            { id: 'guias', name: 'Guías y Montajes de Laboratorio de Física', icon: '📑', cat: 'Didáctica & Maker', desc: '46 prácticas experimentales, generador en Word y NTC 4595.' },
+            { id: 'ingles', name: 'Quantum Leap English: Inglés Técnico & Científico', icon: '🇬🇧', cat: 'Habilidades Profesionales', desc: 'Niveles cuánticos A1 a C1, fonética IPA, voz pasiva y papers.' },
+            { id: 'optica', name: 'Óptica: del Rayo al Fotón', icon: '💡', cat: 'Física Fundamental', desc: '28 capítulos, matrices ABCD, difracción, láser y fotones individuales.' },
+            { id: 'solido', name: 'Física del Estado Sólido (30 Capítulos)', icon: '💎', cat: 'Materia Condensada', desc: '30 capítulos, 119 simulaciones WebGL 3D, bandas, fonones y superconductividad.' },
+            { id: 'faro', name: 'Faro: Pods de Reacción, Sensores ToF & Hardware', icon: '🚨', cat: 'Hardware Abierto & Deporte', desc: 'Pods ESP32-S3, manual de taller, planos A4 1:1, STLs 3D y firmware.' },
+            { id: 'diagnosticas', name: 'Servicio de Pruebas Diagnósticas (Colegios & Univ.)', icon: '📊', cat: 'Evaluación Institucional', desc: '2.100 preguntas en 42 bancos (14 pruebas × formas A, B y C: colegios 6.º–11.º y universidad), supervisión en vivo e informes.' },
+            { id: 'squash_arbitraje', name: 'Manu_Squash Arbitraje (WSF & Simulador)', icon: '⚖️', cat: 'Física del Deporte & Arbitraje', desc: 'Simulador 3D/2D, árbol de interferencias WSF, reglas 1-15 y planilla de marcador en vivo.' },
+            { id: 'historia', name: 'Cómo llegamos a saber: Historia de la Física', icon: '📜', cat: 'Epistemología & Historia', desc: '14 capítulos interactivos, trivia histórica de 100 preguntas. (Cortesía de Bienvenida - 100% Liberado)' },
+            { id: 'moderna', name: 'Física Moderna: Relatividad, Cuántica & Big Bang', icon: '🌌', cat: 'Física Cuántica Moderna', desc: '28 capítulos interactivos, 95 simuladores numéricos, relatividad de Einstein, cuántica, física nuclear y cosmología.' },
+            { id: 'hbn_mc', name: 'hBN-MC: Monte Carlo Nanoporos', icon: '🔬', cat: 'Nanotecnología & Simulación', desc: 'Simulador Monte Carlo de nanoporos en nitruro de boro hexagonal (U. del Cauca / UFOP).' },
+            { id: 'esp32_display', name: 'Ojo de Murciélago: ESP32 con Pantalla & HC-SR04', icon: '🦇', cat: 'Hardware & IoT (Libre)', desc: '12 capítulos, selector para 3 placas (T-Display, CYD y OLED), HC-SR04, divisor 5V/3.3V y sketches probados. Acceso 100% libre.' },
+            { id: 'resultados', name: 'Resultados de Aprendizaje (Ingeniería Física)', icon: '🎯', cat: 'Gestión Curricular (Privado)', desc: '21 capítulos, 22 herramientas interactivas, tributación y evaluación de RA. Curso privado personal/grupo.' },
+            { id: 'pec', name: 'Tejiendo el PEC: Resguardo Nasa Novirao', icon: '🌱', cat: 'Pedagogía Comunitaria (Privado)', desc: '19 lecciones, 47 pausas de repaso, 4 quizzes y examen final de 40 preguntas. Cartilla PEC Novirao. Acceso libre sin clave.' }
         ];
 
         // Nombres de ejemplos ficticios para purga garantizada
@@ -1381,21 +1381,18 @@
             checkAuth();
         });
 
-        const ADMIN_AUTH_SALT = 'PHYSICSAILAB_DOCENTE_OBANDO_2026';
-        function computeAdminToken(key) {
-            const str = String(key || '').trim().toUpperCase() + '::' + ADMIN_AUTH_SALT;
-            let hash = 0;
-            for (let i = 0; i < str.length; i++) {
-                hash = ((hash << 5) - hash) + str.charCodeAt(i);
-                hash |= 0;
+        function hasValidAdminTokenFormat(token) {
+            if (typeof token !== 'string' || !token.startsWith('v2.')) return false;
+            try {
+                const parts = token.split('.');
+                if (parts.length !== 3) return false;
+                const pad = (4 - (parts[1].length % 4)) % 4;
+                const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/') + '='.repeat(pad)));
+                return Boolean(payload && payload.role === 'admin' && typeof payload.exp === 'number' && payload.exp > Date.now());
+            } catch (e) {
+                return false;
             }
-            return 'auth_' + Math.abs(hash).toString(36) + '_' + btoa(str).slice(0, 10);
         }
-
-        const VALID_ADMIN_TOKENS = [
-            computeAdminToken(ADMIN_MASTER_KEY.toUpperCase()),
-            computeAdminToken('OBANDO-MASTER-ADMIN')
-        ];
 
         function getSafeRedirectUrl() {
             try {
@@ -1408,46 +1405,91 @@
             return '';
         }
 
+        function showAdminDashboardView() {
+            const target = getSafeRedirectUrl();
+            if (target) {
+                window.location.replace(target);
+                return;
+            }
+            document.getElementById('adm-login-screen').style.display = 'none';
+            document.getElementById('adm-dashboard-screen').style.display = 'flex';
+            loadAdminData();
+        }
+
+        function showAdminLoginView() {
+            document.getElementById('adm-dashboard-screen').style.display = 'none';
+            document.getElementById('adm-login-screen').style.display = 'block';
+        }
+
         function checkAuth() {
             const hasFlag = localStorage.getItem('physicsailab_admin') === 'true';
-            const token = localStorage.getItem('physicsailab_admin_token');
-            const isAdmin = hasFlag && Boolean(token) && VALID_ADMIN_TOKENS.includes(token);
-            if (!isAdmin && (hasFlag || token)) {
-                localStorage.removeItem('physicsailab_admin');
-                localStorage.removeItem('physicsailab_admin_token');
-            }
-            if (isAdmin) {
-                const target = getSafeRedirectUrl();
-                if (target) {
-                    window.location.replace(target);
-                    return;
+            const token = localStorage.getItem('physicsailab_admin_token') || '';
+            const isAdminLocal = hasFlag && hasValidAdminTokenFormat(token);
+            if (!isAdminLocal) {
+                if (hasFlag || token) {
+                    localStorage.removeItem('physicsailab_admin');
+                    localStorage.removeItem('physicsailab_admin_token');
                 }
-                document.getElementById('adm-login-screen').style.display = 'none';
-                document.getElementById('adm-dashboard-screen').style.display = 'flex';
-                loadAdminData();
-            } else {
-                document.getElementById('adm-dashboard-screen').style.display = 'none';
-                document.getElementById('adm-login-screen').style.display = 'block';
+                showAdminLoginView();
+                return;
             }
+            showAdminDashboardView();
+            fetch(AUTH_VERIFY_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'verify-session', token })
+            })
+                .then(r => r.ok ? r.json() : null)
+                .then(res => {
+                    if (res && res.ok && res.valid === false) {
+                        localStorage.removeItem('physicsailab_admin');
+                        localStorage.removeItem('physicsailab_admin_token');
+                        localStorage.removeItem('physicsailab_unlocked_all');
+                        showAdminLoginView();
+                    }
+                })
+                .catch(() => {});
         }
 
         function handleAdminLogin() {
             const passInput = document.getElementById('adm-pass');
             const errDiv = document.getElementById('adm-login-err');
-            const val = (passInput.value || '').trim();
-            const upper = val.toUpperCase();
-
-            if (upper === ADMIN_MASTER_KEY.toUpperCase() || upper === 'OBANDO-MASTER-ADMIN') {
-                const canonKey = upper === 'OBANDO-MASTER-ADMIN' ? 'OBANDO-MASTER-ADMIN' : ADMIN_MASTER_KEY.toUpperCase();
-                localStorage.setItem('physicsailab_admin', 'true');
-                localStorage.setItem('physicsailab_admin_token', computeAdminToken(canonKey));
-                localStorage.setItem('physicsailab_unlocked_all', 'true');
-                errDiv.style.display = 'none';
-                checkAuth();
-            } else {
-                errDiv.textContent = 'Contraseña incorrecta. Verifica e intenta nuevamente.';
+            const val = (passInput ? passInput.value : '').trim();
+            if (!val) {
+                errDiv.textContent = 'Ingresa la contraseña de administrador.';
                 errDiv.style.display = 'block';
+                return;
             }
+
+            errDiv.style.color = '#38bdf8';
+            errDiv.textContent = 'Verificando con el servidor...';
+            errDiv.style.display = 'block';
+
+            fetch(AUTH_VERIFY_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'login', code: val })
+            })
+                .then(r => r.json())
+                .then(res => {
+                    if (res && res.valid && res.token) {
+                        localStorage.setItem('physicsailab_admin', 'true');
+                        localStorage.setItem('physicsailab_admin_token', res.token);
+                        localStorage.setItem('physicsailab_unlocked_all', 'true');
+                        errDiv.style.display = 'none';
+                        errDiv.style.color = '';
+                        checkAuth();
+                    } else {
+                        errDiv.style.color = '';
+                        errDiv.textContent = 'Contraseña incorrecta. Verifica e intenta nuevamente.';
+                        errDiv.style.display = 'block';
+                    }
+                })
+                .catch(() => {
+                    errDiv.style.color = '';
+                    errDiv.textContent = 'Error de conexión al validar credenciales.';
+                    errDiv.style.display = 'block';
+                });
         }
 
         function logoutAdmin() {
@@ -1887,7 +1929,7 @@
             const tokens = qClean ? qClean.split(' ').filter(Boolean) : [];
 
             const list = tokens.length > 0 ? ALL_COURSES.filter(c => {
-                const activeKey = loadedCourseKeys[c.id] || c.defaultKey || '';
+                const activeKey = loadedCourseKeys[c.id] || '';
                 const searchable = normalizeSearchText([
                     c.name || '',
                     c.id || '',
@@ -1920,8 +1962,8 @@
             }
 
             grid.innerHTML = list.map(c => {
-                const currentVal = loadedCourseKeys[c.id] || c.defaultKey;
                 const isFree = c.id === 'historia' || c.id === 'kids' || c.id === 'venturi' || c.id === 'pendulo' || c.id === 'riel' || c.id === 'esp32_display' || c.id === 'pec';
+                const currentVal = loadedCourseKeys[c.id] || (isFree ? 'LIBRE' : '');
                 return `
                     <div id="card-${c.id}" style="background:#0b1120; border:1px solid rgba(99,102,241,0.25); border-radius:12px; padding:1.15rem; display:flex; flex-direction:column; justify-content:space-between; transition:all 0.25s ease;">
                         <div>
@@ -1984,18 +2026,23 @@
         }
 
         function loadCustomCourseKeys() {
-            try {
-                const local = JSON.parse(localStorage.getItem('physicsailab_custom_keys') || '{}');
-                loadedCourseKeys = Object.assign({}, local);
-            } catch(e) {}
+            const token = localStorage.getItem('physicsailab_admin_token') || '';
+            if (!hasValidAdminTokenFormat(token)) {
+                renderAllCourseKeyCards();
+                return;
+            }
 
-            fetch(FIREBASE_BASE + '/student_keys_config/monthly_keys.json')
+            fetch(AUTH_VERIFY_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'admin-keys', subAction: 'list', token })
+            })
                 .then(r => r.json())
-                .then(data => {
-                    if (data && typeof data === 'object') {
-                        loadedCourseKeys = Object.assign({}, loadedCourseKeys, data);
-                        renderAllCourseKeyCards();
+                .then(res => {
+                    if (res && res.ok && res.keys && typeof res.keys === 'object') {
+                        loadedCourseKeys = Object.assign({}, res.keys);
                     }
+                    renderAllCourseKeyCards();
                 }).catch(() => {
                     renderAllCourseKeyCards();
                 });
@@ -2020,31 +2067,27 @@
 
             if (btnEl) {
                 btnEl.disabled = true;
-                btnEl.innerHTML = '⏳ Guardando en la nube...';
+                btnEl.innerHTML = '⏳ Guardando en el servidor...';
                 btnEl.style.opacity = '0.75';
             }
 
-            // 1. Guardar localmente de inmediato
             loadedCourseKeys[courseId] = cleanKey;
-            try {
-                const custom = JSON.parse(localStorage.getItem('physicsailab_custom_keys') || '{}');
-                custom[courseId] = cleanKey;
-                localStorage.setItem('physicsailab_custom_keys', JSON.stringify(custom));
 
-                const cloud = JSON.parse(localStorage.getItem('physicsailab_cloud_keys') || '{}');
-                cloud[courseId] = cleanKey;
-                localStorage.setItem('physicsailab_cloud_keys', JSON.stringify(cloud));
-            } catch(e) {}
-
-            // 2. Guardar en Firebase Realtime Database
-            fetch(FIREBASE_BASE + '/student_keys_config/monthly_keys/' + courseId + '.json', {
-                method: 'PUT',
+            fetch(AUTH_VERIFY_ENDPOINT, {
+                method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(cleanKey)
+                body: JSON.stringify({
+                    action: 'admin-keys',
+                    subAction: 'set',
+                    courseId,
+                    key: cleanKey,
+                    token: localStorage.getItem('physicsailab_admin_token') || ''
+                })
             }).then(res => {
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 return res.json();
-            }).then(() => {
+            }).then(data => {
+                if (!data || !data.ok) throw new Error('Save failed');
                 if (btnEl) {
                     btnEl.disabled = false;
                     btnEl.innerHTML = '✓ ¡Contraseña Actualizada!';
@@ -2053,7 +2096,7 @@
                     btnEl.style.borderColor = '#34d399';
                 }
                 if (statusEl) {
-                    statusEl.innerHTML = `<span style="color:#34d399;">✓ Activa en la nube: <strong>${escapeHtml(cleanKey)}</strong></span>`;
+                    statusEl.innerHTML = `<span style="color:#34d399;">✓ Activa en el servidor: <strong>${escapeHtml(cleanKey)}</strong></span>`;
                     statusEl.style.display = 'block';
                 }
                 if (cardEl) {
@@ -2075,203 +2118,15 @@
                     }
                 }, 2500);
             }).catch(err => {
-                console.warn('Network warning:', err);
+                console.warn('Save warning:', err);
                 if (btnEl) {
                     btnEl.disabled = false;
-                    btnEl.innerHTML = '✓ Guardada Localmente';
+                    btnEl.innerHTML = '❌ Error al guardar';
                     btnEl.style.opacity = '1';
-                    btnEl.style.background = '#d97706';
+                    btnEl.style.background = '#dc2626';
                 }
                 if (statusEl) {
-                    statusEl.innerHTML = `<span style="color:#fbbf24;">✓ Guardada en este navegador (verifique conexión a internet): <strong>${escapeHtml(cleanKey)}</strong></span>`;
-                    statusEl.style.display = 'block';
-                }
-                setTimeout(() => {
-                    if (btnEl) {
-                        btnEl.innerHTML = '💾 Cambiar Contraseña Individual';
-                        btnEl.style.background = '';
-                    }
-                }, 3000);
-            });
-        }
-
-        function saveSingleCourseKey(courseId, courseName, btnEl) {
-            const input = document.getElementById('key-' + courseId);
-            const statusEl = document.getElementById('status-' + courseId);
-            const cardEl = document.getElementById('card-' + courseId);
-            const badgeEl = document.getElementById('badge-' + courseId);
-            if (!input) return;
-
-            const cleanKey = input.value.trim().toUpperCase();
-            if (cleanKey.length < 2) {
-                alert('⚠️ La clave para "' + courseName + '" debe tener al menos 2 caracteres.');
-                input.focus();
-                return;
-            }
-
-            input.value = cleanKey;
-            if (badgeEl) badgeEl.textContent = cleanKey;
-
-            if (btnEl) {
-                btnEl.disabled = true;
-                btnEl.innerHTML = '⏳ Guardando en la nube...';
-                btnEl.style.opacity = '0.75';
-            }
-
-            // 1. Guardar localmente de inmediato
-            loadedCourseKeys[courseId] = cleanKey;
-            try {
-                const custom = JSON.parse(localStorage.getItem('physicsailab_custom_keys') || '{}');
-                custom[courseId] = cleanKey;
-                localStorage.setItem('physicsailab_custom_keys', JSON.stringify(custom));
-
-                const cloud = JSON.parse(localStorage.getItem('physicsailab_cloud_keys') || '{}');
-                cloud[courseId] = cleanKey;
-                localStorage.setItem('physicsailab_cloud_keys', JSON.stringify(cloud));
-            } catch(e) {}
-
-            // 2. Guardar en Firebase Realtime Database
-            fetch(FIREBASE_BASE + '/student_keys_config/monthly_keys/' + courseId + '.json', {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(cleanKey)
-            }).then(res => {
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                return res.json();
-            }).then(() => {
-                if (btnEl) {
-                    btnEl.disabled = false;
-                    btnEl.innerHTML = '✓ ¡Contraseña Actualizada!';
-                    btnEl.style.opacity = '1';
-                    btnEl.style.background = '#059669';
-                    btnEl.style.borderColor = '#34d399';
-                }
-                if (statusEl) {
-                    statusEl.innerHTML = `<span style="color:#34d399;">✓ Activa en la nube: <strong>${escapeHtml(cleanKey)}</strong></span>`;
-                    statusEl.style.display = 'block';
-                }
-                if (cardEl) {
-                    cardEl.style.borderColor = '#10b981';
-                    cardEl.style.boxShadow = '0 0 15px rgba(16,185,129,0.3)';
-                }
-                setTimeout(() => {
-                    if (btnEl) {
-                        btnEl.innerHTML = '💾 Cambiar Contraseña Individual';
-                        btnEl.style.background = '';
-                        btnEl.style.borderColor = '';
-                    }
-                    if (cardEl) {
-                        cardEl.style.borderColor = 'rgba(99,102,241,0.25)';
-                        cardEl.style.boxShadow = '';
-                    }
-                    if (statusEl) {
-                        setTimeout(() => { statusEl.style.display = 'none'; }, 5000);
-                    }
-                }, 2500);
-            }).catch(err => {
-                console.warn('Network warning:', err);
-                if (btnEl) {
-                    btnEl.disabled = false;
-                    btnEl.innerHTML = '✓ Guardada Localmente';
-                    btnEl.style.opacity = '1';
-                    btnEl.style.background = '#d97706';
-                }
-                if (statusEl) {
-                    statusEl.innerHTML = `<span style="color:#fbbf24;">✓ Guardada en este navegador (verifique conexión a internet): <strong>${escapeHtml(cleanKey)}</strong></span>`;
-                    statusEl.style.display = 'block';
-                }
-                setTimeout(() => {
-                    if (btnEl) {
-                        btnEl.innerHTML = '💾 Cambiar Contraseña Individual';
-                        btnEl.style.background = '';
-                    }
-                }, 3000);
-            });
-        }
-
-        function saveSingleCourseKey(courseId, courseName, btnEl) {
-            const input = document.getElementById('key-' + courseId);
-            const statusEl = document.getElementById('status-' + courseId);
-            const cardEl = document.getElementById('card-' + courseId);
-            const badgeEl = document.getElementById('badge-' + courseId);
-            if (!input) return;
-
-            const cleanKey = input.value.trim().toUpperCase();
-            if (cleanKey.length < 2) {
-                alert('⚠️ La clave para "' + courseName + '" debe tener al menos 2 caracteres.');
-                input.focus();
-                return;
-            }
-
-            input.value = cleanKey;
-            if (badgeEl) badgeEl.textContent = cleanKey;
-
-            if (btnEl) {
-                btnEl.disabled = true;
-                btnEl.innerHTML = '⏳ Guardando en la nube...';
-                btnEl.style.opacity = '0.75';
-            }
-
-            // 1. Guardar localmente de inmediato
-            loadedCourseKeys[courseId] = cleanKey;
-            try {
-                const custom = JSON.parse(localStorage.getItem('physicsailab_custom_keys') || '{}');
-                custom[courseId] = cleanKey;
-                localStorage.setItem('physicsailab_custom_keys', JSON.stringify(custom));
-
-                const cloud = JSON.parse(localStorage.getItem('physicsailab_cloud_keys') || '{}');
-                cloud[courseId] = cleanKey;
-                localStorage.setItem('physicsailab_cloud_keys', JSON.stringify(cloud));
-            } catch(e) {}
-
-            // 2. Guardar en Firebase Realtime Database
-            fetch(FIREBASE_BASE + '/student_keys_config/monthly_keys/' + courseId + '.json', {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(cleanKey)
-            }).then(res => {
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                return res.json();
-            }).then(() => {
-                if (btnEl) {
-                    btnEl.disabled = false;
-                    btnEl.innerHTML = '✓ ¡Contraseña Actualizada!';
-                    btnEl.style.opacity = '1';
-                    btnEl.style.background = '#059669';
-                    btnEl.style.borderColor = '#34d399';
-                }
-                if (statusEl) {
-                    statusEl.innerHTML = `<span style="color:#34d399;">✓ Activa en la nube: <strong>${escapeHtml(cleanKey)}</strong></span>`;
-                    statusEl.style.display = 'block';
-                }
-                if (cardEl) {
-                    cardEl.style.borderColor = '#10b981';
-                    cardEl.style.boxShadow = '0 0 15px rgba(16,185,129,0.3)';
-                }
-                setTimeout(() => {
-                    if (btnEl) {
-                        btnEl.innerHTML = '💾 Cambiar Contraseña Individual';
-                        btnEl.style.background = '';
-                        btnEl.style.borderColor = '';
-                    }
-                    if (cardEl) {
-                        cardEl.style.borderColor = 'rgba(99,102,241,0.25)';
-                        cardEl.style.boxShadow = '';
-                    }
-                    if (statusEl) {
-                        setTimeout(() => { statusEl.style.display = 'none'; }, 5000);
-                    }
-                }, 2500);
-            }).catch(err => {
-                console.warn('Network warning:', err);
-                if (btnEl) {
-                    btnEl.disabled = false;
-                    btnEl.innerHTML = '✓ Guardada Localmente';
-                    btnEl.style.opacity = '1';
-                    btnEl.style.background = '#d97706';
-                }
-                if (statusEl) {
-                    statusEl.innerHTML = `<span style="color:#fbbf24;">✓ Guardada en este navegador (verifique conexión a internet): <strong>${escapeHtml(cleanKey)}</strong></span>`;
+                    statusEl.innerHTML = `<span style="color:#f87171;">❌ No se pudo guardar en el servidor. Verifica tu sesión admin.</span>`;
                     statusEl.style.display = 'block';
                 }
                 setTimeout(() => {
@@ -2287,48 +2142,58 @@
             const keysObj = Object.assign({}, loadedCourseKeys);
             ALL_COURSES.forEach(c => {
                 const el = document.getElementById('key-' + c.id);
-                if (el && el.value) {
+                if (el && el.value.trim()) {
                     keysObj[c.id] = el.value.trim().toUpperCase();
-                } else if (!keysObj[c.id]) {
-                    keysObj[c.id] = c.defaultKey;
                 }
             });
 
             loadedCourseKeys = keysObj;
-            localStorage.setItem('physicsailab_custom_keys', JSON.stringify(keysObj));
-            localStorage.setItem('physicsailab_cloud_keys', JSON.stringify(keysObj));
 
-            fetch(FIREBASE_BASE + '/student_keys_config/monthly_keys.json', {
-                method: 'PUT',
+            fetch(AUTH_VERIFY_ENDPOINT, {
+                method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(keysObj)
-            }).then(() => {
-                alert('✓ ¡Todas las contraseñas de materias han sido sincronizadas en la nube con éxito!');
-            }).catch(err => {
-                alert('✓ Contraseñas guardadas localmente. (Error de red al sincronizar con la nube).');
+                body: JSON.stringify({
+                    action: 'admin-keys',
+                    subAction: 'set-all',
+                    keys: keysObj,
+                    token: localStorage.getItem('physicsailab_admin_token') || ''
+                })
+            }).then(r => r.json()).then(res => {
+                if (res && res.ok) {
+                    alert('✓ ¡Todas las contraseñas de materias han sido sincronizadas en el servidor con éxito!');
+                } else {
+                    alert('⚠️ Error al sincronizar contraseñas. Verifica que tu sesión docente esté activa.');
+                }
+            }).catch(() => {
+                alert('⚠️ Error de red al sincronizar con el servidor.');
             });
         }
 
-        function resetAllCourseKeysToDefault() {
-            if (!confirm('¿Deseas restablecer todas las claves a los valores estándar oficiales (MECANICA-2026, MATERIALES-2026, etc.)?\n\nAl confirmar, todos los estudiantes podrán usar las claves estándar del semestre.')) return;
-            const keysObj = {};
-            ALL_COURSES.forEach(c => {
-                keysObj[c.id] = c.defaultKey;
-                const el = document.getElementById('key-' + c.id);
-                if (el) el.value = c.defaultKey;
-            });
-            loadedCourseKeys = keysObj;
-            localStorage.setItem('physicsailab_custom_keys', JSON.stringify(keysObj));
-            localStorage.setItem('physicsailab_cloud_keys', JSON.stringify(keysObj));
+        function regenerateAllCourseKeys() {
+            if (!confirm('¿Deseas GENERAR CLAVES ALEATORIAS NUEVAS para todas las materias pagas y guardarlas en la nube?\n\nLas claves anteriores dejarán de funcionar de inmediato.')) return;
+            const targetIds = ALL_COURSES
+                .filter(c => !(c.id === 'historia' || c.id === 'kids' || c.id === 'venturi' || c.id === 'pendulo' || c.id === 'riel' || c.id === 'esp32_display' || c.id === 'pec'))
+                .map(c => c.id);
 
-            fetch(FIREBASE_BASE + '/student_keys_config/monthly_keys.json', {
-                method: 'PUT',
+            fetch(AUTH_VERIFY_ENDPOINT, {
+                method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(keysObj)
-            }).then(() => {
-                alert('✓ ¡Todas las claves han sido restablecidas a las claves estándar (MECANICA-2026, etc.) y sincronizadas en la nube!');
+                body: JSON.stringify({
+                    action: 'admin-keys',
+                    subAction: 'regenerate-all',
+                    courseIds: targetIds,
+                    token: localStorage.getItem('physicsailab_admin_token') || ''
+                })
+            }).then(r => r.json()).then(res => {
+                if (res && res.ok && res.keys) {
+                    loadedCourseKeys = Object.assign({}, res.keys);
+                    renderAllCourseKeyCards(document.getElementById('adm-courses-key-search')?.value || '');
+                    alert('✓ ¡Se generaron y guardaron claves nuevas aleatorias para todos los cursos!');
+                } else {
+                    alert('⚠️ No se pudieron regenerar las claves. Verifica tu sesión admin.');
+                }
             }).catch(() => {
-                alert('✓ Claves restablecidas localmente.');
+                alert('⚠️ Error de conexión al regenerar claves.');
             });
         }
 

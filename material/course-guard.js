@@ -8,17 +8,60 @@
 (function() {
     'use strict';
 
-    const ADMIN_MASTER_KEY = "OBANDO-ADMIN-2026";
-    // Sincronización proactiva de claves en la nube (Firebase)
-    try {
-        fetch('https://squashpopayan-65e33-default-rtdb.firebaseio.com/physicsailab/student_keys_config/monthly_keys.json')
-            .then(r => r.json())
-            .then(data => {
-                if (data && typeof data === 'object') {
-                    localStorage.setItem('physicsailab_cloud_keys', JSON.stringify(data));
-                }
-            }).catch(() => {});
-    } catch(e) {}
+    const AUTH_VERIFY_ENDPOINT = '/api/verify-access';
+
+    function hasValidAdminSession() {
+        if (localStorage.getItem('physicsailab_admin') !== 'true') return false;
+        const token = localStorage.getItem('physicsailab_admin_token') || '';
+        if (!token.startsWith('v2.')) {
+            localStorage.removeItem('physicsailab_admin');
+            localStorage.removeItem('physicsailab_admin_token');
+            return false;
+        }
+        try {
+            const parts = token.split('.');
+            if (parts.length !== 3) return false;
+            const pad = (4 - (parts[1].length % 4)) % 4;
+            const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/') + '='.repeat(pad)));
+            const ok = Boolean(payload && payload.role === 'admin' && typeof payload.exp === 'number' && payload.exp > Date.now());
+            if (!ok) {
+                localStorage.removeItem('physicsailab_admin');
+                localStorage.removeItem('physicsailab_admin_token');
+            }
+            return ok;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function verifyAdminSessionWithServer() {
+        if (localStorage.getItem('physicsailab_admin') !== 'true') return;
+        const token = localStorage.getItem('physicsailab_admin_token') || '';
+        if (!hasValidAdminSession()) {
+            try { updateGuardState(); } catch (e) {}
+            return;
+        }
+        try {
+            fetch(AUTH_VERIFY_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'verify-session', token })
+            })
+                .then(r => r.ok ? r.json() : null)
+                .then(res => {
+                    if (res && res.ok && res.valid === false) {
+                        localStorage.removeItem('physicsailab_admin');
+                        localStorage.removeItem('physicsailab_admin_token');
+                        localStorage.removeItem('physicsailab_unlocked_all');
+                        try { updateGuardState(); } catch (e) {}
+                    }
+                })
+                .catch(() => {});
+        } catch (e) {}
+    }
+
+    // Limpiar cachés antiguos de claves que se almacenaban localmente en versiones previas
+    try { localStorage.removeItem('physicsailab_cloud_keys'); } catch (e) {}
 
     const LAB_COURSE_IDS = [
         "pendulo",
@@ -33,58 +76,6 @@
         "labfluidos",
         "fabrica"
     ];
-    const DEFAULT_COURSE_KEYS = {
-        "mecanica": ["MECANICA-2026", "OBANDO-MEC-26", "MEC-QXN7-26"],
-        "materiales": ["MATERIALES-2026", "SOLIDOS-UFOP-26", "MAT-DVCF-26"],
-        "transformadores": ["TRANSFO-2026", "LAB-TRANS-26", "TRA-FXOL-26"],
-        "ondas": ["ONDAS-2026", "VIBRACIONES-26", "OND-LVAR-26"],
-        "neuro": ["RECABLEAR-2026", "NEURO-26", "NEU-FZ10-26"],
-        "electromagnetismo": ["ELECTRO-2026", "FIET-EM-26", "ELE-1TAQ-26"],
-        "ml": ["DATOS-IA-2026", "MACHINE-LEARNING-26", "ML-XZJD-26"],
-        "cuantica": ["CUANTICA-2026", "MODERNA-26", "CUA-GE1J-26"],
-        "retie": ["RETIE-2026", "NORMA-RETIE-26", "RET-LLP4-26"],
-        "squash_sim": ["SQUASH-PRO-2026", "MANU-SQUASH-26", "SQU-PLLW-26"],
-        "finanzas": ["FINANZAS-2026", "CUENTAS-CLARAS-26", "FIN-SEA8-26"],
-        "termo": ["TERMO-2026", "CALOR-TERMO-26", "OBANDO-TERMO-26", "TER-E9WM-26"],
-        "torneos": ["TORNEOS-2026", "SQUASH-POPAYAN-26", "SQUASH-TORNEOS-26", "TOR-KX9Q-26"],
-        "laboratorio": ["LAB-PROYECTO-2026", "PROYECTO-LAB-26", "OBANDO-LAB-26", "LAB-7RAG-26"],
-        "fluidos": ["FLUIDOS-2026", "BERNOULLI-26", "OBANDO-FLUIDOS-26", "FLU-CJTO-26"],
-        "riel": ["RIEL-2026", "OBANDO-RIEL-26", "RIEL-AIRE-26", "MECANICA-RIEL-26", "RIE-9XKL-26"],
-        "venturi": ["VENTURI-2026", "BERNOULLI-VENTURI-26", "OBANDO-VENTURI-26", "BERNOULLI-2026", "VEN-BQS2-26"],
-        "pendulo": ["PENDULO-2026", "GRAVEDAD-26", "OBANDO-PENDULO-26", "FISICA-10-26", "PEN-A66O-26"],
-        "guias": ["GUIAS-2026", "MONTAJES-26", "LAB-MONTAJES-26", "GUI-8MEI-26"],
-        "ingles": ["INGLES-2026", "QUANTUM-ENGLISH-26", "LEAP-2026", "ING-WWUP-26"],
-        "recorrido": ["RECORRIDO-2026", "DEPTO-FISICA-26", "OBANDO-RECORRIDO-26", "UNICAUCA-26", "REC-WERL-26"],
-        "optica": ["OPTICA-2026", "FOTON-26", "OBANDO-OPTICA-26", "LUZ-RAYO-26", "MAXWELL-OPTICA-26", "OPT-ACB4-26"],
-        "solido": ["SOLIDO-2026", "ESTADO-SOLIDO-26", "SOLIDOS-UFOP-26", "OBANDO-SOLIDO-26", "SOL-I5CX-26"],
-        "faro": ["FARO-2026", "PODS-REACCION-26", "LUZ-FARO-26", "OBANDO-FARO-26", "FAR-PCK1-26"],
-        "diagnosticas": ["DIAGNOSTICAS-2026", "PRUEBAS-26", "OBANDO-DIAG-26", "DIA-GHNR-26"],
-        "squash_arbitraje": ["ARBITRAJE-2026", "SQUASH-REF-26", "MANU-REF-26", "WSF-REGLAS-26"],
-        "fisicoquimica": ["FISICOQUIMICA-2026", "FQ-UNICAUCA-26", "OBANDO-FQ-26", "FQ-5XKP-26"],
-        "mcuantica": ["MCUANTICA-2026", "DIRAC-QM-26", "OBANDO-QM-26", "MCQ-7821-26"],
-        "moderna": ["MODERNA-2026", "RELATIVIDAD-26", "OBANDO-MOD-26", "MOD-9341-26"],
-        "arduino": ["ARDUINO-2026", "CIRCUITOS-VIVOS-26", "OBANDO-ARD-26", "ARD-7291-26"],
-        "protoboard": ["PROTOBOARD-2026", "PROTO-CIRCUITOS-26", "OBANDO-PROTO-26", "PRO-8412-26"],
-        "dispositivos": ["DISPOSITIVOS-2026", "CIRCUITOS-SPICE-26", "OBANDO-DISP-26"],
-        "kids": ["KIDS-2026", "FISICA-KIDS-26", "EXPLORADORES-26", "OBANDO-KIDS-26"],
-        "historia": ["HISTORIA-2026", "CIENCIA-HIST-26", "OBANDO-HISTORIA-26", "SABER-2026", "BIENVENIDA-2026"],
-        "resultados": ["INGFISICA2026", "RESULTADOS-2026", "RA-INGFISICA-26", "RES-IF-26"],
-        "pec": ["LIBRE", "PEC-NOVIRAO", "NOVIRAO-2026"],
-        "deducciones": ["DEDUCCIONES-2026", "FORMULA-26", "OBANDO-DED-26", "DED-F42M-26"],
-        "pln": ["PLN-2026", "MAQUINAS-LEEN-26", "NLP-IA-26", "PLN-L37N-26"],
-        "instalacion": ["OBRA-ELECTRICA-2026", "INSTALACION-2026", "OBANDO-OBRA-26", "INST-8492-26"],
-        "esp32_display": ["ESP32-DISPLAY-2026", "OBANDO-ESP32-26", "ESP-DISP-26"],
-        "oro": ["OBANDO-ADMIN-2026", "ORO-2026", "XAUUSD-2026", "OBANDO-ORO-26"],
-        "calibre": ["CALIBRE-2026", "VERNIER-2026", "MICROMETRO-2026", "OBANDO-CAL-26"],
-        "estatica": ["ESTATICA-2026", "OBANDO-ESTATICA-26", "EST-7K9A-26"],
-        "transductores": ["TRANSDUCTORES-2026", "OBANDO-TRANS-26", "TRA-9M4Z-26"],
-        "control": ["CONTROL-2026", "SISTEMAS-CONTROL-26", "CTR-3L8P-26"],
-        "rozamiento": ["ROZAMIENTO-2026", "OBANDO-FRICCION-26", "ROZ-5V2D-26"],
-        "lanzapelotas": ["LANZADORA-2026", "SQUASH-LANZADORA-26", "LAN-8X1C-26"],
-        "mavanzada": ["MAVANZADA-2026", "MECANICA-AVANZADA-26", "OBANDO-MAV-26"],
-        "labfluidos": ["LABFLUIDOS-2026", "FLUIDOS-LAB-26", "OBANDO-LFL-26"],
-        "fabrica": ["FABRICA-2026", "SQUASH-FABRICA-26", "OBANDO-FAB-26"]
-    };
 
     function getCurrentCourseId() {
         const p = decodeURIComponent(location.pathname.toLowerCase());
@@ -221,20 +212,20 @@
 
     function isUnlocked() {
         const cId = getCurrentCourseId();
-        // Proyecto privado del profesor: solo accesible si se ha iniciado sesión como Administrador
+        // Proyecto privado del profesor: solo accesible si se ha iniciado sesión como Administrador verificada
         if (cId === 'oro') {
-            return localStorage.getItem('physicsailab_admin') === 'true';
+            return hasValidAdminSession();
         }
         // Cursos 100% liberados y cortesías de bienvenida:
         if (cId === 'venturi' || cId === 'pendulo' || cId === 'recorrido' || cId === 'historia' || cId === 'kids' || cId === 'riel' || cId === 'pec' || cId === 'calibre' || cId === 'mavanzada' || cId === 'labfluidos' || cId === 'fabrica') return true;
         if (LAB_COURSE_IDS.includes(cId)) return true;
 
         try {
-            // 1. Modo Administrador General (Profesor Obando): todo liberado
+            // 1. Modo Administrador General (Profesor Obando): todo liberado con token firmado
             const isPreviewTesting = location.search.includes('preview=1') || location.search.includes('demo=1') || localStorage.getItem('physicsailab_force_preview') === 'true';
             if (isPreviewTesting) return false;
-            if (localStorage.getItem('physicsailab_admin') === 'true') return true;
-            if (localStorage.getItem('physicsailab_unlocked_all') === 'true') return true;
+            if (hasValidAdminSession()) return true;
+            if (localStorage.getItem('physicsailab_unlocked_all') === 'true' && hasValidAdminSession()) return true;
 
             // 2. Revisar licencias propias activadas en ESTE navegador (Subscriptores y compras)
             const licenses = JSON.parse(localStorage.getItem('physicsailab_my_licenses') || '[]');
@@ -1201,7 +1192,6 @@
         const tryUnlock = () => {
             const rawVal = (codeInput.value || '').trim();
             const val = rawVal.toUpperCase();
-            const valClean = val.replace(/[\s\-_]/g, '');
             const currentCourse = getCurrentCourseId();
 
             if (!val) {
@@ -1209,140 +1199,82 @@
                 return;
             }
 
-            // 0. Protección estricta para Oro con Método: proyecto reservado exclusivamente al profesor o administrador
-            if (currentCourse === 'oro' || isOro) {
-                const isOroAdmin = val === ADMIN_MASTER_KEY || val === 'OBANDO-MASTER-ADMIN' || valClean === 'OBANDOADMIN2026' || valClean === 'OBANDO2026' || valClean === 'ADMIN2026' || val === 'OBANDO-ORO-26' || val === 'ORO-2026' || val === 'XAUUSD-2026';
-                if (isOroAdmin) {
-                    localStorage.setItem('physicsailab_admin', 'true');
-                    setCourseUnlocked(currentCourse, true);
-                    document.body.classList.remove('pg-barrier-active');
-                    if (activeModal) { activeModal.remove(); activeModal = null; }
-                    showToast('👑 ¡Sesión Docente Autorizada! Acceso concedido al Mg. Manuel Alejandro Obando.', 'success');
-                    updateGuardState();
-                    return;
-                } else {
-                    showToast('🔒 Acceso denegado: Este proyecto es exclusivo del profesor o administrador.', 'error');
-                    return;
-                }
-            }
-
-            // 1. Clave Maestra de Administrador (Profesor Manuel Alejandro Obando)
-            if (val === ADMIN_MASTER_KEY || val === 'OBANDO-MASTER-ADMIN' || valClean === 'OBANDOADMIN2026' || valClean === 'OBANDO2026' || valClean === 'ADMIN2026') {
-                localStorage.setItem('physicsailab_admin', 'true');
-                document.body.classList.remove('pg-barrier-active');
-                if (activeModal) { activeModal.remove(); activeModal = null; }
-                showToast('👑 ¡Sesión de Administrador Activada! Acceso total liberado a toda la plataforma.', 'success');
-                updateGuardState();
-                return;
-            }
-
-            // 1.5. Clave oficial por defecto de la materia (incluye INGFISICA2026 para resultados)
-            const defKeys = DEFAULT_COURSE_KEYS[currentCourse] || [];
-            const isMatchDef = defKeys.some(k => {
-                const kU = (k || '').trim().toUpperCase();
-                return kU === val || (valClean && kU.replace(/[\s\-_]/g, '') === valClean);
-            });
-            if (isMatchDef) {
-                setCourseUnlocked(currentCourse, true);
-                document.body.classList.remove('pg-barrier-active');
-                if (activeModal) { activeModal.remove(); activeModal = null; }
-                showToast('🎉 ¡Clave válida autorizada! Curso desbloqueado exitosamente.', 'success');
-                updateGuardState();
-                return;
-            }
-
-            // 2. Verificar licencias individuales de alumnos (si el docente emitió una)
-            try {
-                const licenses = JSON.parse(localStorage.getItem('physicsailab_student_licenses') || '[]');
-                if (Array.isArray(licenses)) {
-                    const licMatch = licenses.find(l => 
-                        (l.courseId === currentCourse || l.courseId === 'all' || l.cursoId === currentCourse || l.cursoId === 'todos') && 
-                        ((l.code || l.codigo || '').trim().toUpperCase() === val || (l.code || l.codigo || '').trim().toUpperCase().replace(/[\s\-_]/g, '') === valClean) && 
-                        (!l.expiresAt || new Date(l.expiresAt).getTime() > Date.now())
-                    );
-                    if (licMatch) {
-                        setCourseUnlocked(currentCourse, true, { 
-                            licenseId: licMatch.id, 
-                            isSubscription: licMatch.type === 'anual' || licMatch.type === 'semestral' || licMatch.type === 'vitalicio',
-                            expiresAt: licMatch.expiresAt ? new Date(licMatch.expiresAt).getTime() : null,
-                            studentName: licMatch.studentName || licMatch.estudianteNombre
-                        });
-                        closeModal();
-                        showToast(`🎓 ¡Licencia personal de ${licMatch.studentName || licMatch.estudianteNombre || 'estudiante'} verificada! Acceso completo liberado.`, 'success');
-                        updateGuardState();
-                        return;
-                    }
-                }
-            } catch(e) {}
-
-            // 3. Verificar ÚNICAMENTE la clave activa asignada por el Administrador (en caché local)
-            let adminActiveKey = '';
-            try {
-                const cloudMap = JSON.parse(localStorage.getItem('physicsailab_cloud_keys') || '{}');
-                if (cloudMap && cloudMap[currentCourse]) {
-                    adminActiveKey = (cloudMap[currentCourse] || '').trim().toUpperCase();
-                }
-                if (!adminActiveKey) {
-                    const customMap = JSON.parse(localStorage.getItem('physicsailab_custom_keys') || '{}');
-                    if (customMap && customMap[currentCourse]) {
-                        adminActiveKey = (customMap[currentCourse] || '').trim().toUpperCase();
-                    }
-                }
-            } catch(e) {}
-
-            const adminActiveClean = adminActiveKey.replace(/[\s\-_]/g, '');
-            if (adminActiveKey && (val === adminActiveKey || (valClean && valClean === adminActiveClean))) {
-                setCourseUnlocked(currentCourse, true);
-                closeModal();
-                showToast(`🎉 ¡Clave válida! Curso desbloqueado exitosamente.`, 'success');
-                updateGuardState();
-                return;
-            }
-
-            // 4. Verificación en tiempo real con Firebase en la nube (clave vigente asignada por el admin)
             if (doUnlockBtn) {
                 doUnlockBtn.disabled = true;
-                doUnlockBtn.textContent = 'Verificando con la nube... ⏳';
+                doUnlockBtn.textContent = 'Verificando con el servidor... ⏳';
             }
 
-            fetch('https://squashpopayan-65e33-default-rtdb.firebaseio.com/physicsailab/student_keys_config/monthly_keys.json')
+            fetch(AUTH_VERIFY_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'verify', code: val, courseId: currentCourse })
+            })
                 .then(r => r.json())
-                .then(cloudKeys => {
+                .then(res => {
                     if (doUnlockBtn) {
                         doUnlockBtn.disabled = false;
                         doUnlockBtn.textContent = 'Desbloquear Materia 🔓';
                     }
-                    if (cloudKeys && typeof cloudKeys === 'object') {
-                        localStorage.setItem('physicsailab_cloud_keys', JSON.stringify(cloudKeys));
-                        const targetCloudKey = (cloudKeys[currentCourse] || '').trim().toUpperCase();
-                        const targetCloudClean = targetCloudKey.replace(/[\s\-_]/g, '');
 
-                        if (targetCloudKey && (val === targetCloudKey || (valClean && valClean === targetCloudClean))) {
-                            setCourseUnlocked(currentCourse, true);
-                            closeModal();
-                            showToast(`🎉 ¡Clave activa sincronizada y verificada con el servidor! Curso desbloqueado.`, 'success');
-                            updateGuardState();
-                            return;
+                    if (!res || !res.valid) {
+                        if (res && res.reason === 'admin_only') {
+                            showToast('🔒 Acceso denegado: Este proyecto es exclusivo del administrador.', 'error');
+                        } else if (res && res.reason === 'revoked') {
+                            showToast('❌ Este código de licencia fue revocado o bloqueado.', 'error');
+                        } else if (res && res.reason === 'expired') {
+                            showToast('⏰ Esta licencia ha expirado. Comunícate con el docente.', 'error');
+                        } else if (res && res.reason === 'wrong_course' && res.otherCourseId) {
+                            showToast(`⚠️ Esta clave corresponde a «${String(res.otherCourseId).toUpperCase()}», no a esta materia.`, 'error');
+                        } else {
+                            showToast('❌ Clave no válida para este curso. Consulta con tu profesor en clase.', 'error');
                         }
-
-                        // ¿Pertenece a otra materia en la nube?
-                        for (const [otherId, otherKey] of Object.entries(cloudKeys)) {
-                            const otKey = (otherKey || '').trim().toUpperCase();
-                            if (otherId !== currentCourse && (otKey === val || (otKey.replace(/[\s\-_]/g, '') === valClean && valClean.length >= 3))) {
-                                showToast(`⚠️ Esta clave corresponde a «${otherId.toUpperCase()}», no a esta materia.`, 'error');
-                                return;
-                            }
-                        }
+                        return;
                     }
 
-                    showToast('❌ Clave no válida para este curso. Consulta con tu profesor en clase.', 'error');
+                    if (res.role === 'admin' && res.token) {
+                        localStorage.setItem('physicsailab_admin', 'true');
+                        localStorage.setItem('physicsailab_admin_token', res.token);
+                        if (currentCourse === 'oro' || isOro) {
+                            setCourseUnlocked(currentCourse, true);
+                        }
+                        document.body.classList.remove('pg-barrier-active');
+                        if (activeModal) { activeModal.remove(); activeModal = null; }
+                        showToast('👑 ¡Sesión de Administrador Activada! Acceso total liberado.', 'success');
+                        updateGuardState();
+                        return;
+                    }
+
+                    if (res.role === 'license' && res.license) {
+                        const lic = res.license;
+                        setCourseUnlocked(currentCourse, true, {
+                            licenseId: lic.id,
+                            isSubscription: lic.tipo === 'suscripcion' || lic.type === 'anual' || lic.type === 'semestral' || lic.type === 'vitalicio',
+                            expiresAt: lic.expiraEn || (lic.expiresAt ? new Date(lic.expiresAt).getTime() : null),
+                            studentName: lic.estudianteNombre || lic.studentName
+                        });
+                        try {
+                            const myList = JSON.parse(localStorage.getItem('physicsailab_my_licenses') || '[]');
+                            const arr = Array.isArray(myList) ? myList : [];
+                            arr.unshift(lic);
+                            localStorage.setItem('physicsailab_my_licenses', JSON.stringify(arr));
+                        } catch (e) {}
+                        closeModal();
+                        showToast(`🎓 ¡Licencia personal de ${lic.estudianteNombre || lic.studentName || 'estudiante'} verificada! Acceso completo liberado.`, 'success');
+                        updateGuardState();
+                        return;
+                    }
+
+                    setCourseUnlocked(currentCourse, true);
+                    closeModal();
+                    showToast('🎉 ¡Clave verificada con el servidor! Curso desbloqueado exitosamente.', 'success');
+                    updateGuardState();
                 })
                 .catch(() => {
                     if (doUnlockBtn) {
                         doUnlockBtn.disabled = false;
                         doUnlockBtn.textContent = 'Desbloquear Materia 🔓';
                     }
-                    showToast('❌ Clave no válida para este curso. Consulta con tu profesor en clase.', 'error');
+                    showToast('⚠️ No se pudo conectar con el servidor de verificación. Intenta de nuevo.', 'error');
                 });
         };
 
@@ -1394,7 +1326,7 @@
 
         const curCourse = getCurrentCourseId();
         const unlocked = isUnlocked();
-        const isAdmin = localStorage.getItem('physicsailab_admin') === 'true';
+        const isAdmin = hasValidAdminSession();
 
         // Determinar icono, texto y titulo para modo minimizado
         let badgeIcon = '👁️';
@@ -2451,7 +2383,7 @@
             }
 
             const profile = JSON.parse(localStorage.getItem('physicsailab_student_profile') || '{}');
-            const isAdminUser = localStorage.getItem('physicsailab_admin') === 'true';
+            const isAdminUser = hasValidAdminSession();
             const studentName = isAdminUser ? '👑 Profesor Manuel Obando' : (profile.name || 'Estudiante / Visitante');
             const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
             const dev = isMobile ? 'Móvil' : 'PC / Laptop';
@@ -2493,6 +2425,7 @@
     }
 
     function init() {
+        verifyAdminSessionWithServer();
         initActiveSessionTelemetry(getCurrentCourseId());
         updateGuardState();
         setTimeout(updateGuardState, 150);

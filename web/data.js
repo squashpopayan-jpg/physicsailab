@@ -20,66 +20,6 @@ window.PLATFORM_DATA = {
         hotmartUser: "@manuel_obando_963654"
     },
     
-    // Clave Maestra de Administrador (Profesor Mg. Manuel Alejandro Obando)
-    // Desbloquea todo el contenido de la plataforma y abre el panel de control docente
-    claveAdministrador: "OBANDO-ADMIN-2026",
-
-    // Claves privadas independientes para cada curso
-    // Cada clave desbloquea ÚNICAMENTE su materia respectiva (un estudiante de Mecánica no accede a Cuántica a menos que tenga la clave de esa materia)
-    clavesCursos: {
-        "mecanica": ["MECANICA-2026", "OBANDO-MEC-26", "MEC-QXN7-26"],
-        "materiales": ["MATERIALES-2026", "SOLIDOS-UFOP-26", "MAT-DVCF-26"],
-        "transformadores": ["TRANSFO-2026", "LAB-TRANS-26", "TRA-FXOL-26"],
-        "ondas": ["ONDAS-2026", "VIBRACIONES-26", "OND-LVAR-26"],
-        "neuro": ["RECABLEAR-2026", "NEURO-26", "NEU-FZ10-26"],
-        "electromagnetismo": ["ELECTRO-2026", "FIET-EM-26", "ELE-1TAQ-26"],
-        "ml": ["DATOS-IA-2026", "MACHINE-LEARNING-26", "ML-XZJD-26"],
-        "cuantica": ["CUANTICA-2026", "MODERNA-26", "CUA-GE1J-26"],
-        "retie": ["RETIE-2026", "NORMA-RETIE-26", "RET-LLP4-26"],
-        "squash_sim": ["SQUASH-PRO-2026", "MANU-SQUASH-26", "SQU-PLLW-26"],
-        "finanzas": ["FINANZAS-2026", "CUENTAS-CLARAS-26", "FIN-SEA8-26"],
-        "termo": ["TERMO-2026", "CALOR-TERMO-26", "OBANDO-TERMO-26", "TER-E9WM-26"],
-        "torneos": ["TORNEOS-2026", "SQUASH-POPAYAN-26", "SQUASH-TORNEOS-26", "TOR-KX9Q-26"],
-        "laboratorio": ["LAB-PROYECTO-2026", "PROYECTO-LAB-26", "OBANDO-LAB-26", "LAB-7RAG-26"],
-        "fluidos": ["FLUIDOS-2026", "BERNOULLI-26", "OBANDO-FLUIDOS-26", "FLU-CJTO-26"],
-        "riel": ["RIEL-2026", "OBANDO-RIEL-26", "RIEL-AIRE-26", "MECANICA-RIEL-26", "RIE-9XKL-26"],
-        "venturi": ["VENTURI-2026", "BERNOULLI-VENTURI-26", "OBANDO-VENTURI-26", "BERNOULLI-2026", "VEN-BQS2-26"],
-        "pendulo": ["PENDULO-2026", "GRAVEDAD-26", "OBANDO-PENDULO-26", "FISICA-10-26", "PEN-A66O-26"],
-        "guias": ["GUIAS-2026", "MONTAJES-26", "LAB-MONTAJES-26", "GUI-8MEI-26"],
-        "ingles": ["INGLES-2026", "QUANTUM-ENGLISH-26", "LEAP-2026", "ING-WWUP-26"],
-        "optica": ["OPTICA-2026", "FOTON-26", "OBANDO-OPTICA-26", "LUZ-RAYO-26", "MAXWELL-OPTICA-26", "OPT-ACB4-26"],
-        "solido": ["SOLIDO-2026", "ESTADO-SOLIDO-26", "SOLIDOS-UFOP-26", "OBANDO-SOLIDO-26", "SOL-I5CX-26"],
-        "faro": ["FARO-2026", "PODS-REACCION-26", "LUZ-FARO-26", "OBANDO-FARO-26", "FAR-PCK1-26"],
-        "diagnosticas": ["DIAGNOSTICAS-2026", "PRUEBAS-26", "OBANDO-DIAG-26", "DIA-GHNR-26"],
-        "squash_arbitraje": ["ARBITRAJE-2026", "SQUASH-REF-26", "MANU-REF-26", "WSF-REGLAS-26"],
-        "fisicoquimica": ["FISICOQUIMICA-2026", "FQ-UNICAUCA-26", "OBANDO-FQ-26", "FQ-5XKP-26"],
-        "mcuantica": ["MCUANTICA-2026", "DIRAC-QM-26", "OBANDO-QM-26", "MCQ-7821-26"],
-        "kids": ["KIDS-2026", "FISICA-KIDS-26", "EXPLORADORES-26", "OBANDO-KIDS-26"],
-        "moderna": ["MODERNA-2026", "RELATIVIDAD-26", "OBANDO-MOD-26", "MOD-9341-26"],
-        "arduino": ["ARDUINO-2026", "CIRCUITOS-VIVOS-26", "OBANDO-ARD-26", "ARD-7291-26"],
-        "protoboard": ["PROTOBOARD-2026", "PROTO-CIRCUITOS-26", "OBANDO-PROTO-26", "PRO-8412-26"],
-        "dispositivos": ["DISPOSITIVOS-2026", "CIRCUITOS-SPICE-26", "OBANDO-DISP-26"],
-        "historia": ["HISTORIA-2026", "CIENCIA-HIST-26", "OBANDO-HISTORIA-26", "SABER-2026", "BIENVENIDA-2026"],
-        "resultados": ["INGFISICA2026", "RESULTADOS-2026", "RA-INGFISICA-26", "RES-IF-26"],
-        "pec": ["LIBRE", "PEC-NOVIRAO", "NOVIRAO-2026"],
-        "deducciones": ["DEDUCCIONES-2026", "FORMULA-26", "OBANDO-DED-26", "DED-F42M-26"],
-        "pln": ["PLN-2026", "MAQUINAS-LEEN-26", "NLP-IA-26", "PLN-L37N-26"],
-        "instalacion": ["OBRA-ELECTRICA-2026", "INSTALACION-2026", "OBANDO-OBRA-26", "INST-8492-26"],
-        "esp32_display": ["ESP32-DISPLAY-2026", "OBANDO-ESP32-26", "ESP-DISP-26"],
-        "oro": ["OBANDO-ADMIN-2026", "ORO-2026", "XAUUSD-2026", "OBANDO-ORO-26"],
-        "calibre": ["CALIBRE-2026", "VERNIER-2026", "MICROMETRO-2026", "OBANDO-CAL-26"],
-        "estatica": ["ESTATICA-2026", "OBANDO-ESTATICA-26", "EST-7K9A-26"],
-        "transductores": ["TRANSDUCTORES-2026", "OBANDO-TRANS-26", "TRA-9M4Z-26"],
-        "control": ["CONTROL-2026", "SISTEMAS-CONTROL-26", "CTR-3L8P-26"],
-        "rozamiento": ["ROZAMIENTO-2026", "OBANDO-FRICCION-26", "ROZ-5V2D-26"],
-        "lanzapelotas": ["LANZADORA-2026", "SQUASH-LANZADORA-26", "LAN-8X1C-26"],
-        "tesis_guias": ["TESIS-GUIAS-2026"],
-        "mavanzada": ["MAVANZADA-2026", "MECANICA-AVANZADA-26", "OBANDO-MAV-26"],
-        "labfluidos": ["LABFLUIDOS-2026", "FLUIDOS-LAB-26", "OBANDO-LFL-26"],
-        "fabrica": ["FABRICA-2026", "SQUASH-FABRICA-26", "OBANDO-FAB-26"],
-        "billar": ["BILLAR-2026", "OBANDO-BILLAR-26"]
-    },
-
     // Configuración oficial de Pasarelas de Pago (Wompi PSE, Bancolombia, Nequi y Hotmart)
     configuracionPasarela: {
         wompi: {
