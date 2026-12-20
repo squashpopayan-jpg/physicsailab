@@ -3699,6 +3699,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         let f = (filter || 'all').toLowerCase();
         if (f === 'materiales') f = 'labs';
         if (f === 'ia') f = 'aplicada';
+        if (f !== 'all') coursesExpanded = true;
 
         const SQUASH_COURSE_IDS = ['fabrica', 'squash_sim', 'squash_arbitraje', 'torneos', 'lanzapelotas', 'faro'];
 
@@ -3949,6 +3950,8 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         }
     }
 
+    window.renderCourses = renderCourses;
+
     // Configurar botones de filtro de cursos
     document.querySelectorAll('.course-filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3956,6 +3959,9 @@ window.renderEnrolledCourses = renderEnrolledCourses;
             btn.classList.add('active');
             coursesExpanded = true; // Al filtrar, mostrar todos los resultados de la categoría elegida
             renderCourses(btn.dataset.filter);
+            if (window.__activePlatformWorld === 'cursos' && typeof renderWorldContextBanners === 'function') {
+                renderWorldContextBanners('cursos');
+            }
         });
     });
 
@@ -9966,11 +9972,28 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         const w = window.__activePlatformWorld || '';
         const cursosHero = document.querySelector('#cursos .courses-hub-hero');
         const cursosBanner = document.getElementById('world-context-banner');
+        const searchSuggBar = document.querySelector('#cursos .courses-search-wrapper .search-suggestions-bar');
+        const coursesFilterBar = document.querySelector('#cursos .filter-bar');
+        const studentBanner = document.getElementById('student-banner-container');
+        const squashExtras = document.getElementById('squash-universe-extras');
 
         document.querySelectorAll('.world-section-strip').forEach(el => el.remove());
 
         if (cursosHero) {
             cursosHero.style.display = (w === 'squash') ? 'none' : '';
+        }
+        if (searchSuggBar) {
+            searchSuggBar.style.display = (w === 'squash') ? 'none' : '';
+        }
+        if (coursesFilterBar) {
+            coursesFilterBar.style.display = (w === 'squash') ? 'none' : '';
+        }
+        if (studentBanner) {
+            studentBanner.style.display = (w === 'squash') ? 'none' : '';
+        }
+        if (squashExtras && w !== 'squash') {
+            squashExtras.innerHTML = '';
+            squashExtras.style.display = 'none';
         }
 
         const pillStyle = (active, accent) => `display:inline-flex; align-items:center; gap:0.35rem; padding:0.48rem 0.85rem; border-radius:10px; font-size:0.82rem; font-weight:700; text-decoration:none; cursor:pointer; border:1px solid ${active ? accent : 'rgba(148,163,184,0.28)'}; background:${active ? accent : 'rgba(15,23,42,0.85)'}; color:${active ? '#040812' : '#f1f5f9'};`;
@@ -9982,7 +10005,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                         <div>
                             <div style="font-size:0.75rem; font-weight:800; color:#34d399; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.25rem;">🎾 Ruta Activa · Universo Squash &amp; Biomecánica</div>
                             <h3 style="margin:0 0 0.25rem; font-size:1.35rem; color:#fff; font-weight:800;">Todo el contenido relacionado con Squash</h3>
-                            <p style="margin:0; font-size:0.86rem; color:#cbd5e1;">Cursos, simuladores 3D, arbitraje WSF, software de torneos, hardware ToF, Trivia oficial y artículos científicos.</p>
+                            <p style="margin:0; font-size:0.86rem; color:#cbd5e1;">6 aplicaciones y cursos de Squash, Gran Trivia de Squash y los 3 artículos científicos de biomecánica.</p>
                         </div>
                         <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
                             <button type="button" onclick="applyPlatformWorld('', false); filterCoursesByHeroRoute('all');" style="padding:0.42rem 0.8rem; border-radius:9px; border:1px solid rgba(148,163,184,0.3); background:rgba(30,41,59,0.8); color:#e2e8f0; font-size:0.78rem; font-weight:700; cursor:pointer;">📚 Ver todos los cursos (47)</button>
@@ -9990,15 +10013,61 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                         </div>
                     </div>
                     <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
-                        <button type="button" onclick="openSquashWorld()" style="${pillStyle(sectionId === 'cursos', '#34d399')}">🎾 6 Cursos &amp; Apps de Squash</button>
+                        <button type="button" onclick="scrollToSquashCourses()" style="${pillStyle(sectionId === 'cursos', '#34d399')}">🎾 Ver 6 Cursos &amp; Apps ↓</button>
                         <a href="/material/1_cursos/fabrica/dist/index.html" target="_blank" rel="noopener noreferrer" style="${pillStyle(false, '#a3e635')}">🆓 Fábrica de Squash 3D Gratis ↗</a>
+                        <a href="/material/1_cursos/squash_sim/dist/index.html" target="_blank" rel="noopener noreferrer" style="${pillStyle(false, '#34d399')}">🎮 Simulador 3D ↗</a>
+                        <a href="/material/1_cursos/manu_squash_arbitraje/index.html" target="_blank" rel="noopener noreferrer" style="${pillStyle(false, '#34d399')}">⚖️ Arbitraje WSF ↗</a>
+                        <a href="/material/1_cursos/torneos/dist/index.html" target="_blank" rel="noopener noreferrer" style="${pillStyle(false, '#34d399')}">🏆 Torneos ↗</a>
+                        <a href="/material/1_cursos/lanzapelotas/dist/index.html" target="_blank" rel="noopener noreferrer" style="${pillStyle(false, '#34d399')}">🚀 Lanzapelotas ↗</a>
+                        <a href="/material/1_cursos/faro/manual/dist/index.html" target="_blank" rel="noopener noreferrer" style="${pillStyle(false, '#34d399')}">💡 Faro ToF ↗</a>
                         <button type="button" onclick="navigateToSection('trivia-squash')" style="${pillStyle(sectionId === 'trivia-squash', '#34d399')}">🎯 Gran Trivia de Squash</button>
-                        <button type="button" onclick="navigateToSection('articulos')" style="${pillStyle(sectionId === 'articulos', '#34d399')}">📰 Artículos de Biomecánica</button>
+                        <button type="button" onclick="navigateToSection('articulos')" style="${pillStyle(sectionId === 'articulos', '#34d399')}">📰 Artículos de Biomecánica (3)</button>
                     </div>
                 </div>`;
             if (cursosBanner) {
                 cursosBanner.innerHTML = html;
                 cursosBanner.style.display = (sectionId === 'cursos') ? 'block' : 'none';
+            }
+            if (squashExtras && sectionId === 'cursos') {
+                const arts = data.articulosSquash || [];
+                squashExtras.innerHTML = `
+                    <div style="border-top:1px solid rgba(16,185,129,0.28); padding-top:1.75rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+                            <div>
+                                <div style="font-size:0.75rem; font-weight:800; color:#34d399; text-transform:uppercase; letter-spacing:0.06em;">🎯 Más de Universo Squash</div>
+                                <h3 style="margin:0.2rem 0 0; color:#fff; font-size:1.28rem;">Trivia Oficial &amp; Artículos Científicos de Squash</h3>
+                            </div>
+                        </div>
+                        <div style="background:linear-gradient(135deg, rgba(16,185,129,0.16), rgba(15,23,42,0.88)); border:1.5px solid rgba(16,185,129,0.45); border-radius:16px; padding:1.15rem 1.3rem; margin-bottom:1.15rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.85rem;">
+                            <div>
+                                <h4 style="margin:0 0 0.25rem; color:#fff; font-size:1.08rem;">🎯 Gran Trivia Oficial de Squash (WSF, Biomecánica &amp; Táctica)</h4>
+                                <p style="margin:0; font-size:0.84rem; color:#cbd5e1;">Pon a prueba tus conocimientos del reglamento WSF, física del rebote y estrategia de cancha con ranking global.</p>
+                            </div>
+                            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                                <button type="button" onclick="navigateToSection('trivia-squash')" class="btn btn-primary" style="background:linear-gradient(135deg, #10b981, #059669); border:none; font-weight:700;">🎯 Abrir Trivia aquí</button>
+                                <a href="/trivia-squash.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="border-color:rgba(16,185,129,0.45); color:#34d399; text-decoration:none; font-weight:700;">Nueva Ventana ↗</a>
+                            </div>
+                        </div>
+                        <div class="cards-grid">
+                            ${arts.map(art => `
+                                <div class="card">
+                                    <div>
+                                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
+                                            <span class="card-tag interactive">${art.tag}</span>
+                                            <span style="font-size:0.75rem; color:var(--text-muted);">${art.tiempoLectura}</span>
+                                        </div>
+                                        <h4 style="color:#fff; font-size:1.08rem; margin:0 0 0.35rem; line-height:1.3;">${art.icono} ${art.titulo}</h4>
+                                        <p style="font-size:0.84rem; color:var(--text-muted); margin:0 0 0.9rem; line-height:1.45;">${art.resumen}</p>
+                                    </div>
+                                    <div class="card-actions" style="margin-top:auto;">
+                                        <button type="button" class="btn btn-primary" onclick="openArticle('${art.id}')" style="flex:1;">Leer Artículo 📖</button>
+                                        <a href="${art.demoPath}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="font-size:0.84rem;">Simulador 🎾</a>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+                squashExtras.style.display = 'block';
             }
             if (sectionId === 'trivia-squash' || sectionId === 'articulos') {
                 const sec = document.getElementById(sectionId);
@@ -10024,7 +10093,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                         <a href="/" style="padding:0.38rem 0.78rem; border-radius:8px; border:1px solid rgba(56,189,248,0.4); background:rgba(56,189,248,0.12); color:#7dd3fc; font-size:0.78rem; font-weight:700; text-decoration:none;">🏠 Cambiar de destino</a>
                     </div>
                     <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
-                        <button type="button" onclick="navigateToSection('cursos'); filterCoursesByHeroRoute('all');" style="${pillStyle(sectionId === 'cursos' && currentCourseFilter === 'all', '#38bdf8')}">📚 Todos (47)</button>
+                        <button type="button" onclick="filterCoursesByHeroRoute('all')" style="${pillStyle(sectionId === 'cursos' && currentCourseFilter === 'all', '#38bdf8')}">📚 Todos (47)</button>
                         <button type="button" onclick="filterCoursesByHeroRoute('gratis')" style="${pillStyle(sectionId === 'cursos' && currentCourseFilter === 'gratis', '#34d399')}">🎁 12 Gratis</button>
                         <button type="button" onclick="filterCoursesByHeroRoute('labs')" style="${pillStyle(sectionId === 'cursos' && currentCourseFilter === 'labs', '#2dd4bf')}">🧪 Labs &amp; Electrónica (16)</button>
                         <a href="/material/1_cursos/diagnosticas/dist/public/index.html" target="_blank" rel="noopener noreferrer" style="${pillStyle(false, '#38bdf8')}">🏛️ Pruebas Diagnósticas (42 Bancos) ↗</a>
@@ -10092,6 +10161,23 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         }
     }
 
+    window.scrollToSquashCourses = function() {
+        window.__activePlatformWorld = 'squash';
+        const sec = document.getElementById('cursos');
+        if (!sec || !sec.classList.contains('active-page-view')) {
+            window.openSquashWorld();
+            return;
+        }
+        const fbtn = document.querySelector('.course-filter-btn[data-filter="squash"]');
+        if (fbtn) fbtn.click();
+        else renderCourses('squash');
+        const grid = document.getElementById('courses-grid');
+        if (grid) {
+            const y = grid.getBoundingClientRect().top + window.pageYOffset - 95;
+            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        }
+    };
+
     window.applyPlatformWorld = function(world, autoScroll) {
         window.__activePlatformWorld = world || '';
         const activeSec = ALL_PAGE_SECTIONS.find(id => {
@@ -10101,9 +10187,9 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         renderWorldContextBanners(activeSec);
         if (autoScroll && window.__activePlatformWorld) {
             setTimeout(() => {
-                const dest = document.getElementById('world-context-banner') || document.getElementById('courses-grid');
+                const dest = document.getElementById('courses-grid') || document.getElementById('world-context-banner');
                 if (dest && dest.offsetParent !== null) {
-                    const y = dest.getBoundingClientRect().top + window.pageYOffset - 90;
+                    const y = dest.getBoundingClientRect().top + window.pageYOffset - 95;
                     window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
                 }
             }, 90);
@@ -10117,6 +10203,13 @@ window.renderEnrolledCourses = renderEnrolledCourses;
             window.filterCoursesByHeroRoute('squash');
         }
         renderWorldContextBanners('cursos');
+        setTimeout(() => {
+            const grid = document.getElementById('courses-grid');
+            if (grid) {
+                const y = grid.getBoundingClientRect().top + window.pageYOffset - 95;
+                window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+            }
+        }, 120);
     };
 
     let toastTimeout = null;
@@ -10435,16 +10528,18 @@ window.renderEnrolledCourses = renderEnrolledCourses;
             window.navigateToSection('inicio', false);
         }
 
-        if (filterParam) {
+        const effectiveFilter = filterParam || (worldParam === 'squash' && (!initialHash || initialHash === 'cursos') ? 'squash' : '');
+        if (effectiveFilter) {
             setTimeout(() => {
-                const fbtn = document.querySelector(`.course-filter-btn[data-filter="${filterParam}"]`);
+                const fbtn = document.querySelector(`.course-filter-btn[data-filter="${effectiveFilter}"]`);
                 if (fbtn) fbtn.click();
+                else renderCourses(effectiveFilter);
                 renderWorldContextBanners(initialHash || 'cursos');
                 const wBanner = document.getElementById('world-context-banner');
                 const dest = (wBanner && wBanner.style.display !== 'none')
                     ? wBanner
-                    : (document.getElementById('courses-container') || document.getElementById('courses-grid'));
-                if (dest && (filterParam === 'squash' || filterParam === 'gratis' || worldParam)) {
+                    : document.getElementById('courses-grid');
+                if (dest && (effectiveFilter === 'squash' || effectiveFilter === 'gratis' || worldParam)) {
                     const y = dest.getBoundingClientRect().top + window.pageYOffset - 92;
                     window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
                 }
@@ -10596,10 +10691,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         });
 
         setTimeout(() => {
-            const wBanner = document.getElementById('world-context-banner');
-            const dest = (window.__activePlatformWorld === 'squash' && wBanner && wBanner.style.display !== 'none')
-                ? wBanner
-                : (document.getElementById('courses-container') || document.getElementById('courses-grid'));
+            const dest = document.getElementById('courses-grid') || document.getElementById('world-context-banner');
             if (dest) {
                 const yOffset = -100;
                 const y = dest.getBoundingClientRect().top + window.pageYOffset + yOffset;
