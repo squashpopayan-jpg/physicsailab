@@ -42,8 +42,8 @@ function verifyAdminSecret(candidate) {
 
 function getSigningSecret() {
     const raw = process.env.SESSION_SIGNING_SECRET || process.env.ADMIN_ACCESS_KEY || '';
-    if (raw.trim()) return raw.trim();
-    return crypto.createHash('sha256').update(`${ADMIN_SCRYPT_SALT}::${ADMIN_SCRYPT_HASH}::session_v2`).digest('hex');
+    // Sin valor por defecto: el repo es público y cualquiera podría firmarse una sesión admin
+    return raw.trim();
 }
 
 function toBase64Url(input) {
@@ -68,6 +68,7 @@ function verifyAdminToken(token) {
     if (typeof token !== 'string' || !token.startsWith('v2.')) return null;
     const parts = token.split('.');
     if (parts.length !== 3) return null;
+    if (!getSigningSecret()) return null;
     const [, encoded, providedSig] = parts;
     const expectedSig = toBase64Url(crypto.createHmac('sha256', getSigningSecret()).update(encoded).digest());
     if (!timingSafeStrEqual(providedSig, expectedSig)) return null;
@@ -143,10 +144,15 @@ async function handler(req, res) {
         return res.status(200).json({ ok: true, valid: Boolean(payload), role: payload ? 'admin' : null });
     }
 
+    // Sin secreto de firma no se emiten sesiones: falla cerrado
+    const adminSessionResponse = () => getSigningSecret()
+        ? res.status(200).json({ ok: true, valid: true, role: 'admin', token: issueAdminToken() })
+        : res.status(503).json({ ok: false, valid: false, reason: 'not_configured', error: 'Falta SESSION_SIGNING_SECRET en Vercel.' });
+
     if (action === 'login') {
         const code = String(body.code || '').trim();
         if (verifyAdminSecret(code)) {
-            return res.status(200).json({ ok: true, valid: true, role: 'admin', token: issueAdminToken() });
+            return adminSessionResponse();
         }
         return res.status(200).json({ ok: false, valid: false, error: 'Contraseña de administrador incorrecta.' });
     }
@@ -233,7 +239,7 @@ async function handler(req, res) {
 
     // 1. Clave única de Administrador
     if (verifyAdminSecret(rawCode)) {
-        return res.status(200).json({ ok: true, valid: true, role: 'admin', token: issueAdminToken() });
+        return adminSessionResponse();
     }
 
     // 2. Cursos exclusivos del administrador (ej. Oro con Método)

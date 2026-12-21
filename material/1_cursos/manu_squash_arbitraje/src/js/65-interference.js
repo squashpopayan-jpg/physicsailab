@@ -96,7 +96,7 @@ MS.Interference = (function () {
     if (state.step1 === 'late') {
       showVerdict(
         'NO LET',
-        'Regla 8.6.2: Aceptación de la interferencia',
+        'Regla 8.6.3: Siguió jugando tras la interferencia',
         'El apelante aceptó la interferencia al continuar la jugada y solo pidió Let tras errar su tiro.',
         'var(--bad)'
       );
@@ -121,7 +121,7 @@ MS.Interference = (function () {
     if (state.step2 === 'no') {
       showVerdict(
         'NO LET',
-        'Reglas 8.6.1 y 8.6.3: Imposibilidad de buen retorno',
+        'Regla 8.6.2: No habría hecho un buen retorno',
         'La bola ya estaba fuera de alcance, moría en el nick o el apelante no habría podido ejecutar un buen retorno.',
         'var(--bad)'
       );
@@ -145,7 +145,7 @@ MS.Interference = (function () {
     if (state.step3 === 'created') {
       showVerdict(
         'NO LET',
-        'Regla 8.6.4: Interferencia creada por el apelante',
+        'Regla 8.8.2: Camino que causó la interferencia',
         'El apelante desvió su línea natural hacia el oponente para crear o fingir contacto artificial.',
         'var(--bad)'
       );
@@ -194,15 +194,15 @@ MS.Interference = (function () {
         </button>
         <button class="tree-opt-btn ${state.subOpt === 'winning' ? 'active' : ''}" data-action="subOpt" data-val="winning">
           <div class="tree-opt-title">Apelante en posición de tiro ganador directo</div>
-          <div class="tree-opt-desc">Iba a conectar un remate definitivo indiscutible (Regla 8.10).</div>
+          <div class="tree-opt-desc">Iba a conectar un remate definitivo indiscutible (Regla 8.6.7).</div>
         </button>
       `;
       if (state.subOpt === 'effort') {
-        showVerdict('YES LET', 'Regla 8.6.5', 'Existió interferencia con capacidad de retorno, pero el rival realizó todo el esfuerzo físico por despejar.', 'var(--warn)');
+        showVerdict('YES LET', 'Regla 8.6.6', 'Existió interferencia con capacidad de retorno, pero el rival realizó todo el esfuerzo físico por despejar.', 'var(--warn)');
       } else if (state.subOpt === 'no_effort') {
-        showVerdict('STROKE', 'Regla 8.6.6', 'El rival no hizo ningún esfuerzo por salir de la línea directa de carrera del apelante.', 'var(--ok)');
+        showVerdict('STROKE', 'Regla 8.6.5', 'El rival no hizo ningún esfuerzo por salir de la línea directa de carrera del apelante.', 'var(--ok)');
       } else if (state.subOpt === 'winning') {
-        showVerdict('STROKE', 'Regla 8.10', 'Interferencia sobre un jugador en posición clara de ejecutar un tiro ganador indiscutible.', 'var(--ok)');
+        showVerdict('STROKE', 'Regla 8.6.7', 'Interferencia sobre un jugador en posición clara de ejecutar un tiro ganador indiscutible.', 'var(--ok)');
       } else {
         hideVerdict();
       }
@@ -219,15 +219,15 @@ MS.Interference = (function () {
         </button>
         <button class="tree-opt-btn ${state.subOpt === 'prevented' ? 'active' : ''}" data-action="subOpt" data-val="prevented">
           <div class="tree-opt-title">Swing razonable bloqueado / impedido</div>
-          <div class="tree-opt-desc">El rival invadió el radio de 1.12 m e impidió armar o culminar el golpe.</div>
+          <div class="tree-opt-desc">La posición del rival impidió armar o completar un swing razonable.</div>
         </button>
       `;
       if (state.subOpt === 'excess') {
-        showVerdict('NO LET', 'Regla 8.9.3', 'El jugador solo tiene derecho a un swing razonable. El swing exagerado no otorga apelación.', 'var(--bad)');
+        showVerdict('NO LET', 'Regla 8.10.1', 'Si el golpeador causó la interferencia con un swing excesivo, no hay let. (Si solo exageró el swing para buscar stroke, es let: 8.10.2.)', 'var(--bad)');
       } else if (state.subOpt === 'touch') {
         showVerdict('YES LET', 'Regla 8.9.1', 'Interferencia leve en la terminación con esfuerzo de despeje del oponente.', 'var(--warn)');
       } else if (state.subOpt === 'prevented') {
-        showVerdict('STROKE', 'Regla 8.9.2', 'El oponente invadió el cilindro de swing e impidió la ejecución normal del golpe.', 'var(--ok)');
+        showVerdict('STROKE', 'Regla 8.9.2', 'La posición del rival impidió el swing: stroke aunque el rival intentara apartarse.', 'var(--ok)');
       } else {
         hideVerdict();
       }
@@ -244,9 +244,9 @@ MS.Interference = (function () {
         </button>
       `;
       if (state.subOpt === 'direct') {
-        showVerdict('STROKE', 'Regla 8.11.1', 'Oponente dentro del cono frontal. Retener el golpe por seguridad física otorga Stroke.', 'var(--ok)');
+        showVerdict('STROKE', 'Regla 8.11.1', 'La bola habría golpeado al rival camino directo al frontis: stroke, salvo que el golpeador hubiera girado o hiciera un intento posterior (let).', 'var(--ok)');
       } else if (state.subOpt === 'only_boast') {
-        showVerdict('YES LET', 'Regla 8.11.2', 'Sin opción directa al frontón, la interferencia lateral se resuelve con Yes Let.', 'var(--warn)');
+        showVerdict('YES LET', 'Regla 8.11.3', 'La bola habría tocado primero la lateral y luego al rival: let, salvo que fuera un tiro ganador (stroke).', 'var(--warn)');
       } else {
         hideVerdict();
       }
@@ -262,16 +262,16 @@ MS.Interference = (function () {
           <div class="tree-opt-desc">Decidió girar cuando podía volear o golpear normalmente sin rotar.</div>
         </button>
         <button class="tree-opt-btn ${state.subOpt === 't_delib' ? 'active' : ''}" data-action="subOpt" data-val="t_delib">
-          <div class="tree-opt-title">Bloqueo deliberado del rival tras el giro</div>
-          <div class="tree-opt-desc">El no-golpeador se interpuso intencionalmente para obstaculizar el tiro.</div>
+          <div class="tree-opt-title">Swing impedido durante el giro</div>
+          <div class="tree-opt-desc">El golpeador podía hacer buen retorno y la posición del rival le impidió el swing, aunque intentara apartarse.</div>
         </button>
       `;
       if (state.subOpt === 't_nec') {
-        showVerdict('YES LET', 'Regla 8.13.1', 'En un giro justificado donde el jugador retiene el tiro, la decisión oficial es Yes Let.', 'var(--warn)');
+        showVerdict('YES LET', 'Regla 8.13.2', 'El golpeador giró y el rival no tuvo tiempo de evitar la interferencia: let.', 'var(--warn)');
       } else if (state.subOpt === 't_unnec') {
         showVerdict('NO LET', 'Regla 8.13.3', 'Giro prescindible que generó riesgo autoinfligido. No corresponde concesión de Let.', 'var(--bad)');
       } else if (state.subOpt === 't_delib') {
-        showVerdict('STROKE', 'Regla 8.13.2', 'Obstrucción deliberada y maliciosa contra el jugador que gira.', 'var(--ok)');
+        showVerdict('STROKE', 'Regla 8.13.1', 'Swing impedido durante el giro: stroke aunque el rival intentara evitar la interferencia.', 'var(--ok)');
       } else {
         hideVerdict();
       }

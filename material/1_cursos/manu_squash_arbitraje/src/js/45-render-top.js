@@ -218,7 +218,7 @@ MS.RenderTop = (function () {
       ctx.stroke();
     }
 
-    // 3. CAPA DE ARBITRAJE 2: Anillo de Swing Razonable de 1.12 m (Regla 8.9 WSF)
+    // 3. CAPA DE ARBITRAJE 2: Anillo de Swing Razonable (Regla 8.9 WSF; 1.12 m es una referencia didáctica)
     if (striker) {
       const swingR = Math.max(4, C.SWING_R * s);
       if (opponent) {
@@ -330,7 +330,7 @@ MS.RenderTop = (function () {
     };
 
     drawPill(hudY, inConeBlocked ? '🚨 CONO FRONTAL BLOQ.' : '✓ CONO FRONTAL LIBRE', inConeBlocked, '#dc2626');
-    drawPill(hudY + 26, swingBlocked ? '⚠️ SWING INTERFERIDO' : '✓ RADIO SWING 1.12m', swingBlocked, '#d97706');
+    drawPill(hudY + 26, swingBlocked ? '⚠️ SWING INTERFERIDO' : '✓ ESPACIO DE SWING', swingBlocked, '#d97706');
     drawPill(hudY + 52, accessBlocked ? '🚨 LÍNEA ACCESO BLOQ.' : '✓ ACCESO BOLA LIBRE', accessBlocked, '#dc2626');
   }
 

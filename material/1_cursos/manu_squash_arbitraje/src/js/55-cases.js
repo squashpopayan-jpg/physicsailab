@@ -8,7 +8,7 @@ MS.Cases = [
     desc: 'A ejecuta una cruzada que pasa demasiado cerca del centro y se queda estático en la T mirando su golpe; B sale desde el fondo derecho por su línea directa y choca con A en la T.',
     tFreeze: 2.4,
     decision: 'STROKE',
-    regla: 'Regla 8.6.6',
+    regla: 'Regla 8.6.5',
     explicacion: 'A jugó un tiro flojo hacia el medio y no hizo ningún esfuerzo por despejar la línea directa de B, quien llegaba cómodamente a la bola.',
     pilares: {
       interf: 'Sí: Choque físico frontal evidente sobre la línea directa de carrera.',
@@ -44,7 +44,7 @@ MS.Cases = [
     desc: 'A juega un drop de revés en la esquina delantera izquierda e intenta salir rápido hacia el centro-atrás, pero B anticipa desde la T y sus trayectorias se cruzan inevitablemente a mitad de camino.',
     tFreeze: 2.8,
     decision: 'YES LET',
-    regla: 'Regla 8.6.5',
+    regla: 'Regla 8.6.6',
     explicacion: 'Existió interferencia en el acceso y B tenía capacidad de llegar y hacer un buen retorno, pero A hizo todo el esfuerzo físico por salir de la zona de juego.',
     pilares: {
       interf: 'Sí: Cruce involuntario de trayectorias con fricción corporal.',
@@ -77,7 +77,7 @@ MS.Cases = [
     desc: 'A conecta un kill o drop cruzado ganador a 10 cm por encima del tin que muere en la esquina delantera derecha; B estaba retrasado en el fondo izquierdo a 6,2 m, roza el hombro de A al pasar por la T y pide Let.',
     tFreeze: 2.6,
     decision: 'NO LET',
-    regla: 'Regla 8.6.1',
+    regla: 'Regla 8.6.2',
     explicacion: 'Aunque hubo un leve contacto en la T, la simulación física muestra que el segundo bote ocurre cuando B aún está a más de 2,8 m de la bola. El apelante no habría llegado a realizar un buen retorno.',
     pilares: {
       interf: 'Mínima o irrelevante en la T.',
@@ -110,7 +110,7 @@ MS.Cases = [
     desc: 'A juega un drive paralelo profundo a la izquierda y sale hacia el lado derecho de la T dejando libre el carril izquierdo; B, en lugar de ir directo a la bola, curva su carrera hacia la derecha para chocar con A.',
     tFreeze: 3.1,
     decision: 'NO LET',
-    regla: 'Regla 8.6.4',
+    regla: 'Regla 8.8.2',
     explicacion: 'El apelante tenía acceso directo despejado hacia la bola pero desvió su trayectoria para fabricar la interferencia de manera voluntaria.',
     pilares: {
       interf: 'Autogenerada por el propio apelante.',
@@ -143,7 +143,7 @@ MS.Cases = [
     desc: 'B sufre un pequeño estorbo de A saliendo de la T, decide no detenerse, llega a la esquina delantera con tiempo, arma su golpe y estrella la bola en el tin; inmediatamente levanta la mano pidiendo Let por el roce anterior.',
     tFreeze: 3.5,
     decision: 'NO LET',
-    regla: 'Regla 8.6.2',
+    regla: 'Regla 8.6.3',
     explicacion: 'Al continuar jugando más allá de la interferencia y ejecutar su golpe sin impedimento en el swing, B aceptó las condiciones y no tiene derecho a una segunda oportunidad tras errar.',
     pilares: {
       interf: 'Existió inicialmente pero fue superada por decisión del jugador.',
@@ -172,12 +172,12 @@ MS.Cases = [
     id: 'sw_bloqueado',
     num: 6,
     cat: 'Swing de raqueta',
-    titulo: 'Invasión del radio de swing razonable de 1.12 metros',
-    desc: 'El globo de A queda corto a media cancha y A retrocede a 0,65 m de B. B llega perfilado con la raqueta preparada y detiene su swing porque el cuerpo de A invade su radio reglamentario de 1,12 m.',
+    titulo: 'Invasión del espacio del swing razonable',
+    desc: 'El globo de A queda corto a media cancha y A retrocede a 0,65 m de B. B llega perfilado con la raqueta preparada y detiene su swing porque el cuerpo de A ocupa el espacio de su swing razonable.',
     tFreeze: 2.9,
     decision: 'STROKE',
     regla: 'Regla 8.9.2',
-    explicacion: 'El no-golpeador invadió el cilindro de swing razonable de B e impidió la preparación o el impacto con acceso directo al frontón.',
+    explicacion: 'La posición del no-golpeador impidió el swing razonable de B: es stroke aunque A intentara apartarse.',
     pilares: {
       interf: 'Grave: Obstáculo físico directo en el backswing e impacto.',
       retorno: 'Excelente: Bola franca a media altura.',
@@ -209,8 +209,8 @@ MS.Cases = [
     desc: 'A despeja correctamente a 1,35 m de distancia tras su golpe en el fondo; B llega forzado y estira el brazo hacia atrás de forma antinatural y exagerada hasta tocar el hombro de A para pedir Stroke.',
     tFreeze: 3.2,
     decision: 'NO LET',
-    regla: 'Regla 8.9.3',
-    explicacion: 'El jugador solo tiene derecho a un swing razonable. Extender la raqueta de forma exagerada fuera de la técnica normal para fabricar contacto se sanciona con No Let.',
+    regla: 'Regla 8.10.1',
+    explicacion: 'El jugador solo tiene derecho a un swing razonable. Extender la raqueta de forma exagerada fuera de la técnica normal para fabricar contacto es No Let: el golpeador causó la interferencia con un swing excesivo.',
     pilares: {
       interf: 'Inexistente en un swing reglamentario.',
       retorno: 'B tenía opción de golpear con técnica estándar.',
@@ -243,7 +243,7 @@ MS.Cases = [
     tFreeze: 2.7,
     decision: 'STROKE',
     regla: 'Regla 8.11.1',
-    explicacion: 'El Cono de Acceso a la Pared Frontal muestra que A obstruye el triángulo directo hacia el frontón. Detener el golpe por seguridad del oponente otorga Stroke automático a B.',
+    explicacion: 'El Cono de Acceso a la Pared Frontal muestra que A obstruye el triángulo directo hacia el frontón. La bola habría golpeado a A camino directo al frontis: stroke para B (B no giró ni hacía un intento posterior).',
     pilares: {
       interf: 'Total: Bloqueo de la pared frontal completa.',
       retorno: 'Óptimo: B estaba perfilado para tiro ganador.',
@@ -276,8 +276,8 @@ MS.Cases = [
     desc: 'B llega un instante tarde y con la bola ya detrás de su cadera en el fondo izquierdo; A está ubicado hacia el centro-derecha. B pide Let alegando que A le tapaba la cruzada, pero por su postura física B solo podía jugar un boast.',
     tFreeze: 3.3,
     decision: 'YES LET',
-    regla: 'Regla 8.11.2',
-    explicacion: 'Como el apelante estaba tan superado por la bola que no podía golpearla directamente a la pared frontal sino únicamente vía pared lateral o boast, corresponde Yes Let y no Stroke.',
+    regla: 'Regla 8.11.3',
+    explicacion: 'Como el apelante estaba tan superado por la bola que no podía golpearla directamente a la pared frontal sino vía pared lateral, la bola habría tocado la lateral antes que a A: Yes Let, salvo que fuera un tiro ganador.',
     pilares: {
       interf: 'Parcial sobre la opción cruzada.',
       retorno: 'Solo mediante boast defensivo de pared.',
@@ -309,8 +309,8 @@ MS.Cases = [
     desc: 'A conecta un drive fuerte que entra por la derecha de B, rebota en la lateral derecha y en el vidrio trasero y sale por la izquierda de B. B gira con la bola para mantenerla jugable, ve a A en la T y se detiene pidiendo Let.',
     tFreeze: 3.6,
     decision: 'YES LET',
-    regla: 'Regla 8.13.1',
-    explicacion: 'Hubo giro porque la bola pasó de un lado al otro del cuerpo de B tras tocar el vidrio. Aunque A esté en el cono frontal, como B giró y A no se movió deliberadamente para bloquear, la regla limita la decisión a Yes Let.',
+    regla: 'Reglas 8.11.1 y 8.13.2',
+    explicacion: 'Hubo giro porque la bola pasó de un lado al otro del cuerpo de B tras tocar el vidrio. Aunque A esté en el cono frontal, como B giró y A no tuvo tiempo de apartarse, corresponde Yes Let.',
     pilares: {
       interf: 'Peligro tras girar alrededor de la bola.',
       retorno: 'Posible pero condicionado por seguridad.',
@@ -377,8 +377,8 @@ MS.Cases = [
     desc: 'B intenta volear en la T, calcula mal el bote, deja pasar la bola hacia el fondo y cuando corre hacia atrás a buscar su segundo intento choca con A, quien salía normalmente de su golpe anterior.',
     tFreeze: 3.0,
     decision: 'YES LET',
-    regla: 'Regla 8.12',
-    explicacion: 'Cuando un jugador deja pasar una primera oportunidad clara y hace un intento posterior encontrando al rival que despejaba del primer golpe, se concede como máximo Yes Let, nunca Stroke salvo bloqueo deliberado.',
+    regla: 'Regla 8.12.1',
+    explicacion: 'En un intento posterior, si B podía hacer buen retorno y A no tuvo tiempo de evitar la interferencia, se concede Yes Let.',
     pilares: {
       interf: 'Real en el segundo intento.',
       retorno: 'Posible pero de menor calidad.',
@@ -411,8 +411,8 @@ MS.Cases = [
     desc: 'B impacta una cruzada firme desde el fondo derecho que viaja en línea recta hacia la pared frontal e impacta en el muslo de A, quien cruzaba por el centro de la cancha.',
     tFreeze: 2.3,
     decision: 'STROKE',
-    regla: 'Regla 9.1.1',
-    explicacion: 'La bola iba directamente a la pared frontal sin haber tocado antes otra pared. Por lo tanto, se adjudica Stroke a B.',
+    regla: 'Regla 9.1.2',
+    explicacion: 'La bola iba directa a la pared frontal, en el primer intento y sin giro: Stroke para B.',
     pilares: {
       interf: 'Impacto físico directo de la bola en el rival.',
       retorno: 'El tiro ya había salido válidamente de la raqueta de B.',
@@ -444,7 +444,7 @@ MS.Cases = [
     desc: 'Desde la esquina trasera izquierda, B golpea un boast apuntando a la pared lateral izquierda; antes de llegar a la pared lateral o saliendo de ella hacia el frontón, la bola golpea en la espalda de A.',
     tFreeze: 2.4,
     decision: 'YES LET',
-    regla: 'Regla 9.1.2',
+    regla: 'Regla 9.1.3',
     explicacion: 'La bola no iba directamente a la pared frontal, sino hacia o desde una pared lateral. Salvo que fuera un tiro ganador evidente sin nadie cerca, la decisión oficial es Yes Let.',
     pilares: {
       interf: 'Impacto con bola en trayectoria indirecta.',
@@ -478,7 +478,7 @@ MS.Cases = [
     desc: 'B deja que la bola de A pase por su derecha, gire en el vidrio trasero hacia su izquierda y decide golpear la bola, impactando en el cuerpo de A que esperaba en la T.',
     tFreeze: 3.4,
     decision: 'NO LET',
-    regla: 'Regla 9.2',
+    regla: 'Regla 9.1.5',
     explicacion: 'Si el golpeador ha girado sobre su propio eje y decide golpear la bola en vez de pedir Let, asume toda la responsabilidad: si la bola golpea al oponente, el Stroke es para el no-golpeador A.',
     pilares: {
       interf: 'Peligro grave creado por golpear tras giro.',
@@ -513,7 +513,7 @@ MS.Cases = [
     desc: 'A realiza el saque desde la caja derecha pisando con la punta del pie izquierdo sobre la línea roja de media cancha, aunque la bola entra buena en el cuarto trasero izquierdo. B apela el saque.',
     tFreeze: 1.5,
     decision: 'NO LET',
-    regla: 'Regla 5.5.1 / 5.6',
+    regla: 'Reglas 5.7.2 y 5.8',
     explicacion: 'Para que el saque sea válido, al menos un pie debe estar en contacto con el piso dentro del cuadro sin tocar ninguna de las líneas que delimitan el cuadro. En PAR-11, una falta de saque otorga el punto al restador B.',
     pilares: {
       interf: 'Infracción reglamentaria en la ejecución del saque.',
@@ -544,7 +544,7 @@ MS.Cases = [
     desc: 'Durante un peloteo intenso, A levanta un globo defensivo que toca el borde inferior de la cinta roja de fuera en la pared lateral izquierda y cae dentro de la cancha.',
     tFreeze: 2.8,
     decision: 'NO LET',
-    regla: 'Regla 6.3.3',
+    regla: 'Regla 6.2.4 y Apéndice 1',
     explicacion: 'Cualquier bola que toque la línea de fuera en la pared frontal, paredes laterales o pared trasera, o por encima de ella, está fuera de la cancha. Todas las líneas perimetrales y el borde del tin son malas. Punto para B.',
     pilares: {
       interf: 'Ninguna: Pelota fuera de los límites de juego.',
@@ -575,8 +575,8 @@ MS.Cases = [
     desc: 'En medio de un peloteo sin contacto entre jugadores, a A se le cae su par de gafas protectoras o una segunda bola del bolsillo sobre la madera de la cancha mientras corre hacia la T.',
     tFreeze: 2.6,
     decision: 'STROKE',
-    regla: 'Regla 13.2',
-    explicacion: 'Si cualquier objeto distinto de la raqueta cae al piso desde la persona o indumentaria de un jugador mientras el punto está en juego, el árbitro debe detener el juego inmediatamente y otorgar Stroke al oponente B.',
+    regla: 'Regla 12.2.4.1',
+    explicacion: 'Si cualquier objeto distinto de la raqueta cae al piso desde la persona o indumentaria de un jugador mientras el punto está en juego, el árbitro detiene el juego y, si no hubo contacto con el rival, el punto es para el oponente B.',
     pilares: {
       interf: 'Peligro inminente de pisada o distracción por objeto caído.',
       retorno: 'Punto detenido de forma mandataria por el oficial.',

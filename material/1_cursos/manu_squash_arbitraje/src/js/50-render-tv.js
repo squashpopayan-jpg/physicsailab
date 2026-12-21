@@ -422,7 +422,7 @@ MS.RenderTV = (function () {
       );
     }
 
-    // 3. CAPA 3D DE ARBITRAJE: Anillo de Swing Razonable de 1.12 m (Regla 8.9 WSF)
+    // 3. CAPA 3D DE ARBITRAJE: Anillo de Swing Razonable (Regla 8.9 WSF; 1.12 m es una referencia didáctica)
     if (striker) {
       const ringPts = [];
       const N = 24;

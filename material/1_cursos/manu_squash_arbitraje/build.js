@@ -48,7 +48,7 @@ const shell = read(path.join(src, 'shell.html'));
 const page = shell
   .replace('{{CSS}}', () => css)
   .replace('{{SECTIONS}}', () => sections)
-  .replace('{{LOGO}}', () => logo)
+  .replaceAll('{{LOGO}}', () => logo)
   .replace('{{JS}}', () => js);
 
 const full = `<!doctype html>

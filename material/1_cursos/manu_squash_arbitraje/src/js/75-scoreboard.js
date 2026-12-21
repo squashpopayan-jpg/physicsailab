@@ -33,8 +33,8 @@ MS.Scoreboard = (function () {
   };
 
   let intervalTimer = {
-    total: 90,  // 90 segundos
-    current: 90,
+    total: 120,  // 2 minutos entre juegos (WSF 7.1)
+    current: 120,
     interval: null,
     warn15: false
   };
@@ -289,7 +289,7 @@ MS.Scoreboard = (function () {
       if (warmupTimer.current <= 0) {
         clearInterval(warmupTimer.interval);
         U.whistle();
-        alertWarmup('¡TIME! Fin de calentamiento. 90 segundos para iniciar el 1.º juego.');
+        alertWarmup('¡TIME! Fin de calentamiento. 1 minuto para iniciar el 1.er juego.');
       }
     }, 1000);
   }
@@ -302,10 +302,10 @@ MS.Scoreboard = (function () {
     }
   }
 
-  // Cronómetro de Intervalo (90s)
+  // Cronómetro de Intervalo entre juegos (2 min, WSF 7.1)
   function startIntervalCountdown() {
     clearInterval(intervalTimer.interval);
-    intervalTimer.current = 90;
+    intervalTimer.current = 120;
     intervalTimer.warn15 = false;
     const aEl = U.$('#intervalAlert');
     if (aEl) aEl.style.display = 'none';
@@ -315,7 +315,7 @@ MS.Scoreboard = (function () {
       const digits = U.$('#intervalDigits');
       if (digits) digits.textContent = `${intervalTimer.current}s`;
 
-      // Aviso 15 segundos antes (a los 75s transcurridos / 15s restantes)
+      // Aviso 15 segundos antes (15 s restantes)
       if (intervalTimer.current === 15 && !intervalTimer.warn15) {
         intervalTimer.warn15 = true;
         U.beep(880, 0.2);
@@ -455,9 +455,9 @@ MS.Scoreboard = (function () {
     if (btnResetInterval) {
       btnResetInterval.addEventListener('click', () => {
         clearInterval(intervalTimer.interval);
-        intervalTimer.current = 90;
+        intervalTimer.current = 120;
         const d = U.$('#intervalDigits');
-        if (d) d.textContent = '90s';
+        if (d) d.textContent = '120s';
         const a = U.$('#intervalAlert');
         if (a) a.style.display = 'none';
       });
