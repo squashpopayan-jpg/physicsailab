@@ -250,7 +250,7 @@ function highlightSearchMatches(text, query) {
 const CURATED_SEARCH_SUGGESTIONS = [
     { text: 'La Fórmula por Dentro: Deducciones de la Física', sub: '42 capítulos, 216 deducciones paso a paso, 218 simulaciones', icon: '📐', query: 'La Fórmula por Dentro Deducciones' },
     { text: 'Máquinas que Leen: PLN & Modelos de Lenguaje', sub: '37 capítulos, 89 simulaciones en vivo, Python, Transformers & LLMs', icon: '🗣️', query: 'Máquinas que Leen PLN' },
-    { text: 'Simulador 3D de Squash & Biomecánica', sub: '22 rutinas, atleta volumétrico 3D y anatomía 3D giratoria', icon: '🎾', query: 'Squash Biomecánica' },
+    { text: 'Simulador 3D de Squash & Biomecánica', sub: '56 rutinas (1, 2 y 3 jugadores), atleta volumétrico 3D y anatomía 3D', icon: '🎾', query: 'Squash Biomecánica' },
     { text: 'Riel de Aire 3D', sub: 'Laboratorio Virtual 3D · Dinámica de Newton', icon: '🏎️', query: 'Riel de Aire 3D' },
     { text: 'Dispositivos Activos y Pasivos', sub: '30 capítulos, 128 simuladores SPICE', icon: '🔌', query: 'Dispositivos Activos y Pasivos' },
     { text: 'Protoboard: Laboratorio de Simulación', sub: '22 capítulos, 62 simuladores SPICE, 9 proyectos y diagnóstico de fallas', icon: '🔩', query: 'Protoboard Laboratorio Simulación' },
