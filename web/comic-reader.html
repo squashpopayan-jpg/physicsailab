@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Lector de Cómics de Física | PhysicsAILab</title>
-    <meta name="description" content="Lector inmersivo y de alta definición para los 56 cómics científicos y divulgación estudiantil de PhysicsAILab. Visualización completa sin cortes.">
+    <meta name="description" content="Lector inmersivo y de alta definición para los 76 cómics científicos y divulgación estudiantil de PhysicsAILab. Visualización completa sin cortes.">
     
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/svg+xml" href="favicon.ico">
@@ -640,6 +640,20 @@
             color: var(--accent-amber);
             font-weight: 700;
             margin-bottom: 0.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+        }
+        .drawer-new-pill {
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            color: #03151e;
+            font-size: 0.58rem;
+            font-weight: 800;
+            padding: 0.08rem 0.42rem;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
         }
         .drawer-comic-title {
             font-size: 0.82rem;
@@ -785,9 +799,10 @@
             </button>
         </div>
 
-        <div class="header-center" onclick="toggleComicsDrawer()" title="Hacer clic para ver los 56 cómics disponibles">
+        <div class="header-center" onclick="toggleComicsDrawer()" title="Hacer clic para ver los 76 cómics disponibles">
             <div class="comic-title-row">
                 <span class="comic-badge" id="comic-header-badge">🎨 Divulgación</span>
+                <span class="comic-badge" id="comic-new-badge" style="display:none; background:linear-gradient(135deg,#10b981,#06b6d4); color:#03151e; border-color:rgba(255,255,255,0.45); font-weight:800;">✨ Nuevo</span>
                 <h1 class="comic-main-title" id="comic-header-title">Cargando Cómic...</h1>
                 <span style="font-size:0.75rem; color:var(--accent-blue);">▼</span>
             </div>
@@ -795,8 +810,8 @@
         </div>
 
         <div class="header-right">
-            <button class="header-tool-btn" onclick="toggleComicsDrawer()" title="Explorar catálogo de 56 cómics">
-                📚 <span>Catálogo (56)</span>
+            <button class="header-tool-btn" onclick="toggleComicsDrawer()" title="Explorar catálogo de 76 cómics">
+                📚 <span>Catálogo (76)</span>
             </button>
             <a id="comic-header-download" href="#" download class="header-tool-btn" title="Descargar archivo PDF original">
                 ⬇️ <span>Descargar PDF</span>
@@ -894,7 +909,7 @@
         <div class="drawer-header">
             <div class="drawer-title">
                 <span>📚 Catálogo de Cómics</span>
-                <span style="font-size:0.75rem; background:rgba(56,189,248,0.2); color:var(--accent-blue); padding:0.15rem 0.5rem; border-radius:12px;" id="drawer-count-badge">56</span>
+                <span style="font-size:0.75rem; background:rgba(56,189,248,0.2); color:var(--accent-blue); padding:0.15rem 0.5rem; border-radius:12px;" id="drawer-count-badge">76</span>
             </div>
             <button class="drawer-close-btn" onclick="toggleComicsDrawer()" title="Cerrar">✕</button>
         </div>
@@ -1147,6 +1162,8 @@
             document.title = `${currentComic.titulo} | Lector PhysicsAILab`;
             document.getElementById('comic-header-title').textContent = currentComic.titulo;
             document.getElementById('comic-header-badge').textContent = `🎨 ${currentComic.categoria || 'Divulgación'}`;
+            const newBadgeEl = document.getElementById('comic-new-badge');
+            if (newBadgeEl) newBadgeEl.style.display = currentComic.esNuevo ? 'inline-block' : 'none';
             document.getElementById('comic-header-sub').textContent = `✍️ ${currentComic.autores} · 🔬 ${currentComic.conceptoFisico || 'Física y Ciencia'}`;
 
             // Botón de descarga
@@ -1509,7 +1526,7 @@
                     <div class="drawer-comic-item ${isActive ? 'active' : ''}" onclick="onSelectComicFromDrawer(${globalIdx})">
                         <img src="${comic.portada}" alt="${comic.titulo}" class="drawer-thumb" loading="lazy" onerror="this.onerror=null; this.src='${placeholder}';" />
                         <div class="drawer-info">
-                            <span class="drawer-comic-badge">🎨 ${comic.categoria || 'Divulgación'}</span>
+                            <span class="drawer-comic-badge">🎨 ${comic.categoria || 'Divulgación'}${comic.esNuevo ? ' <span class="drawer-new-pill">✨ Nuevo</span>' : ''}</span>
                             <h4 class="drawer-comic-title">${comic.titulo}</h4>
                             <span class="drawer-comic-authors">✍️ ${comic.autores}</span>
                         </div>

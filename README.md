@@ -17,7 +17,7 @@ PhysicsAILab es una plataforma educativa universitaria diseñada para transforma
 - **Exploraciones en Física Cuántica Interactiva:** Simulación numérica de pozos de potencial, efecto túnel y función de onda.
 - **Especialización Práctica en RETIE:** Aplicación normativa del Reglamento Técnico de Instalaciones Eléctricas.
 - **Física del Deporte (Squash Sim):** Dinámica de impacto y termodinámica del balón en frontón.
-- **Canal de Divulgación Estudiantil:** Más de 50 cómics ilustrados y 6 canales oficiales en Spotify creados por estudiantes de la Universidad del Cauca (Investigación publicada en *Revista Góndola*).
+- **Canal de Divulgación Estudiantil:** 76 cómics ilustrados y 6 canales oficiales en Spotify creados por estudiantes de la Universidad del Cauca (Investigación publicada en *Revista Góndola*).
 
 ---
 

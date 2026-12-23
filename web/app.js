@@ -267,7 +267,7 @@ const CURATED_SEARCH_SUGGESTIONS = [
     { text: 'Gran Trivia de Física (1.000 Preguntas)', sub: 'Desafío interactivo con 3 vidas y ranking', icon: '🎯', query: 'Gran Trivia de Física' },
     { text: 'Trivia de Historia de la Física', sub: 'Epistemología, personajes y descubrimientos', icon: '📜', query: 'Historia de la Física' },
     { text: 'Gran Trivia de Squash', sub: 'Biomecánica, arbitraje WSF y física del frontón', icon: '🎾', query: 'Gran Trivia de Squash' },
-    { text: 'Cómics Científicos (56 Libres)', sub: 'Lectura ilustrada de estudiantes Unicauca', icon: '🎨', query: 'Cómics Científicos' },
+    { text: 'Cómics Científicos (76 Libres)', sub: 'Lectura ilustrada de estudiantes Unicauca', icon: '🎨', query: 'Cómics Científicos' },
     { text: 'Podcasts en Spotify Oficial', sub: 'Episodios de divulgación científica universitaria', icon: '🎙️', query: 'Podcasts Spotify' },
     { text: 'Quizzes Universitarios con PIN', sub: 'Sala de evaluaciones tipo Quizizz con antifraude', icon: '📝', query: 'Quizzes Evaluaciones' },
     { text: 'Especialización en RETIE', sub: 'Reglamento Técnico de Instalaciones Eléctricas', icon: '⚡', query: 'RETIE' }
@@ -616,7 +616,7 @@ function handleGlobalSearchFocus() {
                 <button type="button" class="search-quick-item" onclick="setGlobalSearchQuery('Cómics Científicos')">
                     <span style="font-size:1.15rem;">🎨</span>
                     <div>
-                        <strong style="display:block; color:#fff; font-size:0.82rem;">Cómics Estudiantiles (56)</strong>
+                        <strong style="display:block; color:#fff; font-size:0.82rem;">Cómics Estudiantiles (${(pData && pData.comics ? pData.comics.length : 76)})</strong>
                         <small style="color:#94a3b8; font-size:0.7rem;">Revista Góndola, lectura inmersiva</small>
                     </div>
                 </button>
@@ -736,7 +736,7 @@ function collectGlobalSearchCandidates() {
         });
     });
 
-    // 2. Cómics Científicos (56)
+    // 2. Cómics Científicos (76)
     const comics = (pData && pData.comics) ? pData.comics : [];
     comics.forEach(cm => {
         candidateItems.push({
@@ -753,7 +753,7 @@ function collectGlobalSearchCandidates() {
             categoryType: 'comic',
             normTitle: normalizeSearchText(cm.titulo || ''),
             normDesc: normalizeSearchText(cm.descripcion || ''),
-            normCat: normalizeSearchText(['comic', 'comics', 'historieta', cm.categoria || ''].join(' ')),
+            normCat: normalizeSearchText(['comic', 'comics', 'historieta', cm.categoria || '', cm.esNuevo ? 'nuevo nuevos' : ''].join(' ')),
             normTopics: normalizeSearchText(cm.categoria || ''),
             normId: normalizeSearchText(cm.titulo || '')
         });
@@ -790,7 +790,7 @@ function collectGlobalSearchCandidates() {
         { title: 'Evaluaciones & Quizzes Universitarios con PIN', desc: 'Sala de exámenes tipo Quizizz/Wayground con PIN docente y protocolo antifraude.', link: '#quizzes', type: '📝 Quiz con PIN', icon: '📝', badgeColor: '#fb7185', badgeBg: 'rgba(244,63,94,0.2)', categoryType: 'quiz' },
         { title: 'Máquina de Rube Goldberg 2D', desc: 'Construye máquinas en cadena interactivas con física de colisiones, rampas y resortes.', link: '/juegos/goldberg/index.html', isExternal: true, type: '⚙️ Juego Física 2D', icon: '⚙️', badgeColor: '#38bdf8', badgeBg: 'rgba(56,189,248,0.2)', categoryType: 'juego' },
         { title: 'Zona Arcade de Juegos de Física (5 Juegos)', desc: 'Tiro Parabólico balístico, Gravedad Orbital, Electric Rush Ley de Ohm, Quantum Snake (De Broglie & Efecto Túnel) y Pac-Coulomb (Electrostática).', link: '#juegos', type: '🕹️ Juegos de Física', icon: '🕹️', badgeColor: '#38bdf8', badgeBg: 'rgba(56,189,248,0.2)', categoryType: 'juego' },
-        { title: 'Galería de Cómics Científicos en PDF (56 Libres)', desc: '56 historietas y cómics científicos ilustrados creados por estudiantes Unicauca para leer o descargar gratis.', link: '#comics', type: '🎨 Cómics Científicos', icon: '🎨', badgeColor: '#fbbf24', badgeBg: 'rgba(251,191,36,0.2)', categoryType: 'comic' },
+        { title: 'Galería de Cómics Científicos en PDF (76 Libres)', desc: '76 historietas y cómics científicos ilustrados creados por estudiantes Unicauca para leer o descargar gratis.', link: '#comics', type: '🎨 Cómics Científicos', icon: '🎨', badgeColor: '#fbbf24', badgeBg: 'rgba(251,191,36,0.2)', categoryType: 'comic' },
         { title: 'Podcasts Científicos Oficiales en Spotify (6 Canales)', desc: 'Episodios de divulgación científica universitaria disponibles en Spotify.', link: '#podcasts', type: '🎙️ Podcasts Spotify', icon: '🎙️', badgeColor: '#4ade80', badgeBg: 'rgba(74,222,128,0.2)', categoryType: 'podcast' },
         { title: 'Datos Curiosos Diarios de Física (31)', desc: 'Curiosidades científicas explicadas por el Mg. Manuel Alejandro Obando.', link: '#curiosidades', type: '💡 Curiosidades', icon: '💡', badgeColor: '#fbbf24', badgeBg: 'rgba(251,191,36,0.2)', categoryType: 'curiosidad' },
         { title: 'Física y Biomecánica del Squash', desc: 'Artículos científicos de cinemática articular y dinámica de impacto en pista.', link: '#articulos', type: '📰 Artículos Científicos', icon: '📰', badgeColor: '#fbbf24', badgeBg: 'rgba(251,191,36,0.2)', categoryType: 'articulo' },
@@ -1733,7 +1733,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!modal) return;
 
         if (titleEl) titleEl.textContent = comic.titulo;
-        if (subtitleEl) subtitleEl.textContent = `🎨 ${comic.categoria} · ✍️ ${comic.autores}`;
+        if (subtitleEl) subtitleEl.textContent = `${comic.esNuevo ? '✨ NUEVO · ' : ''}🎨 ${comic.categoria} · ✍️ ${comic.autores}`;
 
         const cleanPath = cleanPdfUrl(comic.archivo);
         const hostOrigin = (window.location.origin.includes('localhost') || window.location.origin.includes('127.0.0.1'))
@@ -2305,7 +2305,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                     <div style="font-size:2.5rem; margin-bottom:0.75rem;">🎨</div>
                     <h3 style="color:#fff; margin-bottom:0.5rem;">No tienes cómics guardados</h3>
                     <p style="color:var(--text-muted); font-size:0.88rem; max-width:480px; margin:0 auto 1.25rem;">
-                        Explora la galería de 56 cómics creados por estudiantes de física y presiona <strong>🔖 Guardar</strong> en cualquiera para armar tu biblioteca personal de lectura.
+                        Explora la galería de ${(data.comics || []).length} cómics creados por estudiantes de física y presiona <strong>🔖 Guardar</strong> en cualquiera para armar tu biblioteca personal de lectura.
                     </p>
                     <button class="btn btn-secondary" onclick="closeStudentProfileModal(); location.href='#comics';">
                         Explorar Cómics Estudiantiles 🎨
@@ -2323,7 +2323,10 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                     <div class="saved-card">
                         <div>
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
-                                <span class="comic-cover-badge" style="position:static; font-size:0.7rem; padding:0.2rem 0.5rem;">🎨 ${c.categoria}</span>
+                                <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+                                    <span class="comic-cover-badge" style="position:static; font-size:0.7rem; padding:0.2rem 0.5rem;">🎨 ${c.categoria}</span>
+                                    ${c.esNuevo ? '<span style="background:linear-gradient(135deg,#10b981,#06b6d4); color:#03151e; font-size:0.65rem; font-weight:800; padding:0.15rem 0.48rem; border-radius:9999px; letter-spacing:0.4px; text-transform:uppercase;">✨ Nuevo</span>' : ''}
+                                </div>
                                 <button onclick="toggleSaveComic('${c.id}', event)" title="Quitar de guardados" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:0.85rem;">✕ Quitar</button>
                             </div>
                             <h4 style="font-size:1.05rem; margin:0 0 0.35rem 0; color:#fff; cursor:pointer;" onclick="openComicViewer('${c.id}')" title="Abrir lector interactivo">${c.titulo}</h4>
@@ -4069,7 +4072,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
     }
 
-    let comicRotationOffset = (getWeekNumber() * 3);
+    let comicRotationOffset = 0;
 
     window.rotateComicsOrder = function() {
         const total = (data.comics && data.comics.length) ? data.comics.length : 1;
@@ -4169,6 +4172,9 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                 const cCat = (c.categoria || '').toLowerCase();
                 const cTit = (c.titulo || '').toLowerCase();
                 const cCon = (c.conceptoFisico || '').toLowerCase();
+                if (cat === 'nuevos' || cat === 'nuevo') {
+                    return !!c.esNuevo;
+                }
                 if (cat === 'moderna' || cat === 'cuantico' || cat === 'cuantica') {
                     return cCat.includes('moderna') || cCat.includes('cuánt') || cTit.includes('cuánt') || cCon.includes('cuánt') || cCat.includes('relatividad') || cTit.includes('tiempo');
                 }
@@ -4201,11 +4207,12 @@ window.renderEnrolledCourses = renderEnrolledCourses;
             return;
         }
 
-        // Aplicar rotación de presentación de cómics
-        let rotatedList = filtered;
-        if (filtered.length > 0) {
-            const shift = comicRotationOffset % filtered.length;
-            rotatedList = [...filtered.slice(shift), ...filtered.slice(0, shift)];
+        // Priorizar cómics nuevos al inicio manteniendo todos juntos, luego aplicar rotación si se solicita
+        const orderedList = [...filtered].sort((a, b) => (b.esNuevo ? 1 : 0) - (a.esNuevo ? 1 : 0));
+        let rotatedList = orderedList;
+        if (orderedList.length > 0) {
+            const shift = comicRotationOffset % orderedList.length;
+            rotatedList = [...orderedList.slice(shift), ...orderedList.slice(0, shift)];
         }
         const displayed = rotatedList.slice(0, comicDisplayLimit);
 
@@ -4215,16 +4222,17 @@ window.renderEnrolledCourses = renderEnrolledCourses;
             const cleanUrl = cleanPdfUrl(c.archivo);
             const safeDownloadName = (c.titulo || 'comic').replace(/[^a-zA-Z0-9_\-áéíóúÁÉÍÓÚñÑ ]/g, '').trim().replace(/\s+/g, '_') + '.pdf';
             return `
-            <div class="comic-card">
+            <div class="comic-card ${c.esNuevo ? 'is-new' : ''}">
                 <div class="comic-cover-wrap" onclick="window.open('comic-reader.html?id=' + encodeURIComponent('${c.id}'), '_blank', 'noopener,noreferrer')" style="cursor:pointer;" title="Leer cómic completo en nueva página">
                     <img src="${c.portada}" alt="${c.titulo}" loading="lazy" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'300\\' height=\\'400\\' viewBox=\\'0 0 300 400\\'><rect width=\\'300\\' height=\\'400\\' fill=\\'%23111827\\'/><text x=\\'50%\\' y=\\'50%\\' fill=\\'%23F59E0B\\' font-family=\\'sans-serif\\' font-size=\\'48\\' text-anchor=\\'middle\\' dy=\\'.3em\\'>🎨</text></svg>';" />
                     <span class="comic-cover-badge">🎨 ${c.categoria}</span>
+                    ${c.esNuevo ? '<span class="comic-new-seal">✨ Nuevo</span>' : ''}
                 </div>
                 <div class="comic-body">
                     <div>
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
                             <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">📖 Divulgación Estudiantil</span>
-                            <span style="font-size:0.75rem; color:var(--accent-emerald); font-weight:700;">PDF Libre</span>
+                            ${c.esNuevo ? '<span style="font-size:0.72rem; background:rgba(16,185,129,0.16); color:#34d399; border:1px solid rgba(16,185,129,0.4); padding:0.12rem 0.5rem; border-radius:999px; font-weight:800;">✨ Nuevo · PDF Libre</span>' : '<span style="font-size:0.75rem; color:var(--accent-emerald); font-weight:700;">PDF Libre</span>'}
                         </div>
                         <h3 class="comic-title" onclick="window.open('comic-reader.html?id=' + encodeURIComponent('${c.id}'), '_blank', 'noopener,noreferrer')" style="cursor:pointer;" title="Leer cómic completo en nueva página">${c.titulo}</h3>
                         
@@ -9547,7 +9555,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
         { id: 'trivia-historia', title: 'Historia de la Física (500 preg.)', short: 'Historia Física', icon: '📜', order: 5 },
         { id: 'trivia-squash', title: 'Gran Trivia de Squash', short: 'Trivia Squash', icon: '🎾', order: 6 },
         { id: 'juegos', title: 'Zona Arcade de Juegos de Física (5)', short: 'Juegos Física', icon: '🕹️', order: 7 },
-        { id: 'comics', title: 'Cómics Científicos en PDF (56)', short: 'Cómics', icon: '🎨', order: 8 },
+        { id: 'comics', title: 'Cómics Científicos en PDF (76)', short: 'Cómics', icon: '🎨', order: 8 },
         { id: 'podcasts', title: 'Canales en Spotify (6)', short: 'Podcasts', icon: '🎙️', order: 9 },
         { id: 'curiosidades', title: 'Datos Curiosos Diarios (31)', short: 'Curiosidades', icon: '💡', order: 10 },
         { id: 'articulos', title: 'Física & Biomecánica del Squash', short: 'Artículos', icon: '📰', order: 11 },
@@ -9724,7 +9732,7 @@ window.renderEnrolledCourses = renderEnrolledCourses;
                         <button type="button" onclick="navigateToSection('juegos')" style="${pillStyle(sectionId === 'juegos', '#c084fc')}">🕹️ Juegos &amp; Billar 3D</button>
                         <button type="button" onclick="navigateToSection('trivia')" style="${pillStyle(sectionId === 'trivia', '#fbbf24')}">🎯 Trivia Física (1.000)</button>
                         <button type="button" onclick="navigateToSection('trivia-historia')" style="${pillStyle(sectionId === 'trivia-historia', '#fbbf24')}">📜 Trivia Historia (500)</button>
-                        <button type="button" onclick="navigateToSection('comics')" style="${pillStyle(sectionId === 'comics', '#fbbf24')}">🎨 56 Cómics PDF</button>
+                        <button type="button" onclick="navigateToSection('comics')" style="${pillStyle(sectionId === 'comics', '#fbbf24')}">🎨 ${(data.comics || []).length} Cómics PDF</button>
                         <button type="button" onclick="navigateToSection('podcasts')" style="${pillStyle(sectionId === 'podcasts', '#4ade80')}">🎙️ 6 Podcasts</button>
                         <button type="button" onclick="navigateToSection('curiosidades')" style="${pillStyle(sectionId === 'curiosidades', '#38bdf8')}">💡 31 Curiosidades</button>
                         <button type="button" onclick="navigateToSection('profesor')" style="${pillStyle(sectionId === 'profesor', '#a78bfa')}">👨‍🏫 Docente</button>
